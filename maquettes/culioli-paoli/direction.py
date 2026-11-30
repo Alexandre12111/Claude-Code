@@ -97,7 +97,7 @@ def direction_body(p):
 <ul><li>Boutons en pilule : or pour l'action principale, bleu nuit pour l'action secondaire, rouge réservé à l'urgence pénale.</li>
 <li>Entrées par situation : trois cartes (garde à vue, convocation, peine à aménager) placées juste sous le héros.</li>
 <li>Carrousel d'expertises : cartes photographiques avec dégradé, mots-clés et flèche qui pivote au survol.</li>
-<li>Icônes au trait de 24 px, dessinées dans l'esprit de la bibliothèque Lucide, dans des pastilles or ou bleu nuit.</li>
+<li>Pictogrammes dessinés pour le cabinet : grille de 48, trait de 1,6, un seul accent or par pictogramme. Le rabat d'avocat sert de signature (pied de page, références).</li><li>Territoires représentés par leurs vrais contours (Paris, Essonne, Île-de-France, Corse, Bouches-du-Rhône, Rhône, France), tracés d'après les données IGN, avec un repère sur la ville du cabinet ou de la juridiction.</li>
 <li>Mouvement : apparition en fondu, zoom lent des photos au survol, légère parallaxe des bandeaux. Désactivé si l'utilisateur réduit les animations.</li></ul>
 <h3>Banque d'images</h3>
 <p>Photographies d'illustration issues d'Unsplash (licence Unsplash, usage commercial autorisé) : architecture parisienne, bibliothèques, documents, aéronautique pour l'international, circuit imprimé pour la cybercriminalité. Aucune ne représente le cabinet ou l'avocat. Les balances, marteaux et colonnes ont été écartés.</p>

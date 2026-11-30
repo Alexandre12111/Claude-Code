@@ -98,6 +98,7 @@ def direction_body(p):
 <li>Lien : texte souligné d'un filet qui se rétracte au survol, flèche qui avance de 4 px.</li>
 <li>Filets : 1 px gris clair, ou anthracite pour ouvrir une liste. Aucune ombre, aucun arrondi.</li>
 <li>Index numéroté pour les domaines, les étapes et les territoires, à la place des cartes.</li>
+<li>Pictogrammes dessinés pour le cabinet (trait fin, accent bronze), rabat d'avocat en signature, territoires représentés par leurs vrais contours d'après les données IGN.</li>
 <li>Mouvement : apparition de 16 px en fondu, soulignements, léger décalage des lignes au survol. Désactivé si l'utilisateur réduit les animations.</li></ul>
 <h3>Photographie</h3>
 <p>Uniquement des photographies authentiques de Me Culioli-Paoli et de lieux réels. Lumière naturelle, tonalités froides et neutres. Le portrait en robe ouvre le site, le portrait studio accompagne la présentation, et les verrières du tribunal judiciaire de Paris servent de motif architectural. Recommandation : une séance photo professionnelle (cabinet, mains et dossiers, façades du Faubourg Saint-Honoré) pour enrichir les pages intérieures.</p>

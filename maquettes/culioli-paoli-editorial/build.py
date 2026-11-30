@@ -22,6 +22,7 @@ import re
 from content import PAGES, SITE
 from direction import DIRECTION
 from icons import icon
+from ccp_icons import ci, geo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 E = html.escape
@@ -72,8 +73,9 @@ def header(slug):
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat">
-      <span class="brand-name">Charles Culioli-Paoli</span>
-      <span class="brand-sub">Avocat au Barreau de Paris</span>
+      <span class="brand-mark">{ci("rabat")}</span>
+      <span class="brand-txt"><span class="brand-name">Charles Culioli-Paoli</span>
+      <span class="brand-sub">Avocat au Barreau de Paris</span></span>
     </a>
     <nav class="nav" aria-label="Navigation principale">{links}</nav>
     <div class="head-actions">
@@ -100,10 +102,11 @@ def footer():
     s = SITE
     exp = "".join(f'<li><a href="{href(x["slug"])}">{E(x["nav"])}</a></li>' for x in PAGES if x.get("group") == "expertise")
     return f"""<footer class="site-footer">
+  <div class="foot-bg">{geo("idf", pin=False, focus="paris")}</div>
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <p class="foot-name">Charles Culioli-Paoli</p>
+        <p class="foot-name"><span class="foot-mark">{ci("rabat")}</span>Charles Culioli-Paoli</p>
         <p class="foot-role">Avocat au Barreau de Paris · Droit pénal</p>
       </div>
       <div class="foot-cta"><a class="btn btn--light" href="contact.html">Prendre rendez-vous</a><button class="urg-link urg-link--light" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button></div>
@@ -236,6 +239,8 @@ def render(p):
     body = body.replace("{{CRUMBS}}", crumbs_html(p)).replace("{{FAQ}}", faq_html(p))
     body = body.replace("{{ARROW}}", ICON["arrow"]).replace("{{WA}}", ICON["wa"]).replace("{{PHONE}}", ICON["phone"]).replace("{{MAIL}}", ICON["mail"])
     body = re.sub(r"\{\{I:([a-z\-]+)\}\}", lambda m: icon(m.group(1)), body)
+    body = re.sub(r"\{\{CI:([a-z\-]+)\}\}", lambda m: ci(m.group(1)), body)
+    body = re.sub(r"\{\{GEO:([a-z]+)\}\}", lambda m: geo(m.group(1)), body)
     if p.get("img") and '<section class="page-head">' in body:
         i = body.find("</section>", body.find('<section class="page-head">')) + len("</section>")
         body = body[:i] + f'<figure class="head-band"><img src="assets/img/{p["img"]}" alt="" width="1600" height="900" fetchpriority="high"></figure>' + body[i:]

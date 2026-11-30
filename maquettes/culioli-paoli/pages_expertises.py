@@ -13,6 +13,7 @@ def expertise_body(p):
 {{{{CRUMBS}}}}
 <div class="head-split">
   <div>
+    <div class="ph-icon">{{{{CI:{p.get("ci", "rabat")}}}}}</div>
     <p class="eyebrow">{p["cote"]}</p>
     <h1>{p["h1"]}</h1>
     <p class="intro">{p["intro"]}</p>

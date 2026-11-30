@@ -479,3 +479,88 @@ dialog.urgence::backdrop{background:rgba(12,20,34,.6)}
 .index-list a:hover .ithumb{filter:none}
 @media (max-width:760px){.index-list .ithumb{display:none}.domains a{grid-template-columns:2.6rem minmax(0,1fr) 64px}.domains .dthumb{width:64px;height:48px}}
 .domains .dthumb{align-self:center}
+
+/* ============ Finition : pictogrammes maison, cartes, responsive ============ */
+.ci{display:block;width:100%;height:100%;--acc:var(--accent);--ko:var(--ivory);overflow:visible}
+.ci .ac{fill:var(--acc);stroke:none}
+.ci .acs{stroke:var(--acc)}
+.ci .ko{stroke:var(--ko)}
+.ci .kof{fill:var(--ko);stroke:none}
+.navy .ci,.site-footer .ci,dialog .ci{--acc:#C9AE86;--ko:var(--navy)}
+.tone .ci{--ko:var(--ivory-2)}
+.geo{display:block;width:100%;height:100%}
+.geo-shape{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.geo-focus{fill:var(--accent);stroke:none}
+.geo-dim{fill:currentColor;opacity:.12}
+.geo-pin{fill:var(--accent)}
+.geo-halo{fill:var(--accent);opacity:.22}
+
+/* En-tête : signature du rabat */
+.brand{flex-direction:row;align-items:center;gap:.8rem}
+.brand-mark{width:34px;height:34px;color:var(--ink);flex:none}
+.brand-txt{display:flex;flex-direction:column;gap:.15rem}
+
+/* Héros : références avec pictogrammes */
+.creds div{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:.8rem;align-items:start}
+.creds .cr-ic{grid-row:1/3;width:30px;height:30px;color:var(--ink);margin-top:.1rem}
+.creds dt,.creds dd{grid-column:2}
+.hero-figure{position:relative}
+.hero-figure::after{content:"";position:absolute;left:-14px;top:14px;width:1px;height:38%;background:var(--accent)}
+
+/* Domaines : une colonne quand la place manque */
+@media (max-width:1200px){.domains{grid-template-columns:1fr}}
+
+/* Méthode */
+.mi{width:46px;height:46px;padding:9px;color:var(--ink)}
+.method li:hover .mi{color:#F3F1EC;--ko:var(--navy)}
+
+/* Territoires : silhouettes géographiques */
+.geo-mark{display:flex;align-items:flex-end;gap:.7rem;margin-bottom:.3rem;color:var(--ink)}
+.geo-mark .geo{width:56px;height:56px}
+.geo-mark .num{margin-bottom:.35rem}
+.place .pimg{margin-bottom:1.4rem}
+
+/* Contact accueil */
+.contact-home dt.dt-ic{display:flex;align-items:center;gap:.6rem}
+.contact-home .cr-ic{width:22px;height:22px;color:var(--ink)}
+
+/* Pages intérieures */
+.ph-icon{width:54px;height:54px;padding:9px;border:1px solid var(--line);color:var(--ink);margin-bottom:1.4rem}
+.index-list a,.index-list div{grid-template-columns:72px minmax(0,5fr) minmax(0,6fr) 110px}
+.geo-chip{position:relative;width:62px;height:62px;padding:6px;border:1px solid var(--line);color:var(--ink);display:block}
+.geo-chip b{position:absolute;right:-8px;bottom:-8px;background:var(--navy);color:#F3F1EC;font:500 .62rem/1 var(--f-sans);letter-spacing:.08em;padding:.3rem .4rem}
+.index-list li>div{display:grid;gap:1rem 2rem;align-items:baseline;padding:1.6rem 0}
+
+/* Pied de page */
+.site-footer{position:relative;overflow:hidden}
+.site-footer .wrap{position:relative}
+.foot-bg{position:absolute;right:-4%;top:-6%;width:min(560px,70vw);color:rgba(239,235,227,.08);pointer-events:none}
+.foot-bg .geo-focus{fill:rgba(201,174,134,.18)}
+.foot-bg .geo-dim{opacity:.04}
+.foot-name{display:flex;align-items:center;gap:.9rem}
+.foot-mark{width:40px;height:40px;color:#F3F1EC;flex:none}
+
+/* Responsive : corrections de fond */
+@media (max-width:900px){
+  .index-list a,.index-list li>div{grid-template-columns:64px minmax(0,1fr)}
+  .index-list p{grid-column:2}
+  .index-list .ithumb,.index-list svg:not(.geo):not(.ci){display:none}
+  .geo-chip{grid-row:1/3;width:54px;height:54px}
+}
+@media (max-width:760px){
+  .hero-figure::after{display:none}
+  .creds div{grid-template-columns:24px minmax(0,1fr)}
+  .creds .cr-ic{width:24px;height:24px}
+  .domains a{grid-template-columns:2.2rem minmax(0,1fr) 64px;gap:.2rem .8rem}
+  .method li{grid-template-columns:3.6rem minmax(0,1fr)}
+  .places .place{padding-right:0}
+  .contact-home .c2,.contact-home .c3{grid-column:1/-1}
+  .foot-name{font-size:1.6rem}
+  .site-header .wrap{gap:1rem}
+  .brand-mark{width:28px;height:28px}
+}
+@media (max-width:420px){.brand-sub{display:none}.brand-name{font-size:1.1rem}}
+.index-list .geo,.index-list .ci{width:100%;height:100%;opacity:1;transform:none;color:var(--ink)}
+.index-list a:hover .geo{transform:none}
+.index-list a:hover .geo-chip{border-color:var(--ink)}
+.geo-chip{transition:border-color .3s}

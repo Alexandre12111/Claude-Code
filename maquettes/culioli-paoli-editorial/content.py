@@ -218,3 +218,11 @@ for _p in PAGES:
     if _p["slug"] in IMG:
         _p["img"] = IMG[_p["slug"]]
         _p.setdefault("og", IMG[_p["slug"]])
+
+CIK = {"avocat-penaliste-paris": "penal-general", "avocat-droit-penal-des-affaires": "affaires", "avocat-extradition": "extradition",
+       "avocat-droit-penal-international": "international", "avocat-amenagement-de-peine": "amenagement", "avocat-cybercriminalite": "cyber",
+       "avocat-plaidoirie-penale": "plaidoirie", "avocat-garde-a-vue-paris": "garde-a-vue", "avocat-penaliste-essonne": "dossier",
+       "avocat-centre-penitentiaire-fleury-merogis": "detention"}
+for _p in PAGES:
+    if _p["slug"] in CIK:
+        _p["ci"] = CIK[_p["slug"]]

@@ -565,3 +565,118 @@ dialog.urgence::backdrop{background:rgba(8,14,26,.6);backdrop-filter:blur(4px)}
 .toc .aside-cta .link{display:inline-flex;padding:.3rem 0;color:#fff;background:none;border-radius:0}
 .toc .aside-cta .link:hover{color:var(--gold);background:none}
 .sit{text-align:left;border:0;font:inherit;color:inherit;cursor:pointer;width:100%}
+
+/* ============ Finition v5.1 : pictogrammes maison, cartes, pied de page, responsive ============ */
+.ci{display:block;width:100%;height:100%;--acc:var(--gold);--ko:var(--card);overflow:visible}
+.ci .ac{fill:var(--acc);stroke:none}
+.ci .acs{stroke:var(--acc)}
+.ci .ko{stroke:var(--ko)}
+.ci .kof{fill:var(--ko);stroke:none}
+.navy .ci,.hero-panel .ci,.ph-panel .ci,.finder .ci,.cta-panel .ci,.site-footer .ci,.aside-cta .ci{--ko:var(--navy)}
+.geo{display:block;width:100%;height:100%}
+.geo-shape{fill:rgba(255,255,255,.1);stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.geo-focus{fill:var(--gold);stroke:none}
+.geo-dim{fill:currentColor;opacity:.18}
+.geo-pin{fill:var(--gold)}
+.geo-halo{fill:var(--gold);opacity:.3;transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out infinite}
+@keyframes halo{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.8);opacity:0}}
+
+/* Héros */
+.hero-panel{min-height:620px;box-shadow:0 40px 80px -48px rgba(14,28,54,.65)}
+.hero-copy h1{max-width:13em}
+.hero-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.hero-meta div{align-items:flex-start}
+.hero-meta .ic{width:44px;height:44px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#F3F1EC}
+.hero-photo figcaption{justify-content:flex-start;right:auto}
+@media (max-width:1180px){.hero-meta{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.hero-meta{grid-template-columns:1fr}.hero-panel{min-height:0}}
+
+/* Situations */
+.sit{border:1px solid rgba(14,28,54,.05);padding:1.15rem 1.2rem}
+.sit .ic{width:52px;height:52px;padding:9px;border-radius:14px;background:var(--gold-soft);color:var(--navy)}
+.sit--urg .ic{background:rgba(194,65,47,.09);color:var(--red);--acc:var(--red)}
+.sit:hover .ic{background:var(--navy);color:#fff;--ko:var(--navy)}
+.sit .ic{transition:background .35s,color .35s}
+
+/* Bandeau de références */
+.creds{border:0;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:1.3rem 1.6rem;margin-top:1rem}
+.creds-lead{display:flex;align-items:center;gap:.8rem;max-width:15em!important}
+.creds-lead .ic{width:40px;height:40px;color:var(--navy)}
+.creds ul{gap:.8rem 2.2rem}
+.creds li{opacity:1;position:relative}
+.creds li+li::before{content:"";position:absolute;left:-1.1rem;top:.3rem;bottom:.3rem;width:1px;background:var(--line)}
+@media (max-width:900px){.creds{padding:1.2rem}.creds li+li::before{display:none}.creds ul{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.5rem}}
+
+/* Carrousel */
+.xbadge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .75rem .35rem .4rem;border-radius:999px;background:rgba(255,255,255,.92);color:var(--navy);font:700 .74rem/1 var(--f-head)}
+.xbadge .ci{width:26px;height:26px;--ko:#fff}
+.xcard{box-shadow:0 20px 40px -28px rgba(14,28,54,.7)}
+.xcard h3{font-size:1.32rem}
+.rail{padding-top:.3rem;padding-bottom:1.4rem}
+
+/* Valeurs */
+.value{border:1px solid rgba(14,28,54,.05)}
+.value .ic{width:46px;height:46px;padding:8px;background:var(--gold-soft);color:var(--navy);border-radius:12px}
+
+/* Territoires : cartes géographiques */
+.geo-tile{align-self:flex-start;display:flex;align-items:center;gap:.7rem;padding:.55rem .9rem .55rem .55rem;border-radius:16px;background:rgba(14,28,54,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);color:#fff;margin-bottom:auto}
+.geo-tile .geo{width:58px;height:58px}
+.geo-tile b{font:800 1.6rem/1 var(--f-head);letter-spacing:-.03em;color:var(--gold)}
+.pcard{justify-content:space-between}
+.pcard h3{margin-top:1.2rem}
+.finder-head{display:flex;gap:.9rem;align-items:center}
+.finder-head .ic{width:48px;height:48px;padding:8px;border-radius:14px;background:rgba(255,255,255,.07);color:#F3F1EC;flex:none}
+.finder-head h3{margin-top:.3rem}
+
+/* Appel final */
+.cta-panel dl>div{display:flex;gap:.8rem;align-items:flex-start}
+.cta-panel dl .ic{width:40px;height:40px;padding:7px;border-radius:12px;background:rgba(255,255,255,.07);color:#F3F1EC;flex:none}
+
+/* En-têtes de pages intérieures */
+.ph-icon{width:58px;height:58px;padding:10px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#F3F1EC;margin-bottom:1.2rem}
+.ph-panel{box-shadow:0 30px 60px -44px rgba(14,28,54,.7)}
+
+/* Index des territoires avec cartes */
+.geo-chip{grid-row:1/3;width:72px;height:72px;border-radius:16px;background:var(--navy);color:#F3F1EC;display:grid;place-items:center;position:relative;padding:8px}
+.geo-chip .geo{width:100%;height:100%}
+.geo-chip b{position:absolute;right:-6px;bottom:-6px;font:800 .7rem/1 var(--f-head);background:var(--gold);color:var(--navy);padding:.3rem .4rem;border-radius:8px}
+.index-list li>*{grid-template-columns:auto minmax(0,1fr) auto}
+
+/* Pied de page pleine largeur */
+.site-footer{position:relative;overflow:hidden;background:var(--navy);color:var(--on-navy-2);padding-block:clamp(3.5rem,6vw,5rem) 1.6rem;margin-top:clamp(3rem,6vw,5rem);font-size:.9rem}
+.foot-bg{position:absolute;right:-6%;top:-8%;width:min(620px,70vw);color:rgba(255,255,255,.06);pointer-events:none}
+.foot-bg .geo-shape{fill:rgba(255,255,255,.02);stroke:rgba(255,255,255,.12)}
+.foot-bg .geo-focus{fill:rgba(201,154,69,.22)}
+.foot-bg .geo-dim{opacity:.05}
+.site-footer .wrap{position:relative}
+.foot-brand .mono--lg{width:54px;height:54px;padding:9px;background:var(--gold);color:var(--navy);--acc:#fff;--ko:var(--gold)}
+.foot-legal,.foot-top{border-color:rgba(255,255,255,.1)}
+
+/* Rythme vertical et largeurs */
+.section{padding-block:clamp(4rem,7vw,6.5rem)}
+.sec-head{margin-bottom:clamp(1.8rem,3.5vw,2.6rem)}
+.sec-head h2{max-width:16em}
+
+/* Responsive : tablette et mobile */
+@media (max-width:1100px){.places{grid-template-columns:1fr}.places .col{grid-template-columns:1fr 1fr}.pcard[style]{min-height:420px!important}}
+@media (max-width:760px){
+  .places .col{grid-template-columns:1fr}
+  .hero-copy{padding:1.6rem 1.3rem 1.8rem}
+  .hero-actions .btn{flex:1 1 auto}
+  .situations .sit{padding:1rem}
+  .sec-head{align-items:flex-start}
+  .sec-head .ctrls{display:none}
+  .rail{grid-auto-columns:82%}
+  .xcard{min-height:400px}
+  .photo-stack{padding:0 1.6rem 1.6rem 0}
+  .band{border-radius:var(--r)}
+  .band .in{padding:1.6rem 1.3rem}
+  .career .ccard--img{min-height:280px}
+  .cta-panel .txt{padding:1.6rem 1.3rem}
+  .ph-panel{padding:1.6rem 1.3rem;border-radius:var(--r)}
+  .hero-panel{border-radius:var(--r)}
+  .index-list li>*{padding:1.1rem}
+  .geo-chip{width:60px;height:60px}
+  .foot-top{flex-direction:column;align-items:flex-start}
+  .faq summary{font-size:.96rem}
+}

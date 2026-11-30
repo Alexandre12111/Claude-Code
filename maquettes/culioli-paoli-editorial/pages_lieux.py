@@ -15,9 +15,13 @@ REGIONS = [
 ]
 
 
+GEOK = {"Paris": "{{GEO:paris}}", "Essonne": "{{GEO:essonne}}", "Petite couronne": "{{GEO:idf}}", "Corse": "{{GEO:corse}}",
+        "Provence-Alpes-Côte d'Azur": "{{GEO:bdr}}", "Lyon et Auvergne-Rhône-Alpes": "{{GEO:rhone}}"}
+
+
 def interventions_body(p):
     rows = "".join(
-        f'<li><{"a href=" + chr(34) + u + chr(34) if u else "div"}><span class="num">{d}</span><h3>{n}</h3><p>{t}</p>{"{{ARROW}}" if u else ""}</{"a" if u else "div"}></li>'
+        f'<li><{"a href=" + chr(34) + u + chr(34) if u else "div"}><span class="geo-chip">{GEOK[n]}<b>{d}</b></span><h3>{n}</h3><p>{t}</p>{"{{ARROW}}" if u else ""}</{"a" if u else "div"}></li>'
         for d, n, t, u, s in REGIONS)
     return f"""<section class="page-head"><div class="wrap">{{{{CRUMBS}}}}
 <p class="eyebrow">Territoires</p><h1>Où intervient <em>le cabinet</em></h1>

@@ -27,6 +27,7 @@ E = html.escape
 TODAY = datetime.date.today().isoformat()
 
 from icons import icon  # noqa: E402
+from ccp_icons import ci, geo  # noqa: E402
 
 ICON = {k: icon(k) for k in ("arrow", "menu", "close", "phone", "mail", "wa", "calendar")}
 
@@ -94,9 +95,9 @@ def header(slug):
 def footer():
     s = SITE
     exp = "".join(f'<li><a href="{href(x["slug"])}">{E(x["nav"])}</a></li>' for x in PAGES if x.get("group") == "expertise")
-    return f"""<footer class="site-footer"><div class="wrap"><div class="foot-panel">
+    return f"""<footer class="site-footer"><div class="foot-bg">{geo("idf", pin=False, focus="paris")}</div><div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><span class="mono" aria-hidden="true">CCP</span><div><p class="foot-name">Charles Culioli-Paoli</p><p class="foot-role">Avocat au Barreau de Paris · Droit pénal</p></div></div>
+      <div class="foot-brand"><span class="mono mono--lg" aria-hidden="true">{ci("rabat")}</span><div><p class="foot-name">Charles Culioli-Paoli</p><p class="foot-role">Avocat au Barreau de Paris · Droit pénal</p></div></div>
       <div class="foot-cta"><button class="btn btn--urg btn--sm" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button><a class="btn btn--gold btn--sm" href="contact.html">Prendre rendez-vous</a></div>
     </div>
     <div class="foot-grid">
@@ -125,8 +126,8 @@ def footer():
       <span>© {datetime.date.today().year} Charles Culioli-Paoli, avocat. Informations générales ne constituant pas une consultation juridique.</span>
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span>
     </div>
-    <p class="foot-credit">Photographies d'illustration : Unsplash (licence Unsplash). Portraits : Me Charles Culioli-Paoli.</p>
-  </div></div>
+    <p class="foot-credit">Photographies d'illustration : Unsplash (licence Unsplash). Contours géographiques : IGN, licence ouverte. Portraits : Me Charles Culioli-Paoli.</p>
+  </div>
 </footer>"""
 
 
@@ -254,6 +255,8 @@ def render(p):
     body = body.replace("{{CRUMBS}}", crumbs_html(p)).replace("{{FAQ}}", faq_html(p))
     body = body.replace("{{ARROW}}", ICON["arrow"]).replace("{{WA}}", ICON["wa"]).replace("{{PHONE}}", ICON["phone"]).replace("{{MAIL}}", ICON["mail"])
     body = re.sub(r"\{\{I:([a-z\-]+)\}\}", lambda m: icon(m.group(1)), body)
+    body = re.sub(r"\{\{CI:([a-z\-]+)\}\}", lambda m: ci(m.group(1)), body)
+    body = re.sub(r"\{\{GEO:([a-z]+)\}\}", lambda m: geo(m.group(1)), body)
     body = panels(body, p)
     body = local_links(body)
     img = s["url"] + "/assets/img/" + p.get("og", "charles-culioli-paoli-tribunal-paris.webp")

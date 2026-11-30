@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """Page d'accueil · v5 « Moderne parisien »."""
 from icons import icon
+from ccp_icons import ci, geo
 from pages_expertises import EXPERTISES
 
 T = '<span class="todo">à confirmer</span>'
 A = icon("arrow")
+
+XICON = {"avocat-penaliste-paris": "penal-general", "avocat-droit-penal-des-affaires": "affaires", "avocat-extradition": "extradition", "avocat-droit-penal-international": "international", "avocat-amenagement-de-peine": "amenagement", "avocat-cybercriminalite": "cyber", "avocat-plaidoirie-penale": "plaidoirie"}
 
 XIMG = {
     "avocat-penaliste-paris": ("stock-paris-rue-haussmannienne.webp", "Rue haussmannienne à Paris"),
@@ -48,7 +51,7 @@ HOME_FAQ = [
 def home_body(p):
     cards = "".join(
         f'''<a class="xcard" href="/{x["slug"]}/"><img src="assets/img/{XIMG[x["slug"]][0]}" alt="{XIMG[x["slug"]][1]}" width="1200" height="800" loading="lazy">
-<span class="top"><span class="chip">{i+1:02d} · Expertise</span><span class="arrow-btn">{A}</span></span>
+<span class="top"><span class="xbadge">{ci(XICON[x["slug"]])}<span>{i+1:02d}</span></span><span class="arrow-btn">{A}</span></span>
 <span class="body"><h3>{x["nav"]}</h3><p>{x["somm"]}</p><span class="tags">{"".join(f"<span>{t}</span>" for t in TAGS[x["slug"]])}</span></span></a>'''
         for i, x in enumerate(EXPERTISES))
     etabs = "".join(
@@ -67,9 +70,9 @@ def home_body(p):
         <button class="btn btn--ghost-light" type="button" data-urgence>{icon("phone")} Urgence pénale</button>
       </div>
       <div class="hero-meta">
-        <div><span class="ic">{icon("cap")}</span><span><b>Harvard Law School</b>LL.M.</span></div>
-        <div><span class="ic">{icon("book")}</span><span><b>Sciences Po</b>Master en droit</span></div>
-        <div><span class="ic">{icon("languages")}</span><span><b>5 langues</b>de travail{T}</span></div>
+        <div><span class="ic">{ci("formation")}</span><span><b>Harvard Law School</b>LL.M.</span></div>
+        <div><span class="ic">{ci("dossier")}</span><span><b>Sciences Po</b>Master en droit</span></div>
+        <div><span class="ic">{ci("langues")}</span><span><b>5 langues</b>de travail{T}</span></div>
       </div>
     </div>
     <figure class="hero-photo">
@@ -78,12 +81,12 @@ def home_body(p):
     </figure>
   </div>
   <div class="situations stagger">
-    <button class="sit sit--urg" type="button" data-urgence><span class="ic">{icon("alert")}</span><span><b>Un proche en garde à vue&nbsp;?</b><span>Intervention en urgence, jour et nuit</span></span><span class="arrow-btn">{A}</span></button>
-    <a class="sit" href="/avocat-penaliste-paris/"><span class="ic">{icon("file")}</span><span><b>Une convocation, une enquête&nbsp;?</b><span>Préparer l'audition et la défense</span></span><span class="arrow-btn">{A}</span></a>
-    <a class="sit" href="/avocat-amenagement-de-peine/"><span class="ic">{icon("door")}</span><span><b>Une peine à aménager&nbsp;?</b><span>Bracelet, semi-liberté, libération</span></span><span class="arrow-btn">{A}</span></a>
+    <button class="sit sit--urg" type="button" data-urgence><span class="ic">{ci("garde-a-vue")}</span><span><b>Un proche en garde à vue&nbsp;?</b><span>Intervention en urgence, jour et nuit</span></span><span class="arrow-btn">{A}</span></button>
+    <a class="sit" href="/avocat-penaliste-paris/"><span class="ic">{ci("convocation")}</span><span><b>Une convocation, une enquête&nbsp;?</b><span>Préparer l'audition et la défense</span></span><span class="arrow-btn">{A}</span></a>
+    <a class="sit" href="/avocat-amenagement-de-peine/"><span class="ic">{ci("porte")}</span><span><b>Une peine à aménager&nbsp;?</b><span>Bracelet, semi-liberté, libération</span></span><span class="arrow-btn">{A}</span></a>
   </div>
   <div class="creds">
-    <span>Un parcours entre Paris et l'international</span>
+    <span class="creds-lead"><span class="ic">{ci("rabat")}</span>Un parcours entre Paris et l'international</span>
     <ul>
       <li>Harvard Law School<small>LL.M.</small></li>
       <li>Sciences Po<small>École de droit</small></li>
@@ -114,10 +117,10 @@ def home_body(p):
     <h2>Un avocat indépendant, <em>un interlocuteur unique</em></h2>
     <p class="lead">Chaque dossier est suivi personnellement par Charles Culioli-Paoli, du premier échange jusqu'à la décision. Vous savez toujours où en est la procédure, quels sont les risques et quelles options s'offrent à vous.</p>
     <div class="values stagger">
-      <div class="value"><span class="ic">{icon("eye")}</span><h3>Rigueur</h3><p>Lecture complète de la procédure et contrôle de chaque acte.</p></div>
-      <div class="value"><span class="ic">{icon("clock")}</span><h3>Disponibilité</h3><p>Intervention rapide en garde à vue, joignable quand tout se décide.</p></div>
-      <div class="value"><span class="ic">{icon("lock")}</span><h3>Discrétion</h3><p>Le secret professionnel comme règle de travail.</p></div>
-      <div class="value"><span class="ic">{icon("globe")}</span><h3>International</h3><p>Dossiers transfrontières, échanges en anglais et en espagnol.</p></div>
+      <div class="value"><span class="ic">{ci("rigueur")}</span><h3>Rigueur</h3><p>Lecture complète de la procédure et contrôle de chaque acte.</p></div>
+      <div class="value"><span class="ic">{ci("disponibilite")}</span><h3>Disponibilité</h3><p>Intervention rapide en garde à vue, joignable quand tout se décide.</p></div>
+      <div class="value"><span class="ic">{ci("discretion")}</span><h3>Discrétion</h3><p>Le secret professionnel comme règle de travail.</p></div>
+      <div class="value"><span class="ic">{ci("international")}</span><h3>International</h3><p>Dossiers transfrontières, échanges en anglais et en espagnol.</p></div>
     </div>
     <p style="margin-top:1.6rem"><a class="link" href="/charles-culioli-paoli-avocat/">Découvrir le cabinet {A}</a></p>
   </div>
@@ -158,13 +161,13 @@ def home_body(p):
     <p class="lead">Le cabinet intervient devant toutes les juridictions pénales françaises et se rend en détention.</p></div>
   <div class="places">
     <a class="pcard" href="/avocat-penaliste-paris/" style="min-height:480px"><img src="assets/img/stock-paris-arc-de-triomphe.webp" alt="Vue aérienne de l'Arc de Triomphe et des avenues parisiennes" width="1400" height="794" loading="lazy">
-      <span class="big">75</span><h3>Avocat pénaliste à Paris</h3><p>Tribunal judiciaire et cour d'appel de Paris, commissariats parisiens, pôle économique et financier.</p><span class="link">Découvrir {A}</span></a>
+      <span class="geo-tile">{geo("paris", "Carte de Paris, repère sur le 8e arrondissement")}<b>75</b></span><h3>Avocat pénaliste à Paris</h3><p>Tribunal judiciaire et cour d'appel de Paris, commissariats parisiens, pôle économique et financier.</p><span class="link">Découvrir {A}</span></a>
     <div class="col">
       <a class="pcard" href="/avocat-penaliste-essonne/"><img src="assets/img/stock-signature-document.webp" alt="Signature d'un document" width="1200" height="801" loading="lazy">
-        <span class="big">91</span><h3>Avocat pénaliste en Essonne</h3><p>Évry-Courcouronnes, Massy, Corbeil-Essonnes, Palaiseau.</p></a>
+        <span class="geo-tile">{geo("essonne", "Carte de l'Essonne, repère sur Évry-Courcouronnes")}<b>91</b></span><h3>Avocat pénaliste en Essonne</h3><p>Évry-Courcouronnes, Massy, Corbeil-Essonnes, Palaiseau.</p></a>
       <div class="finder">
-        <p class="eyebrow">Établissements pénitentiaires</p>
-        <h3>Un proche est détenu&nbsp;?</h3>
+        <div class="finder-head"><span class="ic">{ci("detention")}</span><div><p class="eyebrow">Établissements pénitentiaires</p>
+        <h3>Un proche est détenu&nbsp;?</h3></div></div>
         <div class="search"><label for="etab-q">Rechercher un établissement</label>{icon("search")}<input id="etab-q" type="search" placeholder="Fleury-Mérogis, Fresnes, Lyon…" autocomplete="off"></div>
         <ul class="results" aria-live="polite">{etabs}<li class="empty" hidden>Aucun établissement trouvé : le cabinet intervient dans toute la France.</li></ul>
       </div>
@@ -194,7 +197,7 @@ def home_body(p):
       <h2>Parlons de <em>votre situation</em></h2>
       <p class="lead">Un premier échange permet d'analyser la situation et de définir la suite. Pour une garde à vue en cours, le cabinet peut être joint à tout moment.</p>
       <div class="hero-actions"><a class="btn btn--gold" href="/contact/">Prendre rendez-vous {A}</a><button class="btn btn--urg" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button></div>
-      <dl><div><dt>Cabinet</dt><dd>264 rue du Faubourg Saint-Honoré, 75008 Paris{T}</dd></div><div><dt>Rendez-vous</dt><dd>Au cabinet ou en visioconférence</dd></div></dl>
+      <dl><div><span class="ic">{ci("adresse")}</span><div><dt>Cabinet</dt><dd>264 rue du Faubourg Saint-Honoré, 75008 Paris{T}</dd></div></div><div><span class="ic">{ci("visio")}</span><div><dt>Rendez-vous</dt><dd>Au cabinet ou en visioconférence</dd></div></div></dl>
     </div>
     <div class="img"><img src="assets/img/charles-culioli-paoli-tribunal-paris.webp" width="1600" height="1200" alt="Charles Culioli-Paoli dans la salle des pas perdus du tribunal judiciaire de Paris" loading="lazy"></div>
   </div>
