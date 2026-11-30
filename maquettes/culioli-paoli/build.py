@@ -26,14 +26,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 E = html.escape
 TODAY = datetime.date.today().isoformat()
 
-ICON = {
-    "arrow": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>',
-    "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h18M3 12h18M9 17h12"/></svg>',
-    "close": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-    "phone": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
-    "mail": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg>',
-    "wa": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2l-.5-.2Z"/></svg>',
-}
+from icons import icon  # noqa: E402
+
+ICON = {k: icon(k) for k in ("arrow", "menu", "close", "phone", "mail", "wa", "calendar")}
+
 
 NAV = [
     ("charles-culioli-paoli-avocat", "Le cabinet"),
@@ -65,32 +61,32 @@ def header(slug):
     links = "".join(
         f'<a href="{href(s)}"{" aria-current=\"page\"" if s == slug else ""}>{l}</a>'
         for s, l in NAV)
-    dlinks = "".join(f'<a href="{href(s)}">{l}</a>' for s, l in NAV)
+    dlinks = "".join(f'<a href="{href(s)}">{l}{ICON["arrow"]}</a>' for s, l in NAV)
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
 <div class="mock-flag">Maquette de travail · contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
-  <div class="wrap">
+  <div class="wrap"><div class="head-bar">
     <a class="brand" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat">
-      <span class="brand-name">Charles Culioli-Paoli</span>
-      <span class="brand-sub">Avocat au Barreau de Paris</span>
+      <span class="mono" aria-hidden="true">CCP</span>
+      <span><span class="brand-name">Charles Culioli-Paoli</span><span class="brand-sub">Avocat pénaliste · Paris</span></span>
     </a>
     <nav class="nav" aria-label="Navigation principale">{links}</nav>
     <div class="head-actions">
-      <button class="urg-link" type="button" data-urgence aria-haspopup="dialog"><span class="dot" aria-hidden="true"></span>Urgence pénale</button>
-      <a class="btn btn--line btn--sm" href="contact.html">Rendez-vous</a>
+      <button class="btn btn--urg btn--sm" type="button" data-urgence aria-haspopup="dialog"><span class="dot" aria-hidden="true"></span>Urgence pénale</button>
+      <a class="btn btn--sm" href="contact.html">Rendez-vous</a>
     </div>
-    <button class="menu-toggle" type="button" data-menu-open aria-controls="drawer" aria-expanded="false"><span>Menu</span></button>
-  </div>
+    <button class="menu-toggle" type="button" data-menu-open aria-controls="drawer" aria-expanded="false">{ICON["menu"]}<span>Menu</span></button>
+  </div></div>
 </header>
 <div class="drawer" id="drawer" aria-hidden="true">
   <div class="drawer-top">
-    <span class="brand-name">Charles Culioli-Paoli</span>
-    <button class="menu-toggle" type="button" data-menu-close style="display:inline-flex"><span>Fermer</span></button>
+    <a class="brand" href="index.html"><span class="mono" aria-hidden="true">CCP</span><span class="brand-name">Charles Culioli-Paoli</span></a>
+    <button class="menu-toggle" type="button" data-menu-close style="display:inline-flex">{ICON["close"]}<span>Fermer</span></button>
   </div>
-  <nav aria-label="Menu mobile"><a href="index.html">Accueil</a>{dlinks}</nav>
+  <nav aria-label="Menu mobile"><a href="index.html">Accueil{ICON["arrow"]}</a>{dlinks}</nav>
   <div class="drawer-foot">
-    <button class="btn btn--solid" type="button" data-urgence>Urgence pénale</button>
-    <a class="btn btn--line" href="contact.html">Prendre rendez-vous</a>
+    <button class="btn btn--urg" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button>
+    <a class="btn" href="contact.html">Prendre rendez-vous</a>
   </div>
 </div>"""
 
@@ -98,14 +94,10 @@ def header(slug):
 def footer():
     s = SITE
     exp = "".join(f'<li><a href="{href(x["slug"])}">{E(x["nav"])}</a></li>' for x in PAGES if x.get("group") == "expertise")
-    return f"""<footer class="site-footer">
-  <div class="wrap">
+    return f"""<footer class="site-footer"><div class="wrap"><div class="foot-panel">
     <div class="foot-top">
-      <div>
-        <p class="foot-name">Charles Culioli-Paoli</p>
-        <p class="foot-role">Avocat au Barreau de Paris · Droit pénal</p>
-      </div>
-      <div class="foot-cta"><a class="btn btn--light" href="contact.html">Prendre rendez-vous</a><button class="urg-link urg-link--light" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button></div>
+      <div class="foot-brand"><span class="mono" aria-hidden="true">CCP</span><div><p class="foot-name">Charles Culioli-Paoli</p><p class="foot-role">Avocat au Barreau de Paris · Droit pénal</p></div></div>
+      <div class="foot-cta"><button class="btn btn--urg btn--sm" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button><a class="btn btn--gold btn--sm" href="contact.html">Prendre rendez-vous</a></div>
     </div>
     <div class="foot-grid">
       <div>
@@ -133,7 +125,8 @@ def footer():
       <span>© {datetime.date.today().year} Charles Culioli-Paoli, avocat. Informations générales ne constituant pas une consultation juridique.</span>
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span>
     </div>
-  </div>
+    <p class="foot-credit">Photographies d'illustration : Unsplash (licence Unsplash). Portraits : Me Charles Culioli-Paoli.</p>
+  </div></div>
 </footer>"""
 
 
@@ -145,11 +138,11 @@ def chrome_end():
     <p class="eyebrow">Urgence pénale · 24h/24, 7j/7<span class="todo">à confirmer</span></p>
     <h2 id="urg-title">Garde à vue, perquisition, déferrement</h2>
     <p>Une personne placée en garde à vue peut demander l'assistance d'un avocat dès le début de la mesure. Communiquez aux enquêteurs le nom de Me Charles Culioli-Paoli, ou appelez directement le cabinet.</p>
-    <button class="btn btn--light urg-reveal" id="urg-reveal" type="button" data-n="{s["tel"]}" data-d="{s["tel_display"]}">Afficher le numéro d'urgence</button>
+    <button class="btn btn--urg urg-reveal" id="urg-reveal" type="button" data-n="{s["tel"]}" data-d="{s["tel_display"]}">{ICON["phone"]} Afficher le numéro d'urgence</button>
     <div class="urg-number" id="urg-number" hidden>
       <a class="tel" href="#">…</a>
       <div class="row">
-        <a class="link link--light" href="{s["whatsapp"]}" rel="noopener" target="_blank">Écrire sur WhatsApp</a>
+        <a class="link link--light" href="{s["whatsapp"]}" rel="noopener" target="_blank">Écrire sur WhatsApp {ICON["arrow"]}</a>
         <button class="link link--light" type="button" id="urg-copy"><span>Copier le numéro</span></button>
       </div>
       <p class="urg-law">Article 63-3-1 du Code de procédure pénale : dès le début de la garde à vue, la personne peut demander à être assistée par un avocat. Elle a également le droit de se taire.</p>
@@ -157,11 +150,11 @@ def chrome_end():
     <p class="urg-note">Numéro provisoire de maquette<span class="todo">numéro à fournir</span></p>
   </div>
 </dialog>
-<a class="wa-float" href="{s["whatsapp"]}" target="_blank" rel="noopener" aria-label="Écrire au cabinet sur WhatsApp">{ICON["wa"]}</a>
+<a class="wa-float" href="{s["whatsapp"]}" target="_blank" rel="noopener" aria-label="Écrire au cabinet sur WhatsApp"><span class="ic">{ICON["wa"]}</span>WhatsApp</a>
 <nav class="mbar" aria-label="Actions rapides">
-  <button type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence</button>
-  <a href="{s["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a>
-  <a href="contact.html">Rendez-vous</a>
+  <button type="button" class="u" data-urgence>{ICON["phone"]}Urgence</button>
+  <a href="{s["whatsapp"]}" target="_blank" rel="noopener">{ICON["wa"]}WhatsApp</a>
+  <a href="contact.html">{ICON["calendar"] if "calendar" in ICON else ICON["mail"]}Rendez-vous</a>
 </nav>
 <script src="assets/site.js" defer></script>"""
 
@@ -228,12 +221,40 @@ def faq_html(p):
     return f'<h2 id="faq">Questions fréquentes</h2><div class="faq">{items}</div>'
 
 
+def panels(body, p):
+    """En-tête de page en panneau arrondi (photo de fond si la page en a une) et bandeau de fin en panneau."""
+    pre = '<section class="page-head"><div class="wrap">'
+    i = body.find(pre)
+    if i >= 0:
+        j = body.find("</section>", i)
+        inner = body[i + len(pre):j]
+        if inner.endswith("</div>"):
+            inner = inner[:-6]
+        img = p.get("img")
+        pic = f'<img src="assets/img/{img}" alt="" width="1200" height="800" fetchpriority="high">' if img else ""
+        cls = "ph-panel" if img else "ph-panel ph-panel--plain"
+        body = body[:i] + pre + f'<div class="{cls}">{pic}' + inner + "</div></div>" + body[j:]
+    out, k = "", 0
+    tag = '<section class="navy end-band"><div class="wrap">'
+    while True:
+        i = body.find(tag, k)
+        if i < 0:
+            out += body[k:]
+            break
+        j = body.find("</div></section>", i)
+        out += body[k:i] + '<section class="end-band"><div class="wrap"><div class="eb">' + body[i + len(tag):j] + "</div></div></section>"
+        k = j + len("</div></section>")
+    return out
+
+
 def render(p):
     s = SITE
     robots = "noindex, nofollow" if p.get("noindex") else "index, follow, max-image-preview:large"
     body = p["body"](p) if callable(p["body"]) else p["body"]
     body = body.replace("{{CRUMBS}}", crumbs_html(p)).replace("{{FAQ}}", faq_html(p))
     body = body.replace("{{ARROW}}", ICON["arrow"]).replace("{{WA}}", ICON["wa"]).replace("{{PHONE}}", ICON["phone"]).replace("{{MAIL}}", ICON["mail"])
+    body = re.sub(r"\{\{I:([a-z\-]+)\}\}", lambda m: icon(m.group(1)), body)
+    body = panels(body, p)
     body = local_links(body)
     img = s["url"] + "/assets/img/" + p.get("og", "charles-culioli-paoli-tribunal-paris.webp")
     return f"""<!doctype html>
@@ -254,10 +275,10 @@ def render(p):
 <meta property="og:url" content="{prod(p["slug"])}">
 <meta property="og:image" content="{img}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6F2EA">
+<meta name="theme-color" content="#F5F4F0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">
 {jsonld(p)}

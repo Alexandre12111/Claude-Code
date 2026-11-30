@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Pages Le cabinet, Expertises, Ressources, Honoraires · direction « Éditorial parisien »."""
 from pages_expertises import EXPERTISES
+from home import XIMG
 
 T = '<span class="todo">à confirmer</span>'
 
@@ -29,11 +30,13 @@ CABINET_BODY = f"""
   </div>
 </div></section>
 
-<section class="arch" aria-label="Tribunal judiciaire de Paris" style="margin-top:0">
-  <img src="assets/img/tribunal-judiciaire-paris-architecture.webp" width="1600" height="520" loading="lazy" alt="Verrières de la salle des pas perdus du tribunal judiciaire de Paris">
-  <div class="wrap"><div class="arch-note reveal">
+<section class="wrap" aria-label="Vision de la défense">
+  <div class="band reveal">
+    <img src="assets/img/tribunal-judiciaire-paris-architecture.webp" width="1600" height="400" alt="Verrières de la salle des pas perdus du tribunal judiciaire de Paris" loading="lazy" data-parallax>
+    <div class="in"><p class="eyebrow">Vision</p>
     <blockquote>« La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la personne défendue. »</blockquote>
-    <p class="eyebrow">Formulation proposée, à valider</p></div></div>
+    <p>Formulation proposée, à valider</p></div>
+  </div>
 </section>
 
 <section class="section"><div class="wrap sec-grid">
@@ -63,7 +66,7 @@ CABINET_BODY = f"""
 
 def expertises_hub(p):
     items = "".join(
-        f'<li><a href="/{x["slug"]}/"><span class="num">{i+1:02d}</span><h3>{x["nav"]}</h3><p>{x["somm"]}</p>{{{{ARROW}}}}</a></li>'
+        f'<li><a href="/{x["slug"]}/"><span class="thumb"><img src="assets/img/{XIMG[x["slug"]][0]}" alt="" width="1200" height="800" loading="lazy"></span><h3>{x["nav"]}</h3><p>{x["somm"]}</p>{{{{ARROW}}}}</a></li>'
         for i, x in enumerate(EXPERTISES))
     return f"""<section class="page-head"><div class="wrap">{{{{CRUMBS}}}}
 <p class="eyebrow">Expertises</p><h1>Les domaines <em>d'intervention</em></h1>

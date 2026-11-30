@@ -41,7 +41,7 @@ def direction_body(p):
 <section class="page-head"><div class="wrap">{{{{CRUMBS}}}}
 <div class="head-split"><div><p class="eyebrow">Document de travail · non indexé</p><h1>Direction artistique <em>et design system</em></h1>
 <p class="intro">Audit de la version précédente, trois pistes créatives, choix motivé, règles de conception et revue finale. Cette page accompagne la maquette et ne sera pas publiée.</p></div>
-<aside class="head-aside"><dl><div><dt>Piste retenue</dt><dd>A · Éditorial parisien</dd></div><div><dt>Typographies</dt><dd>Cormorant Garamond, Manrope</dd></div><div><dt>Grille</dt><dd>12 colonnes, contenu max 1240 px</dd></div></dl></aside></div>
+<aside class="head-aside"><dl><div><dt>Version en ligne</dt><dd>v5 · Moderne parisien</dd></div><div><dt>Typographies</dt><dd>Plus Jakarta Sans, Inter</dd></div><div><dt>Références</dt><dd>Kohen Avocats, Goudard Avocats</dd></div></dl></aside></div>
 </div></section>
 
 <section class="section"><div class="wrap sec-grid">
@@ -66,7 +66,7 @@ def direction_body(p):
 </div>
 <div class="table-wrap" style="margin-top:var(--sp-5)"><table><thead><tr><th>Critère</th><th>A · Éditorial parisien</th><th>B · Institutionnel</th><th>C · Architectural</th></tr></thead><tbody>{rows}</tbody></table></div>
 <div class="quote-block" style="margin-top:var(--sp-5)"><p class="eyebrow">Choix</p><blockquote style="margin-top:1rem">La piste A est retenue.</blockquote>
-<p class="muted" style="max-width:var(--read)">Elle sert les deux objectifs du projet. Pour la marque, elle incarne l'avocat grâce aux portraits authentiques et donne une impression de publication juridique soignée, sans ostentation. Pour le SEO, une mise en page éditoriale accueille naturellement des contenus longs et structurés. La piste B, très sombre, retombait dans l'ambiance technologique reprochée. La piste C effaçait l'avocat et réduisait le texte, ce qui pénaliserait le référencement. Le bleu nuit de la piste B est conservé uniquement en contrepoint : domaines d'intervention, bandeau de contact, pied de page.</p></div>
+<p class="muted" style="max-width:62ch"><b>Évolution v5.</b> À la demande du client, la piste A a été modernisée en s'inspirant de Kohen Avocats et de Goudard Avocats : typographie sans-serif plus lisible, cartes illustrées aux angles arrondis, boutons en pilule, entrées par situation, carrousel d'expertises, photographies d'illustration et icônes au trait. Le positionnement éditorial et la sobriété des contenus sont conservés.</p><p class="muted" style="max-width:62ch;margin-top:.8rem">Choix initial : elle sert les deux objectifs du projet. Pour la marque, elle incarne l'avocat grâce aux portraits authentiques et donne une impression de publication juridique soignée, sans ostentation. Pour le SEO, une mise en page éditoriale accueille naturellement des contenus longs et structurés. La piste B, très sombre, retombait dans l'ambiance technologique reprochée. La piste C effaçait l'avocat et réduisait le texte, ce qui pénaliserait le référencement. Le bleu nuit de la piste B est conservé uniquement en contrepoint : domaines d'intervention, bandeau de contact, pied de page.</p></div>
 </div></section>
 
 <section class="section"><div class="wrap sec-grid">
@@ -74,31 +74,33 @@ def direction_body(p):
 <div class="sec-main prose">
 <h3 style="margin-top:0">Couleurs</h3>
 <div class="swatches">
-<div><span style="background:#F7F4EE"></span><b>Ivoire</b>#F7F4EE · fond principal</div>
-<div><span style="background:#EFEAE1"></span><b>Ivoire ombré</b>#EFEAE1 · une section par page au plus</div>
-<div><span style="background:#13223A"></span><b>Bleu nuit</b>#13223A · contrepoint institutionnel</div>
-<div><span style="background:#262A31"></span><b>Anthracite</b>#262A31 · texte</div>
-<div><span style="background:#DAD3C7"></span><b>Gris clair</b>#DAD3C7 · filets</div>
-<div><span style="background:#8A6A45"></span><b>Bronze</b>#8A6A45 · numéros et détails seulement</div>
+<div><span style="background:#F5F4F0"></span><b>Blanc cassé</b>#F5F4F0 · fond général</div>
+<div><span style="background:#FFFFFF"></span><b>Blanc</b>#FFFFFF · cartes</div>
+<div><span style="background:#0E1C36"></span><b>Bleu nuit</b>#0E1C36 · héros, panneaux, pied de page</div>
+<div><span style="background:#111827"></span><b>Encre</b>#111827 · texte</div>
+<div><span style="background:#C99A45"></span><b>Or</b>#C99A45 · accent, boutons principaux</div>
+<div><span style="background:#C2412F"></span><b>Rouge urgence</b>#C2412F · urgence pénale uniquement</div>
 </div>
 <h3>Typographie</h3>
 <div class="table-wrap"><table><thead><tr><th>Rôle</th><th>Police</th><th>Ordinateur</th><th>Mobile</th></tr></thead><tbody>
-<tr><td><b>H1</b></td><td>Cormorant Garamond 500</td><td>54 px</td><td>36 px</td></tr>
-<tr><td><b>H2</b></td><td>Cormorant Garamond 500</td><td>37 px</td><td>28 px</td></tr>
-<tr><td><b>H3</b></td><td>Cormorant Garamond 500</td><td>25 px</td><td>21 px</td></tr>
-<tr><td><b>Introduction</b></td><td>Manrope 400</td><td>19 px</td><td>17 px</td></tr>
-<tr><td><b>Texte</b></td><td>Manrope 400, interligne 1,75</td><td>16 px</td><td>16 px</td></tr>
-<tr><td><b>Navigation, boutons</b></td><td>Manrope 500</td><td>13 px</td><td>13 px</td></tr>
-<tr><td><b>Surtitres</b></td><td>Manrope 500, capitales espacées</td><td>11,5 px</td><td>11,5 px</td></tr>
+<tr><td><b>H1</b></td><td>Plus Jakarta Sans 800</td><td>53 px</td><td>35 px</td></tr>
+<tr><td><b>H2</b></td><td>Plus Jakarta Sans 700</td><td>42 px</td><td>29 px</td></tr>
+<tr><td><b>H3</b></td><td>Plus Jakarta Sans 700</td><td>22 px</td><td>18 px</td></tr>
+<tr><td><b>Introduction</b></td><td>Inter 400</td><td>19 px</td><td>17 px</td></tr>
+<tr><td><b>Texte</b></td><td>Inter 400, interligne 1,7</td><td>16 px</td><td>16 px</td></tr>
+<tr><td><b>Navigation, boutons</b></td><td>Inter 500 et 600</td><td>14 à 15 px</td><td>14 px</td></tr>
+<tr><td><b>Surtitres</b></td><td>Inter 600, capitales</td><td>12 px</td><td>12 px</td></tr>
 </tbody></table></div>
 <h3>Grille et espacements</h3>
-<p>Grille de 12 colonnes, contenu limité à 1240 px, marges latérales de 20 px minimum. Compositions déséquilibrées : 4/8 pour les sections avec titre latéral collant, 6/5 pour le héros, 4/6 pour la présentation. Largeur de lecture limitée à 62 caractères. Espacements : 8, 16, 24, 40, 64 px, puis 72 à 120 px entre les sections.</p>
+<p>Contenu limité à 1280 px, marges latérales de 20 px minimum. Héros et pages intérieures en panneaux arrondis de 28 px. Cartes de 20 px, champs de 12 px, boutons en pilule. Ombres très douces, uniquement sur les cartes blanches. Espacements : 8, 16, 24, 40, 64 px, puis 64 à 112 px entre les sections.</p>
 <h3>Composants</h3>
-<ul><li>Bouton principal : fond bleu nuit, angles droits, texte de 13 px, 48 px de haut. Au survol, le fond devient transparent.</li>
-<li>Lien : texte souligné d'un filet qui se rétracte au survol, flèche qui avance de 4 px.</li>
-<li>Filets : 1 px gris clair, ou anthracite pour ouvrir une liste. Aucune ombre, aucun arrondi.</li>
-<li>Index numéroté pour les domaines, les étapes et les territoires, à la place des cartes.</li>
-<li>Mouvement : apparition de 16 px en fondu, soulignements, léger décalage des lignes au survol. Désactivé si l'utilisateur réduit les animations.</li></ul>
+<ul><li>Boutons en pilule : or pour l'action principale, bleu nuit pour l'action secondaire, rouge réservé à l'urgence pénale.</li>
+<li>Entrées par situation : trois cartes (garde à vue, convocation, peine à aménager) placées juste sous le héros.</li>
+<li>Carrousel d'expertises : cartes photographiques avec dégradé, mots-clés et flèche qui pivote au survol.</li>
+<li>Icônes au trait de 24 px, dessinées dans l'esprit de la bibliothèque Lucide, dans des pastilles or ou bleu nuit.</li>
+<li>Mouvement : apparition en fondu, zoom lent des photos au survol, légère parallaxe des bandeaux. Désactivé si l'utilisateur réduit les animations.</li></ul>
+<h3>Banque d'images</h3>
+<p>Photographies d'illustration issues d'Unsplash (licence Unsplash, usage commercial autorisé) : architecture parisienne, bibliothèques, documents, aéronautique pour l'international, circuit imprimé pour la cybercriminalité. Aucune ne représente le cabinet ou l'avocat. Les balances, marteaux et colonnes ont été écartés.</p>
 <h3>Photographie</h3>
 <p>Uniquement des photographies authentiques de Me Culioli-Paoli et de lieux réels. Lumière naturelle, tonalités froides et neutres. Le portrait en robe ouvre le site, le portrait studio accompagne la présentation, et les verrières du tribunal judiciaire de Paris servent de motif architectural. Recommandation : une séance photo professionnelle (cabinet, mains et dossiers, façades du Faubourg Saint-Honoré) pour enrichir les pages intérieures.</p>
 </div></div></section>

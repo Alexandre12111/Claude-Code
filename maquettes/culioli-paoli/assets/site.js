@@ -115,6 +115,29 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+  /* Carrousel d'expertises */
+  var rail = $("#rail");
+  $$("[data-rail]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var card = rail.querySelector(".xcard"), step = card ? card.getBoundingClientRect().width + 16 : 320;
+      rail.scrollBy({ left: step * parseInt(b.getAttribute("data-rail"), 10), behavior: "smooth" });
+    });
+  });
+
+  /* Parallaxe légère des bandeaux photo */
+  var par = $$("[data-parallax]");
+  if (par.length && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    var onPar = function () {
+      par.forEach(function (img) {
+        var r = img.parentElement.getBoundingClientRect(), vh = window.innerHeight;
+        if (r.bottom < 0 || r.top > vh) return;
+        var t = (r.top + r.height / 2 - vh / 2) / vh;
+        img.style.transform = "translate3d(0," + (t * -40) + "px,0)";
+      });
+    };
+    window.addEventListener("scroll", onPar, { passive: true }); onPar();
+  }
+
   /* Ombre de l'en-tête au défilement */
   var head = $(".site-header");
   var onHead = function () { head.classList.toggle("scrolled", window.scrollY > 10); };

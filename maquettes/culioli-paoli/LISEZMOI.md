@@ -8,8 +8,8 @@ python3 build.py
 ```
 Les contenus sont dans `content.py`, `pages_expertises.py` et `pages_lieux.py`. Le style est dans `assets/site.css`, les interactions dans `assets/site.js`.
 
-## Direction artistique (v4, retenue)
-« Éditorial parisien » : ivoire dominant, anthracite, bleu nuit en contrepoint (domaines, bandeaux de contact, pied de page), bronze réservé aux numéros. Cormorant Garamond pour les titres (H1 54 px, H2 37 px, H3 25 px) et Manrope pour le texte (16 px) et l'interface (13 px). Grille de 12 colonnes, compositions déséquilibrées, filets fins, aucun arrondi ni ombre. Audit, trois pistes comparées, design system et auto-évaluation : `direction-artistique.html`.
+## Direction artistique (v5)
+« Moderne parisien » (v5), inspiré de Kohen Avocats et Goudard Avocats : Plus Jakarta Sans et Inter, bleu nuit et or, cartes illustrées arrondies, boutons en pilule, entrées par situation, carrousel d'expertises, icônes au trait, photographies Unsplash (licence Unsplash). Détails : `direction-artistique.html`.
 
 ## Fonctionnalités
 * Bouton « Urgence pénale » : le numéro ne s'affiche qu'après un clic, puis devient cliquable (tel:) et copiable.

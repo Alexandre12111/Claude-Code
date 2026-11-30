@@ -14,7 +14,7 @@ SITE = {
 
 T = '<span class="todo">à confirmer</span>'
 
-from home import home_body  # noqa: E402
+from home import home_body, HOME_FAQ  # noqa: E402
 
 SOMM = {
     "avocat-penaliste-paris": "Personnes mises en cause et victimes, de l'enquête à l'audience.",
@@ -36,6 +36,7 @@ HOME = {
     "h1_plain": "Charles Culioli-Paoli, avocat pénaliste à Paris",
     "og": "charles-culioli-paoli-tribunal-paris.webp",
     "body": home_body,
+    "faq": HOME_FAQ,
 }
 
 # ---------------------------------------------------------------------------- Le cabinet
@@ -195,4 +196,27 @@ CABINET["body"] = CABINET_BODY
 EXP_HUB["body"] = _eh
 RESSOURCES["body"] = lambda p: _rb(p, RES)
 
+IMG = {
+    "avocat-penaliste-paris": "stock-paris-rue-haussmannienne.webp",
+    "avocat-droit-penal-des-affaires": "stock-affaires-tours.webp",
+    "avocat-extradition": "stock-extradition-avion.webp",
+    "avocat-droit-penal-international": "stock-international-aile-avion.webp",
+    "avocat-amenagement-de-peine": "stock-paris-rue-tour-eiffel.webp",
+    "avocat-cybercriminalite": "stock-cyber-circuit.webp",
+    "avocat-plaidoirie-penale": "stock-plaidoirie-bibliotheque.webp",
+    "avocat-garde-a-vue-paris": "stock-paris-pont-alexandre-iii.webp",
+    "avocat-penaliste-essonne": "stock-paris-toits.webp",
+    "interventions": "stock-paris-arc-de-triomphe.webp",
+    "expertises": "stock-paris-gargouille-notre-dame.webp",
+    "ressources": "stock-bibliotheque-livres.webp",
+    "guide-amenagement-de-peine": "stock-notes-carnet.webp",
+    "honoraires": "stock-signature-document.webp",
+    "etablissements-penitentiaires": "stock-paris-rue-tour-eiffel.webp",
+}
+
 PAGES = [HOME, CABINET, EXP_HUB] + EXPERTISES + [GAV] + LIEUX + [RESSOURCES, GUIDE, HONORAIRES, CONTACT, MENTIONS]
+
+for _p in PAGES:
+    if _p["slug"] in IMG:
+        _p["img"] = IMG[_p["slug"]]
+        _p.setdefault("og", IMG[_p["slug"]])
