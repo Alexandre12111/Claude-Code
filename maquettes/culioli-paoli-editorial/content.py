@@ -199,21 +199,21 @@ RESSOURCES["body"] = hub_pages.ressources_body
 PAGES = [HOME, CABINET, EXP_HUB] + EXPERTISES + [GAV] + LIEUX + [RESSOURCES, GUIDE, HONORAIRES, CONTACT, MENTIONS]
 
 IMG = {
-    "avocat-penaliste-paris": "stock-paris-rue-haussmannienne.webp",
-    "avocat-droit-penal-des-affaires": "stock-affaires-tours.webp",
-    "avocat-extradition": "stock-extradition-avion.webp",
-    "avocat-droit-penal-international": "stock-international-aile-avion.webp",
-    "avocat-amenagement-de-peine": "stock-paris-rue-tour-eiffel.webp",
-    "avocat-cybercriminalite": "stock-cyber-circuit.webp",
-    "avocat-plaidoirie-penale": "stock-plaidoirie-bibliotheque.webp",
-    "avocat-garde-a-vue-paris": "stock-paris-pont-alexandre-iii.webp",
-    "avocat-penaliste-essonne": "stock-signature-document.webp",
-    "interventions": "stock-paris-arc-de-triomphe.webp",
-    "expertises": "stock-paris-gargouille-notre-dame.webp",
-    "ressources": "stock-bibliotheque-livres.webp",
-    "guide-amenagement-de-peine": "stock-notes-carnet.webp",
-    "honoraires": "stock-signature-document.webp",
-    "etablissements-penitentiaires": "stock-bibliotheque-lampes.webp",
+    "avocat-penaliste-paris": "a-paris-rue-haussmannienne.webp",
+    "avocat-droit-penal-des-affaires": "a-affaires-tours.webp",
+    "avocat-extradition": "a-extradition-avion.webp",
+    "avocat-droit-penal-international": "a-international-aile-avion.webp",
+    "avocat-amenagement-de-peine": "a-paris-rue-tour-eiffel.webp",
+    "avocat-cybercriminalite": "a-cyber-circuit.webp",
+    "avocat-plaidoirie-penale": "a-plaidoirie-bibliotheque.webp",
+    "avocat-garde-a-vue-paris": "a-louvre-nuit.webp",
+    "avocat-penaliste-essonne": "a-paris-toits.webp",
+    "interventions": "a-cartes-anciennes.webp",
+    "expertises": "a-architecture-blanche.webp",
+    "ressources": "a-bibliotheque-lecteur.webp",
+    "guide-amenagement-de-peine": "a-notes-carnet.webp",
+    "honoraires": "a-signature-document.webp",
+    "etablissements-penitentiaires": "a-galerie-couloir.webp",
 }
 for _p in PAGES:
     if _p["slug"] in IMG:

@@ -31,7 +31,7 @@ CABINET_BODY = f"""
 </div></section>
 
 <section class="arch" aria-label="Tribunal judiciaire de Paris" style="margin-top:0">
-  <img src="assets/img/tribunal-judiciaire-paris-architecture.webp" width="1600" height="520" loading="lazy" alt="Verrières de la salle des pas perdus du tribunal judiciaire de Paris">
+  <img src="assets/img/a-tribunal-verrieres.webp" width="1600" height="520" loading="lazy" alt="Verrières de la salle des pas perdus du tribunal judiciaire de Paris">
   <div class="wrap"><div class="arch-note reveal">
     <blockquote>« La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la personne défendue. »</blockquote>
     <p class="eyebrow">Formulation proposée, à valider</p></div></div>
@@ -94,7 +94,7 @@ def ressources_body(p, RES):
 <p class="intro">Des guides rédigés par <strong>Me Charles Culioli-Paoli</strong> pour comprendre une procédure, connaître ses droits et préparer sa défense.</p></div></section>
 <section class="section"><div class="wrap">
 <div class="reads" style="margin-bottom:var(--sp-6)">
-  <a class="read-main" href="/guide-amenagement-de-peine/"><img class="rimg" src="assets/img/stock-notes-carnet.webp" width="1200" height="800" alt="" loading="lazy"><p class="eyebrow">À la une · Guide</p><h3>Aménagement de peine : conditions, procédure et délais</h3><p>Bracelet électronique, semi-liberté, libération conditionnelle : ce que prévoit le Code de procédure pénale et comment préparer la demande.</p></a>
+  <a class="read-main" href="/guide-amenagement-de-peine/"><img class="rimg" src="assets/img/a-notes-carnet.webp" width="1200" height="800" alt="" loading="lazy"><p class="eyebrow">À la une · Guide</p><h3>Aménagement de peine : conditions, procédure et délais</h3><p>Bracelet électronique, semi-liberté, libération conditionnelle : ce que prévoit le Code de procédure pénale et comment préparer la demande.</p></a>
   <div class="read-list">
     <a href="/avocat-garde-a-vue-paris/"><p class="eyebrow">Procédure</p><h3>Garde à vue : vos droits et le rôle de l'avocat</h3></a>
     <a href="/avocat-extradition/"><p class="eyebrow">International</p><h3>Mandat d'arrêt européen : les premières heures</h3></a>

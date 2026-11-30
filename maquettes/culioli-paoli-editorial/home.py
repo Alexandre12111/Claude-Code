@@ -5,13 +5,13 @@ from icons import icon
 from ccp_icons import ci, geo
 
 DIMG = {
-    "avocat-penaliste-paris": "stock-paris-rue-haussmannienne.webp",
-    "avocat-droit-penal-des-affaires": "stock-affaires-tours.webp",
-    "avocat-extradition": "stock-extradition-avion.webp",
-    "avocat-droit-penal-international": "stock-international-aile-avion.webp",
-    "avocat-amenagement-de-peine": "stock-paris-rue-tour-eiffel.webp",
-    "avocat-cybercriminalite": "stock-cyber-circuit.webp",
-    "avocat-plaidoirie-penale": "stock-plaidoirie-bibliotheque.webp",
+    "avocat-penaliste-paris": "a-paris-rue-haussmannienne.webp",
+    "avocat-droit-penal-des-affaires": "a-affaires-tours.webp",
+    "avocat-extradition": "a-extradition-avion.webp",
+    "avocat-droit-penal-international": "a-international-aile-avion.webp",
+    "avocat-amenagement-de-peine": "a-paris-rue-tour-eiffel.webp",
+    "avocat-cybercriminalite": "a-cyber-circuit.webp",
+    "avocat-plaidoirie-penale": "a-plaidoirie-bibliotheque.webp",
 }
 
 T = '<span class="todo">à confirmer</span>'
@@ -56,7 +56,7 @@ def home_body(p):
 </section>
 
 <section class="arch" aria-label="Approche de la défense">
-  <img src="assets/img/tribunal-judiciaire-paris-architecture.webp" width="1600" height="520" loading="lazy" alt="Verrières elliptiques de la salle des pas perdus du tribunal judiciaire de Paris">
+  <img src="assets/img/a-tribunal-verrieres.webp" width="1600" height="520" loading="lazy" alt="Verrières elliptiques de la salle des pas perdus du tribunal judiciaire de Paris">
   <div class="wrap">
     <div class="arch-note reveal">
       <blockquote>« Chaque dossier pénal raconte une histoire incomplète. Le travail de l'avocat est de la lire entièrement, puis de la rendre audible devant le juge. »</blockquote>
@@ -111,7 +111,7 @@ def home_body(p):
   </div>
 </section>
 
-<figure class="wide reveal"><img src="assets/img/stock-paris-gargouille-notre-dame.webp" width="1800" height="1200" alt="Gargouille de Notre-Dame dominant les toits de Paris" loading="lazy"><figcaption class="wrap"><span>Paris, depuis Notre-Dame</span><span>Photographie d'illustration</span></figcaption></figure>
+<figure class="wide reveal"><img src="assets/img/a-paris-toits-eiffel.webp" width="1800" height="1350" alt="Les toits de Paris et la tour Eiffel" loading="lazy"><figcaption class="wrap"><span>Les toits de Paris</span><span>Photographie d'illustration</span></figcaption></figure>
 
 <section class="section tone">
   <div class="wrap sec-grid">
@@ -120,7 +120,7 @@ def home_body(p):
       <h2>Paris, Cambridge, <em>le Parquet</em></h2>
       <p class="muted" style="margin-top:1.2rem;max-width:28em">Une formation académique internationale, une expérience des deux côtés de la barre.</p>
       <p style="margin-top:2rem"><a class="link" href="/charles-culioli-paoli-avocat/">Le parcours complet {{{{ARROW}}}}</a></p>
-      <figure class="side-photo"><img src="assets/img/stock-plaidoirie-bibliotheque.webp" width="1200" height="800" alt="Bibliothèque ancienne ornée de bustes" loading="lazy"></figure>
+      <figure class="side-photo"><img src="assets/img/a-salon-musee.webp" width="1400" height="933" alt="Salon ancien aux tableaux encadrés" loading="lazy"></figure>
     </div></div>
     <div class="sec-main">
       <div class="cv" style="margin-top:0">
@@ -151,9 +151,9 @@ def home_body(p):
       <div class="sec-main"><p class="lead muted" style="max-width:34em;padding-top:2.2rem">Paris et les villes de l'Essonne : tribunaux, commissariats, cour d'appel et établissements pénitentiaires.</p></div>
     </div>
     <div class="places stagger">
-      <div class="place"><img class="pimg" src="assets/img/stock-paris-arc-de-triomphe.webp" width="1400" height="794" alt="Vue aérienne de l'Arc de Triomphe" loading="lazy"><span class="geo-mark">{geo("paris", "Carte de Paris")}<span class="num">75</span></span><h3>Paris</h3><p>Tribunal judiciaire et cour d'appel de Paris, commissariats parisiens, pôle économique et financier.</p><a class="link" href="/avocat-penaliste-paris/">Avocat pénaliste à Paris {{{{ARROW}}}}</a></div>
-      <div class="place"><img class="pimg" src="assets/img/stock-signature-document.webp" width="1200" height="801" alt="Signature d'un document" loading="lazy"><span class="geo-mark">{geo("essonne", "Carte de l'Essonne")}<span class="num">91</span></span><h3>Essonne</h3><p>Tribunal judiciaire d'Évry-Courcouronnes, commissariats de Massy, Corbeil-Essonnes, Palaiseau, Longjumeau et Étampes.</p><a class="link" href="/avocat-penaliste-essonne/">Avocat pénaliste en Essonne {{{{ARROW}}}}</a></div>
-      <div class="place"><img class="pimg" src="assets/img/stock-paris-rue-tour-eiffel.webp" width="1200" height="1500" alt="Rue parisienne" loading="lazy"><span class="geo-mark">{geo("idf", "Carte de l'Île-de-France", pin=False, focus="essonne")}<span class="num">IDF</span></span><h3>Établissements pénitentiaires</h3><p>Fleury-Mérogis, Fresnes, Paris-La Santé : visites, mise en liberté, discipline et aménagement de peine.</p><a class="link" href="/etablissements-penitentiaires/">Défendre une personne détenue {{{{ARROW}}}}</a></div>
+      <div class="place"><img class="pimg" src="assets/img/a-seine-tour-eiffel.webp" width="1400" height="933" alt="La Seine et la tour Eiffel" loading="lazy"><span class="geo-mark">{geo("paris", "Carte de Paris")}<span class="num">75</span></span><h3>Paris</h3><p>Tribunal judiciaire et cour d'appel de Paris, commissariats parisiens, pôle économique et financier.</p><a class="link" href="/avocat-penaliste-paris/">Avocat pénaliste à Paris {{{{ARROW}}}}</a></div>
+      <div class="place"><img class="pimg" src="assets/img/a-cartes-anciennes.webp" width="1400" height="933" alt="Cartes anciennes de Paris et de sa région" loading="lazy"><span class="geo-mark">{geo("essonne", "Carte de l'Essonne")}<span class="num">91</span></span><h3>Essonne</h3><p>Tribunal judiciaire d'Évry-Courcouronnes, commissariats de Massy, Corbeil-Essonnes, Palaiseau, Longjumeau et Étampes.</p><a class="link" href="/avocat-penaliste-essonne/">Avocat pénaliste en Essonne {{{{ARROW}}}}</a></div>
+      <div class="place"><img class="pimg" src="assets/img/a-galerie-couloir.webp" width="1400" height="933" alt="Couloir sombre d'un bâtiment public" loading="lazy"><span class="geo-mark">{geo("idf", "Carte de l'Île-de-France", pin=False, focus="essonne")}<span class="num">IDF</span></span><h3>Établissements pénitentiaires</h3><p>Fleury-Mérogis, Fresnes, Paris-La Santé : visites, mise en liberté, discipline et aménagement de peine.</p><a class="link" href="/etablissements-penitentiaires/">Défendre une personne détenue {{{{ARROW}}}}</a></div>
     </div>
   </div>
 </section>
@@ -164,7 +164,7 @@ def home_body(p):
       <div class="sec-side"><p class="eyebrow">Ressources</p><h2>Comprendre <em>avant d'agir</em></h2></div>
     </div>
     <div class="reads">
-      <a class="read-main reveal" href="/guide-amenagement-de-peine/"><img class="rimg" src="assets/img/stock-notes-carnet.webp" width="1200" height="800" alt="" loading="lazy"><p class="eyebrow">Guide · Exécution des peines</p><h3>Aménagement de peine : conditions, procédure et délais</h3><p>Bracelet électronique, semi-liberté, libération conditionnelle : ce que prévoit le Code de procédure pénale et comment préparer la demande.</p></a>
+      <a class="read-main reveal" href="/guide-amenagement-de-peine/"><img class="rimg" src="assets/img/a-bibliotheque-lecteur.webp" width="1200" height="1800" alt="" loading="lazy"><p class="eyebrow">Guide · Exécution des peines</p><h3>Aménagement de peine : conditions, procédure et délais</h3><p>Bracelet électronique, semi-liberté, libération conditionnelle : ce que prévoit le Code de procédure pénale et comment préparer la demande.</p></a>
       <div class="read-list reveal">
         <a href="/avocat-garde-a-vue-paris/"><p class="eyebrow">Procédure</p><h3>Garde à vue : les droits de la personne et le rôle de l'avocat</h3></a>
         <a href="/avocat-extradition/"><p class="eyebrow">International</p><h3>Mandat d'arrêt européen : les premières heures</h3></a>

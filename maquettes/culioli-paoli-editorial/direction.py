@@ -13,7 +13,7 @@ def specimen(k, title, sub, img=True):
     pic = ('<div style="flex:0 0 38%;background:url(assets/img/charles-culioli-paoli-avocat-robe.webp) center 20%/cover"></div>' if img else "")
     if k == "C":
         return f'''<div class="spec" style="background:{s["bg"]};color:{s["fg"]}">
-<div style="height:58%;background:url(assets/img/tribunal-judiciaire-paris-architecture.webp) center/cover"></div>
+<div style="height:58%;background:url(assets/img/a-tribunal-verrieres.webp) center/cover"></div>
 <div style="padding:14px 16px;font-family:{s["sans"]}"><div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:{s["acc"]}">Avocat · Paris</div>
 <div style="font-size:17px;font-weight:500;margin-top:6px;letter-spacing:-.01em">{title}</div><div style="font-size:10px;margin-top:4px;color:{s["acc"]}">{sub}</div></div></div>'''
     return f'''<div class="spec" style="background:{s["bg"]};color:{s["fg"]};display:flex">
