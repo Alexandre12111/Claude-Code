@@ -21,11 +21,11 @@ Les contenus sont dans `content.py`, `pages_expertises.py` et `pages_lieux.py`. 
 ## À valider avec Me Culioli-Paoli (repéré en rouge « à confirmer » dans la maquette)
 * Inscription au Barreau de New York, date de prestation de serment.
 * Adresse Paris 8e et bureau de Massy.
-* Expériences (Fedida & Associés, Schapira Associés, Parquet de Paris, ministère de l'Économie) : dates et fonctions.
+* Expériences (Fedida & Associés, Schapira Associés, Parquet de Paris) : dates et fonctions.
 * Niveau de pratique des langues.
 * Disponibilité 24h/24, numéro d'urgence, numéro WhatsApp, domaine du site.
 * Affichage ou non du premier rendez-vous offert et des honoraires.
 * Activité accidents du travail : à intégrer ou non.
 * Textes de vision et de plaidoirie (formulations proposées).
-* Régions proposées : Corse, Provence-Alpes-Côte d'Azur, Lyon.
+* Territoires : Paris et villes de l'Essonne uniquement (liste des commissariats à vérifier).
 * Photos : une séance professionnelle supplémentaire est recommandée (cabinet, détails, architecture).

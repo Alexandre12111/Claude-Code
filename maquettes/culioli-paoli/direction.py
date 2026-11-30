@@ -41,7 +41,7 @@ def direction_body(p):
 <section class="page-head"><div class="wrap">{{{{CRUMBS}}}}
 <div class="head-split"><div><p class="eyebrow">Document de travail · non indexé</p><h1>Direction artistique <em>et design system</em></h1>
 <p class="intro">Audit de la version précédente, trois pistes créatives, choix motivé, règles de conception et revue finale. Cette page accompagne la maquette et ne sera pas publiée.</p></div>
-<aside class="head-aside"><dl><div><dt>Version en ligne</dt><dd>v5 · Moderne parisien</dd></div><div><dt>Typographies</dt><dd>Plus Jakarta Sans, Inter</dd></div><div><dt>Références</dt><dd>Kohen Avocats, Goudard Avocats</dd></div></dl></aside></div>
+<aside class="head-aside"><dl><div><dt>Version en ligne</dt><dd>v6 · Moderne parisien</dd></div><div><dt>Typographies</dt><dd>Plus Jakarta Sans, Inter</dd></div><div><dt>Références</dt><dd>Kohen Avocats, Goudard Avocats</dd></div></dl></aside></div>
 </div></section>
 
 <section class="section"><div class="wrap sec-grid">
@@ -97,7 +97,7 @@ def direction_body(p):
 <ul><li>Boutons en pilule : or pour l'action principale, bleu nuit pour l'action secondaire, rouge réservé à l'urgence pénale.</li>
 <li>Entrées par situation : trois cartes (garde à vue, convocation, peine à aménager) placées juste sous le héros.</li>
 <li>Carrousel d'expertises : cartes photographiques avec dégradé, mots-clés et flèche qui pivote au survol.</li>
-<li>Pictogrammes dessinés pour le cabinet : grille de 48, trait de 1,6, un seul accent or par pictogramme. Le rabat d'avocat sert de signature (pied de page, références).</li><li>Territoires représentés par leurs vrais contours (Paris, Essonne, Île-de-France, Corse, Bouches-du-Rhône, Rhône, France), tracés d'après les données IGN, avec un repère sur la ville du cabinet ou de la juridiction.</li>
+<li>Pictogrammes réduits au strict nécessaire (flèches, téléphone, WhatsApp) : les entrées et les cartes sont illustrées par des photographies.</li><li>Territoires représentés par leurs vrais contours (Paris, Essonne, Île-de-France, Corse, Bouches-du-Rhône, Rhône, France), tracés d'après les données IGN, avec un repère sur la ville du cabinet ou de la juridiction.</li>
 <li>Mouvement : apparition en fondu, zoom lent des photos au survol, légère parallaxe des bandeaux. Désactivé si l'utilisateur réduit les animations.</li></ul>
 <h3>Banque d'images</h3>
 <p>Photographies d'illustration issues d'Unsplash (licence Unsplash, usage commercial autorisé) : architecture parisienne, bibliothèques, documents, aéronautique pour l'international, circuit imprimé pour la cybercriminalité. Aucune ne représente le cabinet ou l'avocat. Les balances, marteaux et colonnes ont été écartés.</p>
@@ -108,8 +108,8 @@ def direction_body(p):
 <section class="section tone"><div class="wrap sec-grid">
 <div class="sec-side"><div class="sticky"><p class="eyebrow">Stratégie</p><h2>Notes <em>SEO internes</em></h2></div></div>
 <div class="sec-main prose">
-<p><b>Régions proposées.</b> La Corse : le nom du cabinet et la pratique de la langue corse lui donnent une légitimité naturelle, et peu de cabinets pénalistes sont visibles sur les requêtes liées à Borgo ou à la cour d'appel de Bastia. La région PACA, avec Marseille et Nice : des dossiers transfrontaliers proches des compétences en extradition. Lyon : une JIRS et un contentieux pénal des affaires important. Ces trois pistes sont à valider avec des données réelles de volume.</p>
-<p><b>Établissements pénitentiaires.</b> Les pages à publier en priorité, selon l'estimation qualitative : Fleury-Mérogis (publiée dans la maquette), Fresnes, Paris-La Santé, puis Villepinte et Réau. Chaque page devra comporter des informations propres pour éviter les pages satellites.</p>
+<p><b>Territoires retenus.</b> Le cabinet concentre sa communication sur Paris et les villes de l'Essonne : tribunal judiciaire de Paris, cour d'appel de Paris, tribunal judiciaire d'Évry-Courcouronnes, commissariats du département et centre pénitentiaire de Fleury-Mérogis. Les pages régionales envisagées au départ (Corse, Provence, Lyon) ont été abandonnées à la demande du client.</p>
+<p><b>Établissements pénitentiaires.</b> Pages à publier en priorité : Fleury-Mérogis (publiée dans la maquette), Paris-La Santé, puis Fresnes. Chaque page devra comporter des informations propres pour éviter les pages satellites.</p>
 </div></div></section>
 
 <section class="section"><div class="wrap sec-grid">

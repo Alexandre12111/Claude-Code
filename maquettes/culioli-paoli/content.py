@@ -55,7 +55,7 @@ EXP_HUB = {
     "kw": "avocat droit pénal Paris", "kw2": ["expertises avocat pénaliste", "domaines d'intervention avocat"],
     "title": "Expertises en droit pénal | Me Charles Culioli-Paoli",
     "desc": "Droit pénal général, pénal des affaires, extradition, droit pénal international, aménagement de peine, cybercriminalité et plaidoirie : les expertises du cabinet.",
-    "h1_plain": "Les domaines d'intervention", "body": None,
+    "h1_plain": "Sept domaines d'intervention en droit pénal", "body": None,
 }
 
 # ---------------------------------------------------------------------------- Ressources
@@ -79,7 +79,7 @@ RESSOURCES = {
     "kw": "guide procédure pénale", "kw2": ["comprendre la procédure pénale", "droits garde à vue", "aménagement de peine guide"],
     "title": "Ressources en droit pénal | Guides de Me Culioli-Paoli",
     "desc": "Guides pratiques et analyses en droit pénal : garde à vue, aménagement de peine, extradition, pénal des affaires et cybercriminalité, classés par thème.",
-    "h1_plain": "Comprendre le droit pénal, thème par thème", "body": None,
+    "h1_plain": "Comprendre le droit pénal avant d'agir", "body": None,
 }
 
 # ---------------------------------------------------------------------------- Guide
@@ -193,8 +193,9 @@ MENTIONS = {
 
 from pages_cabinet import CABINET_BODY, HONORAIRES, expertises_hub as _eh, ressources_body as _rb  # noqa: E402
 CABINET["body"] = CABINET_BODY
-EXP_HUB["body"] = _eh
-RESSOURCES["body"] = lambda p: _rb(p, RES)
+import hub_pages  # noqa: E402
+EXP_HUB["body"] = lambda p: hub_pages.expertises_hub(p, EXPERTISES)
+RESSOURCES["body"] = hub_pages.ressources_body
 
 IMG = {
     "avocat-penaliste-paris": "stock-paris-rue-haussmannienne.webp",

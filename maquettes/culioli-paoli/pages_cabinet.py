@@ -50,7 +50,6 @@ CABINET_BODY = f"""
       <div><dt>Fedida &amp; Associés</dt><dd>Cabinet de défense pénale, Paris{T}</dd></div>
       <div><dt>Schapira Associés</dt><dd>Cabinet de défense pénale, Paris{T}</dd></div>
       <div><dt>Parquet de Paris</dt><dd>Ministère public{T}</dd></div>
-      <div><dt>Ministère de l'Économie</dt><dd>Administration centrale{T}</dd></div>
     </dl></div>
     <div class="cv"><h3>Inscription et langues</h3><dl>
       <div><dt>Barreau de Paris</dt><dd>Prestation de serment en 2025{T}</dd></div>

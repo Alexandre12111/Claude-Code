@@ -123,7 +123,7 @@ def footer():
         <li><a href="avocat-penaliste-essonne.html">Essonne</a></li>
         <li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li>
         <li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li>
-        <li><a href="interventions.html">Autres territoires</a></li>
+        <li><a href="interventions.html">Paris et Essonne</a></li>
       </ul></div>
       <div><h2>Informations</h2><ul>
         <li><a href="charles-culioli-paoli-avocat.html">Le cabinet</a></li>

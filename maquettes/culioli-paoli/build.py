@@ -97,7 +97,7 @@ def footer():
     exp = "".join(f'<li><a href="{href(x["slug"])}">{E(x["nav"])}</a></li>' for x in PAGES if x.get("group") == "expertise")
     return f"""<footer class="site-footer"><div class="foot-bg">{geo("idf", pin=False, focus="paris")}</div><div class="wrap">
     <div class="foot-top">
-      <div class="foot-brand"><span class="mono mono--lg" aria-hidden="true">{ci("rabat")}</span><div><p class="foot-name">Charles Culioli-Paoli</p><p class="foot-role">Avocat au Barreau de Paris · Droit pénal</p></div></div>
+      <div class="foot-brand"><span class="mono" aria-hidden="true">CCP</span><div><p class="foot-name">Charles Culioli-Paoli</p><p class="foot-role">Avocat au Barreau de Paris · Droit pénal</p></div></div>
       <div class="foot-cta"><button class="btn btn--urg btn--sm" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button><a class="btn btn--gold btn--sm" href="contact.html">Prendre rendez-vous</a></div>
     </div>
     <div class="foot-grid">
@@ -112,7 +112,7 @@ def footer():
         <li><a href="avocat-penaliste-essonne.html">Essonne</a></li>
         <li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li>
         <li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li>
-        <li><a href="interventions.html">Autres territoires</a></li>
+        <li><a href="interventions.html">Paris et Essonne</a></li>
       </ul></div>
       <div><h2>Informations</h2><ul>
         <li><a href="charles-culioli-paoli-avocat.html">Le cabinet</a></li>
@@ -223,18 +223,12 @@ def faq_html(p):
 
 
 def panels(body, p):
-    """En-tête de page en panneau arrondi (photo de fond si la page en a une) et bandeau de fin en panneau."""
+    """En-tête de page pleine largeur (photo de fond si la page en a une) et bandeau de fin en panneau."""
     pre = '<section class="page-head"><div class="wrap">'
     i = body.find(pre)
-    if i >= 0:
-        j = body.find("</section>", i)
-        inner = body[i + len(pre):j]
-        if inner.endswith("</div>"):
-            inner = inner[:-6]
-        img = p.get("img")
-        pic = f'<img src="assets/img/{img}" alt="" width="1200" height="800" fetchpriority="high">' if img else ""
-        cls = "ph-panel" if img else "ph-panel ph-panel--plain"
-        body = body[:i] + pre + f'<div class="{cls}">{pic}' + inner + "</div></div>" + body[j:]
+    if i >= 0 and p.get("img"):
+        pic = f'<img class="ph-img" src="assets/img/{p["img"]}" alt="" width="1200" height="800" fetchpriority="high">'
+        body = body[:i] + '<section class="page-head">' + pic + '<div class="wrap">' + body[i + len(pre):]
     out, k = "", 0
     tag = '<section class="navy end-band"><div class="wrap">'
     while True:

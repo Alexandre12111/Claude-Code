@@ -47,10 +47,10 @@ def home_body(p):
       </figure>
     </div>
     <dl class="creds">
-      <div><span class="cr-ic">{ci("formation")}</span><dt>Formation</dt><dd>LL.M., Harvard Law School</dd></div>
-      <div><span class="cr-ic">{ci("dossier")}</span><dt>Formation</dt><dd>Master, École de droit de Sciences Po</dd></div>
-      <div><span class="cr-ic">{ci("rabat")}</span><dt>Inscription</dt><dd>Barreau de Paris{T}</dd></div>
-      <div><span class="cr-ic">{ci("langues")}</span><dt>Langues</dt><dd>Français, anglais, espagnol, arabe, corse</dd></div>
+      <div><dt>Formation</dt><dd>LL.M., Harvard Law School</dd></div>
+      <div><dt>Formation</dt><dd>Master, École de droit de Sciences Po</dd></div>
+      <div><dt>Inscription</dt><dd>Barreau de Paris{T}</dd></div>
+      <div><dt>Langues</dt><dd>Français, anglais, espagnol, arabe, corse</dd></div>
     </dl>
   </div>
 </section>
@@ -75,7 +75,7 @@ def home_body(p):
       <p class="eyebrow">Le cabinet</p>
       <h2>Un avocat indépendant, <em>un interlocuteur unique</em></h2>
       <p class="lead">Charles Culioli-Paoli exerce en droit pénal à Paris. Chaque dossier est suivi personnellement, du premier échange jusqu'à la décision, avec la même exigence de rigueur et de discrétion.</p>
-      <p class="muted">Formé à l'École de droit de Sciences Po puis à Harvard Law School, il a acquis son expérience auprès de cabinets pénalistes parisiens reconnus, au Parquet de Paris et au ministère de l'Économie.{T}</p>
+      <p class="muted">Formé à l'École de droit de Sciences Po puis à Harvard Law School, il a acquis son expérience auprès de cabinets pénalistes parisiens reconnus et au Parquet de Paris.{T}</p>
       <a class="link" href="/charles-culioli-paoli-avocat/">Découvrir le parcours {{{{ARROW}}}}</a>
     </div>
   </div>
@@ -102,10 +102,10 @@ def home_body(p):
     </div></div>
     <div class="sec-main">
       <ol class="method stagger">
-        <li><span class="num">01<span class="mi">{ci("echange")}</span></span><div><h3>Le premier échange</h3><p>Un entretien confidentiel pour comprendre la situation, les échéances et les attentes. Les honoraires sont présentés et font l'objet d'une convention écrite.</p></div></li>
-        <li><span class="num">02<span class="mi">{ci("analyse")}</span></span><div><h3>L'analyse du dossier</h3><p>Une lecture complète de la procédure, un contrôle de la régularité de chaque acte et une évaluation honnête des risques.</p></div></li>
-        <li><span class="num">03<span class="mi">{ci("strategie")}</span></span><div><h3>La stratégie</h3><p>Les options sont exposées clairement : actes à demander, nullités, issue négociée ou défense au fond. La décision vous appartient.</p></div></li>
-        <li><span class="num">04<span class="mi">{ci("defense")}</span></span><div><h3>La défense et le suivi</h3><p>Présence aux auditions et aux audiences, information à chaque étape, puis accompagnement jusqu'à l'exécution de la décision.</p></div></li>
+        <li><span class="num">01</span><div><h3>Le premier échange</h3><p>Un entretien confidentiel pour comprendre la situation, les échéances et les attentes. Les honoraires sont présentés et font l'objet d'une convention écrite.</p></div></li>
+        <li><span class="num">02</span><div><h3>L'analyse du dossier</h3><p>Une lecture complète de la procédure, un contrôle de la régularité de chaque acte et une évaluation honnête des risques.</p></div></li>
+        <li><span class="num">03</span><div><h3>La stratégie</h3><p>Les options sont exposées clairement : actes à demander, nullités, issue négociée ou défense au fond. La décision vous appartient.</p></div></li>
+        <li><span class="num">04</span><div><h3>La défense et le suivi</h3><p>Présence aux auditions et aux audiences, information à chaque étape, puis accompagnement jusqu'à l'exécution de la décision.</p></div></li>
       </ol>
     </div>
   </div>
@@ -136,7 +136,6 @@ def home_body(p):
           <div><dt>Fedida &amp; Associés</dt><dd>Cabinet de défense pénale, Paris{T}</dd></div>
           <div><dt>Schapira Associés</dt><dd>Cabinet de défense pénale, Paris{T}</dd></div>
           <div><dt>Parquet de Paris</dt><dd>Ministère public{T}</dd></div>
-          <div><dt>Ministère de l'Économie</dt><dd>Administration centrale{T}</dd></div>
           <div><dt>Barreau de Paris</dt><dd>Prestation de serment en 2025 · inscription au Barreau de New York{T}</dd></div>
         </dl>
       </div>
@@ -149,12 +148,12 @@ def home_body(p):
   <div class="wrap">
     <div class="sec-grid" style="margin-bottom:var(--sp-4)">
       <div class="sec-side"><p class="eyebrow">Territoires</p><h2>Où le cabinet <em>intervient</em></h2></div>
-      <div class="sec-main"><p class="lead muted" style="max-width:34em;padding-top:2.2rem">Paris en priorité, l'Essonne en second ancrage, et partout en France lorsque la défense l'exige.</p></div>
+      <div class="sec-main"><p class="lead muted" style="max-width:34em;padding-top:2.2rem">Paris et les villes de l'Essonne : tribunaux, commissariats, cour d'appel et établissements pénitentiaires.</p></div>
     </div>
     <div class="places stagger">
       <div class="place"><img class="pimg" src="assets/img/stock-paris-arc-de-triomphe.webp" width="1400" height="794" alt="Vue aérienne de l'Arc de Triomphe" loading="lazy"><span class="geo-mark">{geo("paris", "Carte de Paris")}<span class="num">75</span></span><h3>Paris</h3><p>Tribunal judiciaire et cour d'appel de Paris, commissariats parisiens, pôle économique et financier.</p><a class="link" href="/avocat-penaliste-paris/">Avocat pénaliste à Paris {{{{ARROW}}}}</a></div>
       <div class="place"><img class="pimg" src="assets/img/stock-signature-document.webp" width="1200" height="801" alt="Signature d'un document" loading="lazy"><span class="geo-mark">{geo("essonne", "Carte de l'Essonne")}<span class="num">91</span></span><h3>Essonne</h3><p>Tribunal judiciaire d'Évry-Courcouronnes, commissariats de Massy, Corbeil-Essonnes, Palaiseau, Longjumeau et Étampes.</p><a class="link" href="/avocat-penaliste-essonne/">Avocat pénaliste en Essonne {{{{ARROW}}}}</a></div>
-      <div class="place"><img class="pimg" src="assets/img/stock-paris-rue-tour-eiffel.webp" width="1200" height="1500" alt="Rue parisienne" loading="lazy"><span class="geo-mark">{geo("france", "Carte de France")}<span class="num">FR</span></span><h3>Établissements pénitentiaires</h3><p>Fleury-Mérogis, Fresnes, Paris-La Santé : visites, mise en liberté, discipline et aménagement de peine.</p><a class="link" href="/etablissements-penitentiaires/">Défendre une personne détenue {{{{ARROW}}}}</a></div>
+      <div class="place"><img class="pimg" src="assets/img/stock-paris-rue-tour-eiffel.webp" width="1200" height="1500" alt="Rue parisienne" loading="lazy"><span class="geo-mark">{geo("idf", "Carte de l'Île-de-France", pin=False, focus="essonne")}<span class="num">IDF</span></span><h3>Établissements pénitentiaires</h3><p>Fleury-Mérogis, Fresnes, Paris-La Santé : visites, mise en liberté, discipline et aménagement de peine.</p><a class="link" href="/etablissements-penitentiaires/">Défendre une personne détenue {{{{ARROW}}}}</a></div>
     </div>
   </div>
 </section>
@@ -181,8 +180,8 @@ def home_body(p):
       <div class="c1"><p class="eyebrow">Contact</p><h2 style="margin-top:1rem">Parlons de <em>votre situation</em></h2>
         <p class="lead">Un premier échange permet d'analyser la situation et de définir la suite. Pour une garde à vue en cours, le cabinet peut être joint à tout moment.</p>
         <div class="hero-actions"><a class="btn" href="/contact/">Prendre rendez-vous</a><button class="urg-link" type="button" data-urgence><span class="dot" aria-hidden="true"></span>Urgence pénale</button></div></div>
-      <dl class="c2"><dt class="dt-ic"><span class="cr-ic">{ci("adresse")}</span>Cabinet</dt><dd>264 rue du Faubourg Saint-Honoré<br>75008 Paris{T}</dd><dt>Bureau</dt><dd>Massy, Essonne{T}</dd></dl>
-      <dl class="c3"><dt class="dt-ic"><span class="cr-ic">{ci("visio")}</span>Rendez-vous</dt><dd>Au cabinet ou en visioconférence</dd><dt>Langues</dt><dd>Français, anglais, espagnol, arabe, corse</dd></dl>
+      <dl class="c2"><dt>Cabinet</dt><dd>264 rue du Faubourg Saint-Honoré<br>75008 Paris{T}</dd><dt>Bureau</dt><dd>Massy, Essonne{T}</dd></dl>
+      <dl class="c3"><dt>Rendez-vous</dt><dd>Au cabinet ou en visioconférence</dd><dt>Langues</dt><dd>Français, anglais, espagnol, arabe, corse</dd></dl>
     </div>
   </div>
 </section>"""

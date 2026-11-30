@@ -87,7 +87,7 @@ for key, name, pin in [
     ("rhone", "69-rhone", (4.8357, 45.7640)),            # Lyon
 ]:
     g = shape([(key, load(name))], eps=0.95)
-    SHAPES[key] = {"d": g[key], "pin": point(g["_tf"], *pin)}
+    SHAPES[key] = {"d": g[key], "pin": point(g["_tf"], *pin), "tf": g["_tf"]}
 
 # Corse : deux départements
 g = shape([("2A", load("2A-corse-du-sud")), ("2B", load("2B-haute-corse"))], eps=0.9)

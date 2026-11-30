@@ -13,7 +13,6 @@ def expertise_body(p):
 {{{{CRUMBS}}}}
 <div class="head-split">
   <div>
-    <div class="ph-icon">{{{{CI:{p.get("ci", "rabat")}}}}}</div>
     <p class="eyebrow">{p["cote"]}</p>
     <h1>{p["h1"]}</h1>
     <p class="intro">{p["intro"]}</p>
@@ -106,7 +105,7 @@ EXPERTISES = [
         "h1_plain": "Avocat en droit pénal des affaires à Paris, aux côtés des dirigeants",
         "intro": "Dirigeant, cadre ou entreprise visés par une enquête économique et financière&nbsp;? <strong>Me Charles Culioli-Paoli</strong> intervient en droit pénal des affaires, de la perquisition à l'audience, avec la discrétion qu'imposent ces dossiers.",
         "aside": [("Interlocuteurs", "Parquet national financier, parquets, juges d'instruction, administrations"),
-                  ("Expérience", "Ministère de l'Économie<span class=\"todo\">à confirmer</span>"),
+                  ("Expérience", "Cabinets pénalistes parisiens, Parquet de Paris<span class=\"todo\">à confirmer</span>"),
                   ("Approche", "Dossiers techniques, lecture comptable et fiscale")],
         "sections": [
             ("infractions", "Les infractions concernées", """<ul>

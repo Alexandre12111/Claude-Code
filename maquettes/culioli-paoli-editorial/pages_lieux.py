@@ -4,44 +4,16 @@ from pages_expertises import expertise_body
 
 T = '<span class="todo">à vérifier</span>'
 
-# ---------------------------------------------------------------------------- Hub interventions
-REGIONS = [
-    ("75", "Paris", "Cabinet principal. Tribunal judiciaire de Paris, cour d'appel de Paris, pôle financier, section cybercriminalité du parquet.", "/avocat-penaliste-paris/", "Page publiée"),
-    ("91", "Essonne", "Tribunal judiciaire d'Évry-Courcouronnes, centre pénitentiaire de Fleury-Mérogis, commissariats et brigades du département.", "/avocat-penaliste-essonne/", "Page publiée"),
-    ("92 · 93 · 94", "Petite couronne", "Nanterre, Bobigny, Créteil. Maisons d'arrêt de Nanterre, de Villepinte et centre pénitentiaire de Fresnes.", "", "Phase 2"),
-    ("2A · 2B", "Corse", "Tribunaux judiciaires d'Ajaccio et de Bastia, cour d'appel de Bastia, centre pénitentiaire de Borgo, centre de détention de Casabianda.", "", "Proposition"),
-    ("13 · 06", "Provence-Alpes-Côte d'Azur", "Marseille et Nice : juridiction interrégionale spécialisée (JIRS) de Marseille, dossiers transfrontaliers.", "", "Proposition"),
-    ("69", "Lyon et Auvergne-Rhône-Alpes", "JIRS de Lyon, maison d'arrêt de Lyon-Corbas, dossiers économiques et financiers.", "", "Proposition"),
-]
-
-
-GEOK = {"Paris": "{{GEO:paris}}", "Essonne": "{{GEO:essonne}}", "Petite couronne": "{{GEO:idf}}", "Corse": "{{GEO:corse}}",
-        "Provence-Alpes-Côte d'Azur": "{{GEO:bdr}}", "Lyon et Auvergne-Rhône-Alpes": "{{GEO:rhone}}"}
-
-
-def interventions_body(p):
-    rows = "".join(
-        f'<li><{"a href=" + chr(34) + u + chr(34) if u else "div"}><span class="geo-chip">{GEOK[n]}<b>{d}</b></span><h3>{n}</h3><p>{t}</p>{"{{ARROW}}" if u else ""}</{"a" if u else "div"}></li>'
-        for d, n, t, u, s in REGIONS)
-    return f"""<section class="page-head"><div class="wrap">{{{{CRUMBS}}}}
-<p class="eyebrow">Territoires</p><h1>Où intervient <em>le cabinet</em></h1>
-<p class="intro">Inscrit au Barreau de Paris, <strong>Me Charles Culioli-Paoli</strong> peut plaider devant toutes les juridictions pénales françaises. Le cabinet concentre son activité sur Paris et l'Essonne, et intervient dans d'autres régions selon les dossiers.</p></div></section>
-<section class="section"><div class="wrap">
-<ol class="index-list">{rows}</ol>
-<div class="sec-grid" style="margin-top:var(--sp-5)">
-  <div class="sec-side"><p class="eyebrow">Détention</p><h2 style="font-size:var(--fs-h3)">Un proche <em>est détenu</em>&nbsp;?</h2></div>
-  <div class="sec-main"><p class="lead muted" style="max-width:34em">Le cabinet se rend dans les établissements pénitentiaires pour les demandes de mise en liberté, la commission de discipline et l'aménagement de peine.</p>
-  <p style="margin-top:1.4rem"><a class="link" href="/etablissements-penitentiaires/">Les établissements pénitentiaires {{{{ARROW}}}}</a></p>
-  <p class="small muted" style="margin-top:2rem">Note de maquette : les régions Corse, Provence-Alpes-Côte d'Azur et Lyon sont des propositions, détaillées dans la page Direction artistique.</p></div>
-</div></div></section>"""
+# ---------------------------------------------------------------------------- Territoires (Paris et Essonne)
+from territoires import interventions_body, ETAB as _TETAB  # noqa: E402
 
 
 INTERVENTIONS = {
     "slug": "interventions", "nav": "Interventions", "prio": "P2", "schema_label": "CollectionPage",
-    "kw": "avocat pénaliste Île-de-France", "kw2": ["avocat pénaliste Paris", "avocat pénaliste Essonne", "avocat pénaliste Corse"],
-    "title": "Zones d'intervention | Avocat pénaliste Culioli-Paoli",
-    "desc": "Paris, Essonne, Île-de-France, Corse, Marseille, Lyon : les territoires où intervient Me Charles Culioli-Paoli, avocat pénaliste au Barreau de Paris.",
-    "h1_plain": "Où intervient le cabinet", "body": interventions_body,
+    "kw": "avocat pénaliste Paris Essonne", "kw2": ["avocat pénaliste Paris", "avocat pénaliste Essonne", "avocat pénaliste Évry-Courcouronnes"],
+    "title": "Avocat pénaliste à Paris et en Essonne | Territoires",
+    "desc": "Paris et villes de l'Essonne : tribunaux, cour d'appel, commissariats et Fleury-Mérogis. Les lieux où intervient Me Charles Culioli-Paoli, avocat pénaliste.",
+    "h1_plain": "Paris et l'Essonne, au plus près des juridictions", "body": interventions_body,
 }
 
 # ---------------------------------------------------------------------------- Essonne
@@ -84,22 +56,7 @@ ESSONNE = {
 }
 
 # ---------------------------------------------------------------------------- Hub établissements
-ETAB = [
-    ("idf", "Centre pénitentiaire de Fleury-Mérogis", "Fleury-Mérogis (91)", "Centre pénitentiaire", "Très forte", "/avocat-centre-penitentiaire-fleury-merogis/", "Publiée"),
-    ("idf", "Centre pénitentiaire de Fresnes", "Fresnes (94)", "Centre pénitentiaire", "Forte", "", "Phase 2"),
-    ("idf", "Prison de Paris-La Santé", "Paris (75)", "Centre pénitentiaire", "Forte", "", "Phase 2"),
-    ("idf", "Maison d'arrêt de Villepinte", "Villepinte (93)", "Maison d'arrêt", "Moyenne", "", "Phase 2"),
-    ("idf", "Centre pénitentiaire Sud-Francilien", "Réau (77)", "Centre pénitentiaire", "Moyenne", "", "Phase 2"),
-    ("idf", "Maison d'arrêt de Bois-d'Arcy", "Bois-d'Arcy (78)", "Maison d'arrêt", "Moyenne", "", "Phase 3"),
-    ("idf", "Maison d'arrêt de Nanterre", "Nanterre (92)", "Maison d'arrêt", "Moyenne", "", "Phase 3"),
-    ("idf", "Maison d'arrêt du Val-d'Oise", "Osny (95)", "Maison d'arrêt", "Moyenne", "", "Phase 3"),
-    ("reg", "Maison d'arrêt de Lyon-Corbas", "Corbas (69)", "Maison d'arrêt", "Forte", "", "Phase 3"),
-    ("reg", "Centre pénitentiaire de Marseille", "Marseille (13)", "Centre pénitentiaire", "Forte", "", "Phase 3"),
-    ("reg", "Centre pénitentiaire de Châteauroux", "Châteauroux (36)", "Centre pénitentiaire", "Moyenne", "", "Phase 3"),
-    ("cor", "Centre pénitentiaire de Borgo", "Borgo (2B)", "Centre pénitentiaire", "Faible, peu concurrencée", "", "Proposition"),
-    ("cor", "Maison d'arrêt d'Ajaccio", "Ajaccio (2A)", "Maison d'arrêt", "Faible, peu concurrencée", "", "Proposition"),
-    ("cor", "Centre de détention de Casabianda", "Aléria (2B)", "Centre de détention", "Faible", "", "Proposition"),
-]
+ETAB = [(r, n, l, t, "", u, "") for r, n, l, t, u in _TETAB]
 
 
 def etab_body(p):
@@ -121,7 +78,7 @@ def etab_body(p):
 </div></div></section>
 <section class="section tone"><div class="wrap">
 <div class="sec-grid"><div class="sec-side"><p class="eyebrow">Établissements</p><h2>Où le cabinet <em>se rend</em></h2></div>
-<div class="sec-main"><div class="filters" role="group" aria-label="Filtrer par zone"><button type="button" data-f="all" aria-pressed="true">Tous</button><button type="button" data-f="idf" aria-pressed="false">Île-de-France</button><button type="button" data-f="reg" aria-pressed="false">Régions</button><button type="button" data-f="cor" aria-pressed="false">Corse</button></div></div></div>
+<div class="sec-main"><div class="filters" role="group" aria-label="Filtrer par zone"><button type="button" data-f="all" aria-pressed="true">Tous</button><button type="button" data-f="pe" aria-pressed="false">Paris et Essonne</button><button type="button" data-f="idf" aria-pressed="false">Autres départements franciliens</button></div></div></div>
 <div class="table-wrap" style="margin-top:2rem"><table><thead><tr><th>Établissement</th><th>Commune</th><th>Type</th><th>Page dédiée</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="small muted" style="margin-top:1rem">Dénominations officielles à vérifier sur le site du ministère de la Justice avant publication.</p>
 </div></section>"""
@@ -132,7 +89,7 @@ ETABLISSEMENTS = {
     "kw": "avocat prison", "kw2": ["avocat détenu", "avocat centre pénitentiaire", "avocat maison d'arrêt"],
     "title": "Avocat pour détenu | Établissements pénitentiaires",
     "nav_slug": "interventions",
-    "desc": "Avocat pour une personne détenue : détention provisoire, mise en liberté, discipline et aménagement de peine. Fleury-Mérogis, Fresnes, La Santé et ailleurs.",
+    "desc": "Avocat pour une personne détenue : détention provisoire, mise en liberté, discipline et aménagement de peine. Fleury-Mérogis, La Santé, Fresnes.",
     "h1_plain": "Défendre une personne détenue", "body": etab_body,
 }
 

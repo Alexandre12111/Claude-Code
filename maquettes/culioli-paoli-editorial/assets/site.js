@@ -72,6 +72,16 @@
     select(0);
   }
 
+  /* Filtres des ressources */
+  var themeBtns = $$("[data-rs]");
+  themeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      themeBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      var f = b.getAttribute("data-rs");
+      $$(".rs-grid [data-theme]").forEach(function (c) { c.hidden = f !== "all" && c.getAttribute("data-theme") !== f; });
+    });
+  });
+
   /* Filtres établissements */
   var fbtn = $$(".filters button");
   fbtn.forEach(function (b) {
