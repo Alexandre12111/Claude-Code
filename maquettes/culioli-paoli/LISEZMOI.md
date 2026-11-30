@@ -1,4 +1,4 @@
-# Maquette · Charles Culioli-Paoli, avocat
+# Maquette · Charles Culioli-Paoli, avocat · Univers B « Moderne parisien »
 
 Maquette HTML statique (19 pages + plan SEO) servant de base au futur site WordPress.
 

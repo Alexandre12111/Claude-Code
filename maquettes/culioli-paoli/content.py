@@ -205,7 +205,7 @@ IMG = {
     "avocat-cybercriminalite": "stock-cyber-circuit.webp",
     "avocat-plaidoirie-penale": "stock-plaidoirie-bibliotheque.webp",
     "avocat-garde-a-vue-paris": "stock-paris-pont-alexandre-iii.webp",
-    "avocat-penaliste-essonne": "stock-paris-toits.webp",
+    "avocat-penaliste-essonne": "stock-signature-document.webp",
     "interventions": "stock-paris-arc-de-triomphe.webp",
     "expertises": "stock-paris-gargouille-notre-dame.webp",
     "ressources": "stock-bibliotheque-livres.webp",

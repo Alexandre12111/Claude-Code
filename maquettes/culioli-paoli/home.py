@@ -160,7 +160,7 @@ def home_body(p):
     <a class="pcard" href="/avocat-penaliste-paris/" style="min-height:480px"><img src="assets/img/stock-paris-arc-de-triomphe.webp" alt="Vue aérienne de l'Arc de Triomphe et des avenues parisiennes" width="1400" height="794" loading="lazy">
       <span class="big">75</span><h3>Avocat pénaliste à Paris</h3><p>Tribunal judiciaire et cour d'appel de Paris, commissariats parisiens, pôle économique et financier.</p><span class="link">Découvrir {A}</span></a>
     <div class="col">
-      <a class="pcard" href="/avocat-penaliste-essonne/"><img src="assets/img/stock-paris-toits.webp" alt="Toits d'Île-de-France" width="1000" height="1500" loading="lazy" style="object-position:50% 40%">
+      <a class="pcard" href="/avocat-penaliste-essonne/"><img src="assets/img/stock-signature-document.webp" alt="Signature d'un document" width="1200" height="801" loading="lazy">
         <span class="big">91</span><h3>Avocat pénaliste en Essonne</h3><p>Évry-Courcouronnes, Massy, Corbeil-Essonnes, Palaiseau.</p></a>
       <div class="finder">
         <p class="eyebrow">Établissements pénitentiaires</p>

@@ -63,7 +63,7 @@ def header(slug):
         for s, l in NAV)
     dlinks = "".join(f'<a href="{href(s)}">{l}{ICON["arrow"]}</a>' for s, l in NAV)
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
-<div class="mock-flag">Maquette de travail · contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
+<div class="mock-flag"><b>Univers B · Moderne parisien</b> · Maquette de travail · contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
   <div class="wrap"><div class="head-bar">
     <a class="brand" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat">
