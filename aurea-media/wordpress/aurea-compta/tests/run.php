@@ -642,6 +642,24 @@ test( 'Guide de liasse : cases 2033-A et 2033-B cohérentes', function () {
 	ok( strlen( AC_Exports::statements( $fy )['guide-liasse.pdf'] ) > 1000, 'guide PDF' );
 } );
 
+test( 'Déclaration déposée par l\'ancien cabinet : crédit reporté sur la suivante', function () {
+	// Octobre déposé par Dougs : 36 € déductible, 239 € de report, 275 € de crédit à reporter
+	AC_Vat::record_external( '2026-10-01', '2026-10-31', array( '20' => '36', '22' => '239', '23' => '275', '25' => '275', '27' => '275', '32' => '0' ) );
+	// Novembre : 30,80 € de TVA déductible, aucune vente
+	$t = tx( 'nov', '2026-11-12', -18480, 'Fournisseur Novembre' );
+	AC_Services::classify_transaction( $t['id'], array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'logiciels' ), 'vat_rate' => '20', 'compute_vat' => true ) );
+	$n = AC_Vat::compute( '2026-11-01', '2026-11-30' );
+	eq( $n['lignes']['22']['taxe_cents'], 27500, 'ligne 22 reprise de la déclaration externe' );
+	eq( $n['lignes']['20']['taxe_cents'], 3080, 'ligne 20' );
+	eq( array( $n['lignes']['23']['taxe_cents'], $n['lignes']['25']['taxe_cents'], $n['lignes']['27']['taxe_cents'], $n['lignes']['TD']['taxe_cents'], $n['lignes']['32']['taxe_cents'] ),
+		array( 30580, 30580, 30580, 0, 0 ), 'lignes 23, 25, 27, TD et 32' );
+	$p = array_values( array_filter( AC_Vat::periods( 2026 ), function ( $x ) { return '2026-10-01' === $x['start']; } ) )[0];
+	ok( 'deposee' === $p['status'] && $p['external'], 'octobre affiché comme déposé ailleurs' );
+	$done = array_column( AC_Calendar::items( '2026-11-01', '2026-11-30' ), 'done', 'key' );
+	ok( $done['tva:2026-10'], 'échéance d\'octobre cochée' );
+	raises( function () { AC_Vat::delete_external( 999999 ); }, 'suppression refusée hors déclaration externe' );
+} );
+
 test( 'Déclaration de TVA mensuelle et report de crédit', function () {
 	build_year();
 	$jan = AC_Vat::prepare( '2026-01-01', '2026-01-31' );

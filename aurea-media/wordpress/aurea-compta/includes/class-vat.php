@@ -39,9 +39,10 @@ class AC_Vat {
 			}
 		}
 		foreach ( $out as &$p ) {
-			$r = AC_DB::q1( 'SELECT id, status FROM {vat_returns} WHERE period_start=? AND period_end=?', array( $p['start'], $p['end'] ) );
+			$r = AC_DB::q1( 'SELECT id, status, data FROM {vat_returns} WHERE period_start=? AND period_end=?', array( $p['start'], $p['end'] ) );
 			$p['return_id'] = $r ? $r['id'] : null;
 			$p['status']    = $r ? $r['status'] : null;
+			$p['external']  = $r ? ! empty( json_decode( (string) $r['data'], true )['externe'] ) : false;
 		}
 		return $out;
 	}
@@ -130,13 +131,17 @@ class AC_Vat {
 		$t23 = $t19 + $t20 + $t21 + $t22;
 		$put( '23', 'Total TVA déductible', null, $t23 );
 		if ( $brute >= $t23 ) {
-			$put( '28', 'TVA nette due (ligne 16 - ligne 23)', null, $brute - $t23 );
 			$put( '25', 'Crédit de TVA (ligne 23 - ligne 16)', null, 0 );
-			$put( '27', 'Crédit à reporter', null, 0 );
+			$put( 'TD', 'TVA due (ligne 16 - ligne 23)', null, $brute - $t23 );
+			$put( '26', 'Remboursement de crédit demandé', null, 0 );
+			$put( '27', 'Crédit de TVA à reporter (ligne 25 - ligne 26)', null, 0 );
+			$put( '28', 'TVA nette due (ligne TD - ligne X5)', null, $brute - $t23 );
 		} else {
-			$put( '28', 'TVA nette due', null, 0 );
 			$put( '25', 'Crédit de TVA (ligne 23 - ligne 16)', null, $t23 - $brute );
-			$put( '27', 'Crédit à reporter (sauf demande de remboursement ligne 26)', null, $t23 - $brute );
+			$put( 'TD', 'TVA due (ligne 16 - ligne 23)', null, 0 );
+			$put( '26', 'Remboursement de crédit demandé', null, 0 );
+			$put( '27', 'Crédit de TVA à reporter (ligne 25 - ligne 26) : à reporter ligne 22 de la prochaine déclaration', null, $t23 - $brute );
+			$put( '28', 'TVA nette due (ligne TD - ligne X5)', null, 0 );
 		}
 		$put( '32', 'Total à payer', null, $L['28']['taxe_cents'] );
 		$nonrec = AC_DB::q( "SELECT id, date, supplier_name, label, vat_cents, vat_recovery FROM {expenses} WHERE date BETWEEN ? AND ? AND vat_regime='fr' AND vat_cents>0 AND vat_recovery<100",
@@ -180,6 +185,46 @@ class AC_Vat {
 			),
 			'note' => "Déclaration annuelle CA12 (3517-S-SD) à déposer au plus tard le 2e jour ouvré suivant le 1er mai (exercice civil). Acomptes semestriels de 55 % (juillet) et 40 % (décembre) de la TVA due de l'année précédente, si celle ci dépasse 1 000 €.",
 		);
+	}
+
+	/**
+	 * Déclaration déposée en dehors du logiciel (par exemple par l'ancien cabinet) : on enregistre ses montants clés
+	 * pour que la déclaration suivante reprenne le crédit à reporter (ligne 22) et pour le suivi des échéances.
+	 * Aucune écriture comptable n'est créée.
+	 */
+	public static function record_external( string $start, string $end, array $v ): array {
+		$cur = AC_DB::q1( 'SELECT * FROM {vat_returns} WHERE period_start=? AND period_end=?', array( $start, $end ) );
+		if ( $cur && 'preparee' !== $cur['status'] && empty( json_decode( $cur['data'], true )['externe'] ) ) {
+			throw new AC_Error( 'Cette période a déjà une déclaration validée dans le logiciel.' );
+		}
+		$c = function ( $k ) use ( $v ) {
+			return isset( $v[ $k ] ) && '' !== $v[ $k ] && null !== $v[ $k ] ? AC_Money::to_cents( (string) $v[ $k ] ) : 0;
+		};
+		$lines = array();
+		foreach ( array( '16' => 'Total de la TVA brute due', '20' => 'TVA déductible : autres biens et services', '22' => 'Report du crédit de la précédente déclaration',
+			'23' => 'Total TVA déductible', '25' => 'Crédit de TVA', '27' => 'Crédit de TVA à reporter', '28' => 'TVA nette due', '32' => 'Total à payer' ) as $k => $l ) {
+			$lines[ $k ] = array( 'code' => (string) $k, 'libelle' => $l, 'base_cents' => null, 'taxe_cents' => $c( $k ) );
+		}
+		$data = array( 'externe' => true, 'note' => (string) ( $v['note'] ?? 'Déclaration déposée hors du logiciel' ), 'lignes' => $lines,
+			'a_payer_cents' => $c( '32' ), 'credit_cents' => $c( '27' ) );
+		$row  = array( 'form' => 'CA3', 'status' => 'deposee', 'data' => wp_json_encode( $data ), 'entry_id' => null, 'validated_at' => AC_DB::now(), 'filed_at' => AC_DB::now() );
+		if ( $cur ) {
+			AC_DB::update( 'vat_returns', $row, (int) $cur['id'] );
+			$id = (int) $cur['id'];
+		} else {
+			$id = AC_DB::insert( 'vat_returns', $row + array( 'period_start' => $start, 'period_end' => $end, 'created_at' => AC_DB::now() ) );
+		}
+		AC_DB::audit( 'declaration_externe', 'tva', $id, $cur, $data, 'Déclaration de TVA déposée hors du logiciel' );
+		return array( 'id' => $id );
+	}
+
+	public static function delete_external( int $id ): void {
+		$cur = AC_DB::q1( 'SELECT * FROM {vat_returns} WHERE id=?', array( $id ) );
+		if ( ! $cur || empty( json_decode( $cur['data'], true )['externe'] ) ) {
+			throw new AC_Error( 'Seule une déclaration saisie comme « déposée ailleurs » peut être retirée.' );
+		}
+		AC_DB::exec( 'DELETE FROM {vat_returns} WHERE id=?', array( $id ) );
+		AC_DB::audit( 'suppression', 'tva', $id, $cur, null, 'Déclaration externe retirée' );
 	}
 
 	private static function strip( array $L ): array {

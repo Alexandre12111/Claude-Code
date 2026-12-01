@@ -104,6 +104,8 @@ class AC_Api {
 			array( 'POST', 'vat/returns/(\d+)/filed', 'vat_filed' ),
 			array( 'POST', 'vat/returns/(\d+)/adjust', 'vat_adjust' ),
 			array( 'GET', 'vat/export', 'vat_export' ),
+			array( 'POST', 'vat/external', 'vat_external' ),
+			array( 'DELETE', 'vat/external/(\d+)', 'vat_external_delete' ),
 			array( 'GET', 'entries', 'entries' ),
 			array( 'POST', 'entries', 'add_entry' ),
 			array( 'POST', 'entries/validate', 'validate_entries' ),
@@ -899,6 +901,19 @@ class AC_Api {
 	}
 
 	// ------------------------------------------------------------ TVA
+	public static function r_vat_external( $r ) {
+		$b = self::body( $r );
+		if ( empty( $b['start'] ) || empty( $b['end'] ) ) {
+			throw new AC_Error( 'Période manquante.' );
+		}
+		return AC_Vat::record_external( (string) $b['start'], (string) $b['end'], (array) ( $b['lignes'] ?? array() ) + array( 'note' => $b['note'] ?? '' ) );
+	}
+
+	public static function r_vat_external_delete( $r, $id ) {
+		AC_Vat::delete_external( (int) $id );
+		return array( 'ok' => true );
+	}
+
 	public static function r_vat_periods( $r ) {
 		return AC_Vat::periods( (int) self::q( $r, 'year', substr( AC_DB::today(), 0, 4 ) ) );
 	}
