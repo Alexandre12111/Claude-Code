@@ -130,7 +130,7 @@
    "id": "l11",
    "texte": "Vingt-deux heures deux. Il appuie. Et cette fois, c'est ton téléphone qui sonne.",
    "fort": false,
-   "sous_titre": "22 h 02. Il appuie. Et cette fois, c'est *ton téléphone qui sonne.*",
+   "sous_titre": "22h02. Il appuie. Et cette fois, c'est *ton téléphone qui sonne.*",
    "source": [
     "sortie_ep03",
     11

@@ -48,7 +48,7 @@ for ph in script["phrases"]:
     mots_w = [w for w in best["words"] if w["w"].strip()]
     fus = []   # élisions coupées par Whisper (« d » + « 'enduit ») : un seul mot
     for w in mots_w:
-        if fus and (w["w"].startswith("'") or fus[-1]["w"].endswith("'")): fus[-1] = {"w": fus[-1]["w"] + w["w"], "a": fus[-1]["a"], "b": w["b"]}
+        if fus and (w["w"].startswith(("'", "-")) or fus[-1]["w"].endswith("'")): fus[-1] = {"w": fus[-1]["w"] + w["w"], "a": fus[-1]["a"], "b": w["b"]}
         else: fus.append(dict(w))
     mots_w = fus
     # une ponctuation seule (« ? ») n'est pas un mot : Whisper l'étire parfois sur les bruits parasites qui suivent

@@ -206,7 +206,7 @@ function reperes() {
   T.tamp = M('l00', 14) - .02;               // tampon PAS TOI
   T.tel = P('l01') - .12; T.ap = P('l07') - .1; T.ur = P('l08') - .1; T.po = P('l09') - .1; T.vi = P('l10') - .1;
   T.re = P('l11') - .1;                       // revanche : 22:02, le client appuie sur le bouton de Gaspard
-  T.so = M('l11', 5) - .1;                   // « Et cette fois » : le téléphone de Gaspard sonne
+  T.so = M('l11', 3) - .1;                   // « Et cette fois » : le téléphone de Gaspard sonne
   T.sd = P('l12') - .1; T.fin = CAL.finTexte;
 }
 function rendre(t) {
@@ -383,7 +383,7 @@ function rTel(t, mode) {
         fx += pouce(mix(1000, n.x + 40, k), mix(1750, n.y + 30, k), -30, Math.max(clamp(1 - Math.abs(t - tap1) / .1), clamp(1 - Math.abs(t - tap2) / .1)));
         fx += onde(n.x, n.y, t, tap1, '#e5484d') + onde(n.x, n.y, t, tap2, '#e5484d');
         if (t > tap2 + .1) fx += `<g transform="translate(${n.x + 170},${n.y - 90}) scale(${apparition(t, tap2 + .1, .25)})"><circle r="48" fill="#e5484d"/><path d="M-18,-18 L18,18 M18,-18 L-18,18" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>`;
-        fx += motCle(540, 340, 'IMPOSSIBLE', t, M('l04', 9) - .1, 1.1, '#e5484d', 104, -5) + onomatopee(900, 1240, 'tap tap', t, tap1, .9, '#fff', 54, 8);
+        fx += motCle(540, 340, 'IMPOSSIBLE', t, M('l04', 9) - .1, 1.1, '#e5484d', 104, -5) + onomatopee(800, 1240, 'tap tap', t, tap1, .9, '#fff', 54, 8);
       }
     } else if (ph === 'charge') {
       // chargement interminable : roue qui tourne, barre qui avance à peine, chrono géant
@@ -413,7 +413,7 @@ function rTel(t, mode) {
     cam = piste(t, [[T.re, { x: 540, y: 900, z: 1.0 }], [T.so, { x: 540, y: 980, z: 1.18 }, E.sine]]);
     camera('te-cam', cam.x + bruit(t, 31) * 4, cam.y + bruit(t, 32) * 4, cam.z);
     ec += nouveauSite(t, 4, 1);
-    const tApp = M('l11', 4) - .12, p = versEcran(0, 520), k = E.io(clamp((t - tApp + .45) / .45));
+    const tApp = M('l11', 2) - .12, p = versEcran(0, 520), k = E.io(clamp((t - tApp + .45) / .45));
     fx += pouce(mix(1000, p.x + 40, k), mix(1750, p.y + 30, k), -30, clamp(1 - Math.abs(t - tApp) / .1)) + onde(p.x, p.y, t, tApp);
     fx += horloge(540, 250, '22:02', .8 * apparition(t, T.re, .3), '#22c55e', t);
   }
@@ -500,7 +500,7 @@ function rPouce(t) {
   const a = Math.sin(clamp((t - M('l09', 9)) / 1.2) * Math.PI * 2) * 22;
   $('po-main').innerHTML = `<g transform="translate(860,1520)"><path d="M-160,40 C-200,160 -120,420 40,420 L220,420 L240,60 C200,-20 -60,-40 -160,40 Z" fill="#e9b48e" stroke="#b07a55" stroke-width="6"/>
     <g transform="translate(-120,60) rotate(${-40 + a})"><path d="M0,0 C-20,-120 -10,-220 30,-250 C70,-270 90,-230 80,-170 L60,10 Z" fill="#e9b48e" stroke="#b07a55" stroke-width="6"/><path d="M14,-210 C18,-240 50,-250 64,-226 C70,-210 60,-196 40,-196 C26,-196 14,-200 14,-210 Z" fill="#f6d2b8"/></g></g>`;
-  let fx = motCle(560, 260, 'Une seule main', t, M('l09', 5) - .1, 1.2, '#ffd23f', 92, -4) + motCle(560, 260, 'Le pouce 👍', t, M('l09', 9) - .1, 1, '#22c55e', 100, 4);
+  let fx = motCle(560, 260, 'Une seule main', t, M('l09', 5) - .1, Math.min(1.2, M('l09', 9) - M('l09', 5) - .1), '#ffd23f', 92, -4) + motCle(560, 260, 'Le pouce 👍', t, M('l09', 9) - .1, 1, '#22c55e', 100, 4);
   if (z > 0) fx += `<g opacity="${z}"><text x="600" y="${900 + 330}" text-anchor="middle" font-family="Geist" font-weight="700" font-size="28" fill="#15181e">zone du pouce</text></g>`;
   $('po-fx').innerHTML = fx;
   PERS.gp.poser({ x: 230, y: 1760, s: .74, tourne: .45, cligne: clignementG(t, 9), bouche: Math.sin(t * 10) > .3 && t < F('l09') ? 'ouvert' : 'sourire', sourcils: .6, regardX: .9,

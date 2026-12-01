@@ -18,7 +18,7 @@ P = lambda i: PH[i]["debut"]; F = lambda i: PH[i]["fin"]
 def Mo(i, k): m = PH[i]["mots"]; return m[min(k, len(m) - 1)]["debut"]
 # repères identiques à scenes.js (épisode 3)
 T = dict(pt=Mo("l00", 10) - .08, tamp=Mo("l00", 14) - .02, tel=P("l01") - .12, ap=P("l07") - .1, ur=P("l08") - .1, po=P("l09") - .1, vi=P("l10") - .1,
-         re=P("l11") - .1, so=Mo("l11", 5) - .1, sd=P("l12") - .1, fin=F("l12") + .4)
+         re=P("l11") - .1, so=Mo("l11", 3) - .1, sd=P("l12") - .1, fin=F("l12") + .4)
 JET = Mo("l00", 3) - .12
 ML, MR, SL, SR_ = (np.zeros(N) for _ in range(4))
 def ajoute(sig, debut, g=1., pan=0., mus=False):
@@ -240,7 +240,7 @@ ajoute(mouche_son(max(.6, T["ur"] - T["ap"] - .4), .45), T["ap"] + .3, pan=.3)
 for i in range(6): ajoute(notif(.6), T["ur"] + .1 + i * ((F("l08") - T["ur"] - .6) / 6), pan=(-1) ** i * .4)
 ajoute(whoosh(.4, 600, 2400, .4), T["po"]); ajoute(whoosh(.3, 500, 1500, .35), Mo("l09", 9))
 for k in (1, 5, 7, 10): ajoute(pop(1100 + k * 25, .5), Mo("l10", k) - .1, pan=-.2); ajoute(bloc(.3, 700), Mo("l10", k) + .02)
-ajoute(whoosh(.4, 400, 3000, .6), T["re"] - .05); ajoute(tinte(.35), T["re"] + .05); ajoute(clic(1.), Mo("l11", 4) - .12)
+ajoute(whoosh(.4, 400, 3000, .6), T["re"] - .05); ajoute(tinte(.35), T["re"] + .05); ajoute(clic(1.), Mo("l11", 2) - .12)
 ajoute(sonnerie(.9, 1.), T["so"]); ajoute(boing(260, .6, .5), T["so"] + .1); ajoute(whoosh(.5, 300, 3500, .5), T["so"] + .45)
 ajoute(splat(.3), T["so"] + .2)
 ajoute(tinte(.3), Mo("l12", 9)); ajoute(whoosh(.3, 4000, 600, .4), T["fin"] - .1); ajoute(boing(240, .5, .5), T["fin"] + .55)
