@@ -32,7 +32,7 @@ add_action( 'after_setup_theme', function () {
 		if ( post_type_exists( 'aurea_realisation' ) ) {
 			add_post_type_support( 'aurea_realisation', 'custom-fields' );
 		}
-	}, 5 );
+	}, 20 );
 
 	// 3. H1 des études de cas : le type de site sous le nom du client (tiré du titre SEO).
 	add_filter( 'the_title', function ( $titre, $id = 0 ) {

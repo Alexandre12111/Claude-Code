@@ -385,7 +385,7 @@ add_action( 'init', function () {
 	if ( post_type_exists( 'aurea_realisation' ) ) {
 		add_post_type_support( 'aurea_realisation', 'custom-fields' );
 	}
-}, 5 );
+}, 20 );
 
 /**
  * Complément du H1 d'une étude de cas : le type de site, tiré du titre SEO
