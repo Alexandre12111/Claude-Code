@@ -10,7 +10,7 @@ Mis à jour le 1er décembre 2026. À relire avant chaque nouvelle vidéo, avec 
 | 23/11 | Gaspard ép. 2 « La recommandation perdue » | Reel animé | Instagram | Publié | 195 vues · 171 comptes · 8 interactions · 13,4 s |
 | 25/11 | Carrousel « Vos clients vous jugent en 3 secondes » (13 visuels) | Carrousel épinglé | Instagram (PDF prévu pour LinkedIn) | Publié, épinglé | 15 vues · 5 comptes · 4 interactions |
 | 30/11 | « Votre site pourrait ressembler à ça » (6 créations du studio) | Motion design V4, 24,6 s | Instagram | Publié | 65 vues · 61 comptes · 2,4 s de visionnage moyen (accroche à retravailler) |
-| 01/12, 18 h 45 | Gaspard ép. 3 « Le client de 22 h » (V2) | Reel animé, vraies pages capturées | Facebook (programmé par Meta) et Instagram (publication par tâche planifiée) | Programmé | À relever le 03/12 ou le 04/12 |
+| 01/12, 18 h 45 | Gaspard ép. 3 « Le client de 22 h » (V2) | Reel animé, vraies pages capturées | Facebook et Instagram | Publié ([Instagram](https://www.instagram.com/reel/DgaYRUohiZc/), [Facebook](https://www.facebook.com/reel/1189126623637548/)) | À relever le 03/12 ou le 04/12 |
 | À programmer | Audit express n°1 « Martin Rénovation » (V6) | Format sans visage : navigateur, 3 problèmes, avant/après | À décider | Prêt, non publié | |
 
 Leçons tirées des chiffres :
@@ -72,7 +72,7 @@ Les vidéos finales (`.mp4`), les voix et les fichiers de calage ne sont pas ver
 
 ## 5. Prochaines étapes
 
-1. **01/12, 18 h 45** : publication de l'épisode 3 sur Instagram (tâche planifiée) et Facebook (programmé). Envoyer les liens à Alexandre, supprimer le jeton de page temporaire.
+1. ~~01/12, 18 h 45 : publication de l'épisode 3~~ : fait (Instagram et Facebook), jeton de page temporaire supprimé.
 2. **03 ou 04/12** : relever les chiffres de l'épisode 3 et les comparer aux épisodes 1 et 2.
 3. **Page d'arrivée** `/audit-site-artisan/` à créer en brouillon sur le site (lien en bio Instagram et Facebook) pour mesurer les visites venues des réseaux.
 4. **Un article par épisode** (ép. 3 : site mobile des artisans ; ép. 2 : bouche-à-oreille et avis ; ép. 1 : appels pendant les chantiers), vidéo intégrée, lien vers la page artisans.
