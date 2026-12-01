@@ -295,8 +295,8 @@ function rTel(t, mode) {
     montrer(pre, 'fiche-gaspard'); defiler(pre, 'fiche-gaspard', 0);
     const z = M('l00', 2) - .1, n = Pz['fiche-gaspard'].note, r = ecran(-288 + n.x * KP, Y0 + n.y * KP);
     if (t > z) dyn += `<rect x="${-288 + (n.x - 6) * KP}" y="${Y0 + (n.y - 6) * KP}" width="${110 * KP}" height="${(n.h + 12) * KP}" rx="8" fill="none" stroke="#e5484d" stroke-width="5" opacity="${apparition(t, z, .25)}"/>`;
-    window._ui += compteur(290, 1110, Math.round(80 * E.out(clamp(t / .9))), 'CHANTIERS', '#fff', .9);
-    if (t > z) window._ui += compteur(790, 1110, 0, 'AVIS', '#e5484d', .9 * E.backS(clamp((t - z) / .3)));
+    window._ui += compteur(290, 340, Math.round(80 * E.out(clamp(t / .9))), 'CHANTIERS', '#fff', .9);
+    if (t > z) window._ui += compteur(790, 340, 0, 'AVIS', '#e5484d', .9 * E.backS(clamp((t - z) / .3)));
   } else if (mode === 'vide') {
     // « Personne n'écrit un avis tout seul » : le bloc « Donner un avis » vide, toile d'araignée
     cam = piste(t, [[T.t4, { x: 540, y: 900, z: 1.05 }], [P('l05') - .1, { x: 540, y: 980, z: 1.3 }, E.sine]]);
@@ -327,7 +327,7 @@ function rTel(t, mode) {
     const t0 = P('l09'), dur = Math.max(1.2, F('l09') - t0), u = clamp((t - t0) / dur), n = Math.min(5, Math.floor(u * 7));
     montrer(pre, u > .85 ? 'avis-texte' : 'avis-' + n);
     if (n >= 1 && n <= 5 && u <= .85) { const e = Pz.avis.etoiles[n - 1], p = ecran(-288 + (e.x + e.w / 2) * KP, Y0 + (e.y + e.h / 2) * KP); fx = pouceTap(fx, p, t, t0 + (n / 7) * dur - .05); }
-    window._ui += compteur(540, 1110, `${Math.round(30 * u)} s`, 'POUR ELLE', '#22c55e', 1);
+    window._ui += compteur(540, 1110, `${Math.round(30 * u)} s`, 'POUR LE CLIENT', '#22c55e', 1);
   } else if (mode === 'mois') {
     // trois mois plus tard : calendrier qui défile, les avis de Gaspard montent jusqu'à 80
     cam = piste(t, [[P('l10') - .1, { x: 540, y: 560, z: 1.6 }], [P('l11') - .1, { x: 540, y: 600, z: 1.5 }, E.sine]]);
