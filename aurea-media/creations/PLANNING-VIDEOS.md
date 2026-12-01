@@ -76,6 +76,6 @@ Les vidéos finales (`.mp4`), les voix et les fichiers de calage ne sont pas ver
 2. **03 ou 04/12** : relever les chiffres de l'épisode 3 et les comparer aux épisodes 1 et 2.
 3. **Page d'arrivée** `/audit-site-artisan/` à créer en brouillon sur le site (lien en bio Instagram et Facebook) pour mesurer les visites venues des réseaux.
 4. **Un article par épisode** (ép. 3 : site mobile des artisans ; ép. 2 : bouche-à-oreille et avis ; ép. 1 : appels pendant les chantiers), vidéo intégrée, lien vers la page artisans.
-5. **Search Console** : corriger `GSC_CLIENT_EMAIL` (adresse du compte de service), puis lancer l'analyse dans une nouvelle session.
+5. **Search Console** : accès opérationnel depuis le 01/12 (`aurea-media/seo/gsc.py`). Première analyse faite : la page d'arrivée et les articles par épisode pourront être suivis requête par requête.
 6. **Choisir et valider le sujet de l'épisode 4** et la date de l'audit express n°1.
 7. **LinkedIn** : quand l'accès page est accordé, générer la clé de la deuxième application ; la clé actuelle expire vers le 30/01/2027.

@@ -18,7 +18,7 @@ while ( have_posts() ) {
 	<div class="wrap">
 		<?php echo aurea_ariane( array( array( 'Réalisations', aurea_url( 'realisations' ) ), array( get_the_title(), '' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<span class="eyebrow rv"><?php echo esc_html( 'Étude de cas' . ( $r && $r['type']['nom'] ? ' · ' . $r['type']['nom'] : '' ) ); ?></span>
-		<h1 class="split-words"><?php the_title(); ?></h1>
+		<h1 class="split-words"><?php the_title(); ?><?php echo aurea_h1_real_sous( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
 		<?php if ( $r && $r['accroche'] ) : ?>
 			<p class="lead rv" style="margin-top:22px"><?php echo esc_html( $r['accroche'] ); ?></p>
 		<?php endif; ?>

@@ -367,6 +367,42 @@ add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $objet ) {
 	return $url;
 }, 10, 3 );
 
+/*
+ * Plan du site à jour à chaque publication : Rank Math ne vide pas son cache quand un article
+ * programmé est publié par la tâche planifiée de WordPress (le plan du site restait figé).
+ */
+add_action( 'transition_post_status', function ( $nouveau, $ancien, $post ) {
+	if ( ( 'publish' !== $nouveau && 'publish' !== $ancien ) || wp_is_post_revision( $post ) || ! is_post_type_viewable( $post->post_type ) ) {
+		return;
+	}
+	if ( is_callable( array( '\\RankMath\\Sitemap\\Cache', 'invalidate_storage' ) ) ) {
+		\RankMath\Sitemap\Cache::invalidate_storage();
+	}
+}, 20, 3 );
+
+/* Réglages SEO des études de cas modifiables par l'API REST (champs Rank Math). */
+add_action( 'init', function () {
+	if ( post_type_exists( 'aurea_realisation' ) ) {
+		add_post_type_support( 'aurea_realisation', 'custom-fields' );
+	}
+}, 20 );
+
+/**
+ * Complément du H1 d'une étude de cas : le type de site, tiré du titre SEO
+ * (« Site internet de salon professionnel : Dual Tech 2026 » donne le sous titre « Site internet de salon professionnel »).
+ */
+function aurea_h1_real_sous( $id ) {
+	$t = trim( (string) get_post_meta( $id, 'rank_math_title', true ) );
+	if ( '' === $t || false !== strpos( $t, '%' ) ) {
+		return '';
+	}
+	$parts = preg_split( '/[\s\x{00A0}\x{202F}]+:\s+/u', $t, 2 );
+	if ( 2 !== count( $parts ) || '' === trim( $parts[0] ) ) {
+		return '';
+	}
+	return '<span class="h1-sous">' . esc_html( trim( $parts[0] ) ) . '</span>';
+}
+
 /* Une fois par version : cache du plan du site Rank Math vidé, pour appliquer le filtre ci dessus. */
 add_action( 'init', function () {
 	if ( get_option( 'aurea_sitemap_version' ) === AUREA_VERSION || ! is_callable( array( '\\RankMath\\Sitemap\\Cache', 'invalidate_storage' ) ) ) {
