@@ -103,21 +103,24 @@ Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy
 - Règles : créer les nouvelles pages en **brouillon** ; proposer la liste des modifications avant de les appliquer ;
   répercuter dans le dépôt (`aurea-media/wordpress/aurea/contenu`) les modifications de contenu des pages du thème ;
   le thème et les extensions s'installent par Alexandre (zips), jamais par l'API.
-- Le sitemap, le H1 des études de cas et d'autres correctifs SEO ont été faits par une autre session (thème 3.2.3).
+- Le thème 3.2.3 (18 Mo) est trop lourd à télécharger pour Alexandre : ses correctifs SEO (sitemap vidé à chaque publication,
+  sous titre dans le H1 des études de cas, champs Rank Math des études de cas en REST) tournent dans **Code Snippets**
+  (`aurea-media/wordpress/extras/snippet-seo-2026-12.php`, actif depuis le 01/12). L'extrait se désactive tout seul si le thème 3.2.3 est installé.
 
 ## 6. Google Search Console
 
 - Script : `python3 aurea-media/seo/gsc.py sites|requetes|pages|couples|sitemaps|inspecter <url>` (lecture seule).
-- Variables d'environnement : `GSC_CLIENT_EMAIL` et `GSC_PRIVATE_KEY` (lues au démarrage de la session).
-- **À corriger** : `GSC_CLIENT_EMAIL` contenait l'adresse personnelle d'Alexandre au lieu de l'adresse du compte de service
-  (`…@aurea-media-claude.iam.gserviceaccount.com`, champ `client_email` du JSON). Erreur Google : `invalid_grant : account not found`.
-  Vérifier aussi que ce compte est utilisateur « Restreint » de la propriété dans la Search Console.
+- **Opérationnel depuis le 01/12** : compte de service `claude-search-console@aurea-media-claude.iam.gserviceaccount.com`,
+  utilisateur « Restreint » de la propriété `https://aurea-media.fr/`. Lecture seule : il ne peut ni demander une indexation
+  ni renvoyer un sitemap (Alexandre le fait dans la Search Console).
+- Audit complet du 01/12 : `aurea-media/aurea-media.fr-audit` (`FULL-AUDIT-REPORT.md`, `ACTION-PLAN.md`, `findings/pages.md`,
+  `CORRECTIONS-2026-12-01.md`).
 
 ## 7. Prochaines étapes
 
 1. **03 ou 04/12** : relever les chiffres de l'épisode 3 (Instagram `18129352933930817`, Facebook vidéo `1189126623637548`)
    et les comparer aux épisodes 1 et 2 ; mettre à jour `PLANNING-VIDEOS.md`.
-2. Search Console : corriger la variable puis lancer l'analyse (requêtes, pages, opportunités en positions 5 à 20).
+2. SEO : suivre `aurea-media/aurea-media.fr-audit/ACTION-PLAN.md` (demandes d'indexation par Alexandre, Title de 3 études de cas, contrôle mi décembre).
 3. Page d'arrivée `/audit-site-artisan/` en brouillon (lien en bio Instagram et Facebook), à faire valider.
 4. Un article de blog par épisode (vidéo intégrée, lien vers la page artisans), en brouillon.
 5. Faire choisir le sujet de l'épisode 4 (propositions dans le planning) et la date de l'audit express n°1.
