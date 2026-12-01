@@ -1,0 +1,152 @@
+{
+ "titre": "Épisode 3 : Le client de 22 h",
+ "fin": {
+  "texte_ecran": "Tu te reconnais ? Écris SITE en commentaire.",
+  "duree": 3.4
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Vingt-deux heures. Une fuite d'eau. Ce client cherche un artisan… et ce ne sera pas toi.",
+   "fort": true,
+   "sous_titre": "22 h. Une fuite d'eau. Ce client cherche un artisan… et ce ne sera *pas toi.*",
+   "source": [
+    "sortie_ep03",
+    0
+   ],
+   "debut_prevu": 0.2
+  },
+  {
+   "id": "l01",
+   "texte": "Pourtant, il a trouvé ton site.",
+   "fort": false,
+   "sous_titre": "Pourtant, il a *trouvé ton site.*",
+   "source": [
+    "sortie_ep03",
+    1
+   ],
+   "debut_prevu": 3.5
+  },
+  {
+   "id": "l02",
+   "texte": "Mais sur son téléphone, tout est minuscule.",
+   "fort": false,
+   "sous_titre": "Mais sur son téléphone, tout est *minuscule.*",
+   "source": [
+    "sortie_ep03",
+    2
+   ],
+   "debut_prevu": 6.8
+  },
+  {
+   "id": "l03",
+   "texte": "Il zoome. Il fait défiler. Il cherche ton numéro.",
+   "fort": false,
+   "sous_titre": "Il zoome. Il fait défiler. Il cherche *ton numéro.*",
+   "source": [
+    "sortie_ep03",
+    3
+   ],
+   "debut_prevu": 10.1
+  },
+  {
+   "id": "l04",
+   "texte": "Ton numéro ? Tout en bas, dans une image. Impossible de cliquer dessus.",
+   "fort": false,
+   "sous_titre": "Ton numéro ? Tout en bas, dans une image. *Impossible de cliquer* dessus.",
+   "source": [
+    "sortie_ep03",
+    4
+   ],
+   "debut_prevu": 13.4
+  },
+  {
+   "id": "l05",
+   "texte": "Et chaque page met dix secondes à s'afficher.",
+   "fort": false,
+   "sous_titre": "Et chaque page met *10 secondes* à s'afficher.",
+   "source": [
+    "sortie_ep03",
+    5
+   ],
+   "debut_prevu": 16.7
+  },
+  {
+   "id": "l06",
+   "texte": "Alors il revient sur Google. Ton concurrent. Un gros bouton vert : Appeler.",
+   "fort": false,
+   "sous_titre": "Alors il revient sur Google. Ton concurrent. Un gros bouton vert : *Appeler.*",
+   "source": [
+    "sortie_ep03",
+    6
+   ],
+   "debut_prevu": 20.0
+  },
+  {
+   "id": "l07",
+   "texte": "Trente secondes plus tard, c'est lui qui décroche.",
+   "fort": false,
+   "sous_titre": "30 secondes plus tard, c'est *lui qui décroche.*",
+   "source": [
+    "sortie_ep03",
+    7
+   ],
+   "debut_prevu": 23.3
+  },
+  {
+   "id": "l08",
+   "texte": "Aujourd'hui, tes clients te cherchent sur leur téléphone. Souvent dans l'urgence.",
+   "fort": false,
+   "sous_titre": "Aujourd'hui, tes clients te cherchent *sur leur téléphone.* Souvent dans *l'urgence.*",
+   "source": [
+    "sortie_ep03",
+    8
+   ],
+   "debut_prevu": 26.6
+  },
+  {
+   "id": "l09",
+   "texte": "Ton site doit se lire d'une seule main, avec le pouce.",
+   "fort": false,
+   "sous_titre": "Ton site doit se lire *d'une seule main,* avec le pouce.",
+   "source": [
+    "sortie_ep03",
+    9
+   ],
+   "debut_prevu": 29.9
+  },
+  {
+   "id": "l10",
+   "texte": "Ton métier en gros, tes photos, ta zone… et un bouton pour t'appeler.",
+   "fort": false,
+   "sous_titre": "Ton *métier* en gros, tes *photos,* ta *zone…* et un *bouton pour t'appeler.*",
+   "source": [
+    "sortie_ep03",
+    10
+   ],
+   "debut_prevu": 33.2
+  },
+  {
+   "id": "l11",
+   "texte": "Vingt-deux heures deux. Il appuie. Et cette fois, c'est ton téléphone qui sonne.",
+   "fort": false,
+   "sous_titre": "22 h 02. Il appuie. Et cette fois, c'est *ton téléphone qui sonne.*",
+   "source": [
+    "sortie_ep03",
+    11
+   ],
+   "debut_prevu": 36.5
+  },
+  {
+   "id": "l12",
+   "texte": "Ton savoir-faire mérite un site qui tient dans la poche de tes clients.",
+   "fort": false,
+   "sous_titre": "Ton savoir-faire mérite un site qui tient *dans la poche* de tes clients.",
+   "source": [
+    "sortie_ep03",
+    12
+   ],
+   "debut_prevu": 39.8
+  }
+ ]
+}
