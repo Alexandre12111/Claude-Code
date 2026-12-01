@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Reproduction de l'application Messages d'iOS (pour la vidéo). ?etape=1 (message envoyé) | 2 (avec la réponse) -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Messages</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#fff;font-family:-apple-system,"Roboto",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#000}
+.top{position:sticky;top:0;background:rgba(249,249,249,.94);border-bottom:.5px solid #d1d1d6;padding:6px 12px 8px;display:flex;flex-direction:column;align-items:center}
+.top .ret{position:absolute;left:10px;top:20px;color:#007aff;font:400 34px/1 Roboto}
+.av{width:54px;height:54px;border-radius:50%;background:linear-gradient(#a8adb7,#868b94);color:#fff;display:grid;place-items:center;font:500 21px Roboto;letter-spacing:.5px}
+.nom{margin-top:4px;font:400 12px Roboto;color:#000}.nom:after{content:" ›";color:#8e8e93}
+.fil{padding:12px 14px 120px}
+.date{text-align:center;font:500 11px Roboto;color:#8e8e93;margin:6px 0 14px}.date b{font-weight:500;color:#8e8e93}
+.b{max-width:76%;padding:9px 14px;border-radius:19px;font:400 16.5px/1.32 Roboto;margin:3px 0;word-wrap:break-word}
+.moi{margin-left:auto;background:#007aff;color:#fff;border-bottom-right-radius:6px}
+.lui{background:#e9e9eb;color:#000;border-bottom-left-radius:6px}
+.lien{margin-left:auto;max-width:76%;border-radius:19px;overflow:hidden;background:#e9e9eb;margin-top:4px}
+.lien .img{height:112px;background:#fff;display:grid;place-items:center;border-bottom:.5px solid #d1d1d6}
+.lien .g{font:500 44px Poppins;letter-spacing:-1px}.lien .g span:nth-child(1),.lien .g span:nth-child(4){color:#4285f4}.lien .g span:nth-child(2),.lien .g span:nth-child(6){color:#ea4335}.lien .g span:nth-child(3){color:#fbbc05}.lien .g span:nth-child(5){color:#34a853}
+.lien .txt{padding:9px 14px 11px}.lien b{display:block;font:500 14.5px/1.3 Roboto}.lien small{font:13px Roboto;color:#8e8e93}
+.etat{text-align:right;font:500 11px Roboto;color:#8e8e93;margin:3px 4px 10px}
+.saisie{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:8px 10px 30px;display:flex;gap:10px;align-items:center}
+.saisie .plus{width:34px;height:34px;border-radius:50%;background:#e9e9eb;display:grid;place-items:center;color:#8e8e93;font:300 26px/1 Roboto}
+.saisie .champ{flex:1;height:36px;border:1px solid #c7c7cc;border-radius:18px;padding:0 14px;display:flex;align-items:center;color:#c7c7cc;font:16px Roboto}
+</style></head><body>
+<div class="top"><span class="ret">‹</span><div class="av">CL</div><div class="nom">Claire Lefèvre</div></div>
+<div class="fil">
+  <div class="date"><b>Aujourd'hui</b> 17:42</div>
+  <div class="b moi">Bonjour Madame Lefèvre, merci encore pour votre confiance ! Si vous êtes contente de votre cuisine, un petit avis Google m'aiderait beaucoup.</div>
+  <div class="lien" id="lien"><div class="img"><div class="g"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div></div>
+    <div class="txt"><b>Donner un avis sur GASPARD BTP</b><small>g.page</small></div></div>
+  <div class="etat" id="etat">Distribué</div>
+  <div id="rep"></div>
+</div>
+<div class="saisie"><div class="plus">+</div><div class="champ">iMessage</div></div>
+<script>
+if (new URLSearchParams(location.search).get('etape') === '2') {
+  document.getElementById('etat').textContent = 'Lu à 17:43';
+  document.getElementById('rep').innerHTML = '<div class="b lui">Avec plaisir, c\'est fait ! ⭐⭐⭐⭐⭐</div>';
+}
+</script></body></html>

@@ -1,0 +1,152 @@
+{
+ "titre": "Épisode 4 : Zéro avis",
+ "fin": {
+  "texte_ecran": "Tu te reconnais ? Écris AVIS en commentaire.",
+  "duree": 3.4
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Quatre-vingts chantiers. Zéro avis Gougueule.",
+   "fort": true,
+   "sous_titre": "*80 chantiers.* Zéro avis Google.",
+   "source": [
+    "sortie_ep04",
+    0
+   ],
+   "debut_prevu": 0.2
+  },
+  {
+   "id": "l01",
+   "texte": "Tu n'as jamais demandé.",
+   "fort": false,
+   "sous_titre": "Tu n'as *jamais demandé.*",
+   "source": [
+    "sortie_ep04",
+    1
+   ],
+   "debut_prevu": 2.8
+  },
+  {
+   "id": "l02",
+   "texte": "Pourtant, Madame Lefèvre adore sa nouvelle cuisine.",
+   "fort": false,
+   "sous_titre": "Pourtant, Madame Lefèvre *adore* sa nouvelle cuisine.",
+   "source": [
+    "sortie_ep04",
+    2
+   ],
+   "debut_prevu": 4.98
+  },
+  {
+   "id": "l03",
+   "texte": "Elle te serre la main… et elle oublie.",
+   "fort": false,
+   "sous_titre": "Elle te serre la main… et elle *oublie.*",
+   "source": [
+    "sortie_ep04",
+    3
+   ],
+   "debut_prevu": 8.42
+  },
+  {
+   "id": "l04",
+   "texte": "Personne n'écrit un avis tout seul.",
+   "fort": false,
+   "sous_titre": "Personne n'écrit un avis *tout seul.*",
+   "source": [
+    "sortie_ep04",
+    4
+   ],
+   "debut_prevu": 12.28
+  },
+  {
+   "id": "l05",
+   "texte": "Pendant ce temps, Rénov Express en affiche quarante-huit.",
+   "fort": false,
+   "sous_titre": "Pendant ce temps, Rénov Express en affiche *48.*",
+   "source": [
+    "sortie_ep04",
+    5
+   ],
+   "debut_prevu": 15.3
+  },
+  {
+   "id": "l06",
+   "texte": "Il ne travaille pas mieux que toi. Il demande.",
+   "fort": false,
+   "sous_titre": "Il ne travaille pas mieux que toi. *Il demande.*",
+   "source": [
+    "sortie_ep04",
+    6
+   ],
+   "debut_prevu": 19.16
+  },
+  {
+   "id": "l07",
+   "texte": "À la fin du chantier, quand le client est ravi.",
+   "fort": false,
+   "sous_titre": "À la fin du chantier, quand le client est *ravi.*",
+   "source": [
+    "sortie_ep04",
+    7
+   ],
+   "debut_prevu": 23.44
+  },
+  {
+   "id": "l08",
+   "texte": "Un message, un lien vers ta fiche Gougueule.",
+   "fort": false,
+   "sous_titre": "Un message, *un lien* vers ta fiche Google.",
+   "source": [
+    "sortie_ep04",
+    8
+   ],
+   "debut_prevu": 28.14
+  },
+  {
+   "id": "l09",
+   "texte": "Trente secondes pour lui.",
+   "fort": false,
+   "sous_titre": "*30 secondes* pour lui.",
+   "source": [
+    "sortie_ep04",
+    9
+   ],
+   "debut_prevu": 32.0
+  },
+  {
+   "id": "l10",
+   "texte": "Trois mois plus tard, tes étoiles rattrapent les siennes.",
+   "fort": false,
+   "sous_titre": "3 mois plus tard, tes *étoiles* rattrapent les siennes.",
+   "source": [
+    "sortie_ep04",
+    10
+   ],
+   "debut_prevu": 34.18
+  },
+  {
+   "id": "l11",
+   "texte": "Et la prochaine voisine ? C'est toi qu'elle appelle.",
+   "fort": false,
+   "sous_titre": "Et la prochaine voisine ? C'est *toi qu'elle appelle.*",
+   "source": [
+    "sortie_ep04",
+    11
+   ],
+   "debut_prevu": 38.46
+  },
+  {
+   "id": "l12",
+   "texte": "Quatre-vingts chantiers. Quatre-vingts avis. Il suffit de demander.",
+   "fort": false,
+   "sous_titre": "*80 chantiers. 80 avis.* Il suffit de demander.",
+   "source": [
+    "sortie_ep04",
+    12
+   ],
+   "debut_prevu": 42.74
+  }
+ ]
+}
