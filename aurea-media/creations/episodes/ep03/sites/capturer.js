@@ -31,4 +31,6 @@ const types = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2'
   for (const [i, q] of req.entries()) { await page('google.html?mode=local&q=' + encodeURIComponent(q)); await p.screenshot({ path: `${OUT}/urgence-${i}.png` }); }
   fs.writeFileSync(`${OUT}/positions.json`, JSON.stringify(pos, null, 1));
   await b.close(); console.log(JSON.stringify(pos));
+  // conversion en WebP (fichiers plus légers, lus par scenes.js)
+  require('child_process').execSync(`python3 -c "import glob,os;from PIL import Image\nfor f in glob.glob('${OUT}/*.png'): Image.open(f).save(f[:-4]+'.webp',quality=92,method=5); os.remove(f)"`);
 })();

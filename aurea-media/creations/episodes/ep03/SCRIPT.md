@@ -22,7 +22,7 @@
 | l03 | Il zoome. Il fait défiler. Il cherche ton numéro. | Il zoome. Il fait défiler. Il cherche *ton numéro.* | Deux doigts qui écartent, défilement, points d'interrogation. |
 | l04 | Ton numéro ? Tout en bas, dans une image. Impossible de cliquer dessus. | … *Impossible de cliquer* dessus. | Le numéro est une image pixelisée. Tap tap : croix rouge. |
 | l05 | Et chaque page met dix secondes à s'afficher. | Et chaque page met *10 secondes* à s'afficher. | Roue de chargement, chrono géant 1 s… 10 s. |
-| l06 | Alors il revient sur Google. Ton concurrent. Un gros bouton vert : Appeler. | … Un gros bouton vert : *Appeler.* | Rénov Express en tête, halo doré, « DING ! », il appuie. |
+| l06 | Alors il retourne sur Gougueule… et tombe sur ton concurrent. Lui, on l'appelle en un clic. | Alors il retourne sur Google… et tombe sur ton concurrent. Lui, on l'appelle *en un clic.* | Vraie page Google (pack local avec carte) : Rénov Express en tête, cadre doré, « DING ! », il touche « Appeler ». |
 | l07 | Trente secondes plus tard, c'est lui qui décroche. | 30 secondes plus tard, c'est *lui qui décroche.* | Écran partagé : le client soulagé (« Demain 8 h ? Parfait ! ») / Gaspard, téléphone muet, une mouche. |
 | l08 | Aujourd'hui, tes clients te cherchent sur leur téléphone. Souvent dans l'urgence. | … *sur leur téléphone.* Souvent dans *l'urgence.* | Six téléphones : « fuite d'eau urgent », « serrurier maintenant »… Pulsation rouge. |
 | l09 | Ton site doit se lire d'une seule main, avec le pouce. | Ton site doit se lire *d'une seule main,* avec le pouce. | Une main tient le téléphone, la zone du pouce s'allume en vert. Gaspard montre. |
@@ -31,6 +31,10 @@
 | l12 | Ton savoir-faire mérite un site qui tient dans la poche de tes clients. | … qui tient *dans la poche* de tes clients. | Fin douce : Gaspard fier, téléphone en main. |
 
 Carton final (sans voix) : « Tu te reconnais ? Écris SITE en commentaire. »
+
+## Images réalistes (V2)
+
+Les écrans sont de vraies pages web (`sites/vieux-site.html`, `sites/nouveau-site.html`, `sites/google.html`) capturées par `node sites/capturer.js` en émulation iPhone 13, avec de vraies photos Unsplash. Voir aussi `../../CONSIGNES-VIDEOS.md`.
 
 ## Fabrication
 
