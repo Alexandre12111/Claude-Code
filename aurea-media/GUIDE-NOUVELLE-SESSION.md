@@ -30,11 +30,13 @@ ils se régénèrent avec les scripts de chaque dossier.
 
 ## 2. Kit de voix (voix clonée d'Alexandre)
 
-**Confidentiel.** Les enregistrements et l'audio généré ne vont jamais dans le dépôt. Alexandre garde le fichier
-`kit-voix-alexandre.zip` (version du 1er décembre) : demandez-le-lui au moment de faire une vidéo avec voix.
+**Confidentiel.** Les enregistrements et l'audio généré ne vont jamais dans le dépôt. Alexandre garde le kit
+(version du 1er décembre) en trois fichiers : `kit-voix-1-essentiel.zip` (scripts, répliques, références dont `ref-ancienne`,
+indispensable), `kit-voix-2-memos.zip` (ses enregistrements d'origine, utiles pour mesurer la ressemblance) et
+`kit-voix-3-episode3.zip` (prises retenues de l'épisode 3, facultatif). Demandez-les-lui au moment de faire une vidéo avec voix.
 
 Remise en place (environ 30 minutes, dans le dossier scratchpad de la session, jamais dans le dépôt) :
-1. Décompresser `kit-voix-alexandre.zip` dans le scratchpad → dossier `Voix_Alexandre` (memos, references, scripts, repliques).
+1. Décompresser les trois fichiers au même endroit dans le scratchpad → dossier `Voix_Alexandre` (memos, references, scripts, repliques).
 2. Créer les environnements décrits dans `aurea-media/voix-kit/LISEZMOI.md` (section « Installer les environnements ») :
    `venv-voix` (Chatterbox + Whisper), `venv-enhance` (Resemble Enhance), `venv-audio` (DeepFilterNet, Demucs), et appliquer
    les « corrections connues » listées dans ce même fichier (deepspeed factice, correctif numpy 2, etc.).
