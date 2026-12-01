@@ -1,0 +1,129 @@
+# Guide de reprise pour une nouvelle session Claude (Aurea Media)
+
+Rédigé le 1er décembre 2026 par la session précédente, avant sa suppression. Tout le travail est sur la branche **`aurea-media`**
+du dépôt `Alexandre12111/Claude-Code` (dépôt **public**). Travailler et pousser uniquement sur cette branche.
+
+## 0. À lire en premier
+
+1. `aurea-media/creations/CONSIGNES-VIDEOS.md` : règles permanentes des vidéos (vraies images, interfaces réalistes, voix).
+2. `aurea-media/creations/PLANNING-VIDEOS.md` : publications, chiffres, épisodes à venir, décisions validées, prochaines étapes.
+3. Ce guide.
+
+Préférences d'Alexandre : pas de tirets au milieu des phrases ; réponses en français ; ton posé et chaleureux ;
+rien n'est publié ni modifié sur le site sans sa validation ; son adresse e-mail est privée.
+
+## 1. Ce qui existe déjà
+
+| Sujet | Où |
+|---|---|
+| Épisodes de Gaspard (castor 3D) 1 à 3 | `aurea-media/creations/episodes/ep01-v3`, `ep02`, `ep03` |
+| Audit express n°1 (prêt, non publié) | `aurea-media/creations/audits/audit-01` |
+| Vidéo « Votre site pourrait ressembler à ça » | `aurea-media/creations/video-realisations` |
+| Carrousel épinglé Instagram | `aurea-media/reseaux-sociaux/carrousel` |
+| Mascotte 3D | `aurea-media/creations/mascotte-3d` |
+| Thème WordPress Aurea et extensions | `aurea-media/wordpress` (`aurea.zip`, `aurea-studio.zip`, `integration-claude.zip`) |
+| Audit et plan SEO | `aurea-media/aurea-media.fr-audit`, `aurea-media/seo` |
+| Code du kit de voix (sans audio) | `aurea-media/voix-kit` |
+
+Les vidéos finales (`.mp4`), les voix et les fichiers de calage ne sont **jamais** versionnés (dépôt public) ;
+ils se régénèrent avec les scripts de chaque dossier.
+
+## 2. Kit de voix (voix clonée d'Alexandre)
+
+**Confidentiel.** Les enregistrements et l'audio généré ne vont jamais dans le dépôt. Alexandre garde le fichier
+`kit-voix-alexandre.zip` (version du 1er décembre) : demandez-le-lui au moment de faire une vidéo avec voix.
+
+Remise en place (environ 30 minutes, dans le dossier scratchpad de la session, jamais dans le dépôt) :
+1. Décompresser `kit-voix-alexandre.zip` dans le scratchpad → dossier `Voix_Alexandre` (memos, references, scripts, repliques).
+2. Créer les environnements décrits dans `aurea-media/voix-kit/LISEZMOI.md` (section « Installer les environnements ») :
+   `venv-voix` (Chatterbox + Whisper), `venv-enhance` (Resemble Enhance), `venv-audio` (DeepFilterNet, Demucs), et appliquer
+   les « corrections connues » listées dans ce même fichier (deepspeed factice, correctif numpy 2, etc.).
+   `scripts/traitement.py` contient un chemin de modèle DeepFilterNet propre à l'ancienne session : l'adapter.
+3. Réglages validés (ne pas les changer sans l'accord d'Alexandre) :
+   - référence **`ancienne`** (`references/ref-ancienne.wav`), exagération 0,7, guidage 0,5 : lignes au format
+     `ancienne@0.7/0.5|Texte validé.` ;
+   - génération : `NGOOD=3 venv-voix/bin/python scripts/voix.py repliques/<fichier>.txt sortie_<nom>` ;
+   - restauration douce « 3 bips » : `LAMBD=0.1 TAU=0.3 venv-enhance/bin/python scripts/restaurer.py sortie_<nom>`
+     (si un mot s'abîme, refaire la réplique seule avec `TAU=0.2`) ;
+   - relire **chaque** réplique restaurée avec Whisper, puis le mixage final.
+4. Textes dits : nombres en toutes lettres ; « Google » s'écrit **« Gougueule »** (prononciation anglaise) ; phrases fluides,
+   pas de mot lu comme une étiquette ; fin douce sans appel à prendre rendez-vous.
+5. Moteurs écartés : OmniVoice (poids sous licence non commerciale), CosyVoice3 (désinstallé). On garde Chatterbox.
+
+## 3. Fabriquer un épisode (modèle : `episodes/ep03`)
+
+1. Copier le dossier `ep03` (sans `node_modules`), réécrire `script.json` (texte dit, sous-titre avec mots-clés entre `*`)
+   et `SCRIPT.md`, puis `scenes.js`.
+2. Vraies pages : coder les sites et la page Google dans `sites/` (vraies photos Unsplash, crédits dans `CREDITS.txt`),
+   les capturer avec `node sites/capturer.js` (émulation iPhone 13, conversion WebP automatique). Le mauvais exemple est
+   toujours un site **fictif**.
+3. Three.js pour Gaspard : `npm i three@0.160.0` dans le dossier (ignoré par git).
+4. Voix (section 2), puis dans le dossier de l'épisode :
+   `RESTAURE=1 <venv-voix>/bin/python calage.py <chemin Voix_Alexandre> <dossier vide>` → `calage.json`, `voix-mix.wav`.
+   Si une réplique est régénérée dans un autre dossier de sortie, mettre à jour son champ `source` dans `script.json`.
+5. `python3 son.py` (musique et bruitages calés, musique baissée de 80 % sous la voix).
+6. Aperçus : `node apercu.js <dossier> t1 t2 …` ; rendu complet par tranches parallèles :
+   `node exporter.js <dossier_images> <début> <fin>` (4 tranches), puis encodage ffmpeg à −14,5 LUFS (voir `exporter.js`).
+7. Vérifier le mixage final avec Whisper (aucun mot masqué), puis livrer la vidéo et les légendes (`LEGENDES.md`).
+
+## 4. Réseaux sociaux
+
+Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy ; ne jamais les afficher ni les demander dans la conversation).
+
+**Meta (Instagram et Facebook) : connecté**
+- Utilisateur système « Claude », app « Aurea Media API ». Page Facebook Aurea Media `1363990990141611`,
+  Instagram @aurea.media_paris `17841449676776996`. API `https://graph.facebook.com/v21.0`.
+- Publier sur la page exige le **jeton de page** : `GET /1363990990141611?fields=access_token`, à écrire dans un fichier
+  privé du scratchpad (umask 077), jamais affiché, supprimé après usage.
+- Facebook : `POST /{page}/videos` (fichier `source`, `published=false`, `scheduled_publish_time`) → programmé par Meta.
+- Instagram : pas de programmation par l'API. Créer un conteneur Reels en envoi direct
+  (`upload_type=resumable` avec le jeton de page, puis envoi du fichier à l'`uri` exacte renvoyée, en-tête
+  `Authorization: OAuth <jeton de page>`), attendre `FINISHED`, puis `media_publish` à l'heure voulue (tâche planifiée).
+  Le conteneur reste valable 24 h. Audio AAC 128 kb/s maximum.
+- Statistiques : `/{ig-media-id}/insights?metric=views,reach,saved,shares,total_interactions,ig_reels_avg_watch_time`.
+
+**LinkedIn**
+- Profil personnel connecté (`api.linkedin.com`), mais **Alexandre ne veut pas publier sur son profil**.
+- Page Aurea Media : demande « Community Management API » envoyée le 01/12 (application dédiée). Quand c'est accordé,
+  générer une clé avec `w_organization_social`, `r_organization_social`, `rw_organization_admin`.
+- La clé actuelle expire vers le **30/01/2027**.
+
+## 5. Site WordPress aurea-media.fr
+
+- Extension **Intégration Claude** (`aurea-media/wordpress/integration-claude`) : utilisateur `claude-integration`
+  (rôle Éditeur), mot de passe d'application dans l'environnement (authentification « basic », hôte `aurea-media.fr`).
+  L'option 2 « autoriser les mots de passe d'application pour le seul compte Claude » est active (un filtre les désactivait).
+- La version **1.1.1** (pays, appareils, navigateurs, formulaires envoyés) est dans le zip : vérifier qu'Alexandre l'a
+  installée (`GET /wp-json/claude/v1/site` → champ `integration`). Mise à jour : téléverser et « remplacer », **sans supprimer**
+  l'extension (la suppression efface l'utilisateur et sa clé).
+- API : pages et articles en Gutenberg (`/wp-json/wp/v2/pages?context=edit`), champs Rank Math dans `meta`,
+  statistiques Independent Analytics en lecture seule `/wp-json/claude/v1/statistiques?jours=30`, diagnostic `/claude/v1/site`.
+- Règles : créer les nouvelles pages en **brouillon** ; proposer la liste des modifications avant de les appliquer ;
+  répercuter dans le dépôt (`aurea-media/wordpress/aurea/contenu`) les modifications de contenu des pages du thème ;
+  le thème et les extensions s'installent par Alexandre (zips), jamais par l'API.
+- Le sitemap, le H1 des études de cas et d'autres correctifs SEO ont été faits par une autre session (thème 3.2.3).
+
+## 6. Google Search Console
+
+- Script : `python3 aurea-media/seo/gsc.py sites|requetes|pages|couples|sitemaps|inspecter <url>` (lecture seule).
+- Variables d'environnement : `GSC_CLIENT_EMAIL` et `GSC_PRIVATE_KEY` (lues au démarrage de la session).
+- **À corriger** : `GSC_CLIENT_EMAIL` contenait l'adresse personnelle d'Alexandre au lieu de l'adresse du compte de service
+  (`…@aurea-media-claude.iam.gserviceaccount.com`, champ `client_email` du JSON). Erreur Google : `invalid_grant : account not found`.
+  Vérifier aussi que ce compte est utilisateur « Restreint » de la propriété dans la Search Console.
+
+## 7. Prochaines étapes
+
+1. **03 ou 04/12** : relever les chiffres de l'épisode 3 (Instagram `18129352933930817`, Facebook vidéo `1189126623637548`)
+   et les comparer aux épisodes 1 et 2 ; mettre à jour `PLANNING-VIDEOS.md`.
+2. Search Console : corriger la variable puis lancer l'analyse (requêtes, pages, opportunités en positions 5 à 20).
+3. Page d'arrivée `/audit-site-artisan/` en brouillon (lien en bio Instagram et Facebook), à faire valider.
+4. Un article de blog par épisode (vidéo intégrée, lien vers la page artisans), en brouillon.
+5. Faire choisir le sujet de l'épisode 4 (propositions dans le planning) et la date de l'audit express n°1.
+
+## 8. À ne jamais faire
+
+- Versionner ou publier la voix d'Alexandre (dépôt public) ; lui faire dire un texte non validé.
+- Publier sur les réseaux ou modifier le site sans validation.
+- Présenter une création fictive comme un projet client ; utiliser le site d'une vraie entreprise comme mauvais exemple.
+- Afficher, demander dans la conversation ou versionner une clé, un jeton ou un mot de passe.
+- Pousser ailleurs que sur `aurea-media` ; réécrire l'historique de la branche.

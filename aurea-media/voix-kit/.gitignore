@@ -1,0 +1,10 @@
+# Aucun enregistrement ni audio généré de la voix d Alexandre dans ce dépôt public
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.mp4
+*.zip
+memos/
+references/
+sortie_*/
