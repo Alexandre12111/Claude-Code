@@ -1633,3 +1633,5 @@ h2{font-size:clamp(1.95rem,3.5vw,3.3rem)}
 html:not(.snap-ok) *{scroll-snap-type:none!important}
 @media (min-width:1081px){.inclus--3{grid-template-columns:repeat(3,1fr)}}
 .sec.paper .liste-or a,.sec.paper .wrap>p a{color:#7d5f27;text-decoration:underline;text-underline-offset:3px}.sec.paper .liste-or small{color:var(--paper-mute,#6b6457);font-size:.88rem}
+
+.h1-sous{display:block;font-size:.42em;line-height:1.25;margin-top:.45em;color:var(--mute,#a8a29a);font-weight:500;letter-spacing:0}

@@ -30,14 +30,14 @@ La baisse ne vient pas d'une dégradation du site : la Search Console montre pou
 
 1. **25 pages non indexées** (haute) : 15 « découvertes, non indexées », 5 « inconnues de Google » (dont /site-internet-architecte/, /motion-design/, /maquettes-presentation/), 4 études de cas encore vues avec l'ancien noindex du 25 octobre, et /refonte-site-internet/ « explorée, non indexée » depuis le 26 août.
 2. **Sitemap des articles figé au 25 novembre** (haute) : l'article publié ce matin (/site-internet-mairie-obligations/) est en ligne mais absent de post-sitemap.xml. Le cache du sitemap Rank Math n'est pas vidé quand un article programmé se publie.
-3. **Conflit de redirection le 8 décembre** (haute) : /refonte-identite-visuelle/ redirige vers /refonte-site-internet/, alors que l'article programmé le 8 décembre utilise cette adresse. Sans correction, l'article sera inaccessible.
+3. **Redirection de /refonte-identite-visuelle/** (vérifiée, sans conséquence) : c'est la redirection automatique de WordPress vers une ancienne adresse de page (« X-Redirect-By: WordPress »). Elle ne joue que tant que l'adresse est vide et s'efface d'elle-même quand l'article programmé le 8 décembre sera publié.
 4. **Études de cas peu reliées** (moyenne) : 18 des 22 études de cas reçoivent entre 2 et 10 liens internes, contre 57 pour les pages services. Ce sont elles qui ne sont pas indexées.
 5. **Pas de liens entrants** (moyenne à haute) : la plupart des pages se classent entre la position 40 et 90. Le contenu est là, il manque l'autorité.
 
 ### Les 5 actions rapides
 
 1. Vider le cache du sitemap et le renvoyer dans la Search Console (5 minutes).
-2. Supprimer la redirection /refonte-identite-visuelle/ dans Rank Math avant le 8 décembre (2 minutes).
+2. Vérifier le 8 décembre que /refonte-identite-visuelle/ affiche bien le nouvel article (1 minute).
 3. Demander l'indexation des 10 pages prioritaires dans la Search Console (10 minutes, quota d'environ 10 par jour).
 4. Mettre à jour le lien de réservation de la fiche Google vers /contact/ au lieu de /contact-agence/ (2 minutes).
 5. Ajouter « agence web Hauts de Seine » comme ancre d'un lien de l'accueil vers la page dédiée (5 minutes).

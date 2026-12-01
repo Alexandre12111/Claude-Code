@@ -1,36 +1,43 @@
 # Plan d'action SEO : aurea-media.fr
 
-Mis à jour le 1er décembre 2026, d'après l'audit du même jour (`FULL-AUDIT-REPORT.md`, détail par page dans `findings/pages.md`).
+Mis à jour le 1er décembre 2026, d'après l'audit du même jour (`FULL-AUDIT-REPORT.md`, détail par page dans `findings/pages.md`). Journal des modifications faites sur le site : `CORRECTIONS-2026-12-01.md`.
 
-## Critique (cette semaine)
+## Fait le 1er décembre (en ligne)
 
-| Action | Où | Temps |
-|---|---|---|
-| Supprimer la redirection /refonte-identite-visuelle/ vers /refonte-site-internet/ avant la publication programmée du 8 décembre | Rank Math → Redirections | 2 min |
-| Vider le cache du sitemap (désactiver puis réactiver le sitemap, ou vider le cache WP-Optimize), vérifier que /site-internet-mairie-obligations/ apparaît dans post-sitemap.xml, puis renvoyer sitemap_index.xml | Rank Math → Plan du site ; Search Console → Sitemaps | 5 min |
-| Corriger durablement : vider le cache du sitemap à chaque publication programmée (réglage Rank Math ou petit ajout dans le thème) | Thème Aurea | 30 min |
+- Liens vers 22 études de cas depuis les 7 pages secteurs, avec des ancres descriptives (avant : 2 à 10 liens reçus par étude de cas).
+- H1 de /agence/ (« Aurea Media, agence web indépendante à Paris ») et de /site-internet-architecte/ (« Un site internet d'architecte… »).
+- Accueil : liens « agence web à Paris » et « agence web dans les Hauts de Seine » dans la présentation du fondateur.
+- /logo-identite-visuelle/ enrichie de 916 à environ 1 400 mots : création ou refonte d'identité, ce qui fait varier le prix, liens vers les services, 3 questions fréquentes de plus.
+- /site-internet-restaurant/ : questions sur les sites d'hôtel et la version anglaise.
+- /en/web-design-agency-paris/ : 3 questions fréquentes (prix, délai, clients anglophones).
+- Title de /referencement-local-google/ ramené à 56 caractères.
+- Fichiers modèles du thème (`wordpress/aurea/contenu/`) mis à jour à l'identique, pour qu'une réinstallation des pages n'efface rien.
 
-## Haute (dans les 7 jours)
+## À faire par Alexandre
 
-| Action | Où | Temps |
-|---|---|---|
-| Demander l'indexation, environ 10 par jour, dans cet ordre : /refonte-site-internet/, /agence/, /site-internet-architecte/, /motion-design/, /maquettes-presentation/, /en/website-design/, /site-internet-mairie-obligations/, puis les 4 études de cas à l'ancien noindex (Massy, Villa Moniris, TCM Grand Est, Centre Franco Iranien) | Search Console → Inspection de l'URL | 15 min par jour pendant 3 jours |
-| Relier chaque étude de cas depuis sa page secteur (avocat vers Me Paoli, artisan BTP vers Novexia et Normande d'Isolation, coach vers Enzym et Sultan Conseil, collectivités vers Massy et INAS, restaurant ou hôtellerie vers Villa Moniris et Duchentyls) | Pages secteurs | 1 h |
-| Lien de l'accueil vers /agence-web-hauts-de-seine/ avec l'ancre « agence web Hauts de Seine » | Accueil | 5 min |
-| Mettre à jour le lien de réservation de la fiche Google vers /contact/ | Google Business Profile | 2 min |
-| Enrichir /logo-identite-visuelle/ jusqu'à environ 1 300 mots : processus, 2 études de cas d'identité, FAQ, prix indicatifs | Page | 2 h |
+| Priorité | Action | Où | Temps |
+|---|---|---|---|
+| Critique | Installer le thème Aurea 3.2.3 (`wordpress/aurea.zip`) : sitemap à jour à chaque publication, sous titre descriptif dans le H1 des études de cas, H1 de /realisations/ avec « réalisations », champs Rank Math des études de cas ouverts à l'intégration Claude | Apparence → Thèmes → Ajouter → Téléverser, puis « Remplacer le thème actif » | 3 min |
+| Critique | Après l'installation, vérifier que /site-internet-mairie-obligations/ apparaît dans https://aurea-media.fr/post-sitemap.xml, puis renvoyer sitemap_index.xml | Search Console → Sitemaps | 2 min |
+| Haute | Demander l'indexation des pages listées ci dessous (environ 10 par jour) | Search Console → Inspection de l'URL → Demander une indexation | 15 min par jour, 3 jours |
+| Haute | Remplacer le lien de réservation de la fiche Google par https://aurea-media.fr/contact/ | Google Business Profile | 2 min |
+| Moyenne | Vérifier que le préchargement du cache de WP-Optimize est actif (temps de réponse serveur proche de 1 s) | WP-Optimize → Cache | 5 min |
+| Contrôle | Le 8 décembre, ouvrir /refonte-identite-visuelle/ : l'article doit s'afficher (la redirection actuelle s'efface toute seule) | Navigateur | 1 min |
 
-## Moyenne (dans le mois)
+### Pages à faire indexer, dans l'ordre
 
-| Action | Où |
-|---|---|
-| H1 descriptifs pour les 22 études de cas, sur le modèle « Dual Tech : site internet de salon professionnel » | Rank Math ou modèle du thème |
-| H1 avec mot clé : /agence/ « Aurea Media, agence web indépendante à Paris » ; /realisations/ « Nos réalisations : sites vitrines et e-commerce » ; /site-internet-architecte/ « Création de site internet pour architecte » | Pages |
-| Raccourcir sous 60 caractères les Title de Novexia, Normande d'Isolation, Sunrock et /referencement-local-google/ | Rank Math |
-| Enrichir /en/web-design-agency-paris/ (117 impressions en 28 jours en position 67) : références parisiennes, FAQ, environ 1 400 mots | Page |
-| Ajouter une section hôtels à /site-internet-restaurant/ (requête « site internet hotel restaurant ») | Page |
-| Vérifier que le cache de page WP-Optimize sert les visiteurs et activer le préchargement (temps de réponse serveur proche de 1 s) | WP-Optimize |
-| Alléger l'accueil (856 Ko, 40 requêtes) : charger les captures de réalisations plus bas dans la page uniquement au défilement | Thème |
+Jour 1 : /refonte-site-internet/, /agence/, /site-internet-mairie-obligations/, /site-internet-architecte/, /motion-design/, /maquettes-presentation/, /en/website-design/, /realisations/changer-dair-a-massy/, /realisations/villa-moniris/, /realisations/tcm-grand-est/
+
+Jour 2 : /realisations/centre-franco-iranien/, /realisations/enzym/, /realisations/sunrock/, /realisations/inas/, /realisations/eddy-bilou/, /realisations/groupe-verisol/, /realisations/maitre-laurence-paoli/, /realisations/normande-disolation/, /realisations/sultan-conseil-leviers/, /realisations/barber-korner/
+
+Jour 3 : /realisations/affaire-tayeb-benabderrahmane/, /realisations/cercle-la-raison/, /realisations/portugal-expert-properties/, /realisations/domaine-duchentyls/, /logo-identite-visuelle/ (contenu enrichi)
+
+/mentions-legales/ et /en/site-map/ n'ont pas besoin d'être indexées.
+
+## Après l'installation du thème 3.2.3 (je m'en charge)
+
+- Raccourcir sous 60 caractères les Title des études de cas Novexia, Normande d'Isolation et Sunrock.
+- Contrôler le H1 des études de cas et le sitemap.
 
 ## Autorité et liens entrants (en continu, c'est le levier principal)
 
