@@ -1,0 +1,81 @@
+# Planning vidéo Aurea Media
+
+Mis à jour le 1er décembre 2026. À relire avant chaque nouvelle vidéo, avec `CONSIGNES-VIDEOS.md` (règles permanentes).
+
+## 1. Publications
+
+| Date | Contenu | Format | Réseaux | Statut | Chiffres (au 01/12) |
+|---|---|---|---|---|---|
+| 20/11 | Gaspard ép. 1 « 14 appels avant 9 h » | Reel animé, voix d'Alexandre | Instagram | Publié | 378 vues · 344 comptes touchés · 19 interactions · 12,8 s de visionnage moyen |
+| 23/11 | Gaspard ép. 2 « La recommandation perdue » | Reel animé | Instagram | Publié | 195 vues · 171 comptes · 8 interactions · 13,4 s |
+| 25/11 | Carrousel « Vos clients vous jugent en 3 secondes » (13 visuels) | Carrousel épinglé | Instagram (PDF prévu pour LinkedIn) | Publié, épinglé | 15 vues · 5 comptes · 4 interactions |
+| 30/11 | « Votre site pourrait ressembler à ça » (6 créations du studio) | Motion design V4, 24,6 s | Instagram | Publié | 65 vues · 61 comptes · 2,4 s de visionnage moyen (accroche à retravailler) |
+| 01/12, 18 h 45 | Gaspard ép. 3 « Le client de 22 h » (V2) | Reel animé, vraies pages capturées | Facebook (programmé par Meta) et Instagram (publication par tâche planifiée) | Programmé | À relever le 03/12 ou le 04/12 |
+| À programmer | Audit express n°1 « Martin Rénovation » (V6) | Format sans visage : navigateur, 3 problèmes, avant/après | À décider | Prêt, non publié | |
+
+Leçons tirées des chiffres :
+- Les épisodes de Gaspard fonctionnent le mieux (environ 13 s regardées par vidéo) : on garde la série comme colonne vertébrale.
+- La vidéo « Votre site pourrait ressembler à ça » perd les spectateurs en 2,4 s : une galerie sans histoire accroche peu.
+- Les réseaux n'envoient presque pas de visites vers le site (5 visites en 30 jours) : il manque une page d'arrivée dédiée (voir prochaines étapes).
+
+## 2. Épisodes et vidéos à venir (propositions, à valider)
+
+| Ordre | Sujet | Angle | Statut |
+|---|---|---|---|
+| Ép. 4 | Les avis Google | L'artisan fait du bon travail mais ne demande jamais d'avis ; le concurrent en a 48. Montrer une vraie fiche Google, la demande d'avis par SMS après chantier. | Idée |
+| Ép. 5 | Les photos de chantiers | « Ton plus beau chantier est dans ta galerie photo, pas sur ton site. » Avant/après réel sur une vraie page. | Idée |
+| Ép. 6 | Le devis en ligne | Le client veut une idée du prix à 22 h ; un formulaire simple qui qualifie la demande. | Idée |
+| Audit express n°2 | Un autre métier (restaurant ou coach) | Même format que l'audit n°1, site fictif réaliste capturé dans un navigateur. | Idée |
+| Série « avant / après » | Refonte d'un site fictif | Courte, très visuelle, avec vraies pages. | Idée |
+
+Rythme recommandé : 3 à 4 Reels par semaine plutôt qu'un par jour, et une analyse des chiffres chaque semaine (les statistiques d'un Reel se stabilisent après 48 à 72 h).
+
+## 3. Décisions validées
+
+**Voix**
+- Voix d'Alexandre clonée : « ancienne voix » des épisodes 1 et 2 (référence `ref-ancienne`), exagération 0,7, guidage 0,5, restauration douce « 3 bips » (LAMBD 0,1, TAU 0,3 ; TAU 0,2 si un mot s'abîme).
+- Chaque réplique est relue par Whisper après restauration, puis le mixage final. La musique baisse de 80 % sous la voix ; aucun bruitage ne doit masquer un mot.
+- « Google » se prononce à l'anglaise : écrire « Gougueule » dans le texte dit.
+- Enchaînements fluides : pas de mot lu comme une étiquette.
+- Les fichiers de voix ne sont jamais versionnés ni publiés (kit privé, sauvegarde zip chez Alexandre).
+- Alexandre a délégué l'écriture des scripts (« je te fais confiance ») ; il demande ensuite les retouches.
+
+**Images**
+- Toujours de vraies images : sites codés puis capturés dans un vrai navigateur (émulation iPhone), vraies photos Unsplash avec crédits.
+- Interfaces ultra réalistes : Google, Safari, barre d'état iOS (heure cohérente avec l'histoire), fiches d'entreprises, cartes.
+- Le mauvais exemple est toujours un site fictif, jamais celui d'une vraie entreprise.
+- Gaspard (castor 3D) et les personnages restent en dessin animé.
+
+**Textes et légendes**
+- Pas de tirets au milieu des phrases. Fin douce, sans appel à prendre rendez-vous dans la voix.
+- Appel à l'action des épisodes : « Tu te reconnais ? Écris SITE en commentaire. »
+- Les créations fictives ne sont jamais présentées comme des projets clients (« créations du studio », jamais « concept » dans les légendes, pas d'étiquette distinguant concepts et clients sur les visuels du carrousel).
+
+**Publication**
+- Instagram et Facebook : comptes Aurea Media connectés par l'API Meta (utilisateur système, clé dans l'environnement).
+- LinkedIn : le profil personnel est connecté mais **on ne publie pas dessus** ; on attend l'accès à la page Aurea Media (demande Community Management API envoyée le 01/12).
+- Rien n'est publié sans la validation d'Alexandre (vidéo, légende, heure).
+- Facebook se programme chez Meta ; Instagram ne se programme pas par l'API : le Reel est préparé à l'avance (valable 24 h) puis publié à l'heure par une tâche planifiée.
+- Spécifications Instagram : audio AAC à 128 kb/s maximum (le premier envoi à 256 kb/s a été refusé).
+
+## 4. Fichiers
+
+| Contenu | Dossier |
+|---|---|
+| Règles permanentes | `creations/CONSIGNES-VIDEOS.md` |
+| Épisodes 1 à 3 | `creations/episodes/ep01-v3`, `ep02`, `ep03` (script, scènes, son, légendes, vraies pages dans `ep03/sites`) |
+| Audit express n°1 | `creations/audits/audit-01` |
+| Vidéo « Nos réalisations » | `creations/video-realisations` (légendes dans `LEGENDES.md`) |
+| Carrousel | `reseaux-sociaux/carrousel` (légendes dans `LEGENDES.md`) |
+
+Les vidéos finales (`.mp4`), les voix et les fichiers de calage ne sont pas versionnés : ils se régénèrent avec les scripts de chaque dossier (voir le `SCRIPT.md` de l'épisode).
+
+## 5. Prochaines étapes
+
+1. **01/12, 18 h 45** : publication de l'épisode 3 sur Instagram (tâche planifiée) et Facebook (programmé). Envoyer les liens à Alexandre, supprimer le jeton de page temporaire.
+2. **03 ou 04/12** : relever les chiffres de l'épisode 3 et les comparer aux épisodes 1 et 2.
+3. **Page d'arrivée** `/audit-site-artisan/` à créer en brouillon sur le site (lien en bio Instagram et Facebook) pour mesurer les visites venues des réseaux.
+4. **Un article par épisode** (ép. 3 : site mobile des artisans ; ép. 2 : bouche-à-oreille et avis ; ép. 1 : appels pendant les chantiers), vidéo intégrée, lien vers la page artisans.
+5. **Search Console** : corriger `GSC_CLIENT_EMAIL` (adresse du compte de service), puis lancer l'analyse dans une nouvelle session.
+6. **Choisir et valider le sujet de l'épisode 4** et la date de l'audit express n°1.
+7. **LinkedIn** : quand l'accès page est accordé, générer la clé de la deuxième application ; la clé actuelle expire vers le 30/01/2027.
