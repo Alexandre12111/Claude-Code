@@ -991,6 +991,8 @@ ROUTES.tva = async (p) => {
     <div class="toolbar" style="margin-top:22px"><h2 style="margin:0">Rubriques de la déclaration ${cur.form}</h2><span class="spacer"></span>
       ${cur.status === "deposee" && cur.external ? `<span class="badge b-ok">Déposée hors du logiciel</span> <button class="sm ghost" onclick="delExternalVat(${cur.return_id})">Retirer</button>` : ""}
       ${!cur.status || cur.status === "preparee" ? `<button class="sm" onclick="externalVat('${cur.start}','${cur.end}')">Déjà déposée ailleurs (Dougs…)</button>` : ""}</div>
+    <h3 style="margin-bottom:6px">Étape 1 sur impots.gouv : cases à cocher</h3>${vatTicks(L)}
+    <h3 style="margin-bottom:6px">Étape 2 : montants à saisir</h3>
     <p class="small muted">Sur impots.gouv, les montants se saisissent <b>en euros, sans centimes</b> : reportez la colonne « À saisir ». La ligne 22 reprend automatiquement la ligne 27 de la déclaration précédente (enregistrée ici ou saisie comme « déposée ailleurs »).</p>
     <div class="table-wrap"><table><thead><tr><th>Ligne</th><th>Libellé</th><th class="right">Base HT</th><th class="right">Taxe</th><th class="right">À saisir (€)</th><th></th></tr></thead>
     <tbody>${show.map((l) => `<tr class="${l.detail.length ? "click" : ""}" ${l.detail.length ? `onclick="vatDetail('${l.code}')"` : ""}><td class="mono">${esc(l.code)}</td><td>${esc(l.libelle)}</td><td class="num">${l.base_cents !== null ? eur(l.base_cents) : ""}</td><td class="num">${l.taxe_cents !== null ? eur(l.taxe_cents) : ""}</td><td class="num"><b>${vatEuros(l)}</b></td><td class="small muted">${l.detail.length ? l.detail.length + " pièce(s)" : ""}</td></tr>`).join("")}</tbody></table></div>
@@ -1006,6 +1008,29 @@ async function markVatPayment(id) {
 const CA3_ORDER = ["A1", "A3", "B4", "E1", "E2", "08", "09", "9B", "10", "11", "13", "14", "15", "16", "17", "19", "20", "21", "22", "23", "25", "TD", "26", "27", "28", "32"];
 const ca3Sort = (lines) => lines.slice().sort((a, b) => { const ia = CA3_ORDER.indexOf(a.code), ib = CA3_ORDER.indexOf(b.code);
   return (ia < 0 ? CA3_ORDER.indexOf("16") - 0.5 : ia) - (ib < 0 ? CA3_ORDER.indexOf("16") - 0.5 : ib); });
+// Étape 1 sur impots.gouv : rubriques à cocher (les totaux 16, 23, 25, TD, 27, 28 et 32 sont calculés par le formulaire)
+const CA3_TICK = {
+  A1: "Cadre A : ventes et prestations de services imposables (votre chiffre d'affaires encaissé, HT)",
+  A3: "Cadre A : achats de prestations de services intracommunautaires (autoliquidation)",
+  B4: "Cadre A : achats auprès d'un assujetti non établi en France (hors UE)",
+  E1: "Cadre A : exportations hors UE",
+  E2: "Cadre A : autres opérations non imposables (clients étrangers sans TVA, prestations UE B2B)",
+  "08": "Cadre B : TVA brute au taux normal de 20 % (base et taxe)",
+  "9B": "Cadre B : TVA brute au taux de 10 % (base et taxe)",
+  "09": "Cadre B : TVA brute au taux de 5,5 % (base et taxe)",
+  P2: "Cadre B : TVA brute au taux de 2,1 % (base et taxe)",
+  19: "Cadre B : TVA déductible sur immobilisations",
+  20: "Cadre B : TVA déductible sur autres biens et services",
+  21: "Cadre B : autre TVA à déduire (régularisations)",
+  22: "Cadre B : report du crédit de la déclaration précédente",
+};
+function vatTicks(lines) {
+  const L = Object.values(lines);
+  const ticks = ca3Sort(L.filter((l) => CA3_TICK[l.code] && Math.round((l.taxe_cents || l.base_cents || 0) / 100) !== 0));
+  if (!ticks.length) return `<div class="alert info">${ic("info")}<span>Aucune opération et aucun crédit à reporter : cochez <b>« Déclaration néant »</b> sur impots.gouv.</span></div>`;
+  return `<ul class="tick-list">${ticks.map((l) => `<li><span class="tick-box" aria-hidden="true">${ic("check")}</span><span><b class="mono">${esc(l.code)}</b> · ${esc(CA3_TICK[l.code])}<span class="muted"> : ${l.base_cents !== null && l.base_cents ? `base ${Math.round(l.base_cents / 100).toLocaleString("fr-FR")} €` : ""}${l.base_cents && l.taxe_cents !== null ? ", " : ""}${l.taxe_cents ? `taxe ${Math.round(l.taxe_cents / 100).toLocaleString("fr-FR")} €` : ""}</span></span></li>`).join("")}</ul>
+    <p class="small muted">Ne cochez rien d'autre. Ne cochez pas « Déclaration néant » : vous avez des montants à déclarer${L.some((l) => l.code === "22" && l.taxe_cents) ? ", ne serait ce que le report de crédit" : ""}. Les lignes 16, 23, 25, TD, 27, 28 et 32 sont calculées par le formulaire : comparez les avec le tableau.</p>`;
+}
 // Montant à saisir sur le formulaire : euros entiers (base si la ligne n'a qu'une base, sinon taxe)
 function vatEuros(l) {
   const v = l.taxe_cents !== null ? l.taxe_cents : l.base_cents;
@@ -1039,7 +1064,8 @@ async function prepareVat(start, end) {
     <p>Période du ${d(start)} au ${d(end)} · ${badge(ret.status)} ${r.locked ? "" : `<span class="badge ${blocking ? "b-warn" : "b-ok"}">${esc(r.statut || "")}</span>`}</p>
     <div class="cards"><div class="card"><div class="label">${r.data.credit_cents ? "Crédit de TVA" : "Total à payer (ligne 32)"}</div><div class="value">${eur(r.data.credit_cents || r.data.a_payer_cents)}</div></div></div>
     <h3>Contrôles avant déclaration</h3>${issuesHtml(r.issues)}
-    <h3>Montants à reporter (en euros, sans centimes)</h3><div class="table-wrap"><table><thead><tr><th>Ligne</th><th>Libellé</th><th class="right">À saisir</th></tr></thead>${ca3Sort(Object.values(r.data.lignes).filter((l) => l.base_cents || l.taxe_cents || ["16", "20", "22", "23", "25", "TD", "27", "28", "32"].includes(l.code))).map((l) => `<tr><td class="mono">${esc(l.code)}</td><td>${esc(l.libelle)}</td><td class="num"><b>${vatEuros(l)}</b></td></tr>`).join("")}</table></div>
+    <h3>Étape 1 sur impots.gouv : cases à cocher</h3>${vatTicks(r.data.lignes)}
+    <h3>Étape 2 : montants à reporter (en euros, sans centimes)</h3><div class="table-wrap"><table><thead><tr><th>Ligne</th><th>Libellé</th><th class="right">À saisir</th></tr></thead>${ca3Sort(Object.values(r.data.lignes).filter((l) => l.base_cents || l.taxe_cents || ["16", "20", "22", "23", "25", "TD", "27", "28", "32"].includes(l.code))).map((l) => `<tr><td class="mono">${esc(l.code)}</td><td>${esc(l.libelle)}</td><td class="num"><b>${vatEuros(l)}</b></td></tr>`).join("")}</table></div>
     <div class="toolbar" style="margin-top:16px"><a class="btn" href="/api/vat/export?start=${start}&end=${end}">Télécharger le récapitulatif (ZIP)</a>
       ${ret.status === "preparee" ? `<button class="primary" onclick="validateVat(${ret.id}, ${blocking > 0})">Valider la déclaration</button>` : ""}
       ${ret.status === "validee" ? `<button class="accent" onclick="filedVat(${ret.id})">J'ai déposé la déclaration sur impots.gouv.fr</button>` : ""}</div>
