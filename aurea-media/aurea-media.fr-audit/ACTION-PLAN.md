@@ -17,7 +17,7 @@ Mis à jour le 1er décembre 2026, d'après l'audit du même jour (`FULL-AUDIT-R
 
 | Priorité | Action | Où | Temps |
 |---|---|---|---|
-| Critique | Installer le thème Aurea 3.2.3 (`wordpress/aurea.zip`) : sitemap à jour à chaque publication, sous titre descriptif dans le H1 des études de cas, H1 de /realisations/ avec « réalisations », champs Rank Math des études de cas ouverts à l'intégration Claude | Apparence → Thèmes → Ajouter → Téléverser, puis « Remplacer le thème actif » | 3 min |
+| Critique | Coller l'extrait `wordpress/extras/snippet-seo-2026-12.php` dans Code Snippets (le thème complet de 18 Mo est trop lourd à télécharger ; le thème 3.2.3 reste à installer plus tard, l'extrait se désactive alors tout seul) : sitemap à jour à chaque publication, sous titre descriptif dans le H1 des études de cas, H1 de /realisations/ avec « réalisations », champs Rank Math des études de cas ouverts à l'intégration Claude | Apparence → Thèmes → Ajouter → Téléverser, puis « Remplacer le thème actif » | 3 min |
 | Critique | Après l'installation, vérifier que /site-internet-mairie-obligations/ apparaît dans https://aurea-media.fr/post-sitemap.xml, puis renvoyer sitemap_index.xml | Search Console → Sitemaps | 2 min |
 | Haute | Demander l'indexation des pages listées ci dessous (environ 10 par jour) | Search Console → Inspection de l'URL → Demander une indexation | 15 min par jour, 3 jours |
 | Haute | Remplacer le lien de réservation de la fiche Google par https://aurea-media.fr/contact/ | Google Business Profile | 2 min |
