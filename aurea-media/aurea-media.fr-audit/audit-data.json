@@ -1,27 +1,28 @@
 {
  "summary": {
-  "health_score": 91,
+  "health_score": 85,
   "business_type": "Agence web (services B2B, France et Europe, ancrage local Paris)",
   "top_findings": [
-   "Les pages piliers ne renvoyaient vers aucun article (corrigé en 3.2.0)",
-   "Pas de page pour la demande collectivités et mairies du 92 (créée en 3.2.0)",
-   "Les nouvelles pages du thème n'étaient pas créées à la mise à jour (corrigé en 3.2.0)",
-   "Article artisan bloqué par une redirection et article fiche Google non publié (corrigé en 3.1.10)",
-   "Page L'agence courte pour une page de confiance (enrichie en 3.2.0)"
+   "25 pages sur 79 non indexées par Google (inspection Search Console)",
+   "Sitemap des articles figé au 25 novembre : article du 1er décembre absent",
+   "Redirection /refonte-identite-visuelle/ en conflit avec l'article programmé le 8 décembre",
+   "Études de cas peu reliées (2 à 10 liens internes) et majoritairement non indexées",
+   "Autorité faible : la plupart des pages entre la position 40 et 90"
   ],
   "quick_wins": [
-   "Installer le thème 3.2.0",
-   "Demander l'indexation de /site-internet-collectivites/",
-   "Importer le pack 2 d'articles",
-   "Contacter des mairies du 92 avec la nouvelle page",
-   "Envoyer un export Search Console fin décembre"
+   "Vider le cache du sitemap et le renvoyer",
+   "Supprimer la redirection /refonte-identite-visuelle/",
+   "Demander l'indexation des 10 pages prioritaires",
+   "Mettre à jour le lien de réservation de la fiche Google vers /contact/",
+   "Ancre « agence web Hauts de Seine » depuis l'accueil"
   ],
-  "score_attendu_apres_3_2_0": 92
+  "score_attendu_apres_3_2_0": 92,
+  "date": "2026-12-01"
  },
  "categories": [
   {
    "name": "Technical SEO",
-   "score": 93,
+   "score": 78,
    "what_works": [
     "78 URLs en 200",
     "HTTPS + HSTS et en-têtes de sécurité",
@@ -68,7 +69,7 @@
   },
   {
    "name": "On-Page SEO",
-   "score": 94,
+   "score": 90,
    "what_works": [
     "Titres et descriptions dans les longueurs, sans doublon",
     "Un H1 par page",
@@ -87,7 +88,7 @@
   },
   {
    "name": "Performance (CWV)",
-   "score": 94,
+   "score": 86,
    "what_works": [
     "CLS 0",
     "Ordinateur : LCP 1,4 à 1,8 s"
@@ -126,7 +127,7 @@
   },
   {
    "name": "Images",
-   "score": 94,
+   "score": 92,
    "what_works": [
     "Alt et dimensions partout",
     "WebP et srcset",
