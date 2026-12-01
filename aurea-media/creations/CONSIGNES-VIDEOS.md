@@ -1,0 +1,23 @@
+# Consignes permanentes pour les vidéos Aurea Media
+
+Règles données par Alexandre, à appliquer à chaque nouvelle vidéo sans qu'il ait à le redemander.
+
+## Images et interfaces
+- **Toujours de vraies images.** Les sites montrés à l'écran sont de vraies pages web, codées puis capturées dans un vrai navigateur
+  (émulation iPhone pour le mobile), avec de vraies photos (Unsplash, crédits notés dans un CREDITS.txt). Jamais de site dessiné en vectoriel.
+- **Un mauvais site et un bon site.** Quand on compare, montrer un vrai site pas du tout optimisé (ancien, non responsive, numéro
+  dans une image…) et un vrai site beau, rapide, avec un bouton d'appel visible.
+  Le mauvais exemple est un site fictif (jamais le site d'une vraie entreprise, pour ne nuire à personne).
+- **Interfaces ultra réalistes.** Google, Safari, la barre d'état iOS, les fiches d'entreprises, les cartes : reproductions fidèles,
+  capturées comme de vraies pages. L'heure de la barre d'état suit l'histoire (22:00, 22:02…).
+- Les personnages (Gaspard, les clients) restent en dessin animé : seules les interfaces et les sites doivent être réalistes.
+
+## Voix
+- « Google » se prononce à l'anglaise : écrire **Gougueule** dans le texte dit (le sous-titre garde « Google »).
+- Les enchaînements doivent rester fluides et naturels : pas de mot isolé lu comme une étiquette (ex. « un gros bouton vert : Appeler »).
+  Préférer une phrase parlée (« Lui, on l'appelle en un clic. »).
+- Ancienne voix (référence ref-ancienne), exagération 0,7, guidage 0,5, restauration douce (LAMBD 0,1, TAU 0,3), relecture Whisper
+  de chaque réplique après restauration, et du mixage final.
+
+## Style
+- Pas de tirets au milieu des phrases. Fin douce, sans appel à prendre rendez-vous.

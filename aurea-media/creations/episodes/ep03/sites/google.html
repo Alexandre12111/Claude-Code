@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- Reproduction d'une page de résultats Google sur iPhone (pour la vidéo). Paramètres : ?q=recherche&mode=marque|local -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Google</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;font-family:Roboto,Arial,sans-serif;color:#202124;-webkit-font-smoothing:antialiased}
+.haut{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
+.logo{font:500 25px Poppins;letter-spacing:-.5px}.logo span:nth-child(1),.logo span:nth-child(4){color:#4285f4}.logo span:nth-child(2),.logo span:nth-child(6){color:#ea4335}.logo span:nth-child(3){color:#fbbc05}.logo span:nth-child(5){color:#34a853}
+.avatar{width:32px;height:32px;border-radius:50%;background:#7b5ea7;color:#fff;display:grid;place-items:center;font:500 15px Roboto}
+.menu{width:20px;height:14px;border-top:2px solid #5f6368;border-bottom:2px solid #5f6368;position:relative}.menu:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid #5f6368}
+.recherche{margin:6px 12px 0;height:48px;border-radius:24px;box-shadow:0 1px 6px rgba(32,33,36,.28);display:flex;align-items:center;padding:0 14px;gap:12px;font-size:16px}
+.recherche .q{flex:1;white-space:nowrap;overflow:hidden}
+.onglets{display:flex;gap:22px;padding:14px 18px 0;font-size:14px;color:#5f6368;border-bottom:1px solid #ebebeb;white-space:nowrap;overflow:hidden}
+.onglets span{padding-bottom:10px}.onglets .actif{color:#202124;border-bottom:3px solid #202124;font-weight:500}
+.res{padding:14px 16px;border-bottom:8px solid #f1f3f4}
+.site{display:flex;align-items:center;gap:10px;margin-bottom:6px}.fav{width:28px;height:28px;border-radius:50%;background:#f1f3f4;border:1px solid #dadce0;display:grid;place-items:center;flex:none}
+.site b{display:block;font:400 14px Roboto;color:#202124}.site small{display:block;font:12px Roboto;color:#4d5156}
+.titre{font:400 20px/1.3 Roboto;color:#1a0dab;margin:0 0 6px}
+.extrait{font:14px/1.58 Roboto;color:#4d5156;margin:0}
+.entete{font:400 20px Roboto;padding:14px 16px 10px}
+.carte{margin:0 16px;height:190px;border-radius:16px;overflow:hidden;position:relative;background:#e8e4da}
+.carte .tuiles{position:absolute;left:-210px;top:-160px;width:768px;height:512px;display:grid;grid-template-columns:repeat(3,256px);filter:saturate(.55) brightness(1.06) contrast(.92)}
+.carte .tuiles img{width:256px;height:256px;display:block}
+.pin{position:absolute;width:26px;height:34px;transform:translate(-50%,-100%)}
+.osm{position:absolute;right:6px;bottom:4px;font:9px Roboto;color:#5f6368;background:rgba(255,255,255,.7);padding:1px 4px;border-radius:3px}
+.fiche{padding:14px 16px 12px;border-bottom:1px solid #ebebeb}
+.fiche h3{margin:0 0 3px;font:400 18px Roboto;color:#1a0dab}
+.note{font:14px Roboto;color:#4d5156;display:flex;align-items:center;gap:5px}.note .e{color:#fbbc04;letter-spacing:-1px;font-size:13px}
+.info{font:14px/1.5 Roboto;color:#4d5156}.ouvert{color:#188038}.ferme{color:#d93025}
+.boutons{display:flex;gap:8px;margin-top:10px}.boutons span{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #dadce0;font:500 14px Roboto;color:#1a73e8}
+.boutons .appel{background:#c2e7ff;border-color:#c2e7ff;color:#001d35}
+.plus{padding:14px 16px;font:500 14px Roboto;color:#1a73e8;border-bottom:8px solid #f1f3f4}
+.qr{padding:14px 16px;border-bottom:8px solid #f1f3f4}.qr h4{margin:0 0 8px;font:400 18px Roboto}.qr div{padding:13px 0;border-top:1px solid #ebebeb;font:14px Roboto;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="haut"><div class="menu"></div><div class="logo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div><div class="avatar">C</div></div>
+<div class="recherche"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z" fill="#9aa0a6"/></svg><span class="q" id="q"></span>
+  <svg width="20" height="20" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" fill="#70757a"/></svg>
+  <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 15c1.7 0 3-1.3 3-3V6a3 3 0 0 0-6 0v6c0 1.7 1.3 3 3 3z" fill="#4285f4"/><path d="M11 18.9V21h2v-2.1A7 7 0 0 0 19 12h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9z" fill="#34a853"/></svg></div>
+<div class="onglets"><span class="actif">Tous</span><span>Maps</span><span>Images</span><span>Actualités</span><span>Vidéos</span><span>Shopping</span></div>
+<div id="contenu"></div>
+<script>
+const P = new URLSearchParams(location.search), q = P.get('q') || 'plombier urgence clamart', mode = P.get('mode') || 'local';
+document.getElementById('q').textContent = q;
+const globe = '<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#5f6368" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="#5f6368" stroke-width="1.4"/></svg>';
+const etoiles = n => '★★★★★'.slice(0, Math.round(n)) + '<span style="color:#dadce0">' + '★★★★★'.slice(Math.round(n)) + '</span>';
+const ico = { appel: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>',
+  iti: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="m21.7 11.3-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4c0-.6.4-1 1-1h5V7.5l3.5 3.5-3.5 3.5z" fill="currentColor"/></svg>',
+  web: '<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' };
+const fiche = (id, nom, note, n, info, horaire, cls, site = true) => `<div class="fiche" id="${id}"><h3>${nom}</h3><div class="note">${note.toFixed(1).replace('.', ',')} <span class="e">${etoiles(note)}</span> (${n})</div>
+  <div class="info">Plombier · Clamart</div><div class="info"><span class="${cls}">${horaire}</span></div>
+  <div class="boutons"><span class="appel" id="${id}-appel">${ico.appel}Appeler</span><span>${ico.iti}Itinéraire</span>${site ? `<span>${ico.web}Site Web</span>` : ''}</div></div>`;
+const pin = (x, y, c) => `<svg class="pin" style="left:${x}px;top:${y}px" viewBox="0 0 26 34"><path d="M13 0C5.8 0 0 5.6 0 12.6 0 22 13 34 13 34s13-12 13-21.4C26 5.6 20.2 0 13 0z" fill="${c}"/><circle cx="13" cy="12.5" r="4.6" fill="#fff" opacity=".9"/></svg>`;
+let h = '';
+if (mode === 'marque') {
+  h += `<div class="res" id="lien-gaspard"><div class="site"><div class="fav">${globe}</div><div><b>Gaspard BTP</b><small>https://www.gaspard-btp.fr</small></div></div>
+    <h3 class="titre">GASPARD BTP - Entreprise de rénovation - Accueil</h3><p class="extrait">Bienvenue sur notre site internet !! La société GASPARD BTP a été créée en 2009 par Monsieur Gaspard, artisan passionné fort d'une expérience de plus de 15 années…</p></div>
+    <div class="res"><div class="site"><div class="fav" style="background:#ffe600;border-color:#ffe600;font:700 11px Roboto">PJ</div><div><b>PagesJaunes</b><small>https://www.pagesjaunes.fr › pros</small></div></div>
+    <h3 class="titre">GASPARD BTP - Plombier à Clamart (adresse, horaires)</h3><p class="extrait">Retrouvez les coordonnées de GASPARD BTP, plombier. Horaires non communiqués. Aucun avis pour le moment…</p></div>
+    <div class="qr"><h4>Autres questions posées</h4><div>Comment trouver un plombier le soir ? <span>⌄</span></div><div>Quel est le tarif d'une intervention de nuit ? <span>⌄</span></div></div>`;
+} else {
+  h += `<div class="entete">Entreprises</div><div class="carte"><div class="tuiles"><img src="carte/0_0.png"><img src="carte/1_0.png"><img src="carte/2_0.png"><img src="carte/0_1.png"><img src="carte/1_1.png"><img src="carte/2_1.png"></div>
+      ${pin(150, 92, '#ea4335')}${pin(250, 128, '#ea4335')}${pin(92, 150, '#ea4335')}<span class="osm">© OpenStreetMap</span></div>
+    ${fiche('renov', 'Rénov Express · Plombier 24/7', 4.8, 48, '', 'Ouvert 24h/24', 'ouvert')}
+    ${fiche('parc', 'Plomberie du Parc', 4.3, 21, '', 'Fermé · Ouvre à 08:00', 'ferme')}
+    ${fiche('gaspard', 'GASPARD BTP', 3.0, 2, '', 'Horaires non communiqués', 'info', true)}
+    <div class="plus">Plus d'entreprises →</div>`;
+}
+document.getElementById('contenu').innerHTML = h;
+</script></body></html>

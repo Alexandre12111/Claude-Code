@@ -48,8 +48,8 @@ function iphone(id, fond = '#f4efe6', statutClair = false) {
     <rect x="-318" y="-360" width="8" height="64" rx="3" fill="url(#gTitane)"/><rect x="-318" y="-270" width="8" height="110" rx="3" fill="url(#gTitane)"/><rect x="-318" y="-140" width="8" height="110" rx="3" fill="url(#gTitane)"/><rect x="310" y="-300" width="8" height="160" rx="3" fill="url(#gTitane)"/>
     <rect x="-312" y="-634" width="624" height="1268" rx="100" fill="url(#gTitane)"/><rect x="-302" y="-624" width="604" height="1248" rx="92" fill="#050506"/>
     <g clip-path="url(#clipEcran)"><rect x="-288" y="-610" width="576" height="1220" fill="${fond}"/><g id="${id}-ecran"></g>
-      <text x="-212" y="-552" font-family="Geist" font-weight="600" font-size="26" fill="${c}">9:41</text>
-      <g transform="translate(176,-561)" fill="${c}"><rect x="0" y="0" width="22" height="14" rx="2"/><rect x="28" y="-1" width="36" height="16" rx="4" fill="none" stroke="${c}" stroke-width="2.5"/><rect x="31" y="2" width="27" height="10" rx="2"/></g>
+      <text id="${id}-heure" x="-212" y="-552" font-family="Geist" font-weight="600" font-size="26" fill="${c}">9:41</text>
+      <g id="${id}-icones" transform="translate(176,-561)" fill="${c}"><rect x="0" y="0" width="22" height="14" rx="2"/><rect x="28" y="-1" width="36" height="16" rx="4" fill="none" stroke="${c}" stroke-width="2.5"/><rect x="31" y="2" width="27" height="10" rx="2"/></g>
       <rect x="-288" y="-610" width="576" height="1220" fill="url(#gVerre)"/></g>
     <rect x="-66" y="-590" width="132" height="38" rx="19" fill="#000"/><circle cx="38" cy="-571" r="7" fill="#1d2a44"/>
   </g>`;
@@ -171,7 +171,7 @@ function construireScenes() {
   calque('appel', `<g id="ap-haut"><g id="ap-hautIn"></g></g><g id="ap-bas"><g id="ap-basIn"></g></g><rect y="952" width="1080" height="16" fill="#15181e"/><g id="ap-fx"></g>`);
 
   // ---------------- URGENCE : partout, des téléphones qui cherchent ----------------
-  calque('urgence', `<rect width="1080" height="1920" fill="#101521"/><circle cx="540" cy="900" r="760" fill="url(#gHalo)" opacity=".08"/><g id="ur-cont"></g>`);
+  calque('urgence', `<rect width="1080" height="1920" fill="#101521"/><circle cx="540" cy="900" r="760" fill="url(#gHalo)" opacity=".08"/>${[0, 1, 2, 3, 4, 5].map(i => `<g id="ur-m${i}" opacity="0">${iphoneMini(i)}</g>`).join('')}<g id="ur-cont"></g>`);
 
   // ---------------- POUCE : se lire d'une seule main ----------------
   calque('pouce', `<rect width="1080" height="1920" fill="#16314f"/>${Array.from({ length: 24 }, (_, i) => `<path d="M${i * 60 - 200},0 V1920" stroke="#fff" stroke-opacity=".04" stroke-width="2"/>`).join('')}
@@ -197,6 +197,7 @@ function construireScenes() {
   PERS.gf = new Gaspard3D('gf'); $('fi-ga').innerHTML = PERS.gf.svg();
 
   calque('ui', `<g id="ui-fx"></g>`);
+  for (const pre of ['te', 'po', 'vi']) $(`${pre}-tel-ecran`).innerHTML = ecranWeb(pre);
 }
 
 // ======================================================================================
@@ -314,130 +315,107 @@ function rSalon(t, mode) {
   $('sa-fx').innerHTML = fx;
 }
 
-// ---------------------------------- TÉLÉPHONE DU CLIENT ----------------------------------
-// ancien site de Gaspard, pensé pour un écran d'ordinateur de 2012 et réduit sur le téléphone : tout est minuscule
-function vieuxSite() {
-  const lignes = (x, y, n, w) => Array.from({ length: n }, (_, i) => `<rect x="${x}" y="${y + i * 9}" width="${w - (i % 4) * 14}" height="3.5" fill="#8b8f96"/>`).join('');
-  return `<rect x="-288" y="-560" width="576" height="2000" fill="#eef0f3"/>
-    <rect x="-288" y="-560" width="576" height="70" fill="url(#gVieux)"/><text x="-270" y="-524" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#fff">GASPARD BTP</text>
-    <text x="-270" y="-505" font-family="Georgia,serif" font-size="9" fill="#dbe6f3">Bienvenue sur notre site internet !! Entreprise de rénovation depuis 2009</text>
-    <rect x="-288" y="-490" width="576" height="16" fill="#c9ced6"/><text x="-270" y="-478" font-family="Arial" font-size="8" fill="#2d4a73">Accueil | Notre société | Nos services | Références | Plan d'accès | Livre d'or | Contact</text>
-    <rect x="-280" y="-466" width="110" height="560" fill="#dfe3e8"/>${lignes(-272, -455, 34, 90)}
-    <text x="-160" y="-450" font-family="Georgia,serif" font-size="11" fill="#2d4a73">Présentation de la société</text>${lignes(-160, -438, 40, 300)}
-    <rect x="-160" y="-60" width="140" height="96" fill="#b9c2cc"/><rect x="-10" y="-60" width="140" height="96" fill="#c3cbd4"/>${lignes(-160, 46, 30, 300)}
-    <rect x="152" y="-466" width="128" height="300" fill="#fff6c9" stroke="#e0c96a"/><text x="160" y="-450" font-family="Arial" font-weight="700" font-size="9" fill="#a33">ACTUALITÉS 2014</text>${lignes(160, -440, 26, 110)}
-    <text x="-160" y="340" font-family="Georgia,serif" font-size="11" fill="#2d4a73">Nos services</text>${lignes(-160, 352, 50, 300)}
-    ${lignes(-272, 120, 60, 90)}${lignes(-160, 820, 50, 300)}
-    <rect x="-288" y="1300" width="576" height="140" fill="#3a4250"/>
-    <g id="vs-numero" transform="translate(-150,1340)"><rect width="300" height="58" fill="#5b6575"/><g filter="url(#pixel)"><text x="150" y="38" text-anchor="middle" font-family="Arial" font-weight="700" font-size="26" fill="#fff">Tél : 06 12 34 56 78</text></g></g>
-    <text x="0" y="1425" text-anchor="middle" font-family="Arial" font-size="7" fill="#aab3c5">© 2012 Gaspard BTP · Site optimisé pour Internet Explorer 8 en 1024 × 768</text>`;
-}
-function resultatsGoogle(t, req, cartes) {
+// ---------------------------------- TÉLÉPHONE DU CLIENT (vraies pages capturées dans un navigateur iPhone) ----------------------------------
+// Écran SVG de 576 px de large = 390 points iOS. Barre d'état 47 pt, barre Safari en bas 82 pt.
+const KP = 576 / 390, Y0 = -610 + 47 * KP, YB = 610 - 82 * KP;
+const CAP = 'sites/captures/';
+// calques d'écran créés une seule fois (images décodées avant le rendu), puis seulement déplacés / affichés
+function ecranWeb(pre) {
+  const img = (n, h, extra = '') => `<image href="${CAP}${n}.webp" x="0" y="0" width="576" height="${h}" preserveAspectRatio="none" ${extra}/>`;
   return `<rect x="-288" y="-610" width="576" height="1220" fill="#fff"/>
-    <g transform="translate(0,-470)"><text x="0" y="0" text-anchor="middle" font-family="Geist" font-weight="700" font-size="58" fill="#4285f4">G<tspan fill="#ea4335">o</tspan><tspan fill="#fbbc05">o</tspan><tspan fill="#4285f4">g</tspan><tspan fill="#34a853">l</tspan><tspan fill="#ea4335">e</tspan></text></g>
-    <rect x="-252" y="-430" width="504" height="76" rx="38" fill="#fff" stroke="#dfe1e5" stroke-width="3"/><circle cx="-210" cy="-392" r="13" fill="none" stroke="#9aa0a6" stroke-width="4"/><path d="M-200,-382 l10,10" stroke="#9aa0a6" stroke-width="4" stroke-linecap="round"/>
-    <text x="-180" y="-382" font-family="Geist" font-size="27" fill="#15181e">${req}</text>${cartes}`;
+    <g id="${pre}-c-marque" style="display:none" transform="translate(-288,${Y0})">${img('google-marque', 698 * KP)}</g>
+    <g id="${pre}-c-local" style="display:none" transform="translate(-288,${Y0})">${img('google-local', 909 * KP)}</g>
+    <g id="${pre}-c-vieux" style="display:none">${img('vieux', 1669 * 576 / 980)}</g>
+    <g id="${pre}-c-nouveau" style="display:none">${img('nouveau', 1419 * KP)}</g>
+    <g id="${pre}-c-construit" style="display:none"><rect x="-288" y="-610" width="576" height="1220" fill="#f6f2ea"/>
+      ${['metier', 'photos', 'zone'].map(b => `<rect id="${pre}-ph-${b}" x="-276" y="6" width="552" height="${window.POS.nouveau[b].h * KP - 12}" rx="22" fill="#efe9de" stroke="#c9bfae" stroke-width="3" stroke-dasharray="12 10"/>
+        <g id="${pre}-b-${b}"><image href="${CAP}nouveau-${b}.webp" x="-288" y="0" width="576" height="${window.POS.nouveau[b].h * KP}"/></g>`).join('')}</g>
+    <g id="${pre}-c-bouton" style="display:none" transform="translate(${-288 + 12 * KP},${YB - 70 * KP})"><image href="${CAP}nouveau-bouton.webp" width="${366 * KP}" height="${58 * KP}"/></g>
+    <g id="${pre}-dyn"></g><rect id="${pre}-haut" x="-288" y="-610" width="576" height="${47 * KP}" fill="#fff"/>
+    <g id="${pre}-safari"><rect x="-288" y="${YB}" width="576" height="${610 - YB}" fill="#f6f6f8" fill-opacity=".97"/><rect x="-288" y="${YB}" width="576" height="1.5" fill="#d1d1d6"/>
+      <rect x="-262" y="${YB + 12}" width="524" height="56" rx="17" fill="#e6e6ea"/>
+      <text x="-244" y="${YB + 48}" font-family="Geist" font-size="19" font-weight="600" fill="#1c1c1e">A<tspan font-size="25">A</tspan></text>
+      <text id="${pre}-dom" x="0" y="${YB + 48}" text-anchor="middle" font-family="Geist" font-size="23" fill="#1c1c1e"></text>
+      <path d="M236,${YB + 30} a11,11 0 1 1 -3.5,-8 M233,${YB + 22} v-8 h8" fill="none" stroke="#1c1c1e" stroke-width="2.6" stroke-linecap="round" transform="translate(0,6)"/>
+      <rect id="${pre}-prog" x="-262" y="${YB + 64}" width="0" height="4" rx="2" fill="#0a84ff"/>
+      <g fill="none" stroke="#0a84ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,${YB + 98})">
+        <path d="M-224,-11 l-11,11 l11,11"/><path d="M-128,-11 l11,11 l-11,11" stroke="#b9b9be"/><path d="M-12,-2 v-17 M-19,-12 l7,-7 l7,7 M-20,-6 h-4 v22 h24 v-22 h-4"/>
+        <path d="M96,-14 c10,-3 18,-3 24,2 c6,-5 14,-5 24,-2 v26 c-10,-3 -18,-3 -24,2 c-6,-5 -14,-5 -24,-2 z M120,-12 v26"/><rect x="200" y="-14" width="22" height="22" rx="4"/><path d="M206,-18 h20 v20"/></g>
+      <rect x="-67" y="601" width="134" height="5" rx="2.5" fill="#111"/></g>`;
 }
-function carte(y, h, url, titre, avis, info, opts = {}) {
-  return `<g transform="translate(-252,${y})">${opts.dore ? `<rect x="-14" y="-14" width="532" height="${h + 28}" rx="36" fill="none" stroke="url(#gOr)" stroke-width="8"/>` : ''}
-    <rect width="504" height="${h}" rx="28" fill="#fff" stroke="#ece6da" stroke-width="2"/><text x="24" y="44" font-family="Geist" font-size="20" fill="#5f6368">${url}</text>
-    <text x="24" y="86" font-family="Geist" font-weight="700" font-size="30" fill="#1a0dab">${titre}</text>${etoiles(opts.note ?? 4, 24, 124, 24)}<text x="160" y="124" font-family="Geist" font-size="21" fill="#5f6368">${avis}</text>
-    <text x="24" y="160" font-family="Geist" font-size="20" fill="${opts.vert ? '#1f8f5a' : '#9a9184'}">${info}</text>${opts.extra || ''}</g>`;
-}
+function montrer(pre, couche) { for (const c of ['marque', 'local', 'vieux', 'nouveau', 'construit', 'bouton']) $(`${pre}-c-${c}`).style.display = (Array.isArray(couche) ? couche.includes(c) : couche === c) ? '' : 'none'; }
+function barreEtat(pre, heure, clair) { op(`${pre}-haut`, clair ? 0 : .96); const h = $(`${pre}-tel-heure`); if (h) { h.textContent = heure; h.setAttribute('fill', clair ? '#fff' : '#15181e'); } const ic = $(`${pre}-tel-icones`); if (ic) ic.setAttribute('fill', clair ? '#fff' : '#15181e'); }
 function rTel(t, mode) {
-  let ec = '', fx = '', cam;
-  const bx = 540, by = 900, sc = .95;                                  // position et échelle du téléphone
-  const versEcran = (x, y) => ({ x: bx + x * sc, y: by + y * sc });  // coordonnées écran → image
+  let dyn = '', fx = '', cam;
+  const bx = 540, by = 900, sc = .95, pre = 'te';
+  const versEcran = (x, y) => ({ x: bx + x * sc, y: by + y * sc });   // coordonnées écran → image finale
+  const minute = mode === 'galere' ? (t < P('l06') ? '22:00' : '22:01') : '22:02';
   if (mode === 'galere') {
-    const tTap = M('l01', 4) - .15;                                     // il touche le lien de ton site
+    const tTap = M('l01', 4) - .15;
     const ph = t < P('l02') - .1 ? 'google' : t < P('l05') - .1 ? 'vieux' : t < P('l06') - .12 ? 'charge' : 'rival';
-    cam = piste(t, [[T.tel, { x: 540, y: 900, z: 1.0 }], [P('l02'), { x: 540, y: 820, z: 1.05 }], [M('l02', 6) - .2, { x: 540, y: 560, z: 1.65 }, E.expoIo], [P('l03') - .05, { x: 540, y: 620, z: 1.5 }, E.sine],
-      [P('l04'), { x: 540, y: 900, z: 1.0 }, E.io], [M('l04', 5) - .2, { x: 540, y: 1100, z: 1.6 }, E.expoIo], [P('l05') - .1, { x: 540, y: 1100, z: 1.6 }], [P('l05') + .2, { x: 540, y: 900, z: 1.0 }, E.io],
-      [P('l06') + .2, { x: 540, y: 880, z: 1.05 }], [T.ap, { x: 540, y: 820, z: 1.3 }, E.sine]]);
+    cam = piste(t, [[T.tel, { x: 540, y: 900, z: 1.0 }], [P('l02'), { x: 540, y: 820, z: 1.05 }], [M('l02', 6) - .2, { x: 540, y: 620, z: 1.55 }, E.expoIo], [P('l03') - .05, { x: 540, y: 640, z: 1.45 }, E.sine],
+      [P('l04'), { x: 540, y: 900, z: 1.0 }, E.io], [M('l04', 5) - .2, { x: 540, y: 980, z: 1.35 }, E.expoIo], [P('l05') - .1, { x: 540, y: 980, z: 1.35 }], [P('l05') + .2, { x: 540, y: 900, z: 1.0 }, E.io],
+      [P('l06') + .2, { x: 540, y: 900, z: 1.02 }], [T.ap, { x: 540, y: 940, z: 1.22 }, E.sine]]);
     camera('te-cam', cam.x + bruit(t, 31) * 4, cam.y + bruit(t, 32) * 4, cam.z);
     if (ph === 'google') {
-      const lien = carte(-320, 190, 'gaspard-btp.fr', 'Gaspard BTP · Accueil', '(2 avis)', 'Entreprise de rénovation depuis 2009', { note: 3 });
-      ec += resultatsGoogle(t, 'Gaspard rénovation', `<g opacity="${apparition(t, T.tel + .1, .3)}">${lien}</g>`);
-      const k = E.io(clamp((t - tTap + .45) / .45)), p = versEcran(-20, -240);
-      fx += pouce(mix(1000, p.x + 40, k), mix(1750, p.y + 30, k), -30, clamp(1 - Math.abs(t - tTap) / .1)) + onde(p.x, p.y, t, tTap, '#4285f4');
-      fx += motCle(540, 300, 'Trouvé !', t, M('l01', 4) - .05, .8, '#ffd23f', 96, -4);
+      montrer(pre, 'marque'); $('te-dom').textContent = '🔒 google.com'; attr('te-prog', 'width', 0); barreEtat(pre, minute, false);
+      const lx = -288 + 195 * KP, ly = Y0 + 228 * KP, p = versEcran(lx, ly), k = E.io(clamp((t - tTap + .45) / .45));
+      dyn += `<rect x="${-288 + 10 * KP}" y="${Y0 + 136 * KP}" width="${370 * KP}" height="${125 * KP}" rx="14" fill="#1a73e8" opacity="${.12 * clamp(1 - Math.abs(t - tTap) / .25)}"/>`;
+      fx += pouce(mix(1000, p.x + 40, k), mix(1750, p.y + 30, k), -30, clamp(1 - Math.abs(t - tTap) / .1)) + onde(p.x, p.y, t, tTap, '#1a73e8');
+      window._ui += motCle(540, 270, 'Trouvé !', t, M('l01', 4) - .05, .8, '#ffd23f', 96, -4);
     } else if (ph === 'vieux') {
-      // vue de l'ancien site : zoom au doigt, défilement, recherche du numéro
+      montrer(pre, 'vieux'); $('te-dom').textContent = '⚠ Non sécurisé — gaspard-btp.fr'; barreEtat(pre, minute, false);
       const z0 = M('l03', 0) - .05, d0 = M('l03', 3) - .1, c0 = M('l03', 6) - .1, b0 = P('l04') - .1;
-      const vue = piste(t, [[P('l02'), { z: 1, x: 0, y: 0 }], [z0, { z: 1, x: 0, y: 0 }], [z0 + .45, { z: 2.6, x: 160, y: 900 }, E.out], [d0, { z: 2.6, x: 160, y: 900 }], [d0 + .7, { z: 2.6, x: 160, y: -200 }, E.io],
-        [c0, { z: 1.3, x: 0, y: -300 }, E.io], [b0, { z: 1.0, x: 0, y: -780 }, E.io], [M('l04', 5) - .2, { z: 1.0, x: 0, y: -880 }, E.io]]);
-      ec += `<rect x="-288" y="-610" width="576" height="1220" fill="#eef0f3"/><g transform="translate(${vue.x},${vue.y}) scale(${vue.z})">${vieuxSite()}</g>`;
-      // barre d'adresse du navigateur
-      ec += `<rect x="-288" y="-610" width="576" height="104" fill="#f1f3f4"/><rect x="-250" y="-548" width="500" height="34" rx="17" fill="#e3e6ea"/><text x="0" y="-524" text-anchor="middle" font-family="Geist" font-size="18" fill="#5f6368">⚠ gaspard-btp.fr</text>`;
-      // deux doigts qui écartent (zoom), puis un doigt qui fait défiler
-      if (t > z0 - .3 && t < z0 + .7) { const k = E.out(clamp((t - z0) / .45)), p = versEcran(40, 60); fx += `<circle cx="${p.x - 30 - k * 160}" cy="${p.y + 30 + k * 120}" r="38" fill="#fff" opacity=".35" stroke="#fff" stroke-width="4"/><circle cx="${p.x + 30 + k * 160}" cy="${p.y - 30 - k * 120}" r="38" fill="#fff" opacity=".35" stroke="#fff" stroke-width="4"/>`; }
+      // chargement de la page (barre bleue), puis zoom au doigt, défilement, recherche du numéro
+      attr('te-prog', 'width', t < P('l02') + .5 ? 524 * E.out(clamp((t - P('l02') + .1) / .6)) : 0);
+      const v = piste(t, [[P('l02'), { z: 1, x: 0, y: 0 }], [z0, { z: 1, x: 0, y: 0 }], [z0 + .45, { z: 3, x: 288 - 250 * 3, y: -120 }, E.out], [d0, { z: 3, x: 288 - 250 * 3, y: -160 }], [d0 + .8, { z: 3, x: 288 - 300 * 3, y: -861 }, E.io],
+        [c0, { z: 1.6, x: 288 - 288 * 1.6, y: -300 }, E.io], [b0, { z: 1.6, x: 288 - 288 * 1.6, y: -420 }, E.io], [M('l04', 5) - .2, { z: 2.2, x: 288 - 288 * 2.2, y: -484 }, E.io]]);
+      tr('te-c-vieux', `translate(${-288 + v.x},${Y0 + v.y}) scale(${v.z})`);
+      if (t > z0 - .3 && t < z0 + .7) { const k = E.out(clamp((t - z0) / .45)), p = versEcran(0, 0); fx += `<circle cx="${p.x - 30 - k * 160}" cy="${p.y + 30 + k * 120}" r="38" fill="#fff" opacity=".35" stroke="#fff" stroke-width="4"/><circle cx="${p.x + 30 + k * 160}" cy="${p.y - 30 - k * 120}" r="38" fill="#fff" opacity=".35" stroke="#fff" stroke-width="4"/>`; }
       if (t > d0 - .1 && t < c0 + .6) { const u = ((t - d0) % .7) / .7, p = versEcran(120, 300 - u * 500); fx += `<circle cx="${p.x}" cy="${p.y}" r="36" fill="#fff" opacity="${.4 * Math.sin(Math.PI * u)}" stroke="#fff" stroke-width="4"/>`; }
-      fx += motCle(540, 300, 'minuscule', t, M('l02', 6) - .1, .9, '#ffd23f', 40, -3) + motCle(540, 300, 'MINUSCULE', t, M('l02', 6) + .8, .5, '#ffd23f', 120, -3);
+      window._ui += motCle(540, 270, 'minuscule', t, M('l02', 6) - .1, .9, '#ffd23f', 40, -3) + motCle(540, 270, 'MINUSCULE', t, M('l02', 6) + .8, .5, '#ffd23f', 120, -3);
       if (t > c0 && t < b0) for (let i = 0; i < 3; i++) fx += onomatopee([250, 820, 540][i], [520, 640, 380][i], '?', t, c0 + i * .2, .8, '#fff', 120, (i - 1) * 12);
-      // le numéro, dans une image : il tape, rien ne se passe
       if (t > b0) {
-        const n = versEcran(vue.x + 0 * vue.z, vue.y + 1369 * vue.z);
-        const tap1 = M('l04', 9) - .25, tap2 = tap1 + .4;
-        const k = E.io(clamp((t - tap1 + .45) / .45));
-        fx += `<rect x="${n.x - 160 * vue.z * sc}" y="${n.y - 36 * vue.z * sc}" width="${320 * vue.z * sc}" height="${72 * vue.z * sc}" rx="10" fill="none" stroke="#ffd23f" stroke-width="6" stroke-dasharray="14 10" opacity="${apparition(t, M('l04', 1), .3) * .9}"/>`;
+        // le numéro est une image : il tape deux fois, rien ne se passe
+        const nx = -288 + v.x + 288 * v.z, ny = Y0 + v.y + 534 * v.z, n = versEcran(nx, ny);
+        const tap1 = M('l04', 9) - .25, tap2 = tap1 + .4, k = E.io(clamp((t - tap1 + .45) / .45));
+        dyn += `<rect x="${nx - 112 * v.z}" y="${ny - 18 * v.z}" width="${224 * v.z}" height="${36 * v.z}" rx="6" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="12 9" opacity="${apparition(t, M('l04', 1), .3) * .95}"/>`;
         fx += pouce(mix(1000, n.x + 40, k), mix(1750, n.y + 30, k), -30, Math.max(clamp(1 - Math.abs(t - tap1) / .1), clamp(1 - Math.abs(t - tap2) / .1)));
         fx += onde(n.x, n.y, t, tap1, '#e5484d') + onde(n.x, n.y, t, tap2, '#e5484d');
-        if (t > tap2 + .1) fx += `<g transform="translate(${n.x + 170},${n.y - 90}) scale(${apparition(t, tap2 + .1, .25)})"><circle r="48" fill="#e5484d"/><path d="M-18,-18 L18,18 M18,-18 L-18,18" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>`;
-        fx += motCle(540, 340, 'IMPOSSIBLE', t, M('l04', 9) - .1, 1.1, '#e5484d', 104, -5) + onomatopee(800, 1240, 'tap tap', t, tap1, .9, '#fff', 54, 8);
+        if (t > tap2 + .1) fx += `<g transform="translate(${n.x + 190},${n.y - 90}) scale(${apparition(t, tap2 + .1, .25)})"><circle r="48" fill="#e5484d"/><path d="M-18,-18 L18,18 M18,-18 L-18,18" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>`;
+        window._ui += motCle(540, 300, 'IMPOSSIBLE', t, M('l04', 9) - .1, 1.1, '#e5484d', 104, -5) + onomatopee(800, 1240, 'tap tap', t, tap1, .9, '#fff', 54, 8);
       }
     } else if (ph === 'charge') {
-      // chargement interminable : roue qui tourne, barre qui avance à peine, chrono géant
+      // il touche « Contact » : page blanche, la barre de chargement de Safari avance à peine, chrono géant
+      montrer(pre, []); $('te-dom').textContent = '⚠ Non sécurisé — gaspard-btp.fr'; barreEtat(pre, minute, false);
       const u = clamp((t - P('l05') + .1) / (F('l05') - P('l05') + .3));
-      ec += `<rect x="-288" y="-610" width="576" height="1220" fill="#fff"/><rect x="-288" y="-610" width="576" height="104" fill="#f1f3f4"/><rect x="-250" y="-548" width="500" height="34" rx="17" fill="#e3e6ea"/><text x="0" y="-524" text-anchor="middle" font-family="Geist" font-size="18" fill="#5f6368">gaspard-btp.fr/contact.html</text>
-        <rect x="-288" y="-506" width="${576 * (.08 + .22 * u)}" height="6" fill="#4285f4"/>
-        <g transform="translate(0,-60) rotate(${t * 400})">${Array.from({ length: 10 }, (_, i) => `<rect x="-6" y="-60" width="12" height="30" rx="6" fill="#9aa0a6" opacity="${.15 + .85 * ((i + 10 - Math.floor(t * 20) % 10) % 10) / 10}" transform="rotate(${i * 36})"/>`).join('')}</g>
-        <text x="0" y="80" text-anchor="middle" font-family="Geist" font-size="28" fill="#5f6368">Chargement…</text>`;
+      attr('te-prog', 'width', 524 * (.1 + .25 * u));
       const s = Math.min(10, 1 + Math.floor(u * 10));
       fx += `<g transform="translate(540,330) scale(${1 + .06 * Math.sin(t * 20)})"><text text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="190" fill="#ffd23f" stroke="#15181e" stroke-width="18" paint-order="stroke">${s} s</text></g>`;
       fx += onomatopee(860, 1500, 'tic… tac…', t, P('l05'), 1.6, '#fff', 54, 6);
     } else {
-      // retour sur Google : le concurrent, halo doré, gros bouton vert Appeler
-      const g0 = P('l06') - .12, r = E.out(clamp((t - M('l06', 5) + .1) / .35)), tApp = M('l06', 12) - .1;
-      const glisse = E.out(clamp((t - g0) / .3));
-      const bouton = `<g transform="translate(252,300) scale(${1 + .05 * Math.sin(t * 10) * (t > tApp - .6 ? 1 : 0)})"><rect x="-228" y="-38" width="456" height="76" rx="38" fill="#22a05a"/><text y="13" text-anchor="middle" font-family="Geist" font-weight="700" font-size="32" fill="#fff">📞 Appeler</text></g>`;
-      const c1 = `<g opacity="${r}" transform="translate(0,${(1 - r) * 80})">${carte(-320, 360, 'renov-express.fr', 'Rénov Express · Urgence 7j/7', '4,8 (48 avis)', '✓ Ouvert maintenant · Intervention rapide', { note: 5, dore: true, vert: true, extra: bouton })}</g>`;
-      const c2 = carte(90, 190, 'gaspard-btp.fr', 'Gaspard BTP · Accueil', '(2 avis)', 'Entreprise de rénovation depuis 2009', { note: 3 });
-      ec += `<g transform="translate(${(1 - glisse) * -576},0)">${resultatsGoogle(t, 'plombier urgence', c1 + `<g opacity=".4">${c2}</g>`)}</g>`;
-      if (r > 0) fx += onomatopee(860, 380, 'DING !', t, M('l06', 5) - .1, .55, '#ffd23f', 90, 6);
-      const p = versEcran(0, -320 + 300), k = E.io(clamp((t - tApp + .45) / .45));
-      fx += pouce(mix(1000, p.x + 40, k), mix(1750, p.y + 30, k), -30, clamp(1 - Math.abs(t - tApp) / .1)) + onde(p.x, p.y, t, tApp);
-      fx += motCle(540, 300, 'Appeler.', t, tApp - .05, 1, '#22c55e', 104, -4);
+      // retour sur Google : il cherche « plombier urgence clamart », Rénov Express en tête du pack local, bouton Appeler
+      montrer(pre, 'local'); $('te-dom').textContent = '🔒 google.com'; attr('te-prog', 'width', 0); barreEtat(pre, minute, false);
+      const g0 = P('l06') - .12, glisse = E.out(clamp((t - g0) / .3));
+      tr('te-c-local', `translate(${-288 + (1 - glisse) * -576},${Y0})`);
+      const tC = M('l06', 8) - .1, tApp = M('l06', 13) - .1, h = apparition(t, tC, .3);
+      if (h > 0) dyn += `<rect x="${-288 + 6 * KP}" y="${Y0 + 386 * KP}" width="${378 * KP}" height="${158 * KP}" rx="18" fill="none" stroke="url(#gOr)" stroke-width="7" opacity="${clamp(h)}"/>`;
+      if (h > 0) fx += onomatopee(860, 420, 'DING !', t, tC, .55, '#ffd23f', 90, 6);
+      const ax = -288 + 66.7 * KP, ay = Y0 + 514 * KP, p = versEcran(ax, ay), k = E.io(clamp((t - tApp + .45) / .45));
+      fx += pouce(mix(1000, p.x + 40, k), mix(1750, p.y + 30, k), -30, clamp(1 - Math.abs(t - tApp) / .1)) + onde(p.x, p.y, t, tApp, '#1a73e8');
+      window._ui += motCle(540, 270, 'En un clic.', t, tApp - .05, 1, '#22c55e', 100, -4);
     }
   } else {
-    // revanche à 22:02 : le nouveau site de Gaspard, le client appuie sur le bouton
-    cam = piste(t, [[T.re, { x: 540, y: 900, z: 1.0 }], [T.so, { x: 540, y: 980, z: 1.18 }, E.sine]]);
+    // revanche à 22:02 : le nouveau site de Gaspard, il appuie sur « Appeler Gaspard »
+    cam = piste(t, [[T.re, { x: 540, y: 900, z: 1.0 }], [T.so, { x: 540, y: 980, z: 1.15 }, E.sine]]);
     camera('te-cam', cam.x + bruit(t, 31) * 4, cam.y + bruit(t, 32) * 4, cam.z);
-    ec += nouveauSite(t, 4, 1);
-    const tApp = M('l11', 2) - .12, p = versEcran(0, 520), k = E.io(clamp((t - tApp + .45) / .45));
+    montrer(pre, ['nouveau', 'bouton']); tr('te-c-nouveau', `translate(-288,${-610})`); $('te-dom').textContent = '🔒 gaspard-renovation.fr'; attr('te-prog', 'width', 0); barreEtat(pre, minute, true);
+    const tApp = M('l11', 2) - .12, bx2 = -288 + 135 * KP, by2 = YB - 41 * KP, p = versEcran(bx2, by2), k = E.io(clamp((t - tApp + .45) / .45));
     fx += pouce(mix(1000, p.x + 40, k), mix(1750, p.y + 30, k), -30, clamp(1 - Math.abs(t - tApp) / .1)) + onde(p.x, p.y, t, tApp);
-    fx += horloge(540, 250, '22:02', .8 * apparition(t, T.re, .3), '#22c55e', t);
+    fx += horloge(540, 230, '22:02', .8 * apparition(t, T.re, .3), '#22c55e', t);
   }
-  ec += gouttesVitre(t);
-  $('te-tel-ecran').innerHTML = ec;
+  $('te-dyn').innerHTML = dyn + gouttesVitre(t);
   $('te-fx').innerHTML = fx;
-}
-
-// le nouveau site de Gaspard, pensé pour le téléphone : n blocs visibles (0 à 4), k échelle d'apparition du dernier
-function nouveauSite(t, n, kDernier, tMots) {
-  const bloc = (i) => {
-    const k = i < n - 1 ? 1 : kDernier;
-    if (i >= n) return [
-      `<rect x="-252" y="-470" width="504" height="200" rx="24" fill="none" stroke="#c9bfae" stroke-width="3" stroke-dasharray="12 10"/>`,
-      `<rect x="-252" y="-240" width="504" height="250" rx="24" fill="none" stroke="#c9bfae" stroke-width="3" stroke-dasharray="12 10"/>`,
-      `<rect x="-252" y="40" width="504" height="170" rx="24" fill="none" stroke="#c9bfae" stroke-width="3" stroke-dasharray="12 10"/>`,
-      `<rect x="-252" y="474" width="504" height="92" rx="46" fill="none" stroke="#c9bfae" stroke-width="3" stroke-dasharray="12 10"/>`][i];
-    return [
-      `<g transform="translate(0,-370) scale(${k})"><text x="-246" y="-30" font-family="Bricolage" font-weight="800" font-size="62" fill="#15181e">Plombier</text><text x="-246" y="34" font-family="Bricolage" font-weight="800" font-size="62" fill="#c98a1e">en urgence</text><text x="-246" y="80" font-family="Geist" font-size="24" fill="#6b6357">Gaspard Rénovation · 7j/7</text></g>`,
-      `<g transform="translate(0,-115) scale(${k})">${[0, 1, 2, 3].map(i => `<image href="photos/${['real1', 'real2', 'real3', 'real4'][i]}.webp" x="${-252 + (i % 2) * 256}" y="${-125 + Math.floor(i / 2) * 128}" width="248" height="120" preserveAspectRatio="xMidYMid slice"/>`).join('')}</g>`,
-      `<g transform="translate(0,125) scale(${k})"><rect x="-252" y="-85" width="504" height="170" rx="24" fill="#e4ecf2"/><path d="M-170,-40 c-20,0 -30,14 -30,28 c0,20 30,46 30,46 c0,0 30,-26 30,-46 c0,-14 -10,-28 -30,-28 z" fill="#ea4335"/><text x="-110" y="-10" font-family="Geist" font-weight="700" font-size="28" fill="#15181e">Clamart · Issy · Meudon</text><text x="-110" y="30" font-family="Geist" font-size="24" fill="#22a05a">✓ Intervient ce soir</text></g>`,
-      `<g transform="translate(0,520) scale(${k})"><rect x="-252" y="-46" width="504" height="92" rx="46" fill="#22a05a"/><text y="14" text-anchor="middle" font-family="Geist" font-weight="700" font-size="34" fill="#fff">📞 Appeler Gaspard</text></g>`][i];
-  };
-  return `<rect x="-288" y="-610" width="576" height="1220" fill="#f5f0e8"/>` + [0, 1, 2, 3].map(bloc).join('');
 }
 
 // ---------------------------------- ÉCRAN PARTAGÉ ----------------------------------
@@ -466,64 +444,72 @@ function rAppel(t) {
 }
 
 // ---------------------------------- URGENCE ----------------------------------
+const REQ = ["fuite d'eau urgent", 'plombier ouvert ce soir', 'chauffe-eau en panne', 'volet roulant bloqué', 'serrurier maintenant', 'dégât des eaux que faire'];
 function rUrgence(t) {
-  const u = t - T.ur;
-  const req = ['fuite d\'eau urgent', 'plombier ouvert ce soir', 'chauffe-eau en panne', 'volet roulant bloqué', 'serrurier maintenant', 'dégât des eaux'];
+  const req = REQ;
   let s = '';
   req.forEach((r, i) => {
     const t0 = T.ur + .1 + i * ((F('l08') - T.ur - .6) / req.length), k = E.backS(clamp((t - t0) / .3));
-    if (k <= 0) return;
-    const x = 200 + (i % 3) * 340, y = 700 + Math.floor(i / 3) * 560, flot = Math.sin(t * 2 + i) * 8;
-    s += `<g transform="translate(${x},${y + flot}) scale(${k})"><g transform="scale(.3)">${iphoneMini(r)}</g>
-      <g transform="translate(0,250)"><rect x="-160" y="-36" width="320" height="72" rx="36" fill="#fff"/><text y="11" text-anchor="middle" font-family="Geist" font-weight="700" font-size="${r.length > 18 ? 24 : 28}" fill="#15181e">${r}</text></g></g>`;
+    if (k <= 0) { op(`ur-m${i}`, 0); return; }
+    const x = 190 + (i % 3) * 350, y = 640 + Math.floor(i / 3) * 640, flot = Math.sin(t * 2 + i) * 8;
+    tr(`ur-m${i}`, `translate(${x},${y + flot}) scale(${k})`); op(`ur-m${i}`, 1);
   });
   const ug = M('l08', 10) - .1;
   if (t > ug) s += `<rect width="1080" height="1920" fill="#e5484d" opacity="${.18 * Math.max(0, Math.sin((t - ug) * 9))}"/>`;
   s += motCle(540, 260, 'Sur leur téléphone', t, M('l08', 5) - .1, Math.max(.6, ug - M('l08', 5)), '#fff', 80, -3) + motCle(540, 260, 'L\'URGENCE', t, ug, 1.4, '#e5484d', 124, -4);
   $('ur-cont').innerHTML = s;
 }
-function iphoneMini(req) {
-  return `<rect x="-300" y="-620" width="600" height="1240" rx="96" fill="url(#gTitane)"/><rect x="-288" y="-608" width="576" height="1216" rx="86" fill="#fff"/>
-    <rect x="-66" y="-590" width="132" height="38" rx="19" fill="#000"/>
-    <text x="0" y="-380" text-anchor="middle" font-family="Geist" font-weight="700" font-size="80" fill="#4285f4">G</text>
-    <rect x="-250" y="-300" width="500" height="110" rx="55" fill="#fff" stroke="#dfe1e5" stroke-width="5"/><text x="0" y="-228" text-anchor="middle" font-family="Geist" font-weight="600" font-size="38" fill="#15181e">${req}</text>
-    ${[0, 1, 2].map(i => `<rect x="-250" y="${-120 + i * 170}" width="500" height="140" rx="24" fill="#f1f3f4"/>`).join('')}`;
+// petit iPhone avec une vraie capture de recherche Google (haut d'écran)
+function iphoneMini(i) {
+  const w = 300, h = 300 * 664 / 390;
+  return `<rect x="${-w / 2 - 10}" y="${-h / 2 - 34}" width="${w + 20}" height="${h + 60}" rx="44" fill="url(#gTitane)"/><rect x="${-w / 2 - 4}" y="${-h / 2 - 28}" width="${w + 8}" height="${h + 48}" rx="40" fill="#000"/>
+    <rect x="${-w / 2}" y="${-h / 2 - 24}" width="${w}" height="${h + 40}" rx="36" fill="#fff"/><image href="${CAP}urgence-${i}.webp" x="${-w / 2}" y="${-h / 2 + 2}" width="${w}" height="${h}"/>
+    <rect x="-34" y="${-h / 2 - 18}" width="68" height="20" rx="10" fill="#000"/>
+    <g transform="translate(0,${h / 2 + 62})"><rect x="-158" y="-30" width="316" height="60" rx="30" fill="#fff"/><text y="9" text-anchor="middle" font-family="Geist" font-weight="700" font-size="${REQ[i].length > 18 ? 22 : 26}" fill="#15181e">${REQ[i]}</text></g><text x="${-w / 2 + 26}" y="${-h / 2 - 4}" font-family="Geist" font-weight="600" font-size="13" fill="#15181e">22:00</text>`;
 }
 
 // ---------------------------------- POUCE : se lire d'une seule main ----------------------------------
 function rPouce(t) {
   const u = t - T.po;
   camera('po-cam', 560, 920, mix(1.0, 1.06, clamp(u / 3)));
+  montrer('po', ['nouveau', 'bouton']); tr('po-c-nouveau', 'translate(-288,-610)'); $('po-dom').textContent = '🔒 gaspard-renovation.fr'; attr('po-prog', 'width', 0); barreEtat('po', '22:01', true);
   const z = E.out(clamp((t - M('l09', 5) + .1) / .4));
-  $('po-tel-ecran').innerHTML = nouveauSite(t, 4, 1) + `<rect x="-288" y="-610" width="576" height="1220" fill="url(#gPouce)" opacity="${z}"/>`;
-  // main qui tient le téléphone par en bas, le pouce balaie la zone confortable
+  $('po-dyn').innerHTML = `<rect x="-288" y="-610" width="576" height="1220" fill="url(#gPouce)" opacity="${z}"/>` + (z > 0 ? `<g opacity="${z}"><rect x="40" y="250" width="200" height="44" rx="22" fill="#fff" fill-opacity=".9"/><text x="140" y="280" text-anchor="middle" font-family="Geist" font-weight="700" font-size="24" fill="#15181e">zone du pouce</text></g>` : '');
   const a = Math.sin(clamp((t - M('l09', 9)) / 1.2) * Math.PI * 2) * 22;
   $('po-main').innerHTML = `<g transform="translate(860,1520)"><path d="M-160,40 C-200,160 -120,420 40,420 L220,420 L240,60 C200,-20 -60,-40 -160,40 Z" fill="#e9b48e" stroke="#b07a55" stroke-width="6"/>
     <g transform="translate(-120,60) rotate(${-40 + a})"><path d="M0,0 C-20,-120 -10,-220 30,-250 C70,-270 90,-230 80,-170 L60,10 Z" fill="#e9b48e" stroke="#b07a55" stroke-width="6"/><path d="M14,-210 C18,-240 50,-250 64,-226 C70,-210 60,-196 40,-196 C26,-196 14,-200 14,-210 Z" fill="#f6d2b8"/></g></g>`;
-  let fx = motCle(560, 260, 'Une seule main', t, M('l09', 5) - .1, Math.min(1.2, M('l09', 9) - M('l09', 5) - .1), '#ffd23f', 92, -4) + motCle(560, 260, 'Le pouce 👍', t, M('l09', 9) - .1, 1, '#22c55e', 100, 4);
-  if (z > 0) fx += `<g opacity="${z}"><text x="600" y="${900 + 330}" text-anchor="middle" font-family="Geist" font-weight="700" font-size="28" fill="#15181e">zone du pouce</text></g>`;
-  $('po-fx').innerHTML = fx;
+  $('po-fx').innerHTML = motCle(560, 230, 'Une seule main', t, M('l09', 5) - .1, Math.min(1.2, M('l09', 9) - M('l09', 5) - .1), '#ffd23f', 92, -4) + motCle(560, 230, 'Le pouce 👍', t, M('l09', 9) - .1, 1, '#22c55e', 100, 4);
   PERS.gp.poser({ x: 230, y: 1760, s: .74, tourne: .45, cligne: clignementG(t, 9), bouche: Math.sin(t * 10) > .3 && t < F('l09') ? 'ouvert' : 'sourire', sourcils: .6, regardX: .9,
     mainD: { x: 260, y: -460 }, formeD: 'pointe', coudeD: 1, mainG: { x: -210, y: -170 }, ombre: 0 });
 }
 
-// ---------------------------------- VITRINE : le nouveau site se construit ----------------------------------
+// ---------------------------------- VITRINE : le vrai nouveau site se construit bloc par bloc ----------------------------------
 function rVitrine(t) {
   const u = t - T.vi;
   camera('vi-cam', 560 + bruit(t, 21) * 2, 880 + bruit(t, 22) * 2, mix(1.0, 1.08, clamp(u / 4)));
   const mots = [M('l10', 1), M('l10', 5), M('l10', 7), M('l10', 10)];   // métier, photos, zone, bouton
-  let n = 0; mots.forEach((m, i) => { if (t > m - .15) n = i + 1; });
-  const kD = n ? E.backS(clamp((t - mots[n - 1] + .15) / .3)) : 0;
-  $('vi-tel-ecran').innerHTML = nouveauSite(t, n, kD);
+  const P0 = window.POS.nouveau, blocs = ['metier', 'photos', 'zone'];
+  // défilement pour garder le bloc en cours bien visible
+  const sy = piste(t, [[T.vi, 0], [mots[1] - .1, 0], [mots[1] + .3, 300, E.io], [mots[2] - .1, 300], [mots[2] + .3, 560, E.io]]);
+  blocs.forEach((b, i) => {
+    const r = P0[b], k = E.backS(clamp((t - mots[i] + .15) / .3)), y = -610 + (r.y - sy) * KP, hh = r.h * KP;
+    attr(`vi-ph-${b}`, 'y', y + 6); op(`vi-ph-${b}`, k <= 0 ? 1 : 0);
+    tr(`vi-b-${b}`, `translate(0,${y + hh / 2}) scale(${Math.max(.001, k)}) translate(0,${-hh / 2})`); op(`vi-b-${b}`, k <= 0 ? 0 : 1);
+  });
+  montrer('vi', t > mots[3] - .15 ? ['construit', 'bouton'] : 'construit');
+  $('vi-dom').textContent = '🔒 gaspard-renovation.fr'; attr('vi-prog', 'width', 0); barreEtat('vi', '22:01', sy < 200);
+  const kb = E.backS(clamp((t - mots[3] + .15) / .3)); tr('vi-c-bouton', `translate(${-288 + 12 * KP + 183 * KP * (1 - kb)},${YB - 70 * KP + 29 * KP * (1 - kb)}) scale(${Math.max(.001, kb)})`);
+  $('vi-dyn').innerHTML = '';
   let fx = '';
   const lab = ['MÉTIER EN GROS', 'PHOTOS', 'ZONE', 'BOUTON APPELER'];
-  mots.forEach((m, i) => { fx += etincelles(470, 820 + [-370, -115, 125, 520][i] * .96, t, m, 7, 170, '#ffd23f', .6) + motCle(470 + (i % 2 ? 200 : -200), 230 + (i % 2) * 40, lab[i], t, m - .1, .8, '#ffd23f', 70, i % 2 ? 6 : -6); });
+  mots.forEach((m, i) => { fx += etincelles(470, [500, 700, 820, 1300][i], t, m, 7, 170, '#ffd23f', .6) + motCle(540, 230 + (i % 2) * 40, lab[i], t, m - .1, .8, '#ffd23f', 70, i % 2 ? 6 : -6); });
   $('vi-fx').innerHTML = fx;
   let dernier = -1; mots.forEach((m, i) => { if (t > m - .3) dernier = i; });
   const w = dernier >= 0 ? t - mots[dernier] : -1, geste = w > -.3 && w < .25;
   PERS.gv.poser({ x: 910, y: 1700, s: .72, tourne: -.4, cligne: clignementG(t, 9), bouche: geste ? 'ouvert' : 'sourire', sourcils: .5, regardX: -.9,
     mainG: geste ? { x: -250, y: -340 } : { x: -210, y: -170 }, coudeG: geste ? 1 : -1, mainD: t > mots[3] + .4 ? { x: 230, y: -330 } : { x: 210, y: -170 }, formeD: t > mots[3] + .4 ? 'pouce' : 'ouverte', ombre: 0 });
 }
+
 
 // ---------------------------------- FIN ----------------------------------
 function rFin(t) {

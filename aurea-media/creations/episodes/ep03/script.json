@@ -73,12 +73,12 @@
   },
   {
    "id": "l06",
-   "texte": "Alors il revient sur Google. Ton concurrent. Un gros bouton vert : Appeler.",
+   "texte": "Alors il retourne sur Gougueule… et tombe sur ton concurrent. Lui, on l'appelle en un clic.",
    "fort": false,
-   "sous_titre": "Alors il revient sur Google. Ton concurrent. Un gros bouton vert : *Appeler.*",
+   "sous_titre": "Alors il retourne sur Google… et tombe sur ton concurrent. Lui, on l'appelle *en un clic.*",
    "source": [
-    "sortie_ep03",
-    6
+    "sortie_ep03b",
+    0
    ],
    "debut_prevu": 20.0
   },

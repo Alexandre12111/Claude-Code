@@ -47,6 +47,7 @@ html,body{margin:0;background:#000}
   const script = await (await fetch('script.json')).json();
   let calage = null;
   try { calage = await (await fetch('calage.json', { cache: 'no-store' })).json(); } catch (e) {}
+  window.POS = await (await fetch('sites/captures/positions.json')).json();
   window.CAL = construireCalage(script, calage);
   construireScenes();
   construireSousTitres(script, window.CAL);

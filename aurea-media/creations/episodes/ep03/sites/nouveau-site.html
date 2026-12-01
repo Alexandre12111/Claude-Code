@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Nouveau site de Gaspard (fictif), pensé pour le téléphone : métier en gros, photos, zone, bouton d'appel toujours visible. -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plombier en urgence à Clamart · Gaspard Rénovation</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+@font-face{font-family:"Bricolage";src:url(polices/bricolage-grotesque.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"Geist";src:url(polices/geist.woff2) format("woff2");font-weight:100 900}
+:root{--encre:#14161b;--or:#e8a92a;--vert:#1fa35b;--creme:#f6f2ea}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,system-ui;color:var(--encre);background:var(--creme)}
+header{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;color:#fff}
+.logo{display:flex;align-items:center;gap:9px;font:800 17px Bricolage;letter-spacing:-.02em}.logo i{width:30px;height:30px;border-radius:9px;background:var(--or);display:grid;place-items:center;font:800 17px Bricolage;color:var(--encre);font-style:normal}
+.burger{width:22px;height:14px;border-top:2px solid #fff;border-bottom:2px solid #fff;position:relative}.burger:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid #fff}
+.hero{position:relative;height:560px;color:#fff;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,16,.55) 0%,rgba(10,12,16,.15) 35%,rgba(10,12,16,.85) 100%)}
+.hero .txt{position:absolute;left:20px;right:20px;bottom:28px;z-index:2}
+.badge{display:inline-flex;align-items:center;gap:7px;background:rgba(31,163,91,.95);padding:7px 12px;border-radius:99px;font:600 12.5px Geist}.badge b{width:8px;height:8px;border-radius:50%;background:#bff5d3;box-shadow:0 0 0 4px rgba(191,245,211,.35)}
+h1{font:800 44px/1 Bricolage;letter-spacing:-.035em;margin:14px 0 10px}h1 em{font-style:normal;color:var(--or)}
+.hero p{margin:0 0 16px;font-size:16px;line-height:1.4;color:#e9e6df}
+.avis{display:flex;align-items:center;gap:8px;font:600 14px Geist}.avis span{color:#ffc83d;letter-spacing:1px}
+section{padding:26px 20px}
+h2{font:800 25px/1.05 Bricolage;letter-spacing:-.02em;margin:0 0 14px}
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:8px}.galerie img{width:100%;height:128px;object-fit:cover;border-radius:14px;display:block}.galerie img:first-child{grid-column:span 2;height:170px}
+.zone{background:#fff;border-radius:20px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px -18px rgba(0,0,0,.4)}
+.zone .pin{width:46px;height:46px;border-radius:14px;background:#fdecc8;display:grid;place-items:center;flex:none}
+.zone b{display:block;font:700 16px Geist}.zone small{color:#1f8f50;font:600 13px Geist}
+.etapes{display:grid;gap:10px}.etapes div{background:#fff;border-radius:16px;padding:14px 16px;font:600 15px Geist;display:flex;gap:12px;align-items:center}.etapes i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--encre);color:#fff;display:grid;place-items:center;font:700 13px Geist}
+.barre{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;display:flex;gap:8px}
+.barre a{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:58px;border-radius:18px;font:700 17px Geist;text-decoration:none}
+.barre .appel{background:var(--vert);color:#fff;flex:2.2;box-shadow:0 12px 30px -10px rgba(31,163,91,.8)}.barre .devis{background:var(--encre);color:#fff}
+body.capture .barre{position:absolute;top:var(--barreY)}
+</style></head><body>
+<header><div class="logo"><i>G</i>Gaspard Rénovation</div><div class="burger"></div></header>
+<div class="hero" data-bloc="metier"><img src="photos/plomb-hero.webp" alt="Robinet de cuisine posé par Gaspard Rénovation"><div class="txt">
+  <div class="badge"><b></b>Disponible ce soir · 7j/7</div>
+  <h1>Plombier en urgence <em>à Clamart</em></h1>
+  <p>Fuite, débouchage, chauffe-eau en panne. Intervention en 1 heure.</p>
+  <div class="avis"><span>★★★★★</span>4,9 · 39 avis Google</div></div></div>
+<section data-bloc="photos"><h2>Nos derniers chantiers</h2><div class="galerie"><img src="photos/plomb-2.webp"><img src="photos/plomb-1.webp"><img src="photos/plomb-4.webp"></div></section>
+<section data-bloc="zone" style="padding-top:4px"><div class="zone"><div class="pin"><svg width="22" height="26" viewBox="0 0 22 26"><path d="M11 0C5 0 1 4.4 1 10c0 7 10 16 10 16s10-9 10-16C21 4.4 17 0 11 0z" fill="#e5484d"/><circle cx="11" cy="10" r="4" fill="#fff"/></svg></div><div><b>Clamart · Issy · Meudon · Vanves</b><small>✓ Intervient ce soir dans votre ville</small></div></div></section>
+<section style="padding-top:4px"><h2>Comment ça se passe</h2><div class="etapes"><div><i>1</i>Vous appelez, on répond</div><div><i>2</i>Prix annoncé avant de venir</div><div><i>3</i>Sur place en 1 heure</div></div></section>
+<div style="height:90px"></div>
+<div class="barre" data-bloc="bouton"><a class="appel" href="tel:+33612345678"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="#fff"/></svg>Appeler Gaspard</a><a class="devis" href="#">Devis</a></div>
+</body></html>

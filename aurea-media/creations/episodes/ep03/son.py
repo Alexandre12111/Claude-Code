@@ -233,8 +233,8 @@ for i in range(3): ajoute(page(.45), Mo("l03", 3) + i * .23)                    
 _t1 = Mo("l04", 9) - .25
 for d in (0, .4): ajoute(clic(.8), _t1 + d); ajoute(erreur(.8), _t1 + d + .04)                       # tap tap, rien
 ajoute(clic(.6), P("l05") - .15)
-ajoute(carillon([88, 95], .45), Mo("l06", 5) - .1)                                                   # ding du concurrent
-ajoute(clic(1.), Mo("l06", 12) - .1)
+ajoute(carillon([88, 95], .45), Mo("l06", 8) - .1)                                                   # ding du concurrent
+ajoute(clic(1.), Mo("l06", 13) - .1)
 ajoute(whoosh(.3, 3000, 500, .4), T["ap"]); ajoute(sonnerie(.7, .6), T["ap"] + .05)
 ajoute(mouche_son(max(.6, T["ur"] - T["ap"] - .4), .45), T["ap"] + .3, pan=.3)
 for i in range(6): ajoute(notif(.6), T["ur"] + .1 + i * ((F("l08") - T["ur"] - .6) / 6), pan=(-1) ** i * .4)
