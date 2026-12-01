@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Intégration Claude
  * Description:       Donne à Claude un accès limité et révocable au site (pages, articles, médias, réglages SEO Rank Math, statistiques Independent Analytics en lecture seule) via l'API REST de WordPress, avec un utilisateur dédié de rôle Éditeur, une clé générée en un clic, un interrupteur et un journal de chaque modification.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Aurea Media
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ICLAUDE_VERSION', '1.0.0' );
+define( 'ICLAUDE_VERSION', '1.1.0' );
 define( 'ICLAUDE_LOGIN', 'claude-integration' );
 define( 'ICLAUDE_NOM_CLE', 'Claude' );
 define( 'ICLAUDE_JOURNAL_MAX', 200 );
@@ -51,6 +51,53 @@ add_filter( 'authenticate', function ( $utilisateur, $login ) {
 	}
 	return $utilisateur;
 }, 99, 2 );
+
+/* ------------------------------------------------------------------ */
+/* Déblocage des mots de passe d'application (options explicites)       */
+/* ------------------------------------------------------------------ */
+// 1. HTTPS derrière un proxy (Cloudflare, certains hébergeurs) : WordPress ne voit pas le HTTPS et refuse les mots de passe d'application.
+//    Option activée à la main par l'administrateur, uniquement si le proxy annonce bien « https ».
+if ( '1' === get_option( 'iclaude_https_proxy' ) && empty( $_SERVER['HTTPS'] ) && isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === strtolower( (string) $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) {
+	$_SERVER['HTTPS'] = 'on';
+}
+// 2. Une extension de sécurité les désactive : l'administrateur peut les réautoriser explicitement.
+//    Seul l'utilisateur Claude peut alors en utiliser : les autres comptes restent sans mot de passe d'application.
+add_filter( 'wp_is_application_passwords_available', function ( $dispo ) {
+	return '1' === get_option( 'iclaude_forcer' ) ? true : $dispo;
+}, 999 );
+add_filter( 'wp_is_application_passwords_available_for_user', function ( $dispo, $utilisateur ) {
+	if ( '1' === get_option( 'iclaude_forcer' ) ) {
+		return $utilisateur && ICLAUDE_LOGIN === $utilisateur->user_login;
+	}
+	return $dispo;
+}, 999, 2 );
+
+/** Pourquoi les mots de passe d'application sont-ils indisponibles ? */
+function iclaude_diagnostic() {
+	global $wp_filter;
+	$d = array( 'https' => is_ssl(), 'proxy_https' => isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === strtolower( (string) $_SERVER['HTTP_X_FORWARDED_PROTO'] ), 'environnement' => wp_get_environment_type(), 'bloqueurs' => array() );
+	foreach ( array( 'wp_is_application_passwords_available', 'wp_is_application_passwords_available_for_user' ) as $crochet ) {
+		if ( empty( $wp_filter[ $crochet ] ) ) {
+			continue;
+		}
+		foreach ( $wp_filter[ $crochet ]->callbacks as $prio => $fns ) {
+			foreach ( $fns as $fn ) {
+				$f = $fn['function'];
+				try {
+					$ref  = is_array( $f ) ? new ReflectionMethod( $f[0], $f[1] ) : ( is_string( $f ) && strpos( $f, '::' ) ? new ReflectionMethod( $f ) : new ReflectionFunction( $f ) );
+					$file = $ref->getFileName();
+				} catch ( \Throwable $e ) {
+					$file = '';
+				}
+				if ( $file && false === strpos( $file, 'integration-claude' ) ) {
+					$d['bloqueurs'][] = preg_replace( '#^.*/(plugins|mu-plugins|themes)/#', '$1/', $file );
+				}
+			}
+		}
+	}
+	$d['bloqueurs'] = array_values( array_unique( $d['bloqueurs'] ) );
+	return $d;
+}
 
 /* ------------------------------------------------------------------ */
 /* Champs Rank Math lisibles et modifiables via l'API REST              */
@@ -278,6 +325,12 @@ add_action( 'admin_post_iclaude', function () {
 		wp_safe_redirect( $retour );
 		exit;
 	}
+	if ( 'forcer' === $action ) {
+		update_option( 'iclaude_forcer', '1' === get_option( 'iclaude_forcer' ) ? '0' : '1' );
+	}
+	if ( 'https_proxy' === $action ) {
+		update_option( 'iclaude_https_proxy', '1' === get_option( 'iclaude_https_proxy' ) ? '0' : '1' );
+	}
 	if ( 'vider' === $action ) {
 		delete_option( 'iclaude_journal' );
 	}
@@ -304,11 +357,16 @@ function iclaude_page() {
 	echo '<div class="wrap"><h1>Intégration Claude</h1>';
 	echo '<p style="max-width:760px">Cette extension donne à Claude un accès <strong>limité et révocable</strong> au site : modifier les pages, articles et médias, les réglages SEO de Rank Math, et lire les statistiques d’Independent Analytics. Claude ne peut <strong>pas</strong> installer d’extension, modifier le thème, gérer les utilisateurs ni changer les réglages du site.</p>';
 
-	if ( ! is_ssl() && ! wp_is_application_passwords_available() ) {
-		echo '<div class="notice notice-error"><p>Le site doit être en HTTPS pour générer une clé.</p></div>';
-	}
-	if ( 'indispo' === $msg ) {
-		echo '<div class="notice notice-error"><p>Les mots de passe d’application sont désactivés sur ce site (par une extension de sécurité ou un réglage). Autorisez‑les puis réessayez.</p></div>';
+	if ( ! wp_is_application_passwords_available() || 'indispo' === $msg ) {
+		$d = iclaude_diagnostic();
+		echo '<div class="notice notice-error" style="padding:12px 16px"><p style="font-size:14px"><strong>Les mots de passe d’application sont indisponibles sur ce site.</strong> Diagnostic :</p><ul style="list-style:disc;margin-left:20px">';
+		echo '<li>HTTPS vu par WordPress : <strong>' . ( $d['https'] ? 'oui' : 'non' ) . '</strong>' . ( ! $d['https'] && $d['proxy_https'] ? ' (mais un proxy, Cloudflare ou l’hébergeur, annonce bien du HTTPS : activez l’option 1 ci-dessous)' : '' ) . '</li>';
+		echo '<li>Extensions qui modifient ce réglage : <strong>' . ( $d['bloqueurs'] ? esc_html( implode( ', ', $d['bloqueurs'] ) ) : 'aucune' ) . '</strong></li></ul>';
+		echo '<p><strong>Options de déblocage</strong> (à n’activer que si le diagnostic l’indique) :</p><p>';
+		iclaude_bouton( 'https_proxy', ( '1' === get_option( 'iclaude_https_proxy' ) ? '✓ Option 1 active : ' : 'Option 1 : ' ) . 'reconnaître le HTTPS annoncé par le proxy' );
+		echo '</p><p>';
+		iclaude_bouton( 'forcer', ( '1' === get_option( 'iclaude_forcer' ) ? '✓ Option 2 active : ' : 'Option 2 : ' ) . 'autoriser les mots de passe d’application pour le seul compte Claude', 'button', '1' === get_option( 'iclaude_forcer' ) ? '' : 'Votre extension de sécurité les désactive pour tout le site. Cette option les autorise uniquement pour le compte claude-integration (Éditeur). Continuer ?' );
+		echo '</p></div>';
 	}
 	if ( 'revoque' === $msg ) {
 		echo '<div class="notice notice-success"><p>Clé révoquée : Claude n’a plus accès au site.</p></div>';
@@ -335,6 +393,12 @@ function iclaude_page() {
 	echo '</p>';
 
 	$journal = array_reverse( (array) get_option( 'iclaude_journal', array() ) );
+	if ( '1' === get_option( 'iclaude_forcer' ) || '1' === get_option( 'iclaude_https_proxy' ) ) {
+		echo '<h2>Options de déblocage actives</h2><p>';
+		if ( '1' === get_option( 'iclaude_https_proxy' ) ) { iclaude_bouton( 'https_proxy', 'Retirer l’option 1 (HTTPS du proxy)' ); }
+		if ( '1' === get_option( 'iclaude_forcer' ) ) { iclaude_bouton( 'forcer', 'Retirer l’option 2 (mots de passe d’application pour Claude)' ); }
+		echo '</p>';
+	}
 	echo '<h2>Journal des modifications faites par Claude</h2>';
 	if ( ! $journal ) {
 		echo '<p>Aucune modification pour le moment.</p>';
@@ -360,4 +424,6 @@ function iclaude_desinstaller() {
 	}
 	delete_option( 'iclaude_actif' );
 	delete_option( 'iclaude_journal' );
+	delete_option( 'iclaude_forcer' );
+	delete_option( 'iclaude_https_proxy' );
 }

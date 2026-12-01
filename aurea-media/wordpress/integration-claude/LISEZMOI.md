@@ -22,5 +22,4 @@ se connecter à l'administration. Les modifications du thème Aurea passent touj
 - **Couper l'accès** : un bouton coupe l'accès instantanément ; **Révoquer la clé** la supprime définitivement.
 - **Journal** : chaque écriture faite par Claude (date, action, élément, résultat) est listée sur la page de l'extension.
 - **Désinstallation** : supprimer l'extension supprime aussi l'utilisateur `claude-integration` et ses clés.
-- Le site doit être en HTTPS (condition de WordPress pour les mots de passe d'application). Si une extension de sécurité
-  les désactive, il faut les autoriser.
+- Si les mots de passe d’application sont indisponibles (extension de sécurité comme Wordfence, ou HTTPS non détecté derrière un proxy), la page affiche un diagnostic et deux options de déblocage explicites, réversibles.
