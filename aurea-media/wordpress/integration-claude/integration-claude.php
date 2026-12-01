@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Intégration Claude
  * Description:       Donne à Claude un accès limité et révocable au site (pages, articles, médias, réglages SEO Rank Math, statistiques Independent Analytics en lecture seule) via l'API REST de WordPress, avec un utilisateur dédié de rôle Éditeur, une clé générée en un clic, un interrupteur et un journal de chaque modification.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Aurea Media
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ICLAUDE_VERSION', '1.1.0' );
+define( 'ICLAUDE_VERSION', '1.1.1' );
 define( 'ICLAUDE_LOGIN', 'claude-integration' );
 define( 'ICLAUDE_NOM_CLE', 'Claude' );
 define( 'ICLAUDE_JOURNAL_MAX', 200 );
@@ -237,14 +237,27 @@ add_action( 'rest_api_init', function () {
 						$out['sources'] = $wpdb->get_results( $wpdb->prepare( "SELECT f.`$dom` AS source" . ( $typ ? ", f.`$typ` AS type" : '' ) . ", COUNT(*) AS visites FROM `$st` s LEFT JOIN `$rf` f ON f.id = s.`$ref` WHERE s.`$cle` IN ($sel) GROUP BY f.id ORDER BY visites DESC LIMIT 20", $depuis ), ARRAY_A );
 					}
 				}
-				foreach ( array( 'pays' => array( 'country_codes', array( 'country_code_id' ), array( 'country_code', 'country' ) ), 'appareils' => array( 'device_types', array( 'device_type_id' ), array( 'device_type', 'name' ) ) ) as $cle_out => $def ) {
-					list( $tab, $fk, $lib ) = $def;
-					$c = iclaude_col( $tables, 'sessions', $fk );
-					$l = iclaude_col( $tables, $tab, $lib );
-					if ( $c && $l ) {
-						$out[ $cle_out ] = $wpdb->get_results( $wpdb->prepare( "SELECT t.`$l` AS valeur, COUNT(*) AS visites FROM `$st` s LEFT JOIN `{$tables[ $tab ]['nom']}` t ON t.id = s.`$c` WHERE s.`$cle` IN ($sel) GROUP BY t.id ORDER BY visites DESC LIMIT 15", $depuis ), ARRAY_A );
+				// pays et appareils : [table, clé étrangère dans sessions, clés primaires possibles, libellés possibles]
+				$dims = array(
+					'pays'      => array( array( 'countries', 'country_codes' ), array( 'country_id', 'country_code_id' ), array( 'country_id', 'id' ), array( 'country', 'country_code' ) ),
+					'appareils' => array( array( 'device_types' ), array( 'device_type_id' ), array( 'device_type_id', 'id' ), array( 'device_type', 'name' ) ),
+					'navigateurs' => array( array( 'device_browsers' ), array( 'device_browser_id' ), array( 'device_browser_id', 'id' ), array( 'device_browser', 'name' ) ),
+				);
+				foreach ( $dims as $cle_out => $def ) {
+					list( $tabs, $fk, $pks, $lib ) = $def;
+					$tab = null;
+					foreach ( $tabs as $x ) { if ( ! empty( $tables[ $x ] ) ) { $tab = $x; break; } }
+					$c  = iclaude_col( $tables, 'sessions', $fk );
+					$pk = $tab ? iclaude_col( $tables, $tab, $pks ) : null;
+					$l  = $tab ? iclaude_col( $tables, $tab, $lib ) : null;
+					if ( $c && $pk && $l ) {
+						$out[ $cle_out ] = $wpdb->get_results( $wpdb->prepare( "SELECT t.`$l` AS valeur, COUNT(*) AS visites FROM `$st` s LEFT JOIN `{$tables[ $tab ]['nom']}` t ON t.`$pk` = s.`$c` WHERE s.`$cle` IN ($sel) GROUP BY t.`$pk` ORDER BY visites DESC LIMIT 15", $depuis ), ARRAY_A );
 					}
 				}
+			}
+			// formulaires envoyés (conversions)
+			if ( ! empty( $tables['form_submissions'] ) && ( $fq = iclaude_col( $tables, 'form_submissions', array( 'created_at' ) ) ) ) {
+				$out['formulaires_envoyes'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$tables['form_submissions']['nom']}` WHERE `$fq` >= %s", $depuis ) );
 			}
 			if ( $r['schema'] ) {   // utile pour ajuster les requêtes si Independent Analytics change de format
 				$out['schema'] = array_map( function ( $t ) { return $t['colonnes']; }, $tables );
