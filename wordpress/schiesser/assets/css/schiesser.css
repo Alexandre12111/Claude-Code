@@ -2706,3 +2706,10 @@ dialog.x-fen[open] .x-fen-boite{animation:x-fen-entre .5s var(--ease-out) both}
 }
 html:has(dialog.x-fen[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){dialog.x-fen[open] .x-fen-boite{animation:none}}
+
+/* ---------- 0.26.2 · Mention de l'agence dans le pied de page (discrète, mais lisible) ---------- */
+.x-legal .x-agence{align-self:center;font-size:11px;letter-spacing:.02em;white-space:nowrap;opacity:.5;transition:opacity .25s}
+.x-legal .x-agence:hover,.x-legal .x-agence:focus-within{opacity:.85}
+.x-legal .x-agence a{color:inherit;border-bottom:0}
+.x-legal .x-agence-sep{margin-right:4px}
+@media(max-width:600px){.x-legal .x-agence-sep{display:none}}
