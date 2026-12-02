@@ -11,7 +11,7 @@ Mis à jour le 1er décembre 2026. À relire avant chaque nouvelle vidéo, avec 
 | 25/11 | Carrousel « Vos clients vous jugent en 3 secondes » (13 visuels) | Carrousel épinglé | Instagram (PDF prévu pour LinkedIn) | Publié, épinglé | 15 vues · 5 comptes · 4 interactions |
 | 30/11 | « Votre site pourrait ressembler à ça » (6 créations du studio) | Motion design V4, 24,6 s | Instagram | Publié | 65 vues · 61 comptes · 2,4 s de visionnage moyen (accroche à retravailler) |
 | 01/12, 18 h 45 | Gaspard ép. 3 « Le client de 22 h » (V2) | Reel animé, vraies pages capturées | Facebook et Instagram | Publié ([Instagram](https://www.instagram.com/reel/DgaYRUohiZc/), [Facebook](https://www.facebook.com/reel/1189126623637548/)) | À relever le 03/12 ou le 04/12 |
-| 03/12, 18 h 30 | Gaspard ép. 4 « Zéro avis » (avis Google) | Reel animé, 36 s, voix d'Alexandre, vraies pages capturées | Instagram et Facebook | Prêt, à valider par Alexandre | |
+| 03/12, 18 h 30 | Gaspard ép. 4 « Zéro avis » (avis Google), version 2 questions-réponses | Reel animé, 43 s, voix d'Alexandre, vraies pages capturées | Facebook (programmé chez Meta, vidéo 910729235401296) et Instagram (préparé à 17 h 25, publié à 18 h 30 par tâche planifiée) | Validé le 02/12, programmé | À relever le 05/12 |
 | À programmer | Audit express n°1 « Martin Rénovation » (V6) | Format sans visage : navigateur, 3 problèmes, avant/après | À décider | Prêt, non publié | |
 
 Leçons tirées des chiffres :
