@@ -3,6 +3,10 @@
 Thème WordPress sur mesure pour la Confiserie Schiesser, sans constructeur de pages ni extension payante.
 Le design de la maquette v3 est reproduit à l'identique dans le code ; tout le contenu se modifie depuis l'administration, sans écrire une ligne de code.
 
+## Version 0.26.3 : mention de l'agence reformulée
+
+* « Website erstellt von Aurea Media » (DE) et « Website created by Aurea Media » (EN), comme « Site réalisé par Aurea Media » (FR).
+
 ## Version 0.26.2 : mention de l'agence
 
 * Pied de page : « Website: Aurea Media » (DE), « Website by Aurea Media » (EN), « Site réalisé par Aurea Media » (FR), lien vers la réalisation sur aurea-media.fr. Petit et pâle, plus visible au survol.

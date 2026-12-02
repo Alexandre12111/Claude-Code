@@ -72,7 +72,7 @@ $ancres  = count( $ancres ) >= 2 ? $ancres : array();
 				<?php do_action( 'schiesser_liens_legaux' ); // lien « Cookie-Einstellungen » de l'extension Cookies ?>
 				<?php
 				// Mention de l'agence : discrète, dans la langue affichée.
-				$credit = array( 'de' => 'Website:', 'en' => 'Website by', 'fr' => 'Site réalisé par' );
+				$credit = array( 'de' => 'Website erstellt von', 'en' => 'Website created by', 'fr' => 'Site réalisé par' );
 				$langue = function_exists( 'schiesser_langue' ) ? schiesser_langue() : 'de';
 				?>
 				<span class="x-agence"><span class="x-agence-sep" aria-hidden="true">|</span> <?php echo esc_html( $credit[ $langue ] ?? $credit['de'] ); ?> <a href="https://aurea-media.fr/realisations/confiserie-schiesser/">Aurea Media</a></span>
