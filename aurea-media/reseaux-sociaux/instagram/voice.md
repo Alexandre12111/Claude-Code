@@ -9,7 +9,7 @@ Déduit des épisodes 1 à 3 (scripts validés par Alexandre) et de `creations/C
 ## Comment ça sonne
 - Phrases très courtes, souvent nominales : « Vingt-deux heures. Une fuite d'eau. »
 - Une scène concrète et datée (heure, chiffre, objet) dès la première phrase ; puis la chute (« … et ce ne sera pas toi »).
-- Points de suspension pour le suspense, questions rhétoriques (« Devine qui elle appelle ? »).
+- Points de suspension pour le suspense. **Questions-réponses pour appuyer** (« Pourquoi ? Parce que… », « Quand ? », « Comment ? »), dès l'accroche et plusieurs fois dans la vidéo.
 - Langage parlé : « t'es perché », « tu bosses », « Lui, on l'appelle en un clic. »
 - Une image métaphorique pour conclure : « un collègue qui répond pendant que tu bosses », « une vitrine », « dans la poche de tes clients ».
 

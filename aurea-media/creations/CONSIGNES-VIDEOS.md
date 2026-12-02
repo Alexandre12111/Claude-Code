@@ -21,3 +21,9 @@ Règles données par Alexandre, à appliquer à chaque nouvelle vidéo sans qu'i
 
 ## Style
 - Pas de tirets au milieu des phrases. Fin douce, sans appel à prendre rendez-vous.
+
+## Rythme du texte (demande d'Alexandre, 02/12)
+- **Appuyer le propos par des questions-réponses** : poser la question que se pose le spectateur, puis y répondre aussitôt.
+  Exemple : « Quatre-vingts chantiers. Zéro avis Gougueule. Pourquoi ? Parce que tu ne demandes jamais à tes clients. »
+- À mettre dès l'accroche et plusieurs fois pendant la vidéo (« Quand ? », « Comment ? », « Et lui ? », « Il appelle qui ? »),
+  sans en faire à chaque phrase. Chaque question apparaît aussi en grand à l'écran.
