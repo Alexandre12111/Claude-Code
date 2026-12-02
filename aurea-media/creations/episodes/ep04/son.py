@@ -217,15 +217,15 @@ def erreur(g=1.):
 def notif(g=1.): return carillon([88, 93], .35 * g)
 for k in range(8): ajoute(pop(900 + k * 60, .3), k * .1, pan=-.2)                               # compteur 80 chantiers
 ajoute(erreur(.7), Mo("l00", 2) - .1)                                                            # zéro avis
-ajoute(whoosh(.4, 3000, 500, .4), T["c1"]); ajoute(tampon_son(1.), Mo("l01", 3) - .1)
+ajoute(whoosh(.4, 3000, 500, .4), T["c1"]); ajoute(tampon_son(1.), Mo("l01", 6) - .1)
 ajoute(toc(.5), T["c1"] + .3)                                                                    # la boîte à outils se ferme
 for i in range(3): ajoute(pop(1300 + i * 120, .35), P("l02") + .2 + i * .3, pan=.3)              # cœurs
 ajoute(claque(.5), Mo("l03", 3) - .1); ajoute(notif(.5), oub); ajoute(whoosh(.3, 2000, 300, .35), oub + .5)
 ajoute(whoosh(.4, 400, 3000, .5), T["t4"]); ajoute(page(.5), T["t4"] + .1)
 ajoute(criquet(.8, .3), F("l04") + .05)                                                       # silence : personne
 ajoute(clic(.6), P("l05") - .15)
-for k in range(10): ajoute(pop(900 + k * 40, .25), Mo("l05", 6) - .3 + k * .08, pan=.2)
-ajoute(carillon([88, 95], .45), Mo("l05", 6) + .5)                                               # ding du rival
+for k in range(10): ajoute(pop(900 + k * 40, .25), Mo("l05", 5) - .15 + k * .08, pan=.2)
+ajoute(carillon([88, 95], .45), Mo("l05", 5) + .7)                                               # ding du rival
 ajoute(whoosh(.3, 3000, 500, .4), T["du"]); ajoute(notif(.6), Mo("l06", 7) - .1, pan=.3)        # il demande
 ajoute(whoosh(.4, 400, 3000, .5), T["c7"]); ajoute(boing(300, .3, .4), Mo("l07", 6) - .2)
 ajoute(whoosh(.4, 600, 2400, .5), T["t8"]); ajoute(whoosh(.25, 1500, 4000, .4), T["t8"] + .4); ajoute(notif(.7), T["t8"] + .5)
@@ -237,6 +237,9 @@ ajoute(clic(1.), Mo("l11", 7) - .15); ajoute(sonnerie(.9, .9), Mo("l11", 7)); aj
 ajoute(whoosh(.4, 400, 3000, .5), T["c12"])
 for k in range(8): ajoute(pop(1000 + k * 60, .3), Mo("l12", 2) + k * .08, pan=.2)
 ajoute(tinte(.4), Mo("l12", 4)); ajoute(whoosh(.3, 4000, 600, .4), T["fin"] - .1); ajoute(boing(240, .5, .5), T["fin"] + .55)
+
+# questions posées au spectateur : petit « boing » interrogatif sous chaque carte
+for i, k in [("l01", 0), ("l04", 7), ("l05", 3), ("l06", 0), ("l07", 0), ("l08", 0), ("l11", 4)]: ajoute(boing(420, .3, .35), Mo(i, k) - .1, pan=.2)
 
 # ================= VOIX ET MIXAGE =================
 with wave.open(str(ICI / "voix-mix.wav")) as w:

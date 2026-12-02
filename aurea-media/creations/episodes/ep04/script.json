@@ -11,98 +11,98 @@
    "fort": true,
    "sous_titre": "*80 chantiers.* Zéro avis Google.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     0
    ],
    "debut_prevu": 0.2
   },
   {
    "id": "l01",
-   "texte": "Tu n'as jamais demandé.",
+   "texte": "Pourquoi ? Parce que tu ne demandes jamais à tes clients.",
    "fort": false,
-   "sous_titre": "Tu n'as *jamais demandé.*",
+   "sous_titre": "*Pourquoi ?* Parce que tu ne demandes *jamais* à tes clients.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     1
    ],
-   "debut_prevu": 2.8
+   "debut_prevu": 2.7
   },
   {
    "id": "l02",
-   "texte": "Pourtant, Madame Lefèvre adore sa nouvelle cuisine.",
+   "texte": "Pourtant, Madame Lefebvre adore sa nouvelle cuisine.",
    "fort": false,
-   "sous_titre": "Pourtant, Madame Lefèvre *adore* sa nouvelle cuisine.",
+   "sous_titre": "Pourtant, Madame Lefebvre *adore* sa nouvelle cuisine.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     2
    ],
-   "debut_prevu": 4.98
+   "debut_prevu": 7.6
   },
   {
    "id": "l03",
-   "texte": "Elle te serre la main… et elle oublie.",
+   "texte": "Elle te serre la main… et elle oublie de te mettre un avis Gougueule.",
    "fort": false,
-   "sous_titre": "Elle te serre la main… et elle *oublie.*",
+   "sous_titre": "Elle te serre la main… et elle *oublie* de te mettre un avis Google.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     3
    ],
-   "debut_prevu": 8.42
+   "debut_prevu": 10.9
   },
   {
    "id": "l04",
-   "texte": "Personne n'écrit un avis tout seul.",
+   "texte": "Tu crois qu'elle va écrire un avis toute seule ? Personne ne le fait.",
    "fort": false,
-   "sous_titre": "Personne n'écrit un avis *tout seul.*",
+   "sous_titre": "Tu crois qu'elle va écrire un avis *toute seule ?* *Personne* ne le fait.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     4
    ],
-   "debut_prevu": 12.28
+   "debut_prevu": 17.0
   },
   {
    "id": "l05",
-   "texte": "Pendant ce temps, Rénov Express en affiche quarante-huit.",
+   "texte": "Pendant ce temps, Rénov Express ? Quarante-huit avis.",
    "fort": false,
-   "sous_titre": "Pendant ce temps, Rénov Express en affiche *48.*",
+   "sous_titre": "Pendant ce temps, Rénov Express ? *48 avis.*",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     5
    ],
-   "debut_prevu": 15.3
+   "debut_prevu": 23.1
   },
   {
    "id": "l06",
-   "texte": "Il ne travaille pas mieux que toi. Il demande.",
+   "texte": "Il travaille mieux que toi ? Non. Il demande, c'est tout.",
    "fort": false,
-   "sous_titre": "Il ne travaille pas mieux que toi. *Il demande.*",
+   "sous_titre": "Il travaille mieux que toi ? *Non.* *Il demande,* c'est tout.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     6
    ],
-   "debut_prevu": 19.16
+   "debut_prevu": 26.8
   },
   {
    "id": "l07",
-   "texte": "À la fin du chantier, quand le client est ravi.",
+   "texte": "Le bon moment ? La fin du chantier, quand le client est ravi.",
    "fort": false,
-   "sous_titre": "À la fin du chantier, quand le client est *ravi.*",
+   "sous_titre": "*Le bon moment ?* La fin du chantier, quand le client est *ravi.*",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     7
    ],
-   "debut_prevu": 23.44
+   "debut_prevu": 31.7
   },
   {
    "id": "l08",
-   "texte": "Un message, un lien vers ta fiche Gougueule.",
+   "texte": "Comment ? Un message, avec le lien de ta fiche Gougueule.",
    "fort": false,
-   "sous_titre": "Un message, *un lien* vers ta fiche Google.",
+   "sous_titre": "*Comment ?* Un message, avec *le lien* de ta fiche Google.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     8
    ],
-   "debut_prevu": 28.14
+   "debut_prevu": 37.4
   },
   {
    "id": "l09",
@@ -110,10 +110,10 @@
    "fort": false,
    "sous_titre": "*30 secondes* pour lui.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     9
    ],
-   "debut_prevu": 32.0
+   "debut_prevu": 42.3
   },
   {
    "id": "l10",
@@ -121,21 +121,21 @@
    "fort": false,
    "sous_titre": "3 mois plus tard, tes *étoiles* rattrapent les siennes.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     10
    ],
-   "debut_prevu": 34.18
+   "debut_prevu": 44.4
   },
   {
    "id": "l11",
-   "texte": "Et la prochaine voisine ? C'est toi qu'elle appelle.",
+   "texte": "Et la prochaine voisine, elle appelle qui ? Toi.",
    "fort": false,
-   "sous_titre": "Et la prochaine voisine ? C'est *toi qu'elle appelle.*",
+   "sous_titre": "Et la prochaine voisine, elle appelle qui ? *Toi.*",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     11
    ],
-   "debut_prevu": 38.46
+   "debut_prevu": 48.5
   },
   {
    "id": "l12",
@@ -143,10 +143,10 @@
    "fort": false,
    "sous_titre": "*80 chantiers. 80 avis.* Il suffit de demander.",
    "source": [
-    "sortie_ep04",
+    "sortie_ep04v2",
     12
    ],
-   "debut_prevu": 42.74
+   "debut_prevu": 52.6
   }
  ]
 }

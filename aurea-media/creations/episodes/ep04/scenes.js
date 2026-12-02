@@ -145,6 +145,14 @@ function ecranWeb(pre) {
 const COUCHES = ['fiche-gaspard', 'fiche-renov', 'fiche-gaspard80', 'avis-0', 'avis-1', 'avis-2', 'avis-3', 'avis-4', 'avis-5', 'avis-texte', 'messages-1', 'messages-2', 'local'];
 function montrer(pre, c) { for (const n of COUCHES) $(`${pre}-c-${n}`).style.display = n === c ? '' : 'none'; vis(`${pre}-safari`, !c.startsWith('messages')); }
 function defiler(pre, n, y) { tr(`${pre}-c-${n}`, `translate(-288,${Y0 - y * KP})`); }
+// question posée au spectateur : grande carte blanche, point d'interrogation jaune (rythme questions-réponses)
+function question(txt, t, t0, d = 1.2, y = 300, rot = -3) {
+  if (t < t0 || t > t0 + d) return '';
+  const a = E.backS(clamp((t - t0) / .22)), b = clamp((t - t0 - d + .2) / .2), mots = txt.replace(/\s*\?$/, ''), w = mesureTexte(mots + ' ?', 92) + 110;
+  return `<g transform="translate(540,${y - b * 30}) rotate(${rot + Math.sin((t - t0) * 9) * 1.5}) scale(${a * (1 - b * .2)})" opacity="${1 - b}">
+    <rect x="${-w / 2}" y="-78" width="${w}" height="150" rx="40" fill="#fff" stroke="#15181e" stroke-width="10"/>
+    <text y="34" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="92" fill="#15181e">${mots} <tspan fill="#f2a516">?</tspan></text></g>`;
+}
 function compteur(x, y, n, txt, coul, s = 1) {
   return `<g transform="translate(${x},${y}) scale(${s})"><text text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="150" fill="${coul}" stroke="#15181e" stroke-width="16" paint-order="stroke">${n}</text>
     <text y="70" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="56" fill="#fff" stroke="#15181e" stroke-width="10" paint-order="stroke">${txt}</text></g>`;
@@ -230,7 +238,8 @@ function rCuisine(t, mode) {
       <g transform="translate(0,-90) rotate(${-60 * (1 - ferme)})"><rect x="-130" y="-20" width="260" height="22" rx="6" fill="#c43a3f"/></g></g>`;
     Object.assign(g, { x: 400, regardX: .8, regardY: .4, bouche: 'o', paup: .15, mainD: { x: mix(260, 220, ferme), y: mix(-120, -200, ferme) }, objetD: ferme < .9 ? 'truelle' : undefined, formeD: 'tient', coudeD: 1 });
     fx += notes(470, 1000, t, T.c1, P('l02'));
-    const tp = M('l01', 3) - .1;
+    const tp = M('l01', 6) - .1;
+    window._ui += question('POURQUOI ?', t, M('l01', 0) - .1, Math.max(.7, M('l01', 1) - M('l01', 0) + .3), 300);
     if (t >= tp) { sh = tremble(t, tp, 22, .3); window._ui += tampon(540, 520, 'JAMAIS DEMANDÉ', '#e5484d', t, tp, -8, 82); }
   } else if (mode === 'oublie') {
     // Madame Lefèvre adore sa cuisine (cœurs), poignée de main, puis elle oublie (le téléphone reste dans la poche)
@@ -263,7 +272,7 @@ function rCuisine(t, mode) {
     Object.assign(g, { x: 400, regardX: .8, bouche: 'sourire', mainD: t > tel ? { x: 165, y: -405 } : { x: 230, y: -330 }, objetD: t > tel ? 'tel' : undefined, formeD: t > tel ? 'tient' : 'pouce', coudeD: 1, telCeinture: false });
     fx += bulle(780, 540, 'Elle est magnifique !', apparition(t, T.c7 + .2, .3), '#fff', '#15181e');
     if (t > tel) fx += etincelles(560, 1080, t, tel + .1, 8, 200, '#22c55e', .7);
-    window._ui += motCle(540, 380, 'RAVIE', t, M('l07', 8) - .1, 1, '#ffd23f', 130, -5);
+    window._ui += question('LE BON MOMENT ?', t, M('l07', 0) - .1, Math.max(.8, M('l07', 3) - M('l07', 0) + .2), 300) + motCle(540, 380, 'RAVI', t, M('l07', 11) - .1, 1, '#ffd23f', 130, -5);
   } else {
     // fin : 80 chantiers, 80 avis. Gaspard fier, téléphone en main.
     cam = piste(t, [[T.c12, { x: 540, y: 1080, z: 1.25 }], [T.fin, { x: 540, y: 1020, z: 1.4 }, E.sine]]);
@@ -304,12 +313,13 @@ function rTel(t, mode) {
     montrer(pre, 'fiche-gaspard'); defiler(pre, 'fiche-gaspard', sy * E.io(clamp((t - T.t4) / .5)));
     const y = Y0 + (d.y - sy) * KP, a = apparition(t, T.t4 + .5, .5);
     dyn += `<g opacity="${a}" transform="translate(${-288 + (d.x + d.w - 70) * KP},${y + 10})" stroke="#8a8478" stroke-width="2" fill="none">${[0, 1, 2, 3].map(i => `<path d="M0,0 L${-90 + i * 30},${110 - i * 25}"/>`).join('')}${[30, 55, 80].map(r => `<path d="M${-r},${r * .4} Q${-r * .5},${r * .8} ${-r * .15},${r * 1.1}"/>`).join('')}</g>`;
-    window._ui += motCle(540, 300, 'PERSONNE', t, M('l04', 0) - .05, 1, '#fff', 120, -4) + motCle(540, 300, 'TOUT SEUL', t, M('l04', 4) - .1, 1, '#e5484d', 120, 4);
+    window._ui += question('TOUTE SEULE ?', t, M('l04', 7) - .15, Math.max(.8, M('l04', 9) - M('l04', 7)), 300) + motCle(540, 300, 'PERSONNE.', t, M('l04', 9) - .05, 1.2, '#e5484d', 130, 4);
   } else if (mode === 'rival') {
     // la fiche de Rénov Express : 4,8 étoiles, compteur jusqu'à 48
     cam = piste(t, [[P('l05') - .1, { x: 540, y: 560, z: 1.6 }], [T.du, { x: 540, y: 620, z: 1.45 }, E.sine]]);
     montrer(pre, 'fiche-renov'); defiler(pre, 'fiche-renov', 0);
-    const n = Pz['fiche-renov'].note, q = M('l05', 6) - .3;
+    const n = Pz['fiche-renov'].note, q = M('l05', 5) - .15;
+    window._ui += question('RÉNOV EXPRESS ?', t, M('l05', 3) - .1, Math.max(.6, q - M('l05', 3) + .1), 300, 3);
     dyn += `<rect x="${-288 + (n.x - 6) * KP}" y="${Y0 + (n.y - 6) * KP}" width="${130 * KP}" height="${(n.h + 12) * KP}" rx="8" fill="none" stroke="url(#gOr)" stroke-width="6" opacity="${apparition(t, q, .25)}"/>`;
     if (t > q) window._ui += compteur(540, 1110, Math.round(48 * E.out(clamp((t - q) / .8))), 'AVIS ★', '#ffd23f', E.backS(clamp((t - q) / .3)));
     fx += onomatopee(860, 400, 'DING !', t, q + .8, .5, '#ffd23f', 80, 6);
@@ -317,7 +327,8 @@ function rTel(t, mode) {
     // le message avec le lien (vraie conversation Messages)
     cam = piste(t, [[T.t8, { x: 540, y: 900, z: 1.0 }], [P('l09') - .1, { x: 540, y: 760, z: 1.28 }, E.sine]]);
     montrer(pre, 'messages-1');
-    const l = Pz.messages.lien, k = M('l08', 3) - .1;
+    const l = Pz.messages.lien, k = M('l08', 5) - .1;
+    window._ui += question('COMMENT ?', t, M('l08', 0) - .1, Math.max(.7, M('l08', 1) - M('l08', 0) + .3), 300);
     if (t > k) dyn += `<rect x="${-288 + (l.x - 6) * KP}" y="${Y0 + (l.y - 6) * KP}" width="${(l.w + 12) * KP}" height="${(l.h + 12) * KP}" rx="30" fill="none" stroke="url(#gOr)" stroke-width="7" opacity="${apparition(t, k, .25)}"/>`;
     fx += onomatopee(800, 1500, 'Envoyé ✓', t, T.t8 + .5, 1.2, '#22c55e', 64, 6);
     window._ui += motCle(540, 300, 'UN LIEN', t, k, 1.2, '#ffd23f', 120, -4);
@@ -339,11 +350,12 @@ function rTel(t, mode) {
     // la voisine cherche « plombier clamart » : Gaspard en tête, elle touche « Appeler »
     cam = piste(t, [[P('l11') - .1, { x: 540, y: 900, z: 1.0 }], [T.c12, { x: 540, y: 820, z: 1.22 }, E.sine]]);
     montrer(pre, 'local'); $('te-dom').textContent = '🔒 google.com';
-    const a = Pz.localG.appel, p = ecran(-288 + (a.x + a.w / 2) * KP, Y0 + (a.y + a.h / 2) * KP), tap = M('l11', 7) - .15, gz = Pz.localG.gaspard;
+    const a = Pz.localG.appel, p = ecran(-288 + (a.x + a.w / 2) * KP, Y0 + (a.y + a.h / 2) * KP), tap = M('l11', 7) - .05, gz = Pz.localG.gaspard;
+    window._ui += question('ELLE APPELLE QUI ?', t, M('l11', 4) - .1, Math.max(.6, M('l11', 7) - M('l11', 4)), 300);
     dyn += `<rect x="${-288 + 4 * KP}" y="${Y0 + gz.y * KP}" width="${382 * KP}" height="${gz.h * KP}" rx="18" fill="none" stroke="url(#gOr)" stroke-width="7" opacity="${apparition(t, P('l11') + .2, .3)}"/>`;
     fx = pouceTap(fx, p, t, tap);
-    if (t > tap) fx += onomatopee(540, 300, 'DRIIING !', t, tap + .15, .9, '#ffd23f', 110, 6);
-    window._ui += motCle(540, 300, 'TOI', t, M('l11', 4) - .05, Math.max(.4, tap - M('l11', 4)), '#22c55e', 150, -5);
+    if (t > tap) fx += onomatopee(540, 520, 'DRIIING !', t, tap + .25, .9, '#ffd23f', 110, 6);
+    window._ui += motCle(540, 300, 'TOI.', t, M('l11', 7) - .05, 1.2, '#22c55e', 170, -5);
   }
   camera('te-cam', cam.x + bruit(t, 31) * 3, cam.y + bruit(t, 32) * 3, cam.z);
   $('te-dyn').innerHTML = dyn;
@@ -356,7 +368,7 @@ function rDuel(t) {
   tr('du-haut', `translate(0,${(1 - k) * -960})`); tr('du-bas', `translate(0,${(1 - k) * 960})`);
   const dem = M('l06', 7) - .1;
   PERS.gd.poser({ x: 540, y: 900, s: .72, tourne: .2, cligne: clignementG(t, 3), bouche: 'sourire', sourcils: .4, regardX: .6, mainD: { x: 230 + Math.sin(t * 9) * 20, y: -300 }, objetD: 'truelle', formeD: 'tient', coudeD: 1, ombre: 0 });
-  $('du-fxH').innerHTML = etincelles(760, 600, t, T.du + .3, 8, 160, '#ffd23f', .8) + motCle(540, 170, 'AUSSI BIEN', t, M('l06', 3) - .1, 1.3, '#fff', 100, -4);
+  $('du-fxH').innerHTML = etincelles(760, 600, t, T.du + .3, 8, 160, '#ffd23f', .8) + question('MIEUX QUE TOI ?', t, M('l06', 0) - .1, Math.max(.8, M('l06', 5) - M('l06', 0)), 200) + motCle(540, 230, 'NON.', t, M('l06', 5) - .05, .9, '#e5484d', 150, -4);
   PERS.rv.poser({ x: 820, y: 1880, s: .62, tourne: -.4, cligne: clignementG(t, 7), bouche: t > dem ? 'rire' : 'sourire', sourcils: .5, regardX: -.4, regardY: .3, mainD: { x: 160, y: -420 }, coudeD: -1, formeD: 'tel', mainG: { x: -118, y: -322 }, ombre: 0 });
   let b = '';
   if (t > dem) { const w = clamp((t - dem) / .6); b += `<g transform="translate(${mix(760, 300, E.out(w))},${mix(1300, 1080, E.out(w))}) scale(${1 - w * .3})" opacity="${1 - clamp((w - .8) / .2)}"><rect x="-90" y="-40" width="180" height="80" rx="40" fill="#007aff"/><text y="14" text-anchor="middle" font-family="Geist" font-weight="700" font-size="34" fill="#fff">Un avis ?</text></g>`; }

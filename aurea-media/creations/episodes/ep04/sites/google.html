@@ -95,7 +95,7 @@ if (mode === 'marque') {
   if (mode === 'avis') {
     const n = +(P.get('etoiles') || 0), txt = P.get('texte') || '';
     h += `<div class="ecrire"><div class="bar"><span>✕</span><span>GASPARD BTP</span><span class="pub" style="opacity:${n ? 1 : .4}">Publier</span></div>
-      <div class="ent"><span class="av" style="width:40px;height:40px;border-radius:50%;background:#a142f4;color:#fff;display:grid;place-items:center;font:500 17px Roboto">C</span><div><b>Claire Lefèvre</b><small>Publication publique sur Google</small></div></div>
+      <div class="ent"><span class="av" style="width:40px;height:40px;border-radius:50%;background:#a142f4;color:#fff;display:grid;place-items:center;font:500 17px Roboto">C</span><div><b>Claire Lefebvre</b><small>Publication publique sur Google</small></div></div>
       <div class="stars" id="etoiles">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= n ? 'on' : ''}" id="e${i}">★</span>`).join('')}</div>
       <div class="zone">${txt || '<span style="color:#80868b">Partagez les détails de votre expérience</span>'}</div>
       <div class="ajout">${sv('M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z')}Ajouter des photos</div></div>`;
