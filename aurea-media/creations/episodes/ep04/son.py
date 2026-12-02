@@ -222,7 +222,7 @@ ajoute(toc(.5), T["c1"] + .3)                                                   
 for i in range(3): ajoute(pop(1300 + i * 120, .35), P("l02") + .2 + i * .3, pan=.3)              # cœurs
 ajoute(claque(.5), Mo("l03", 3) - .1); ajoute(notif(.5), oub); ajoute(whoosh(.3, 2000, 300, .35), oub + .5)
 ajoute(whoosh(.4, 400, 3000, .5), T["t4"]); ajoute(page(.5), T["t4"] + .1)
-ajoute(criquet(1.2, .35), Mo("l04", 2))                                                          # silence : personne
+ajoute(criquet(.8, .3), F("l04") + .05)                                                       # silence : personne
 ajoute(clic(.6), P("l05") - .15)
 for k in range(10): ajoute(pop(900 + k * 40, .25), Mo("l05", 6) - .3 + k * .08, pan=.2)
 ajoute(carillon([88, 95], .45), Mo("l05", 6) + .5)                                               # ding du rival
