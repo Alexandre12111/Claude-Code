@@ -27,3 +27,11 @@ Règles données par Alexandre, à appliquer à chaque nouvelle vidéo sans qu'i
   Exemple : « Quatre-vingts chantiers. Zéro avis Gougueule. Pourquoi ? Parce que tu ne demandes jamais à tes clients. »
 - À mettre dès l'accroche et plusieurs fois pendant la vidéo (« Quand ? », « Comment ? », « Et lui ? », « Il appelle qui ? »),
   sans en faire à chaque phrase. Chaque question apparaît aussi en grand à l'écran.
+
+## Contrôle qualité automatique avant livraison (02/12)
+Alexandre veut pouvoir confier les vidéos sans les relire : chaque défaut doit être détecté par Claude, pas par lui.
+1. Relecture Whisper (`medium`) de **chaque réplique isolée dans la vidéo finale** (musique comprise), pas seulement du fichier entier.
+2. **Souffles et respirations** : `voix-kit/scripts/controle_souffles.py <épisode>` après `calage.py` ; `--corriger` baisse chaque
+   souffle de 20 dB (fondus de 25 ms). Le contrôle doit finir à zéro avant `son.py`.
+3. Niveau : environ −14,5 LUFS intégrés, crête vraie sous −1 dBTP ; audio AAC 128 kb/s au plus (Instagram).
+4. Aperçus image par image aux moments clés : aucun texte ne chevauche les sous-titres, aucune page vide.

@@ -16,6 +16,7 @@ Version nettoyée du 25/11/2026.
 | `scripts/voix.py` | Génération (Chatterbox Multilingual) avec contrôle Whisper et choix de la meilleure prise |
 | `scripts/restaurer.py` | Restauration (Resemble Enhance) : aigus et air retrouvés, grésillement atténué |
 | `scripts/accelerer.py` | Accélération légère sans changer la hauteur (Rubber Band), facultative |
+| `scripts/controle_souffles.py` | Détecte les souffles et respirations dans la voix calée d'un épisode et les baisse de 20 dB (`--corriger`) |
 | `scripts/traitement.py` | Traitement « studio » d'un vrai enregistrement (débruitage, égalisation, volume −16 LUFS) |
 | `repliques/exemple-audit01.txt` | Exemple de fichier de répliques |
 

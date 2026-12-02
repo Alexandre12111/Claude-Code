@@ -66,7 +66,8 @@ Remise en place (environ 30 minutes, dans le dossier scratchpad de la session, j
 5. `python3 son.py` (musique et bruitages calés, musique baissée de 80 % sous la voix).
 6. Aperçus : `node apercu.js <dossier> t1 t2 …` ; rendu complet par tranches parallèles :
    `node exporter.js <dossier_images> <début> <fin>` (4 tranches), puis encodage ffmpeg à −14,5 LUFS (voir `exporter.js`).
-7. Vérifier le mixage final avec Whisper (aucun mot masqué), puis livrer la vidéo et les légendes (`LEGENDES.md`).
+4 bis. **Souffles** : `<venv-voix>/bin/python <kit>/scripts/controle_souffles.py <dossier épisode> --corriger` (copie du script dans `voix-kit/scripts`), à zéro avant `son.py`.
+7. Contrôle qualité de `creations/CONSIGNES-VIDEOS.md` (Whisper réplique par réplique dans la vidéo finale, souffles, niveau), puis livrer la vidéo et les légendes (`LEGENDES.md`).
 
 ## 4. Réseaux sociaux
 
