@@ -65,6 +65,31 @@ METHOD = [("Écouter", "Un premier échange confidentiel pour comprendre la situ
           ("Défendre", "Présence aux auditions et aux audiences, information à chaque étape, suivi jusqu'à la décision.")]
 
 
+MONO_PATHS = [
+    ("c1", "M31.3 12.7A16 16 0 1 0 31.3 35.3"),
+    ("c2", "M69.3 12.7A16 16 0 1 0 69.3 35.3"),
+    ("bar", "M77 24H90"),
+    ("p", "M98 41V7H106A8.5 8.5 0 0 1 106 24H98"),
+]
+
+
+def mono(cls="mono", label=None):
+    """Monogramme C·C—P dessiné en traits, animable trait par trait."""
+    paths = "".join(f'<path class="m-{k}" d="{d}" pathLength="1"/>' for k, d in MONO_PATHS)
+    aria = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
+    return (f'<svg class="{cls}" viewBox="0 0 112 48" {aria} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+            f'{paths}<circle class="m-dot" cx="36.6" cy="24" r="1.9" fill="currentColor" stroke="none"/></svg>')
+
+
+FAVICON = ("data:image/svg+xml," + __import__("urllib.parse", fromlist=["quote"]).quote(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -32 128 112"><rect x="-8" y="-32" width="128" height="112" rx="18" fill="#0B0B0B"/>'
+    '<g fill="none" stroke="#F1EDE4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M31.3 12.7A16 16 0 1 0 31.3 35.3"/><path d="M69.3 12.7A16 16 0 1 0 69.3 35.3"/><path d="M77 24H90" stroke="#C2412B"/><path d="M98 41V7H106A8.5 8.5 0 0 1 106 24H98"/></g></svg>'))
+
+SHORT = {"interventions": "Lieux d'intervention", "ressources": "Publications", "avocat-penaliste-essonne": "Essonne",
+         "guide-amenagement-de-peine": "Aménagement de peine, le guide", "avocat-penaliste-paris": "Droit pénal général"}
+
+
 def h(slug):
     return "index.html" if slug in ("", "index") else f"{slug}.html"
 
@@ -74,6 +99,12 @@ def fix_img(s):
 
 
 # ----------------------------------------------------------------------------- Chrome
+def ct_titles():
+    d = {h(p["slug"])[:-5]: SHORT.get(p["slug"], p.get("nav", "")) for p in PAGES}
+    d.update({"direction-artistique": "Direction artistique", "plan-seo": "Plan SEO"})
+    return E(json.dumps(d, ensure_ascii=False), quote=True)
+
+
 def chrome_top(active):
     links = "".join(
         f'<li><a href="{h(s)}"{" aria-current=\"page\"" if s == active else ""}><span>{i:02d}</span><i>{l}</i></a></li>'
@@ -81,16 +112,18 @@ def chrome_top(active):
     previews = "".join(f'<img src="assets/img/{im}" alt="" width="900" height="1100" loading="lazy">' for _, _, im in NAV)
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
 <div class="preloader" aria-hidden="true">
-  <div class="pl-mark"><span>C</span><span class="it">·</span><span>C</span><span>—</span><span>P</span></div>
+  <div class="pl-mark">{mono("mono mono--pl")}</div>
   <div class="pl-foot"><p class="pl-name">Charles Culioli-Paoli<br>Avocat · Barreau de Paris</p><p class="pl-count">000</p></div>
   <div class="pl-bar"><i></i></div>
 </div>
-<div class="curtain" aria-hidden="true"><span>Culioli-Paoli</span></div>
-<div class="mock-flag"><b>Univers D · Signature</b> · maquette de travail, contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
+<div class="curtain" aria-hidden="true" data-titles="{ct_titles()}"><span class="ct-k">Pièce suivante</span><span class="ct-t">Culioli-Paoli</span></div>
+<script>try{{var t=sessionStorage.getItem("ccp-ct");if(t)document.querySelector(".curtain .ct-t").textContent=t}}catch(e){{}}</script>
+<div class="grid-lines" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="mock-flag"><b>Univers D · Signature</b><span class="mf-l"> · maquette de travail, contenus soumis à la validation de Me Culioli-Paoli</span> · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat" data-magnetic=".2">
-      <span class="logo-mark">C<i>·</i>C—P</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
+      <span class="logo-mark">{mono()}</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
       <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
@@ -124,6 +157,7 @@ def chrome_bottom():
       <div><h2>Lieux</h2><ul><li><a href="interventions.html">Paris et Essonne</a></li><li><a href="avocat-penaliste-paris.html">Paris</a></li><li><a href="avocat-penaliste-essonne.html">Essonne</a></li><li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li></ul></div>
       <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Le cabinet</a></li><li><a href="ressources.html">Publications</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="contact.html">Contact</a></li><li><button class="urg" type="button" data-urgence style="padding:0"><i></i>Urgence pénale</button></li></ul></div>
     </div>
+    <div class="foot-end"><span class="foot-mono">{mono()}</span><span class="label">Fin du dossier</span></div>
     <p class="foot-word" aria-hidden="true">Culioli<em>-</em>Paoli</p>
     <div class="foot-legal"><span>© {datetime.date.today().year} Charles Culioli-Paoli, avocat. Informations générales ne constituant pas une consultation juridique. Photographies : Unsplash, portraits du cabinet.</span>
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span></div>
@@ -238,7 +272,7 @@ def home_body():
     <p class="label" data-hero-rise>Avocat pénaliste · Barreau de Paris{T}</p>
     <p data-hero-rise>Défense pénale des personnes mises en cause et des victimes, de la garde à vue à l'exécution de la peine. Paris et Essonne.</p>
   </div>
-  <h1 class="hero-name" data-hero-split><span class="line">Culioli</span><span class="l2"><span class="line dash">-</span><span class="line it">Paoli</span></span><span class="sr-only" style="position:absolute;left:-9999px">, avocat pénaliste à Paris</span></h1>
+  <h1 class="hero-name" data-hero-split><span class="line">Culioli</span><span class="line dash">-</span><span class="l2"><span class="line it">Paoli</span></span><span class="sr-only" style="position:absolute;left:-9999px">, avocat pénaliste à Paris</span></h1>
   <div class="hero-bottom">
     <p class="hero-claim" data-hero-rise>La défense pénale, <b>pièce par pièce.</b></p>
     <div class="hero-scroll" data-hero-rise><i></i><span class="label">Défiler</span></div>
@@ -247,13 +281,13 @@ def home_body():
 </section>
 
 <section class="manifesto"><div class="wrap">
-  <p class="label">Manifeste</p>
+  <p class="label"><span class="piece">Pièce 01</span>Manifeste</p>
   <p class="manifesto-text" data-scrub>Chaque dossier pénal raconte une histoire incomplète. Le travail de l'avocat est de la <em>lire entièrement</em>, d'en éprouver chaque pièce, puis de la rendre <em>audible</em> devant le juge.</p>
   <div class="manifesto-sign"><p data-rise>Charles Culioli-Paoli, avocat pénaliste. Formulation à valider avec le cabinet.</p></div>
 </div></section>
 
 <section class="dark xl-section"><div class="wrap">
-  <div class="xl-head"><div><p class="label" style="color:var(--mineral)">Expertises · 07</p><h2 data-split style="margin-top:1rem">Le droit pénal, <em>sous tous ses angles</em></h2></div>
+  <div class="xl-head"><div><p class="label" style="color:var(--mineral)"><span class="piece">Pièce 02</span>Expertises · 07</p><h2 data-split style="margin-top:1rem">Le droit pénal, <em>sous tous ses angles</em></h2></div>
     <p>De l'enquête à l'exécution de la peine, en France et dans les dossiers qui franchissent les frontières.</p></div>
   {xl}
   <p style="margin-top:2.4rem"><a class="btn-line" href="expertises.html" style="color:var(--paper)">Toutes les expertises {ARR}</a></p>
@@ -262,7 +296,7 @@ def home_body():
 
 <section class="hz" aria-label="Lieux d'intervention"><div class="hz-pin">
   <div class="hz-track" data-cursor="← Glisser →">
-    <div class="hz-intro"><div><p class="label">Lieux d'intervention</p><h2 data-split>Paris <em>et</em> l'Essonne</h2><p>Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.</p></div>
+    <div class="hz-intro"><div><p class="label"><span class="piece">Pièce 03</span>Lieux d'intervention</p><h2 data-split>Paris <em>et</em> l'Essonne</h2><p>Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.</p></div>
       <p><a class="btn-line" href="interventions.html">Voir les juridictions {ARR}</a></p></div>
     <a class="hz-panel" href="avocat-penaliste-paris.html" data-cursor="Paris"><figure class="is-map">{pm}</figure><div class="cap"><h3>Paris</h3><span class="mono-num">75</span></div><p>Tribunal judiciaire des Batignolles, cour d'appel de Paris, commissariats d'arrondissement.</p></a>
     <a class="hz-panel" href="avocat-penaliste-essonne.html" data-cursor="Essonne"><figure class="is-map">{em}</figure><div class="cap"><h3>Essonne</h3><span class="mono-num">91</span></div><p>Évry-Courcouronnes, Massy, Corbeil-Essonnes, Palaiseau, Longjumeau, Juvisy-sur-Orge, Étampes.</p></a>
@@ -277,7 +311,7 @@ def home_body():
 <section class="dark"><div class="wrap cab">
   <figure class="cab-photo" data-mask><img src="assets/img/charles-salle-pas-perdus.webp" alt="Me Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy" style="object-position:52% 30%" data-cursor="Le cabinet"><figcaption class="label">Tribunal judiciaire de Paris</figcaption></figure>
   <div class="cab-txt">
-    <p class="label" style="color:var(--mineral)">Le cabinet</p>
+    <p class="label" style="color:var(--mineral)"><span class="piece">Pièce 04</span>Le cabinet</p>
     <h2 data-split style="margin-top:1rem">Un avocat, <em>un dossier</em>, une voix.</h2>
     <p class="lede" style="color:var(--mineral)">Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.</p>
     <dl class="cab-facts" style="border-color:var(--line-l)" data-rise data-stagger>
@@ -617,6 +651,15 @@ def jsonld(p):
     return json.dumps(data, ensure_ascii=False, indent=1)
 
 
+def pieces(body):
+    """Numérotation éditoriale : chaque chapitre devient une pièce du dossier."""
+    n = [0]
+    def num(m):
+        n[0] += 1
+        return f'<span class="chap-num"><span class="piece-k">Pièce</span>{n[0]:02d}</span>'
+    return re.sub(r'<span class="chap-num">[^<]*</span>', num, body)
+
+
 def render(p, body):
     s = SITE
     robots = "noindex, nofollow" if p.get("noindex") else "index, follow, max-image-preview:large"
@@ -643,6 +686,7 @@ def render(p, body):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300..600&display=swap">
+<link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{{if(sessionStorage.getItem("ccp-visited")&&!sessionStorage.getItem("ccp-curtain"))document.documentElement.classList.remove("curtain-in")}}catch(e){{}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
@@ -654,8 +698,8 @@ def render(p, body):
 </head>
 <body>
 {chrome_top(ACTIVE.get(p["slug"], "expertises" if p.get("group") in ("expertise", "procedure") else ""))}
-<main id="contenu">
-{L.local_links(body)}
+<main id="contenu" data-page-title="{E(SHORT.get(p["slug"], p.get("nav", "")))}">
+{L.local_links(pieces(body))}
 </main>
 {chrome_bottom()}
 <script src="assets/site.js" defer></script>
