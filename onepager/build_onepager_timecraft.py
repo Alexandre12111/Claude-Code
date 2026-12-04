@@ -294,6 +294,69 @@ def page_land():
     return h
 
 
+# ---------------------------------------------------------------- version « essentiel » (moins dense)
+PILLARS = [('calendar-clock', 'Simple', f'Une saisie en quelques gestes{NB}: agenda, duplication, période, absences à part.'),
+           ('stamp', 'Probant', 'Projet, catégorie R&amp;D et description par tâche, validation horodatée, journal d’audit.'),
+           ('chart-spline', 'Piloté', 'Le manager valide son équipe, votre consultant Leyton suit le remplissage et estime le CIR.')]
+CHECKS = ['Temps par personne et projet', 'Ventilation des temps R&amp;D', 'Description des tâches',
+          'Lien avec les opérations', 'Validation horodatée', 'Justificatifs conservés']
+INFOS = [('shield-check', 'Données protégées', 'Cloud européen opéré par Leyton, aucun entraînement de l’IA'),
+         ('lock-keyhole', 'Accès par rôles', 'Collaborateur, manager, admin et cabinet'),
+         ('blocks', 'Livré avec YouCraft', 'Vous l’adaptez à vos besoins, sans développeur')]
+
+ESS_CSS = """
+.ess .body{padding:7mm 12mm 0;gap:6.4mm}
+.ess .sh{margin-bottom:3.2mm}
+.ess .sh h2{font-size:13pt}
+.pil{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.pl{background:#fff;border:1px solid var(--line);border-radius:4mm;padding:4.4mm 4.6mm;box-shadow:0 8px 22px rgba(11,11,15,.05);position:relative;overflow:hidden}
+.pl::before{content:"";position:absolute;left:0;right:0;top:0;height:.9mm;background:linear-gradient(90deg,var(--um),#6F86FF)}
+.pl .tl{width:9.6mm;height:9.6mm;border-radius:2.6mm}
+.pl h4{margin-top:3mm;font-size:13pt;letter-spacing:-.025em}
+.pl p{margin-top:1.4mm;font-size:8.2pt;line-height:1.45;color:var(--text2)}
+.chk{background:linear-gradient(135deg,#EDF0FF,#F4F6FF);border:1px solid #DCE2FF;border-radius:4mm;padding:4.4mm 4.6mm}
+.chg{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4mm}
+.chg div{display:flex;align-items:center;gap:2mm;background:#fff;border-radius:2.6mm;padding:2.4mm 2.6mm;font:700 8pt/1.25 'Plus Jakarta Sans';box-shadow:0 3px 10px rgba(30,59,255,.06)}
+.chg span{flex:none;width:5mm;height:5mm;border-radius:50%;background:#E7F6EC;display:flex;align-items:center;justify-content:center}
+.chk .note{display:flex;align-items:center;gap:1.6mm;margin-top:3mm;font-size:7.4pt;color:var(--text2)}
+.chk .note b{color:var(--ink)}
+.inf{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.in1{display:flex;gap:2.6mm;align-items:center}
+.in1 .tl{width:8.4mm;height:8.4mm;border-radius:2.4mm}
+.in1 b{display:block;font-size:9pt;letter-spacing:-.01em}
+.in1 div>span{display:block;font-size:7.3pt;line-height:1.35;color:var(--text2);margin-top:.5mm}
+.ess .cta{margin-top:auto;margin-bottom:1mm;padding:5mm 5.4mm}
+.ess .cta h3{font-size:14.5pt}
+.ess .prc{margin-top:3.2mm}
+"""
+
+
+def page_essentiel():
+    pil = ''.join(f'<div class="pl"><span class="tl">{ic(i, 19, "#fff", 2)}</span><h4>{t}</h4><p>{d}</p></div>' for i, t, d in PILLARS)
+    chg = ''.join(f'<div><span>{ic("check", 10, "#1C8C4E", 3)}</span>{t}</div>' for t in CHECKS)
+    inf = ''.join(f'<div class="in1"><span class="tl s">{ic(i, 16, "#1E3BFF")}</span><div><b>{t}</b><span>{d}</span></div></div>' for i, t, d in INFOS)
+    h = page()
+    a, b = h.index('<section class="body">'), h.index('</section>') + len('</section>')
+    body = f"""<section class="body">
+  <div><div class="sh"><span class="no">01</span><h2>Simple à remplir, <span>solide face au contrôle</span></h2></div><div class="pil">{pil}</div></div>
+  <div class="chk"><div class="sh"><span class="no">02</span><h2>Ce que l’administration attend, <span>TimeCraft le couvre</span></h2></div><div class="chg">{chg}</div>
+    <div class="note">{ic("gavel", 11, "#1E3BFF", 2.2)}<span>Un niveau d’exigence rappelé en 2026 par le <b>TA de Strasbourg</b> (ADELIOM) et le <b>TA de Montpellier</b> (SAS Quantum Surgical).</span></div></div>
+  <div class="inf">{inf}</div>
+  <div class="cta"><div>
+      <span class="of">{ic("sparkles", 10, "#0B0B0F", 2.4)}Pour les clients Leyton</span>
+      <h3>Des temps R&amp;D justifiés, <span>avant le prochain contrôle</span></h3>
+      <div class="prc">{price()}</div>
+      <div class="ct"><span>Votre consultant Leyton :</span><span>Contact :</span></div>
+    </div>
+    <div class="qr">{qr(RDV, 100)}<span>Scannez pour prendre rendez‑vous</span></div></div>
+</section>"""
+    h = h[:a] + body + h[b:]
+    for x, y in [('<main class="page">', '<main class="page ess">'), ('</style>', ESS_CSS + '</style>')]:
+        assert h.count(x) == 1, x
+        h = h.replace(x, y)
+    return h
+
+
 out = os.path.join(HERE, 'TimeCraft_OnePager_Client.html')
 open(out, 'w', encoding='utf-8').write(page())
 print(out)
@@ -301,3 +364,7 @@ print(out)
 out2 = os.path.join(HERE, 'TimeCraft_OnePager_Client_Paysage.html')
 open(out2, 'w', encoding='utf-8').write(page_land())
 print(out2)
+
+out3 = os.path.join(HERE, 'TimeCraft_OnePager_Client_Essentiel.html')
+open(out3, 'w', encoding='utf-8').write(page_essentiel())
+print(out3)
