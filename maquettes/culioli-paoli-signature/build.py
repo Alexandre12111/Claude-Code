@@ -25,6 +25,9 @@ from expertise_details import DETAILS
 from ressources_data import THEMES, FEATURED, ARTICLES
 from territoires import PARIS, ESSONNE as ESS_PINS, FACTS
 from ccp_icons import geo, geo_map
+from geo_shapes import GEO as _GEO
+GEO_TF = {k: v["tf"] for k, v in _GEO.items() if v.get("tf")}
+GEO_D = {k: v["d"] for k, v in _GEO.items()}
 from home import HOME_FAQ
 from icons import icon
 
@@ -118,7 +121,6 @@ def chrome_top(active):
 </div>
 <div class="curtain" aria-hidden="true" data-titles="{ct_titles()}"><span class="ct-k">Pièce suivante</span><span class="ct-t">Culioli-Paoli</span></div>
 <script>try{{var t=sessionStorage.getItem("ccp-ct");if(t)document.querySelector(".curtain .ct-t").textContent=t}}catch(e){{}}</script>
-<div class="grid-lines" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="mock-flag"><b>Univers D · Signature</b><span class="mf-l"> · maquette de travail, contenus soumis à la validation de Me Culioli-Paoli</span> · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
   <div class="wrap">
@@ -157,7 +159,7 @@ def chrome_bottom():
       <div><h2>Lieux</h2><ul><li><a href="interventions.html">Paris et Essonne</a></li><li><a href="avocat-penaliste-paris.html">Paris</a></li><li><a href="avocat-penaliste-essonne.html">Essonne</a></li><li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li></ul></div>
       <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Le cabinet</a></li><li><a href="ressources.html">Publications</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="contact.html">Contact</a></li><li><button class="urg" type="button" data-urgence style="padding:0"><i></i>Urgence pénale</button></li></ul></div>
     </div>
-    <div class="foot-end"><span class="foot-mono">{mono()}</span><span class="label">Fin du dossier</span></div>
+    <div class="foot-end"><span class="foot-mono">{mono()}</span><span class="label">Avocat pénaliste · Paris et Essonne</span></div>
     <p class="foot-word" aria-hidden="true">Culioli<em>-</em>Paoli</p>
     <div class="foot-legal"><span>© {datetime.date.today().year} Charles Culioli-Paoli, avocat. Informations générales ne constituant pas une consultation juridique. Photographies : Unsplash, portraits du cabinet.</span>
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span></div>
@@ -235,6 +237,114 @@ def xl_list(tag="h3", gav=False):
     return f'<ul class="xl">{rows}</ul>', ""
 
 
+def wheel_section(gav=False, head_tag="h2", dark=True):
+    """Roue 3D des expertises : un tambour que l'on fait tourner (défilement, glisser, flèches, clavier)."""
+    items = [(x["slug"], x["nav"], DETAILS[x["slug"]]["intro"]) for x in EXPERTISES]
+    if gav:
+        items.append(("avocat-garde-a-vue-paris", "Garde à vue", "Les droits de la personne gardée à vue et le rôle de l'avocat dès la première heure."))
+    n = len(items)
+    lis = "".join(
+        f'<li class="wheel-item" style="--i:{k}"><a href="{h(slug)}" data-intro="{E(intro)}"><span class="n">{k + 1:02d}</span><span class="t">{nav}</span></a></li>'
+        for k, (slug, nav, intro) in enumerate(items))
+    first = items[0]
+    return f"""
+<section class="wheel-sec{" dark" if dark else ""}" aria-labelledby="wheel-t"><div class="wheel-pin"><div class="wrap wheel-grid">
+  <div class="wheel-head">
+    <p class="label">Expertises · {n:02d}</p>
+    <{head_tag} id="wheel-t" data-split>Le droit pénal, <em>sous tous ses angles</em></{head_tag}>
+    <p class="wheel-hint">Faites tourner la roue : défilement, glisser ou flèches du clavier.</p>
+    <div class="wheel-ctrl">
+      <button type="button" class="wheel-btn" data-dir="-1" aria-label="Expertise précédente"><span aria-hidden="true">↑</span></button>
+      <span class="wheel-count" aria-hidden="true"><b>01</b> / {n:02d}</span>
+      <button type="button" class="wheel-btn" data-dir="1" aria-label="Expertise suivante"><span aria-hidden="true">↓</span></button>
+    </div>
+  </div>
+  <div class="wheel-stage" tabindex="0" role="group" aria-roledescription="roue" aria-label="Expertises du cabinet">
+    <div class="wheel-glow" aria-hidden="true"></div>
+    <ul class="wheel" style="--n:{n}">{lis}</ul>
+  </div>
+  <div class="wheel-detail" aria-live="polite">
+    <span class="wd-n">01</span>
+    <p class="wd-t">{first[1]}</p>
+    <p class="wd-p">{first[2]}</p>
+    <a class="btn-line wd-a" href="{h(first[0])}">Découvrir l'expertise {ARR}</a>
+  </div>
+</div></div></section>"""
+
+
+def geo_xy(key, lon, lat):
+    k, sc, ox, oy = GEO_TF[key]
+    return round(lon * k * sc + ox, 2), round(-lat * sc + oy, 2)
+
+
+def map3d_section():
+    """Table cartographique en 3D : Paris et l'Essonne posées en perspective, repères debout."""
+    def plate(key, pins, zone, on):
+        d = GEO_D[key]
+        needles = ""
+        for lon, lat, num, main, name, info in pins:
+            x, y = geo_xy(key, lon, lat)
+            needles += (f'<button type="button" class="needle{" is-main" if main else ""}" style="left:{x}%;top:{y}%" data-name="{E(re.sub("<[^>]+>", "", name))}" data-info="{E(re.sub("<[^>]+>", " ", info))}" aria-label="{E(re.sub("<[^>]+>", "", name))}">'
+                        f'<span class="nd-base"></span><span class="nd-stick"><span class="nd-head">{num}</span></span></button>')
+        return (f'<div class="plate{" is-on" if on else ""}" data-zone="{zone}"><svg class="plate-map" viewBox="0 0 100 100" aria-hidden="true"><path d="{d}"/></svg>'
+                f'<div class="plate-pins">{needles}</div><span class="plate-k">{ "75" if zone == "p" else "91"}</span></div>')
+    return f"""
+<section class="map3d" aria-labelledby="map3d-t"><div class="wrap map3d-grid">
+  <div class="map3d-txt">
+    <p class="label">Lieux d'intervention</p>
+    <h2 id="map3d-t" data-split>Paris <em>et</em> l'Essonne</h2>
+    <p class="map3d-lede">Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.</p>
+    <div class="map3d-tabs" role="tablist" aria-label="Choisir un territoire">
+      <button type="button" role="tab" aria-selected="true" data-zone="p"><span>75</span>Paris</button>
+      <button type="button" role="tab" aria-selected="false" data-zone="e"><span>91</span>Essonne</button>
+    </div>
+    <div class="map3d-card" aria-live="polite"><b>Le cabinet</b><span>Paris 8<sup>e</sup>, adresse à confirmer</span></div>
+    <p class="map3d-links"><a class="btn-line" href="interventions.html">Toutes les juridictions {ARR}</a><a class="btn-line" href="etablissements-penitentiaires.html">Établissements {ARR}</a></p>
+  </div>
+  <div class="map3d-stage" aria-hidden="false">
+    <div class="map3d-tilt"><div class="map3d-table">{plate("paris", PARIS, "p", True)}{plate("essonne", ESS_PINS, "e", False)}</div></div>
+    <p class="map3d-hint">Survolez ou touchez un repère</p>
+  </div>
+</div></section>"""
+
+
+DECK = [
+    ("Portrait", None, "charles-salle-pas-perdus.webp", "Tribunal judiciaire de Paris"),
+    ("Formation", "LL.M.", None, "Harvard Law School"),
+    ("Formation", "Master", None, "Sciences Po"),
+    ("Expérience", "Parquet", None, "Parquet de Paris, à confirmer"),
+    ("Langues", "FR · EN · ES · AR · CO", None, "Français, anglais, espagnol, arabe, corse"),
+]
+
+
+def deck_section():
+    """Le cabinet en cartes 3D : un paquet que l'on fait défiler en cliquant."""
+    cards = ""
+    for k, (lab, big, img, cap) in enumerate(DECK):
+        if img:
+            inner = f'<img src="assets/img/{img}" alt="Me Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy">'
+        else:
+            inner = f'<span class="dk-big">{big}</span>'
+        cards += f'<li class="dk-card{" dk-card--img" if img else ""}" style="--k:{k}"><span class="dk-lab">{lab}</span>{inner}<span class="dk-cap">{cap}</span><span class="dk-num">{k + 1:02d} / {len(DECK):02d}</span></li>'
+    return f"""
+<section class="dark deck-sec"><div class="wrap deck-grid">
+  <div class="deck-txt">
+    <p class="label" style="color:var(--mineral)">Le cabinet</p>
+    <h2 data-split>Un avocat, <em>un dossier</em>, une voix.</h2>
+    <p class="lede" style="color:var(--mineral)">Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.</p>
+    <div class="deck-ctrl"><button type="button" class="btn-line deck-next" style="color:var(--paper)">Carte suivante {ARR}</button><a class="btn-line" href="charles-culioli-paoli-avocat.html" style="color:var(--paper)">Le parcours complet {ARR}</a></div>
+  </div>
+  <div class="deck-stage"><ul class="deck" aria-label="Parcours en cartes">{cards}</ul></div>
+</div></section>"""
+
+
+def cube_method():
+    """Méthode en cube 3D : quatre faces qui tournent au fil du défilement."""
+    faces = "".join(f'<div class="face" style="--f:{i}"><span class="n">{i + 1:02d}</span><b>{a}</b></div>' for i, (a, b) in enumerate(METHOD))
+    meth = "".join(f'<li><span class="n">{i:02d}</span><b>{a}</b><span>{b}</span></li>' for i, (a, b) in enumerate(METHOD, 1))
+    return f'<div class="cube-wrap"><div class="cube-stage" aria-hidden="true"><div class="cube">{faces}</div></div><ol class="method method--cube">{meth}</ol></div>'
+
+
 HOURS = [
     ("0 h", "Placement en garde à vue", "Les droits sont notifiés immédiatement : se taire, être assisté d'un avocat, être examiné par un médecin, faire prévenir un proche.", "Article 63-1 du Code de procédure pénale"),
     ("30 min", "Entretien avec l'avocat", "Un entretien confidentiel de trente minutes, avant les premières auditions, pour comprendre la situation et préparer la suite.", "Article 63-4 du Code de procédure pénale"),
@@ -281,48 +391,16 @@ def home_body():
 </section>
 
 <section class="manifesto"><div class="wrap">
-  <p class="label"><span class="piece">Pièce 01</span>Manifeste</p>
+  <p class="label">Manifeste</p>
   <p class="manifesto-text" data-scrub>Chaque dossier pénal raconte une histoire incomplète. Le travail de l'avocat est de la <em>lire entièrement</em>, d'en éprouver chaque pièce, puis de la rendre <em>audible</em> devant le juge.</p>
   <div class="manifesto-sign"><p data-rise>Charles Culioli-Paoli, avocat pénaliste. Formulation à valider avec le cabinet.</p></div>
 </div></section>
 
-<section class="dark xl-section"><div class="wrap">
-  <div class="xl-head"><div><p class="label" style="color:var(--mineral)"><span class="piece">Pièce 02</span>Expertises · 07</p><h2 data-split style="margin-top:1rem">Le droit pénal, <em>sous tous ses angles</em></h2></div>
-    <p>De l'enquête à l'exécution de la peine, en France et dans les dossiers qui franchissent les frontières.</p></div>
-  {xl}
-  <p style="margin-top:2.4rem"><a class="btn-line" href="expertises.html" style="color:var(--paper)">Toutes les expertises {ARR}</a></p>
-</div>
-{prevs}</section>
+{wheel_section()}
 
-<section class="hz" aria-label="Lieux d'intervention"><div class="hz-pin">
-  <div class="hz-track" data-cursor="← Glisser →">
-    <div class="hz-intro"><div><p class="label"><span class="piece">Pièce 03</span>Lieux d'intervention</p><h2 data-split>Paris <em>et</em> l'Essonne</h2><p>Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.</p></div>
-      <p><a class="btn-line" href="interventions.html">Voir les juridictions {ARR}</a></p></div>
-    <a class="hz-panel" href="avocat-penaliste-paris.html" data-cursor="Paris"><figure class="is-map">{pm}</figure><div class="cap"><h3>Paris</h3><span class="mono-num">75</span></div><p>Tribunal judiciaire des Batignolles, cour d'appel de Paris, commissariats d'arrondissement.</p></a>
-    <a class="hz-panel" href="avocat-penaliste-essonne.html" data-cursor="Essonne"><figure class="is-map">{em}</figure><div class="cap"><h3>Essonne</h3><span class="mono-num">91</span></div><p>Évry-Courcouronnes, Massy, Corbeil-Essonnes, Palaiseau, Longjumeau, Juvisy-sur-Orge, Étampes.</p></a>
-    <a class="hz-panel" href="avocat-centre-penitentiaire-fleury-merogis.html" data-cursor="Lire"><figure><img src="assets/img/galerie-couloir.webp" alt="Couloir d'un bâtiment public" width="1400" height="933" loading="lazy"></figure><div class="cap"><h3>Fleury-Mérogis</h3><span class="mono-num">CP</span></div><p>Parloir avocat, mise en liberté, commission de discipline, aménagement de peine.</p></a>
-    <div class="hz-panel hz-panel--txt"><p class="label">Juridictions</p>
-      <ul><li><span>Tribunal judiciaire</span><span>Paris · Évry</span></li><li><span>Cour d'appel</span><span>Paris</span></li><li><span>Application des peines</span><span>Paris · Évry</span></li><li><span>Détention</span><span>La Santé · Fleury</span></li></ul>
-      <p style="margin-top:1.6rem"><a class="btn-line" href="etablissements-penitentiaires.html">Établissements {ARR}</a></p></div>
-  </div>
-  <div class="hz-bar" aria-hidden="true"><i></i></div>
-</div></section>
+{map3d_section()}
 
-<section class="dark"><div class="wrap cab">
-  <figure class="cab-photo" data-mask><img src="assets/img/charles-salle-pas-perdus.webp" alt="Me Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy" style="object-position:52% 30%" data-cursor="Le cabinet"><figcaption class="label">Tribunal judiciaire de Paris</figcaption></figure>
-  <div class="cab-txt">
-    <p class="label" style="color:var(--mineral)"><span class="piece">Pièce 04</span>Le cabinet</p>
-    <h2 data-split style="margin-top:1rem">Un avocat, <em>un dossier</em>, une voix.</h2>
-    <p class="lede" style="color:var(--mineral)">Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.</p>
-    <dl class="cab-facts" style="border-color:var(--line-l)" data-rise data-stagger>
-      <div style="border-color:var(--line-l)"><dt style="color:var(--mineral)">Formation</dt><dd>LL.M., Harvard Law School</dd></div>
-      <div style="border-color:var(--line-l)"><dt style="color:var(--mineral)">Formation</dt><dd>Master, Sciences Po</dd></div>
-      <div style="border-color:var(--line-l)"><dt style="color:var(--mineral)">Expérience</dt><dd>Parquet de Paris{T}</dd></div>
-      <div style="border-color:var(--line-l)"><dt style="color:var(--mineral)">Langues</dt><dd>FR · EN · ES · AR · CO</dd></div>
-    </dl>
-    <a class="btn-line" href="charles-culioli-paoli-avocat.html">Le parcours complet {ARR}</a>
-  </div>
-</div></section>"""
+{deck_section()}"""
 
 
 # ----------------------------------------------------------------------------- Le cabinet
@@ -348,7 +426,7 @@ def cabinet_body():
       <li><span><b style="font:400 1.3rem/1.2 var(--serif)">Barreau de Paris</b><br><span class="muted small">Prestation de serment en 2025 · Barreau de New York mentionné sur sa fiche professionnelle{T}</span></span></li>
     </ol></div></div>
   <div class="chap chap--wide"><span class="chap-num">III.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Méthode</span><h2 data-split>Écouter, lire, <em>décider</em>, défendre</h2></div>
-    <div class="chap-body"><ol class="method">{meth}</ol></div></div>
+    <div class="chap-body">{cube_method()}</div></div>
   <div class="chap"><span class="chap-num">IV.</span><div class="chap-head"><span class="label">Vision</span><h2 data-split>Ce que la défense <em>exige</em></h2></div>
     <div class="chap-body"><p class="callout">La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la personne défendue.<small>Formulation proposée, à valider.</small></p>
       <dl class="kv"><div><dt>Rigueur</dt><dd>Lecture complète de la procédure et contrôle de chaque acte.</dd></div><div><dt>Disponibilité</dt><dd>Intervention rapide en garde à vue.</dd></div>
@@ -374,10 +452,9 @@ def expertises_hub():
     return page_head("Sept expertises, <em>une seule exigence</em>",
                      "Le cabinet de <strong>Me Charles Culioli-Paoli</strong> intervient du premier acte d'enquête à l'exécution de la peine, pour les personnes mises en cause comme pour les victimes, à Paris et en Essonne.",
                      [("Expertises", "")], label="Expertises") + f"""
-<section class="doc"><div class="wrap">
-  <div class="xl-light">{xl}</div>
+{wheel_section(gav=True, dark=False)}<section class="doc" style="padding-top:0"><div class="wrap">
   <p class="small muted" style="margin-top:2rem;max-width:60ch">Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p>
-</div>{prevs}</section>""" + cta_band()
+</div></section>""" + cta_band()
 
 
 def expertise_page(p):
@@ -408,7 +485,7 @@ def expertise_page(p):
     for sid, stitle, shtml in p["sections"]:
         chap(sid, "Accompagnement", stitle, f'<div class="prose">{fix_img(shtml)}</div>')
     meth = "".join(f'<li><span class="n">{i:02d}</span><b>{a}</b><span>{b}</span></li>' for i, (a, b) in enumerate(METHOD, 1))
-    chap("methode", "Méthode", "Comment le cabinet <em>intervient</em>", f'<ol class="method">{meth}</ol>', wide=True)
+    chap("methode", "Méthode", "Comment le cabinet <em>intervient</em>", cube_method(), wide=True)
     if p.get("faq"):
         chap("faq", "Questions fréquentes", "Vos <em>questions</em>",
              '<div class="faq">' + "".join(f"<details><summary>{q}</summary><div><p>{a}</p></div></details>" for q, a in p["faq"]) + "</div>")
@@ -699,7 +776,7 @@ def render(p, body):
 <body>
 {chrome_top(ACTIVE.get(p["slug"], "expertises" if p.get("group") in ("expertise", "procedure") else ""))}
 <main id="contenu" data-page-title="{E(SHORT.get(p["slug"], p.get("nav", "")))}">
-{L.local_links(pieces(body))}
+{L.local_links(body)}
 </main>
 {chrome_bottom()}
 <script src="assets/site.js" defer></script>

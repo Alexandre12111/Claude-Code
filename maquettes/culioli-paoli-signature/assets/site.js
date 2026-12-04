@@ -369,6 +369,195 @@
     });
   }
 
+  /* ==================== Blocs 3D ==================== */
+  var DEG = Math.PI / 180;
+
+  /* ---------- Roue des expertises ---------- */
+  $$(".wheel-sec").forEach(function (sec) {
+    if (!motion) return;
+    var wheel = $(".wheel", sec), items = $$(".wheel-item", sec), stage = $(".wheel-stage", sec), n = items.length, step = Math.min(360 / n, 24);
+    var cnt = $(".wheel-count b", sec), wdN = $(".wd-n", sec), wdT = $(".wd-t", sec), wdP = $(".wd-p", sec), wdA = $(".wd-a", sec);
+    sec.classList.add("is-3d");
+    var R = 0, h = 0;
+    var measure = function () {
+      h = Math.max(64, Math.min(window.innerWidth < 901 ? 68 : 104, window.innerWidth * 0.075));
+      R = h / (2 * Math.tan(step * DEG / 2)) * 1.05;
+      sec.style.setProperty("--wh", h + "px"); wheel.style.setProperty("--r", R + "px"); wheel.style.setProperty("--step", step);
+    };
+    measure(); on(window, "resize", measure);
+    var ang = { v: 0 }, idx = -1, tilt = 0, tiltT = 0, st = null;
+    var update = function (i) {
+      cnt.textContent = String(i + 1).padStart(2, "0");
+      var a = $("a", items[i]);
+      wdN.textContent = String(i + 1).padStart(2, "0");
+      wdT.textContent = $(".t", items[i]).textContent;
+      wdP.textContent = a.getAttribute("data-intro");
+      wdA.setAttribute("href", a.getAttribute("href"));
+      G.fromTo([wdN, wdT, wdP, wdA], { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: D.m, stagger: 0.05, ease: EZ, overwrite: true });
+    };
+    var render = function () {
+      tilt += (tiltT - tilt) * 0.08;
+      wheel.style.transform = "translateZ(" + (-R) + "px) rotateY(" + tilt.toFixed(2) + "deg) rotateX(" + ang.v.toFixed(2) + "deg)";
+      items.forEach(function (it, k) {
+        var rel = ((k * step - ang.v) % 360 + 540) % 360 - 180, c = Math.cos(rel * DEG);
+        it.style.opacity = c <= 0.05 ? 0 : Math.pow(c, 3).toFixed(3);
+        it.style.visibility = c <= 0.05 ? "hidden" : "visible";
+        it.classList.toggle("is-active", Math.abs(rel) < step / 2);
+      });
+      var i = ((Math.round(ang.v / step) % n) + n) % n;
+      if (i !== idx) { idx = i; update(i); }
+    };
+    G.ticker.add(render); off.push(function () { G.ticker.remove(render); });
+    var pinned = false;
+    var goTo = function (i) {
+      i = Math.max(0, Math.min(n - 1, i));
+      if (pinned && st) {
+        var y = st.start + (st.end - st.start) * (i / (n - 1));
+        if (lenis) lenis.scrollTo(y, { duration: 1.1 }); else window.scrollTo({ top: y, behavior: "smooth" });
+      } else G.to(ang, { v: i * step, duration: D.l, ease: EZ, overwrite: true });
+    };
+    var mmw = G.matchMedia();
+    mmw.add("(min-width: 901px)", function () {
+      pinned = true;
+      st = ST.create({ trigger: sec, pin: $(".wheel-pin", sec), start: "top top", end: "+=" + (n * 38) + "%",
+        snap: { snapTo: 1 / (n - 1), duration: { min: 0.3, max: 0.8 }, ease: "expo.out", delay: 0.05 },
+        onUpdate: function (s) { if (!dragging) G.to(ang, { v: s.progress * (n - 1) * step, duration: 0.7, ease: EZ, overwrite: true }); } });
+      return function () { pinned = false; st = null; };
+    });
+    off.push(function () { mmw.revert(); });
+    /* boutons et clavier */
+    $$(".wheel-btn", sec).forEach(function (b) { on(b, "click", function () { goTo(idx + parseInt(b.getAttribute("data-dir"), 10)); }); });
+    on(stage, "keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); goTo(idx + 1); }
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); goTo(idx - 1); }
+      else if (e.key === "Enter") { var a = $(".wheel-item.is-active a", sec); if (a) a.click(); }
+    });
+    /* glisser */
+    var dragging = false, sy = 0, sa = 0, moved = 0;
+    on(stage, "pointerdown", function (e) { dragging = true; moved = 0; sy = e.clientY; sa = ang.v; stage.classList.add("is-drag"); G.killTweensOf(ang); });
+    on(window, "pointermove", function (e) {
+      var r = stage.getBoundingClientRect();
+      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) tiltT = ((e.clientX - r.left) / r.width - 0.5) * -22; else tiltT = 0;
+      if (!dragging) return;
+      var dy = e.clientY - sy; moved = Math.max(moved, Math.abs(dy));
+      ang.v = Math.max(-step * 0.4, Math.min((n - 1) * step + step * 0.4, sa - dy * 0.32));
+    });
+    var release = function () {
+      if (!dragging) return; dragging = false; stage.classList.remove("is-drag");
+      goTo(Math.round(ang.v / step));
+    };
+    on(window, "pointerup", release); on(window, "pointercancel", release);
+    /* un clic sur une ligne de côté la fait venir devant ; un clic sur la ligne active ouvre la page */
+    on(stage, "click", function (e) {
+      var li = e.target.closest(".wheel-item");
+      if (moved > 6 || (li && !li.classList.contains("is-active"))) {
+        e.preventDefault(); e.stopPropagation();
+        if (li && moved <= 6) goTo(items.indexOf(li));
+      }
+    }, true);
+  });
+
+  /* ---------- Table cartographique 3D ---------- */
+  var m3 = $(".map3d");
+  if (m3) {
+    var tiltEl = $(".map3d-tilt", m3), stg = $(".map3d-stage", m3), plates = $$(".plate", m3), card = $(".map3d-card", m3), tabs3 = $$(".map3d-tabs button", m3);
+    var sp = { v: motion ? 0 : 1 }, mx = 0, my = 0, cx = 0, cy = 0;
+    var setCard = function (nd) {
+      $$(".needle", m3).forEach(function (x) { x.classList.toggle("is-hot", x === nd); });
+      if (!nd) return;
+      $("b", card).textContent = nd.getAttribute("data-name"); $("span", card).textContent = nd.getAttribute("data-info");
+      if (motion) G.fromTo(card.children, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: D.s, stagger: 0.04, ease: EZ, overwrite: true });
+    };
+    $$(".needle", m3).forEach(function (nd) {
+      on(nd, "pointerenter", function () { setCard(nd); });
+      on(nd, "focus", function () { setCard(nd); });
+      on(nd, "click", function () { setCard(nd); });
+    });
+    var grow = function (pl) { if (motion) G.fromTo($$(".nd-stick", pl), { height: 0 }, { height: function (i, el) { return getComputedStyle(el).getPropertyValue("--hgt"); }, duration: D.l, stagger: 0.06, ease: EZ, delay: 0.2 }); };
+    var zone3 = "p";
+    tabs3.forEach(function (t) { on(t, "click", function () {
+      var z = t.getAttribute("data-zone"); if (z === zone3) return;
+      var from = $('.plate[data-zone="' + zone3 + '"]', m3), to = $('.plate[data-zone="' + z + '"]', m3); zone3 = z;
+      tabs3.forEach(function (b) { b.setAttribute("aria-selected", b === t); });
+      to.classList.add("is-on");
+      if (motion) {
+        G.to(from, { z: -260, rotationZ: 35, opacity: 0, duration: D.m, ease: EZX, onComplete: function () { from.classList.remove("is-on"); G.set(from, { clearProps: "all" }); } });
+        G.fromTo(to, { z: 300, rotationZ: -35, opacity: 0 }, { z: 0, rotationZ: 0, opacity: 1, duration: D.l, ease: EZ, delay: 0.15 });
+        grow(to);
+      } else from.classList.remove("is-on");
+      setCard($(".needle.is-main", to) || $(".needle", to));
+    }); });
+    if (motion) {
+      ST.create({ trigger: m3, start: "top 80%", end: "center 55%", scrub: 0.6, onUpdate: function (s) { sp.v = s.progress; } });
+      ST.create({ trigger: m3, start: "top 60%", once: true, onEnter: function () { grow($(".plate.is-on", m3)); } });
+      G.set($$(".plate.is-on .nd-stick", m3), { height: 0 });
+      on(stg, "pointermove", function (e) { var r = stg.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; });
+      on(stg, "pointerleave", function () { mx = 0; my = 0; });
+      var tick3 = function () {
+        cx += (mx - cx) * 0.07; cy += (my - cy) * 0.07;
+        tiltEl.style.transform = "rotateX(" + ((1 - sp.v) * -44 + cy * -8).toFixed(2) + "deg) rotateZ(" + (cx * 12 + (1 - sp.v) * 14).toFixed(2) + "deg) translateY(" + ((1 - sp.v) * 40).toFixed(1) + "px)";
+      };
+      G.ticker.add(tick3); off.push(function () { G.ticker.remove(tick3); });
+    }
+  }
+
+  /* ---------- Cartes du cabinet ---------- */
+  var deckEl = $(".deck");
+  if (deckEl) {
+    var cards = $$(".dk-card", deckEl), order = cards.slice(), busy = false;
+    var layout = function (instant) {
+      order.forEach(function (c, j) {
+        var v = { x: j * 22, y: -j * 18, z: -j * 70, rotationZ: j * 2.4, rotationY: -10, rotationX: 4, opacity: j > 3 ? 0 : 1, zIndex: cards.length - j };
+        if (instant || !motion) G.set(c, v); else G.to(c, Object.assign({ duration: D.l, ease: EZ }, v));
+      });
+    };
+    if (G) { layout(true); }
+    var next = function () {
+      if (busy || !G) return; busy = true;
+      var top = order.shift();
+      var done = function () { order.push(top); layout(); busy = false; };
+      if (motion) G.to(top, { y: -window.innerHeight * 0.55, rotationX: 40, rotationZ: -14, opacity: 0, duration: D.m * 0.75, ease: EZX, onComplete: function () { G.set(top, { y: 0, x: (order.length) * 22, z: -order.length * 70 }); done(); } });
+      else done();
+    };
+    if (G) {
+      cards.forEach(function (c) { on(c, "click", next); });
+      var nb = $(".deck-next"); if (nb) on(nb, "click", next);
+      var dst = $(".deck-stage");
+      if (fine && motion) {
+        var dq = G.quickTo(deckEl, "rotationY", { duration: 1, ease: EZ }), dq2 = G.quickTo(deckEl, "rotationX", { duration: 1, ease: EZ });
+        on(dst, "pointermove", function (e) { var r = dst.getBoundingClientRect(); dq(((e.clientX - r.left) / r.width - 0.5) * 16); dq2(((e.clientY - r.top) / r.height - 0.5) * -10); });
+        on(dst, "pointerleave", function () { dq(0); dq2(0); });
+      }
+      if (motion) G.from(cards, { y: 200, opacity: 0, rotationX: 50, duration: D.l, stagger: 0.08, ease: EZ, scrollTrigger: { trigger: deckEl, start: "top 75%" } });
+    }
+  }
+
+  /* ---------- Cube de la méthode ---------- */
+  $$(".cube-wrap").forEach(function (cw) {
+    var cube = $(".cube", cw), lis = $$(".method--cube li", cw);
+    if (!motion) return;
+    cw.classList.add("is-live");
+    var setOn = function (i) { lis.forEach(function (l, j) { l.classList.toggle("is-on", j === i); }); };
+    setOn(0);
+    G.set(cube, { rotationX: -14, rotationY: -24 });
+    G.to(cube, { rotationY: -24 - 270, ease: "none", scrollTrigger: { trigger: cw, start: "top 75%", end: "bottom 30%", scrub: 0.8,
+      onUpdate: function (s) { setOn(Math.min(3, Math.round(s.progress * 3))); } } });
+    if (fine) on(cw, "pointermove", function (e) { var r = cw.getBoundingClientRect(); G.to(cube, { rotationX: -14 + ((e.clientY - r.top) / r.height - 0.5) * -20, duration: D.m, ease: EZ, overwrite: "auto" }); });
+  });
+
+  /* ---------- Héros : profondeur à la souris ---------- */
+  var heroEl = $(".hero");
+  if (heroEl && fine && motion) {
+    var hImg = $(".hero-portrait img", heroEl), hName = $(".hero-name", heroEl);
+    var q1 = G.quickTo(hImg, "rotationY", { duration: 1.2, ease: EZ }), q2 = G.quickTo(hImg, "rotationX", { duration: 1.2, ease: EZ });
+    var q3 = G.quickTo(hName, "x", { duration: 1.2, ease: EZ }), q4 = G.quickTo(hName, "rotationY", { duration: 1.2, ease: EZ });
+    on(heroEl, "pointermove", function (e) {
+      var px = e.clientX / window.innerWidth - 0.5, py = e.clientY / window.innerHeight - 0.5;
+      q1(px * 10); q2(py * -8); q3(px * -40); q4(px * 6);
+    });
+    on(heroEl, "pointerleave", function () { q1(0); q2(0); q3(0); q4(0); });
+  }
+
   /* ---------- Animations au défilement ---------- */
   var intro = function () {};
   if (motion) {
@@ -381,7 +570,7 @@
     /* Manifeste : les mots s'allument au fil du défilement */
     $$("[data-scrub]").forEach(function (el) {
       var w = split(el);
-      G.fromTo(w, { opacity: 0.14 }, { opacity: 1, stagger: 0.08, ease: "none", scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 50%", scrub: true } });
+      G.fromTo(w, { opacity: 0.12, rotationX: -55, y: 18, transformOrigin: "50% 100%" }, { opacity: 1, rotationX: 0, y: 0, stagger: 0.08, ease: "none", scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 50%", scrub: true } });
     });
     /* Images révélées par masque */
     $$("[data-mask]").forEach(function (el) {
@@ -475,15 +664,14 @@
         });
       }
       var subs = $$("[data-hero-rise]", hero);
-      G.set(letters, { yPercent: 105 });
+      G.set(letters, { yPercent: 70, rotationX: -95, opacity: 0, transformOrigin: "50% 100%" });
       G.set(subs, { y: 30, opacity: 0 });
       if (heroImg) G.set(heroImg, { scale: 1.25, opacity: 0 });
       intro = function () {
-        G.fromTo(".grid-lines i", { scaleY: 0 }, { scaleY: 1, duration: 1.6, stagger: 0.07, ease: EZI });
         drawMono($(".site-header .logo-mark .mono"), 0.2, 1.1);
         var tl = G.timeline();
         if (heroImg) tl.to(heroImg, { scale: 1, opacity: 1, duration: 2.2, ease: EZ }, 0);
-        tl.to(letters, { yPercent: 0, duration: 1.3, stagger: 0.035, ease: EZ }, 0.15)
+        tl.to(letters, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.3, stagger: 0.035, ease: EZ }, 0.15)
           .to(subs, { y: 0, opacity: 1, duration: 1.1, stagger: 0.08, ease: EZ }, 0.6);
       };
       if ($(".hero-portrait img")) G.to(".hero-portrait img", { yPercent: 12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
