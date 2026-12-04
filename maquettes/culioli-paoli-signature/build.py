@@ -349,7 +349,9 @@ def deck_section():
     <p class="label" style="color:var(--mineral)">Le cabinet</p>
     <h2 data-split>Un avocat, <em>un dossier</em>, une voix.</h2>
     <p class="lede" style="color:var(--mineral)">Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.</p>
-    <div class="deck-ctrl"><button type="button" class="btn-line deck-next" style="color:var(--paper)">Carte suivante {ARR}</button><a class="btn-line" href="charles-culioli-paoli-avocat.html" style="color:var(--paper)">Le parcours complet {ARR}</a></div>
+    <p class="book-hint">Faites défiler pour tourner les pages du carnet.</p>
+    <div class="wheel-ctrl book-ctrl"><button type="button" class="wheel-btn book-prev" aria-label="Page précédente"><span aria-hidden="true">←</span></button><span class="wheel-count book-count" aria-hidden="true"><b>00</b> / {len(DECK):02d}</span><button type="button" class="wheel-btn deck-next book-next" aria-label="Page suivante"><span aria-hidden="true">→</span></button></div>
+    <p class="deck-ctrl"><a class="btn-line" href="charles-culioli-paoli-avocat.html" style="color:var(--paper)">Le parcours complet {ARR}</a></p>
   </div>
   <div class="deck-stage"><ul class="deck" aria-label="Parcours en cartes">{cards}</ul></div>
 </div></section>"""
@@ -551,7 +553,7 @@ def lieux_body():
       <p class="atlas-hint">Survolez un repère ou un nom pour afficher le lieu.</p>
     </div>
     <div class="atlas-stage">
-      <figure class="atlas-map is-on" data-zone="p">{pm}</figure>
+      <figure class="atlas-map is-on" data-zone="p">{pm}</figure>{geo3d_json()}
       <figure class="atlas-map" data-zone="e">{em}</figure>
       <div class="atlas-card" aria-live="polite"><span class="k"></span><b></b><span class="i"></span></div>
     </div>

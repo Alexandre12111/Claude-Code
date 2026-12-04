@@ -954,3 +954,22 @@ html.menu-open .grid-lines,html.urg-open .grid-lines{opacity:0}
 .gl-folders{inset:-12% 0 -10% -26%;-webkit-mask-image:none;mask-image:none}
 .wheel-sec.is-gl .wheel-stage{cursor:grab}
 @media (max-width:900px){.gl-folders{inset:-6% -4%}}
+
+/* ==================== v10 · Carnet, atlas 3D ==================== */
+.gl-book{position:absolute;inset:-12% -4% -12% -22%;z-index:1}
+.deck-stage{outline:none}
+.deck-stage:focus-visible{outline:2px solid var(--cinabre);outline-offset:6px}
+.book-hint{margin-top:2rem;font-size:.86rem;line-height:1.5;color:var(--mineral);max-width:30em}
+.deck-sec .wheel-ctrl{color:var(--paper)}
+.deck-sec:not(.is-gl) .book-prev,.deck-sec:not(.is-gl) .book-count,.deck-sec:not(.is-gl) .book-hint{display:none}
+.deck-sec:not(.is-gl) .book-ctrl{margin-top:2rem}
+.atlas.is-gl .atlas-map{opacity:0!important;visibility:hidden!important}
+.atlas-stage .gl-map{inset:-8% -6%}
+.atlas.is-gl .atlas-card{z-index:3}
+@media (max-width:900px){
+  .gl-book{inset:-6% -6%}
+  .deck-stage{height:min(92vw,460px)}
+}
+
+/* v11 : aucun débordement horizontal des scènes WebGL */
+html,body{overflow-x:clip}
