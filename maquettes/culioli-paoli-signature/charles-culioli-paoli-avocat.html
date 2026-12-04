@@ -120,15 +120,15 @@
   <div class="pl-bar"><i></i></div>
 </div>
 <div class="curtain" aria-hidden="true"><span>Culioli-Paoli</span></div>
-<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><b>Voir</b></div>
+<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><b>Voir</b><svg class="orbit" viewBox="0 0 100 100"><defs><path id="orbit-p" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#orbit-p">Défense pénale · Paris · Essonne · Défense pénale · Paris · Essonne ·</textPath></text></svg></div>
 <div class="mock-flag"><b>Univers D · Signature</b> · maquette de travail, contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat" data-magnetic=".2">
-      <span class="logo-mark">C<i>·</i>C—P</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span>
+      <span class="logo-mark">C<i>·</i>C—P</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
-      <button class="head-link" type="button" data-urgence aria-haspopup="dialog">Urgence pénale</button>
+      <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
       <a class="head-link" href="contact.html">Rendez-vous</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic=".3"><span>Menu</span><span class="bars"><i></i><i></i></span></button>
     </div>
@@ -181,7 +181,7 @@
 </div></section><section class="dark cta-band"><div class="wrap">
   <p class="label" style="color:var(--mineral)">Contact</p>
   <h2 data-split style="margin-top:1.2rem">Parlons de <em>votre dossier</em></h2>
-  <div class="row"><a class="btn-round" href="contact.html" data-magnetic=".35">Prendre<br>rendez-vous</a><button class="urg" type="button" data-urgence><i></i>Urgence pénale · 24h/24</button></div>
+  <div class="row"><a class="btn-round" href="contact.html" data-magnetic=".35" data-orbit>Prendre<br>rendez-vous</a><button class="urg" type="button" data-urgence><i></i>Urgence pénale · 24h/24</button></div>
 </div></section>
 </main>
 <footer class="site-footer">
@@ -200,6 +200,7 @@
 </footer>
 <dialog class="urgence" id="urgence" aria-labelledby="urg-title">
   <div class="urg-in">
+    <p class="urg-word" aria-hidden="true">Urgence</p>
     <button class="urg-close" type="button" data-urg-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <p class="label">Urgence pénale · 24h/24, 7j/7<span class="todo">à confirmer</span></p>
     <h2 id="urg-title">Garde à vue, perquisition, <em>déferrement</em></h2>

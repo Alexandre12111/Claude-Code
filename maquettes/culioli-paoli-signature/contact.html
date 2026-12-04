@@ -120,15 +120,15 @@
   <div class="pl-bar"><i></i></div>
 </div>
 <div class="curtain" aria-hidden="true"><span>Culioli-Paoli</span></div>
-<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><b>Voir</b></div>
+<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><b>Voir</b><svg class="orbit" viewBox="0 0 100 100"><defs><path id="orbit-p" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#orbit-p">Défense pénale · Paris · Essonne · Défense pénale · Paris · Essonne ·</textPath></text></svg></div>
 <div class="mock-flag"><b>Univers D · Signature</b> · maquette de travail, contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat" data-magnetic=".2">
-      <span class="logo-mark">C<i>·</i>C—P</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span>
+      <span class="logo-mark">C<i>·</i>C—P</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
-      <button class="head-link" type="button" data-urgence aria-haspopup="dialog">Urgence pénale</button>
+      <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
       <a class="head-link" href="contact.html">Rendez-vous</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic=".3"><span>Menu</span><span class="bars"><i></i><i></i></span></button>
     </div>
@@ -156,16 +156,26 @@
 <section class="doc"><div class="wrap">
   <section class="chap chap--wide"><span class="chap-num">I.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Formulaire</span><h2 data-split>Exposer <em>votre situation</em></h2></div>
   <div class="chap-body">
-    <form id="contact-form" class="form" novalidate>
-      <div class="field"><label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required><span class="err" aria-live="polite"></span></div>
-      <div class="field"><label for="email">Adresse email</label><input id="email" name="email" type="email" autocomplete="email" required><span class="err" aria-live="polite"></span></div>
-      <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required><span class="err" aria-live="polite"></span></div>
-      <div class="field"><label for="objet">Objet de la demande</label><select id="objet" name="objet" required><option value="">Choisir</option><option>Premier rendez-vous</option><option>Convocation reçue</option><option>Proche détenu</option><option>Dossier en cours</option><option>Autre demande</option></select><span class="err" aria-live="polite"></span></div>
-      <div class="field field--full"><label for="domaine">Domaine juridique concerné</label><select id="domaine" name="domaine" required><option value="">Choisir</option><option>Droit pénal général</option><option>Droit pénal des affaires</option><option>Extradition</option><option>Droit pénal international</option><option>Aménagement de peine</option><option>Cybercriminalité</option><option>Plaidoirie</option><option>Je ne sais pas</option></select><span class="err" aria-live="polite"></span></div>
-      <div class="field field--full"><label for="message">Message</label><textarea id="message" name="message" required aria-describedby="msg-help"></textarea><span class="help" id="msg-help">Nature de la procédure, juridiction, échéance éventuelle. Ne joignez aucune pièce.</span><span class="err" aria-live="polite"></span></div>
-      <p class="confid"><b>Confidentialité.</b> Ce formulaire sert uniquement à une première prise de contact. Les informations détaillées et les documents sensibles seront échangés directement avec l'avocat, dans un cadre couvert par le secret professionnel.</p>
-      <div class="field--full"><label class="check"><input type="checkbox" id="rgpd" name="rgpd"> <span>J'accepte que mes données soient utilisées pour être recontacté par le cabinet. Elles ne sont jamais transmises à des tiers. <a href="mentions-legales.html#donnees" style="text-decoration:underline">Politique de confidentialité</a></span></label><span class="err" id="rgpd-err" aria-live="polite" style="display:block;color:var(--cinabre);font-size:.8rem"></span></div>
-      <div class="field--full"><button class="btn-fill" type="submit" data-magnetic=".12">Envoyer la demande</button></div>
+    <form id="contact-form" class="form conv" novalidate>
+      <div class="conv-top" aria-hidden="true"><span class="conv-count"><b>01</b> / 05</span><span class="conv-bar"><i></i></span></div>
+      <fieldset class="step" data-step="profil"><legend><span class="q-n">01</span>Vous êtes…</legend>
+        <div class="chips"><label class="chip"><input type="radio" name="profil" value="Personne mise en cause"><span>Personne mise en cause</span></label><label class="chip"><input type="radio" name="profil" value="Victime"><span>Victime</span></label><label class="chip"><input type="radio" name="profil" value="Proche d'une personne concernée"><span>Proche d'une personne concernée</span></label><label class="chip"><input type="radio" name="profil" value="Entreprise ou dirigeant"><span>Entreprise ou dirigeant</span></label></div><span class="err" aria-live="polite"></span></fieldset>
+      <fieldset class="step" data-step="objet"><legend><span class="q-n">02</span>Quelle est votre demande ?</legend>
+        <div class="chips"><label class="chip"><input type="radio" name="objet" value="Premier rendez-vous"><span>Premier rendez-vous</span></label><label class="chip"><input type="radio" name="objet" value="Convocation reçue"><span>Convocation reçue</span></label><label class="chip"><input type="radio" name="objet" value="Proche détenu"><span>Proche détenu</span></label><label class="chip"><input type="radio" name="objet" value="Dossier en cours"><span>Dossier en cours</span></label><label class="chip"><input type="radio" name="objet" value="Autre demande"><span>Autre demande</span></label></div><span class="err" aria-live="polite"></span></fieldset>
+      <fieldset class="step" data-step="domaine"><legend><span class="q-n">03</span>Quel domaine est concerné ?</legend>
+        <div class="chips"><label class="chip"><input type="radio" name="domaine" value="Droit pénal général"><span>Droit pénal général</span></label><label class="chip"><input type="radio" name="domaine" value="Droit pénal des affaires"><span>Droit pénal des affaires</span></label><label class="chip"><input type="radio" name="domaine" value="Extradition"><span>Extradition</span></label><label class="chip"><input type="radio" name="domaine" value="Droit pénal international"><span>Droit pénal international</span></label><label class="chip"><input type="radio" name="domaine" value="Aménagement de peine"><span>Aménagement de peine</span></label><label class="chip"><input type="radio" name="domaine" value="Cybercriminalité"><span>Cybercriminalité</span></label><label class="chip"><input type="radio" name="domaine" value="Plaidoirie"><span>Plaidoirie</span></label><label class="chip"><input type="radio" name="domaine" value="Je ne sais pas"><span>Je ne sais pas</span></label></div><span class="err" aria-live="polite"></span></fieldset>
+      <fieldset class="step" data-step="message"><legend><span class="q-n">04</span>Décrivez votre situation</legend>
+        <div class="field"><label for="message">En quelques lignes</label><textarea id="message" name="message" required aria-describedby="msg-help"></textarea><span class="help" id="msg-help">Nature de la procédure, juridiction, échéance éventuelle. Ne joignez aucune pièce.</span><span class="err" aria-live="polite"></span></div></fieldset>
+      <fieldset class="step" data-step="coord"><legend><span class="q-n">05</span>Comment vous recontacter ?</legend>
+        <div class="conv-grid">
+          <div class="field"><label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="email">Adresse email</label><input id="email" name="email" type="email" autocomplete="email" required><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required><span class="err" aria-live="polite"></span></div>
+        </div>
+        <p class="confid"><b>Confidentialité.</b> Ce formulaire sert uniquement à une première prise de contact. Les informations détaillées et les documents sensibles seront échangés directement avec l'avocat, dans un cadre couvert par le secret professionnel.</p>
+        <label class="check"><input type="checkbox" id="rgpd" name="rgpd"> <span>J'accepte que mes données soient utilisées pour être recontacté par le cabinet. Elles ne sont jamais transmises à des tiers. <a href="mentions-legales.html#donnees" style="text-decoration:underline">Politique de confidentialité</a></span></label><span class="err" id="rgpd-err" aria-live="polite"></span>
+        <button class="btn-fill conv-send" type="submit" data-cursor="Envoyer">Envoyer la demande</button></fieldset>
+      <div class="conv-nav"><button type="button" class="btn-line conv-prev">Retour</button><button type="button" class="btn-fill conv-next">Continuer</button></div>
     </form>
     <div class="form-success" id="form-success" tabindex="-1" hidden><p class="label">Maquette</p><h2 style="font-size:2rem;margin-top:.6rem">Demande prête à être envoyée</h2><p>Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirmera la réception par email.</p></div>
   </div></section>
@@ -194,6 +204,7 @@
 </footer>
 <dialog class="urgence" id="urgence" aria-labelledby="urg-title">
   <div class="urg-in">
+    <p class="urg-word" aria-hidden="true">Urgence</p>
     <button class="urg-close" type="button" data-urg-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <p class="label">Urgence pénale · 24h/24, 7j/7<span class="todo">à confirmer</span></p>
     <h2 id="urg-title">Garde à vue, perquisition, <em>déferrement</em></h2>

@@ -86,15 +86,15 @@ def chrome_top(active):
   <div class="pl-bar"><i></i></div>
 </div>
 <div class="curtain" aria-hidden="true"><span>Culioli-Paoli</span></div>
-<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><b>Voir</b></div>
+<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><b>Voir</b><svg class="orbit" viewBox="0 0 100 100"><defs><path id="orbit-p" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#orbit-p">Défense pénale · Paris · Essonne · Défense pénale · Paris · Essonne ·</textPath></text></svg></div>
 <div class="mock-flag"><b>Univers D · Signature</b> · maquette de travail, contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat" data-magnetic=".2">
-      <span class="logo-mark">C<i>·</i>C—P</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span>
+      <span class="logo-mark">C<i>·</i>C—P</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
-      <button class="head-link" type="button" data-urgence aria-haspopup="dialog">Urgence pénale</button>
+      <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
       <a class="head-link" href="contact.html">Rendez-vous</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic=".3"><span>Menu</span><span class="bars"><i></i><i></i></span></button>
     </div>
@@ -132,6 +132,7 @@ def chrome_bottom():
 </footer>
 <dialog class="urgence" id="urgence" aria-labelledby="urg-title">
   <div class="urg-in">
+    <p class="urg-word" aria-hidden="true">Urgence</p>
     <button class="urg-close" type="button" data-urg-close aria-label="Fermer">{icon("close")}</button>
     <p class="label">Urgence pénale · 24h/24, 7j/7{T}</p>
     <h2 id="urg-title">Garde à vue, perquisition, <em>déferrement</em></h2>
@@ -181,7 +182,7 @@ def art_card(a, cls="", pic=None):
     tag = "a" if url else "div"
     href = f' href="{h(url.strip("/")) if url else ""}"' if url else ""
     soon = "" if url else '<span class="soon">À paraître</span>'
-    cur = ' data-cursor="Lire"' if url else ""
+    cur = f' data-cursor="Lire · {mins} min"' if url else ""
     return (f'<{tag} class="art{(" " + cls) if cls else ""}{"" if url else " is-soon"}{"" if pic else " no-img"}"{href}{cur} data-k="{E(title)} {TH[theme]} {E(ex)}" data-c="{theme}">'
             + (f'<figure data-mask><img src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy">{soon}</figure>' if pic else soon) +
             f'<div class="meta"><span class="label">{TH[theme]}</span><span class="mono-num">{mins} min</span></div>'
@@ -189,18 +190,51 @@ def art_card(a, cls="", pic=None):
 
 
 # ----------------------------------------------------------------------------- Accueil
-def home_body():
+def xl_list(tag="h3", gav=False):
+    """Liste d'expertises avec aperçu qui suit le curseur et ouverture cinématographique."""
+    items = [(x["slug"], x["nav"], DETAILS[x["slug"]]["intro"]) for x in EXPERTISES]
+    if gav:
+        items.append(("avocat-garde-a-vue-paris", "Garde à vue", "Les droits de la personne gardée à vue et le rôle de l'avocat dès la première heure."))
     rows, prevs = "", ""
-    for i, x in enumerate(EXPERTISES, 1):
-        img = IMG[x["slug"]]
-        rows += (f'<li><a href="{h(x["slug"])}" data-cursor="Découvrir"><span class="n">{i:02d}</span><h3>{x["nav"]}</h3>'
-                 f'<p>{DETAILS[x["slug"]]["intro"]}</p><span class="go" aria-hidden="true"></span>'
+    for i, (slug, nav, intro) in enumerate(items, 1):
+        img = IMG[slug]
+        rows += (f'<li><a href="{h(slug)}" data-cursor="Découvrir"><span class="n">{i:02d}</span><{tag}>{nav}</{tag}>'
+                 f'<p>{intro}</p><span class="go" aria-hidden="true"></span>'
                  f'<img class="thumb" src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy"></a></li>')
         prevs += f'<img src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy">'
+    return f'<ul class="xl">{rows}</ul>', f'<div class="xl-preview" aria-hidden="true">{prevs}</div>'
+
+
+HOURS = [
+    ("0 h", "Placement en garde à vue", "Les droits sont notifiés immédiatement : se taire, être assisté d'un avocat, être examiné par un médecin, faire prévenir un proche.", "Article 63-1 du Code de procédure pénale"),
+    ("30 min", "Entretien avec l'avocat", "Un entretien confidentiel de trente minutes, avant les premières auditions, pour comprendre la situation et préparer la suite.", "Article 63-4 du Code de procédure pénale"),
+    ("Auditions", "L'avocat est présent", "Assistance aux auditions et aux confrontations, questions en fin d'audition, observations écrites versées au dossier.", "Articles 63-4-2 et 63-4-3 du Code de procédure pénale"),
+    ("24 h", "Fin ou prolongation", "La mesure prend fin, ou peut être prolongée de vingt-quatre heures sur autorisation écrite du procureur de la République.", "Article 63 du Code de procédure pénale"),
+    ("48 h", "Défèrement", "Présentation au procureur : classement, convocation, comparution immédiate ou ouverture d'une information judiciaire.", "Hors régimes dérogatoires"),
+    ("Audience", "Le jugement", "Lecture complète du dossier, préparation de la plaidoirie, puis suivi de la décision et des recours.", "Tribunal correctionnel, cour d'appel"),
+]
+
+
+def hours_section():
+    li = "".join(f'<li data-k="{k}"><span class="t">{k}</span><div><h3>{t}</h3><p>{d}</p><span class="ref">{r}</span></div></li>' for k, t, d, r in HOURS)
+    return f"""
+<section class="hours" aria-labelledby="hours-t"><div class="hours-pin"><div class="wrap hours-grid">
+  <div class="hours-left">
+    <p class="label">Garde à vue · repères</p>
+    <h2 id="hours-t" data-split>Les heures <em>qui comptent</em></h2>
+    <p class="hours-big" aria-hidden="true"><span>{HOURS[0][0]}</span></p>
+    <div class="hours-bar" aria-hidden="true"><i></i></div>
+    <p class="hours-note">Repères généraux issus du Code de procédure pénale, hors régimes dérogatoires. Formulation à valider par le cabinet.</p>
+    <a class="btn-line" href="avocat-garde-a-vue-paris.html">Avocat en garde à vue {ARR}</a>
+  </div>
+  <ol class="hours-list">{li}</ol>
+</div></div></section>"""
+
+
+def home_body():
+    xl, prevs = xl_list()
     pm = geo("paris", "Carte de Paris")
     em = geo("essonne", "Carte de l'Essonne")
-    feat = art_card((FEATURED[0], FEATURED[1], FEATURED[2], FEATURED[3], FEATURED[4], FEATURED[5]))
-    side = art_card(ARTICLES[0], pic=False) + art_card(ARTICLES[1], pic=False)
     return f"""
 <section class="hero" aria-label="Présentation">
   <div class="hero-portrait"><img src="assets/img/charles-portrait.webp" width="400" height="400" alt="Portrait de Me Charles Culioli-Paoli, avocat pénaliste à Paris" fetchpriority="high"></div>
@@ -212,7 +246,7 @@ def home_body():
   <div class="hero-bottom">
     <p class="hero-claim" data-hero-rise>La défense pénale, <b>pièce par pièce.</b></p>
     <div class="hero-scroll" data-hero-rise><i></i><span class="label">Défiler</span></div>
-    <a class="btn-round" href="charles-culioli-paoli-avocat.html" data-magnetic=".35" data-hero-rise>Découvrir<br>le cabinet</a>
+    <a class="btn-round" href="charles-culioli-paoli-avocat.html" data-magnetic=".35" data-orbit data-hero-rise>Découvrir<br>le cabinet</a>
   </div>
 </section>
 
@@ -225,13 +259,14 @@ def home_body():
 <section class="dark xl-section"><div class="wrap">
   <div class="xl-head"><div><p class="label" style="color:var(--mineral)">Expertises · 07</p><h2 data-split style="margin-top:1rem">Le droit pénal, <em>sous tous ses angles</em></h2></div>
     <p>De l'enquête à l'exécution de la peine, en France et dans les dossiers qui franchissent les frontières.</p></div>
-  <ul class="xl">{rows}</ul>
-  <p style="margin-top:2.4rem"><a class="btn-line" href="expertises.html">Toutes les expertises {ARR}</a></p>
+  {xl}
+  <p style="margin-top:2.4rem"><a class="btn-line" href="expertises.html" style="color:var(--paper)">Toutes les expertises {ARR}</a></p>
 </div>
-<div class="xl-preview" aria-hidden="true">{prevs}</div></section>
+{prevs}</section>
+{hours_section()}
 
 <section class="hz" aria-label="Lieux d'intervention"><div class="hz-pin">
-  <div class="hz-track">
+  <div class="hz-track" data-cursor="← Glisser →">
     <div class="hz-intro"><div><p class="label">Lieux d'intervention</p><h2 data-split>Paris <em>et</em> l'Essonne</h2><p>Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.</p></div>
       <p><a class="btn-line" href="interventions.html">Voir les juridictions {ARR}</a></p></div>
     <a class="hz-panel" href="avocat-penaliste-paris.html" data-cursor="Paris"><figure class="is-map">{pm}</figure><div class="cap"><h3>Paris</h3><span class="mono-num">75</span></div><p>Tribunal judiciaire des Batignolles, cour d'appel de Paris, commissariats d'arrondissement.</p></a>
@@ -258,22 +293,6 @@ def home_body():
     </dl>
     <a class="btn-line" href="charles-culioli-paoli-avocat.html">Le parcours complet {ARR}</a>
   </div>
-</div></section>
-
-<section class="mag"><div class="wrap">
-  <div class="mag-head"><p class="label">Publications · N° 01</p><h2 data-split>Comprendre <em>avant d'agir</em></h2><a class="btn-line" href="ressources.html">Toutes les publications {ARR}</a></div>
-  <div class="mag-grid"><div class="mag-feat">{feat}</div><div class="mag-side">{side}</div></div>
-</div></section>
-
-<section class="dark outro"><div class="wrap">
-  <p class="label">Contact</p>
-  <a class="outro-link" href="contact.html" data-cursor="Écrire"><span data-split>Parlons de <em>votre dossier</em></span></a>
-  <dl class="outro-row" data-rise data-stagger>
-    <div><dt>Cabinet</dt><dd>{SITE["address"]}{T}</dd></div>
-    <div><dt>Urgence pénale</dt><dd><button class="urg" type="button" data-urgence style="padding:0"><i></i>24h/24, 7j/7</button>{T}</dd></div>
-    <div><dt>Écrire</dt><dd>{EMAIL}{EMAIL_T}</dd></div>
-    <div><dt>Rendez-vous</dt><dd>Au cabinet ou en visioconférence</dd></div>
-  </dl>
 </div></section>"""
 
 
@@ -316,24 +335,20 @@ def cta_band(title="Parlons de <em>votre dossier</em>"):
     return f"""<section class="dark cta-band"><div class="wrap">
   <p class="label" style="color:var(--mineral)">Contact</p>
   <h2 data-split style="margin-top:1.2rem">{title}</h2>
-  <div class="row"><a class="btn-round" href="contact.html" data-magnetic=".35">Prendre<br>rendez-vous</a><button class="urg" type="button" data-urgence><i></i>Urgence pénale · 24h/24</button></div>
+  <div class="row"><a class="btn-round" href="contact.html" data-magnetic=".35" data-orbit>Prendre<br>rendez-vous</a><button class="urg" type="button" data-urgence><i></i>Urgence pénale · 24h/24</button></div>
 </div></section>"""
 
 
 # ----------------------------------------------------------------------------- Expertises
 def expertises_hub():
-    rows = ""
-    for i, x in enumerate(EXPERTISES, 1):
-        d = DETAILS[x["slug"]]
-        rows += (f'<li><a href="{h(x["slug"])}" data-cursor="Découvrir"><span class="n">{i:02d}</span><h2>{x["nav"]}</h2>'
-                 f'<p>{d["intro"]}</p><img src="assets/img/{IMG[x["slug"]]}" alt="" width="1200" height="800" loading="lazy"></a></li>')
+    xl, prevs = xl_list("h2", gav=True)
     return page_head("Sept expertises, <em>une seule exigence</em>",
                      "Le cabinet de <strong>Me Charles Culioli-Paoli</strong> intervient du premier acte d'enquête à l'exécution de la peine, pour les personnes mises en cause comme pour les victimes, à Paris et en Essonne.",
-                     [("Expertises", "")], img="architecture-blanche.webp", label="Expertises") + f"""
+                     [("Expertises", "")], label="Expertises") + f"""
 <section class="doc"><div class="wrap">
-  <ul class="ix">{rows}<li><a href="avocat-garde-a-vue-paris.html" data-cursor="Urgence"><span class="n">+</span><h2>Garde à vue</h2><p>Les droits de la personne gardée à vue et le rôle de l'avocat dès la première heure.</p><img src="assets/img/louvre-nuit.webp" alt="" width="1200" height="800" loading="lazy"></a></li></ul>
+  <div class="xl-light">{xl}</div>
   <p class="small muted" style="margin-top:2rem;max-width:60ch">Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p>
-</div></section>""" + cta_band()
+</div>{prevs}</section>""" + cta_band()
 
 
 def expertise_page(p):
@@ -389,24 +404,44 @@ def legend(pins, two=False):
     return f'<ol class="legend{" legend--2" if two else ""}">{li}</ol>'
 
 
+def atlas_list(pins, zone):
+    return "".join(
+        f'<li data-pin="{zone}{n}" tabindex="0"><span class="k">{n}</span><span><b>{name}</b><span>{info}</span></span></li>'
+        for _, _, n, _, name, info in pins)
+
+
 def lieux_body():
-    pm = geo_map("paris", [(a, b, n, m) for a, b, n, m, *_ in PARIS], "Carte de Paris avec le cabinet et les juridictions")
-    em = geo_map("essonne", [(a, b, n, m) for a, b, n, m, *_ in ESS_PINS], "Carte de l'Essonne avec les villes où intervient le cabinet")
+    pm = geo_map("paris", [(a, b, n, m) for a, b, n, m, *_ in PARIS], "Carte de Paris avec le cabinet et les juridictions", pid="p")
+    em = geo_map("essonne", [(a, b, n, m) for a, b, n, m, *_ in ESS_PINS], "Carte de l'Essonne avec les villes où intervient le cabinet", pid="e")
     facts = "".join(f"<tr><th scope=\"row\">{a}</th><td>{b}</td><td>{c}</td></tr>" for a, b, c in FACTS)
     return page_head("Paris et l'Essonne, <em>au plus près des juridictions</em>",
                      "Le cabinet de <strong>Me Charles Culioli-Paoli</strong> intervient à Paris et dans les villes de l'Essonne : commissariats, tribunaux, cour d'appel et établissements pénitentiaires.",
-                     [("Lieux d'intervention", "")], img="cartes-anciennes.webp", label="Lieux d'intervention",
+                     [("Lieux d'intervention", "")], label="Lieux d'intervention",
                      meta=[("Cabinet", SITE["address"] + T), ("Bureau", "Massy, Essonne" + T), ("Cour d'appel", "Paris")]) + f"""
+<section class="atlas-sec"><div class="wrap">
+  <div class="atlas" data-atlas>
+    <div class="atlas-head">
+      <div class="atlas-tabs" role="tablist" aria-label="Choisir un territoire">
+        <button type="button" role="tab" aria-selected="true" data-zone="p"><span>75</span>Paris</button>
+        <button type="button" role="tab" aria-selected="false" data-zone="e"><span>91</span>Essonne</button>
+      </div>
+      <p class="atlas-hint">Survolez un repère ou un nom pour afficher le lieu.</p>
+    </div>
+    <div class="atlas-stage">
+      <figure class="atlas-map is-on" data-zone="p">{pm}</figure>
+      <figure class="atlas-map" data-zone="e">{em}</figure>
+      <div class="atlas-card" aria-live="polite"><span class="k"></span><b></b><span class="i"></span></div>
+    </div>
+    <div class="atlas-lists">
+      <div class="atlas-list is-on" data-zone="p"><p class="lede-l">Le cabinet est installé dans le 8<sup>e</sup> arrondissement, à proximité du tribunal judiciaire des Batignolles et du Palais de justice de l'île de la Cité.</p><ol>{atlas_list(PARIS, "p")}</ol>
+        <p class="atlas-links"><a class="btn-line" href="avocat-penaliste-paris.html">Avocat pénaliste à Paris {ARR}</a><a class="btn-line" href="avocat-garde-a-vue-paris.html">Garde à vue {ARR}</a></p></div>
+      <div class="atlas-list" data-zone="e"><p class="lede-l">Le tribunal judiciaire d'Évry-Courcouronnes juge les affaires pénales du département. Le cabinet intervient dans les commissariats de l'Essonne et au centre pénitentiaire de Fleury-Mérogis.</p><ol>{atlas_list(ESS_PINS, "e")}</ol>
+        <p class="small muted">Liste des services d'enquête à vérifier avant publication.</p>
+        <p class="atlas-links"><a class="btn-line" href="avocat-penaliste-essonne.html">Avocat pénaliste en Essonne {ARR}</a><a class="btn-line" href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis {ARR}</a></p></div>
+    </div>
+  </div>
+</div></section>
 <section class="doc"><div class="wrap">
-  <section class="chap"><span class="chap-num">75</span><div class="chap-head"><span class="label">Paris</span><h2 data-split>Le cœur <em>de l'activité</em></h2><figure class="terr-map" style="margin-top:2rem">{pm}</figure></div>
-    <div class="chap-body"><p class="lede-l">Le cabinet est installé dans le 8<sup>e</sup> arrondissement, à proximité du tribunal judiciaire des Batignolles et du Palais de justice de l'île de la Cité.</p>
-      <div style="margin-top:2rem">{legend(PARIS)}</div>
-      <p style="margin-top:2rem"><a class="btn-line" href="avocat-penaliste-paris.html" style="margin-right:2rem">Avocat pénaliste à Paris {ARR}</a><a class="btn-line" href="avocat-garde-a-vue-paris.html">Garde à vue {ARR}</a></p></div></section>
-  <section class="chap"><span class="chap-num">91</span><div class="chap-head"><span class="label">Essonne</span><h2 data-split>D'Évry <em>à Étampes</em></h2><figure class="terr-map" style="margin-top:2rem">{em}</figure></div>
-    <div class="chap-body"><p class="lede-l">Le tribunal judiciaire d'Évry-Courcouronnes juge les affaires pénales du département. Le cabinet intervient dans les commissariats et brigades de l'Essonne et au centre pénitentiaire de Fleury-Mérogis.</p>
-      <div style="margin-top:2rem">{legend(ESS_PINS, True)}</div>
-      <p class="small muted" style="margin-top:1rem">Liste des services d'enquête à vérifier avant publication.</p>
-      <p style="margin-top:2rem"><a class="btn-line" href="avocat-penaliste-essonne.html" style="margin-right:2rem">Avocat pénaliste en Essonne {ARR}</a><a class="btn-line" href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis {ARR}</a></p></div></section>
   <section class="chap chap--wide"><span class="chap-num">§</span><div class="chap-head" style="grid-column:3/13"><span class="label">Repères</span><h2 data-split>Les juridictions <em>compétentes</em></h2></div>
     <div class="chap-body"><div class="table-wrap"><table><thead><tr><th scope="col">Juridiction</th><th scope="col">Paris</th><th scope="col">Essonne</th></tr></thead><tbody>{facts}</tbody></table></div>
       <p style="margin-top:2rem"><a class="btn-line" href="etablissements-penitentiaires.html">Les établissements pénitentiaires {ARR}</a></p></div></section>
@@ -467,6 +502,7 @@ def article_body():
                      "Ce guide présente les principales mesures d'<strong>aménagement de peine</strong>, les conditions prévues par le Code de procédure pénale et la manière de préparer une demande devant le juge de l'application des peines.",
                      [("Publications", "ressources"), ("Aménagement de peine", "")], img="notes-carnet.webp", label="Guide · Exécution des peines · 6 min",
                      meta=[("Auteur", "Me Charles Culioli-Paoli"), ("Mise à jour", "Novembre 2026"), ("Expertise", '<a href="avocat-amenagement-de-peine.html" style="text-decoration:underline">Aménagement de peine</a>')], actions=False) + f"""
+<div class="read-progress" aria-hidden="true"><i></i></div>
 <div class="wrap article">
   <nav class="toc" aria-label="Sommaire"><p class="label muted">Sommaire</p><ol>{toc}</ol></nav>
   <article class="prose">{prose}{faq}
@@ -488,6 +524,10 @@ def honoraires_body():
 <div class="chap-body prose">{prose}</div></section></div></section>""" + cta_band("Obtenir une <em>estimation</em>")
 
 
+DOM_CHIPS = "".join(f'<label class="chip"><input type="radio" name="domaine" value="{v}"><span>{v}</span></label>'
+                    for v in [x["nav"] for x in EXPERTISES] + ["Je ne sais pas"])
+
+
 def contact_body():
     return page_head("Écrire <em>au cabinet</em>",
                      "Pour une situation urgente, utilisez la <strong>ligne d'urgence pénale</strong>. Pour toute autre demande, décrivez brièvement votre situation : le cabinet vous répond pour organiser un premier entretien.",
@@ -496,16 +536,26 @@ def contact_body():
 <section class="doc"><div class="wrap">
   <section class="chap chap--wide"><span class="chap-num">I.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Formulaire</span><h2 data-split>Exposer <em>votre situation</em></h2></div>
   <div class="chap-body">
-    <form id="contact-form" class="form" novalidate>
-      <div class="field"><label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required><span class="err" aria-live="polite"></span></div>
-      <div class="field"><label for="email">Adresse email</label><input id="email" name="email" type="email" autocomplete="email" required><span class="err" aria-live="polite"></span></div>
-      <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required><span class="err" aria-live="polite"></span></div>
-      <div class="field"><label for="objet">Objet de la demande</label><select id="objet" name="objet" required><option value="">Choisir</option><option>Premier rendez-vous</option><option>Convocation reçue</option><option>Proche détenu</option><option>Dossier en cours</option><option>Autre demande</option></select><span class="err" aria-live="polite"></span></div>
-      <div class="field field--full"><label for="domaine">Domaine juridique concerné</label><select id="domaine" name="domaine" required><option value="">Choisir</option>{"".join(f"<option>{x['nav']}</option>" for x in EXPERTISES)}<option>Je ne sais pas</option></select><span class="err" aria-live="polite"></span></div>
-      <div class="field field--full"><label for="message">Message</label><textarea id="message" name="message" required aria-describedby="msg-help"></textarea><span class="help" id="msg-help">Nature de la procédure, juridiction, échéance éventuelle. Ne joignez aucune pièce.</span><span class="err" aria-live="polite"></span></div>
-      <p class="confid"><b>Confidentialité.</b> Ce formulaire sert uniquement à une première prise de contact. Les informations détaillées et les documents sensibles seront échangés directement avec l'avocat, dans un cadre couvert par le secret professionnel.</p>
-      <div class="field--full"><label class="check"><input type="checkbox" id="rgpd" name="rgpd"> <span>J'accepte que mes données soient utilisées pour être recontacté par le cabinet. Elles ne sont jamais transmises à des tiers. <a href="mentions-legales.html#donnees" style="text-decoration:underline">Politique de confidentialité</a></span></label><span class="err" id="rgpd-err" aria-live="polite" style="display:block;color:var(--cinabre);font-size:.8rem"></span></div>
-      <div class="field--full"><button class="btn-fill" type="submit" data-magnetic=".12">Envoyer la demande</button></div>
+    <form id="contact-form" class="form conv" novalidate>
+      <div class="conv-top" aria-hidden="true"><span class="conv-count"><b>01</b> / 05</span><span class="conv-bar"><i></i></span></div>
+      <fieldset class="step" data-step="profil"><legend><span class="q-n">01</span>Vous êtes…</legend>
+        <div class="chips"><label class="chip"><input type="radio" name="profil" value="Personne mise en cause"><span>Personne mise en cause</span></label><label class="chip"><input type="radio" name="profil" value="Victime"><span>Victime</span></label><label class="chip"><input type="radio" name="profil" value="Proche d'une personne concernée"><span>Proche d'une personne concernée</span></label><label class="chip"><input type="radio" name="profil" value="Entreprise ou dirigeant"><span>Entreprise ou dirigeant</span></label></div><span class="err" aria-live="polite"></span></fieldset>
+      <fieldset class="step" data-step="objet"><legend><span class="q-n">02</span>Quelle est votre demande ?</legend>
+        <div class="chips"><label class="chip"><input type="radio" name="objet" value="Premier rendez-vous"><span>Premier rendez-vous</span></label><label class="chip"><input type="radio" name="objet" value="Convocation reçue"><span>Convocation reçue</span></label><label class="chip"><input type="radio" name="objet" value="Proche détenu"><span>Proche détenu</span></label><label class="chip"><input type="radio" name="objet" value="Dossier en cours"><span>Dossier en cours</span></label><label class="chip"><input type="radio" name="objet" value="Autre demande"><span>Autre demande</span></label></div><span class="err" aria-live="polite"></span></fieldset>
+      <fieldset class="step" data-step="domaine"><legend><span class="q-n">03</span>Quel domaine est concerné ?</legend>
+        <div class="chips">{DOM_CHIPS}</div><span class="err" aria-live="polite"></span></fieldset>
+      <fieldset class="step" data-step="message"><legend><span class="q-n">04</span>Décrivez votre situation</legend>
+        <div class="field"><label for="message">En quelques lignes</label><textarea id="message" name="message" required aria-describedby="msg-help"></textarea><span class="help" id="msg-help">Nature de la procédure, juridiction, échéance éventuelle. Ne joignez aucune pièce.</span><span class="err" aria-live="polite"></span></div></fieldset>
+      <fieldset class="step" data-step="coord"><legend><span class="q-n">05</span>Comment vous recontacter ?</legend>
+        <div class="conv-grid">
+          <div class="field"><label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="email">Adresse email</label><input id="email" name="email" type="email" autocomplete="email" required><span class="err" aria-live="polite"></span></div>
+          <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required><span class="err" aria-live="polite"></span></div>
+        </div>
+        <p class="confid"><b>Confidentialité.</b> Ce formulaire sert uniquement à une première prise de contact. Les informations détaillées et les documents sensibles seront échangés directement avec l'avocat, dans un cadre couvert par le secret professionnel.</p>
+        <label class="check"><input type="checkbox" id="rgpd" name="rgpd"> <span>J'accepte que mes données soient utilisées pour être recontacté par le cabinet. Elles ne sont jamais transmises à des tiers. <a href="mentions-legales.html#donnees" style="text-decoration:underline">Politique de confidentialité</a></span></label><span class="err" id="rgpd-err" aria-live="polite"></span>
+        <button class="btn-fill conv-send" type="submit" data-cursor="Envoyer">Envoyer la demande</button></fieldset>
+      <div class="conv-nav"><button type="button" class="btn-line conv-prev">Retour</button><button type="button" class="btn-fill conv-next">Continuer</button></div>
     </form>
     <div class="form-success" id="form-success" tabindex="-1" hidden><p class="label">Maquette</p><h2 style="font-size:2rem;margin-top:.6rem">Demande prête à être envoyée</h2><p>Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirmera la réception par email.</p></div>
   </div></section>

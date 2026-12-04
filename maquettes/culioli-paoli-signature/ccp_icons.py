@@ -62,7 +62,7 @@ def geo(key, label=None, pin=True, focus=None):
     return f'<svg class="geo" viewBox="0 0 100 100"{a}>{body}</svg>'
 
 
-def geo_map(key, pins, label):
+def geo_map(key, pins, label, pid=None):
     """Carte d'un territoire avec repères numérotés : pins = [(lon, lat, numéro, principal)]."""
     g = GEO[key]
     k, s, ox, oy = g["tf"]
@@ -70,6 +70,7 @@ def geo_map(key, pins, label):
     for lon, lat, n, main in pins:
         x, y = round(lon * k * s + ox, 1), round(-lat * s + oy, 1)
         cls = "mp mp--main" if main else "mp"
-        body += (f'<g class="{cls}" transform="translate({x} {y})"><circle class="mp-halo" r="4.2"/>'
+        dp = f' data-pin="{pid}{n}"' if pid else ""
+        body += (f'<g class="{cls}"{dp} transform="translate({x} {y})"><circle class="mp-halo" r="4.2"/>'
                  f'<circle class="mp-dot" r="2.9"/><text class="mp-n" y="1.1" text-anchor="middle">{n}</text></g>')
     return f'<svg class="geo geo-map" viewBox="0 0 100 100" role="img" aria-label="{label}">{body}</svg>'
