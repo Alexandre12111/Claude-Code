@@ -130,7 +130,7 @@ export function build(ctx) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(TENT.w, TENT.h, .0012), [plain, plain, plain, plain, face, plain]), b = new THREE.Mesh(new THREE.BoxGeometry(TENT.w, TENT.h, .0012), plain);
     const dz = Math.sin(TENT.lean) * TENT.h / 2, hy = Math.cos(TENT.lean) * TENT.h / 2;
     f.position.set(0, hy, dz); f.rotation.x = -TENT.lean; b.position.set(0, hy, -dz); b.rotation.x = TENT.lean; f.castShadow = b.castShadow = f.receiveShadow = true; tent.add(f, b);
-    tent.position.set(.22, 0, -.66); tent.rotation.y = -.25; }
+    tent.position.set(-.2, 0, -.1); tent.rotation.y = .05; }
 
   // carte de fin, posée sur le bureau en avant à gauche
   const endCard = new THREE.Group(); scene.add(endCard);
@@ -207,7 +207,7 @@ export function build(ctx) {
   for (const m of [...Q.map(q => q.m), sec3]) { m.material.depthTest = false; m.material.fog = false; m.renderOrder = 10; }
   ctx.after = t => {
     for (const q of Q) { const on = t >= q.t0 && t < q.t1; q.m.visible = on; if (on) hudAt(q.m, .6, .082, back(seg(t, q.t0, q.t0 + .25), 2) * (1 - seg(t, q.t1 - .15, q.t1))); }
-    { const t0 = w(7, 3), t1 = w(7, 6), on = t >= t0 && t < t1; sec3.visible = on; if (on) hudAt(sec3, .42, .07, back(seg(t, t0, t0 + .25), 2) * (1 - seg(t, t1 - .15, t1))); }
+    { const t0 = w(7, 3), t1 = w(7, 6), on = t >= t0 && t < t1; sec3.visible = on; if (on) hudAt(sec3, .6, .082, back(seg(t, t0, t0 + .25), 2) * (1 - seg(t, t1 - .15, t1))); }
   };
 
   // distribution
@@ -217,7 +217,7 @@ export function build(ctx) {
 
   // lieux
   const PL = {
-    marc0: V(.14, 0, -.36), marcEnd: V(.14, 0, -.36),
+    marc0: V(-.05, 0, -.04), marcEnd: V(-.05, 0, -.04),
     gas0: at('neu', 170, 450, PH), gasHdr: at('neu', 250, 250, PH + .012), gasPh: at('neu', 290, 445, PH), gasBtn: at('neu', 60, 540, PH + .016), gasEnd: at('neu', 250, 250, PH + .012),
   };
   const gasHops = [
@@ -240,8 +240,8 @@ export function build(ctx) {
 
   // sujets pour la caméra
   Object.assign(ctx.subj, {
-    old: () => at('old', 170, 310, .02), oldTent: () => at('old', 170, 300, .03).lerp(tent.position.clone().setY(.03), .4), oldNum: () => at('old', 170, 520, .02), oldMid: () => at('old', 170, 240, .02), oldImg: () => at('old', 170, 380, .02),
-    neu: () => at('neu', 170, 300, .02), neuHdr: () => at('neu', 170, 170, .02), neuPh: () => at('neu', 170, 380, .02), neuBtn: () => at('neu', 170, 540, .02),
+    old: () => at('old', 170, 310, .02), oldTent: () => at('old', 170, 300, .03).lerp(tent.position.clone().setY(.03), .45), oldNum: () => at('old', 170, 520, .02), oldMid: () => at('old', 170, 240, .02), oldImg: () => at('old', 170, 380, .02),
+    neu: () => at('neu', 170, 300, .02), neuLow: () => at('neu', 170, 470, .02), neuHdr: () => at('neu', 170, 170, .02), neuPh: () => at('neu', 170, 380, .02), neuBtn: () => at('neu', 170, 540, .02),
     marc: () => marc.root.position.clone().add(V(0, .05, 0)), endC: () => endCard.position.clone().setY(0).add(V(.015, .01, .06)), mid: () => V(0, 0, -.04), wide: () => V(-.02, 0, -.06),
   });
 

@@ -7,8 +7,8 @@ const w = (i, k) => (VO[i].w && VO[i].w[k] !== undefined) ? VO[i].w[k] : VO[i].t
 export const KEYS = [
   // 1. chute sur le bureau, atterrissage sur le vieux site et la carte-titre
   [0.0, 'old', 1.6, .45, 1.15, 44],
-  [Math.max(.9, v(0) + .4), 'oldTent', .95, .3, .82, 42],
-  [v(1) - .35, 'oldTent', .9, .26, .85, 42, null, R],
+  [Math.max(.9, v(0) + .4), 'oldTent', 1.05, .1, .95, 42],
+  [v(1) - .35, 'oldTent', 1.0, .06, .98, 42, null, R],
   // 2. son numéro : montée pour lire le pied de page
   [v(1) + .25, 'oldNum', .58, .05, 1.05, 40],
   [v(2) - .25, 'oldNum', .55, .02, 1.08, 40, null, R],
@@ -30,7 +30,7 @@ export const KEYS = [
   [v(6) + .2, 'neuBtn', .56, .08, .98, 40],
   [T.btnSlam + .4, 'neuBtn', .54, .1, 1.0, 40, null, R],
   // 8. résultat : fouet en arc au-dessus du bureau vers Marc, le téléphone sonne
-  [T.fly[0] - .05, 'neu', .9, .05, 1.0, 42, null, R],
+  [T.fly[0] - .05, 'neuLow', .9, .05, 1.0, 42, null, R],
   [T.fly[1] + .1, 'marc', .62, .35, .62, 42],
   [T.finale - .1, 'marc', .58, .4, .58, 42, null, R],
   // 9. recul sur tout le bureau : vieux site au fond, nouveau devant, la carte de fin tombe à gauche
