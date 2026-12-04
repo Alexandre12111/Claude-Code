@@ -949,3 +949,8 @@ html.menu-open .grid-lines,html.urg-open .grid-lines{opacity:0}
   .gl-cube{inset:-6% 0}
   .gl-deck{inset:-4% -4%}
 }
+
+/* ==================== v9 · Classeur de chemises ==================== */
+.gl-folders{inset:-12% 0 -10% -26%;-webkit-mask-image:none;mask-image:none}
+.wheel-sec.is-gl .wheel-stage{cursor:grab}
+@media (max-width:900px){.gl-folders{inset:-6% -4%}}

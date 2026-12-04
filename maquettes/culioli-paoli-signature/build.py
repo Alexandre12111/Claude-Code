@@ -239,7 +239,7 @@ def xl_list(tag="h3", gav=False):
 
 
 def wheel_section(gav=False, head_tag="h2", dark=True):
-    """Roue 3D des expertises : un tambour que l'on fait tourner (défilement, glisser, flèches, clavier)."""
+    """Classeur des expertises : un tiroir de chemises à onglets que l'on feuillette (défilement, glisser, flèches, clavier)."""
     items = [(x["slug"], x["nav"], DETAILS[x["slug"]]["intro"]) for x in EXPERTISES]
     if gav:
         items.append(("avocat-garde-a-vue-paris", "Garde à vue", "Les droits de la personne gardée à vue et le rôle de l'avocat dès la première heure."))
@@ -253,14 +253,14 @@ def wheel_section(gav=False, head_tag="h2", dark=True):
   <div class="wheel-head">
     <p class="label">Expertises · {n:02d}</p>
     <{head_tag} id="wheel-t" data-split>Le droit pénal, <em>sous tous ses angles</em></{head_tag}>
-    <p class="wheel-hint">Faites tourner la roue : défilement, glisser ou flèches du clavier.</p>
+    <p class="wheel-hint">Feuilletez les dossiers : défilement, glisser ou flèches du clavier.</p>
     <div class="wheel-ctrl">
       <button type="button" class="wheel-btn" data-dir="-1" aria-label="Expertise précédente"><span aria-hidden="true">↑</span></button>
       <span class="wheel-count" aria-hidden="true"><b>01</b> / {n:02d}</span>
       <button type="button" class="wheel-btn" data-dir="1" aria-label="Expertise suivante"><span aria-hidden="true">↓</span></button>
     </div>
   </div>
-  <div class="wheel-stage" tabindex="0" role="group" aria-roledescription="roue" aria-label="Expertises du cabinet">
+  <div class="wheel-stage" tabindex="0" role="group" aria-roledescription="classeur" aria-label="Expertises du cabinet">
     <div class="wheel-glow" aria-hidden="true"></div>
     <ul class="wheel" style="--n:{n}">{lis}</ul>
   </div>
