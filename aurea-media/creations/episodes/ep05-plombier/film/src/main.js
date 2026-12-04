@@ -10,7 +10,7 @@ import * as F from './film.js';
 const FPS = 30, SHUTTER = .3;   // light motion blur: only fast camera moves streak, and only a little
 const Q = new URLSearchParams(location.search);
 window.DUR = F.DUR;
-await Promise.all([document.fonts.load('500 20px PM'), document.fonts.load('600 20px PM'), document.fonts.load('700 40px IS'), document.fonts.load('600 40px IS'), document.fonts.load('800 40px IS', F.GLYPHS)]);
+await Promise.all([document.fonts.load('500 20px PM'), document.fonts.load('600 20px PM'), document.fonts.load('700 40px IS'), document.fonts.load('600 40px IS'), document.fonts.load('800 40px IS', F.GLYPHS), document.fonts.load('700 20px CN'), document.fonts.load('400 20px TMS'), document.fonts.load('italic 400 20px TMS')]);
 
 const world = makeWorld({ mat: F.MAT, haze: '#e6e3e0' }), { renderer, scene, camera, sun, SUNDIR } = world;
 const ev = [];

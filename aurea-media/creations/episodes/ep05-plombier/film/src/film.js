@@ -4,7 +4,9 @@
 // À la fin, le bouton envoie un appel à Marc, qui saute de joie, et une carte « Écris SITE en commentaire » tombe sur le bureau.
 import * as THREE from 'three';
 import { card, pill, rbox } from './world.js';
-import { makeMonster } from './voxel.js';
+import { makePhone } from './phone.js';
+import { makeGaspard, makeMarc, makeBell } from './persos.js';
+import { POSES } from './gaspard3d.js';
 import * as K from './cards.js';
 import { clamp, lerp, seg, ss, eo, ei, eio, back, hash, V, arc, pop, beatBounce, squash, hops } from './anim.js';
 import { VO, DUR as VDUR } from './vo.js';
@@ -12,7 +14,7 @@ import { VO, DUR as VDUR } from './vo.js';
 export const DUR = VDUR;
 export const END = { credit: VDUR + 10 };   // pas de signature : la carte de fin est un objet du bureau
 export { VO };
-const C = K.COL, TOP = .005, PH = .009, YAX = V(0, 1, 0);
+const C = K.COL, TOP = .021, PH = .0195, YAX = V(0, 1, 0);
 export const GLYPHS = "ÀÂÇÉÈÊËÎÏÔÙÛÜàâçéèêëîïôùûü?'…·";
 
 // ── horloge : début de réplique, et début du mot k (mots calés par Whisper quand ils existent) ──
@@ -55,39 +57,91 @@ const cover = (c, im, x, y, w2, h2, r = 10) => { if (!im) { c.fillStyle = '#cfd6
   const s = Math.max(w2 / im.width, h2 / im.height), sw = w2 / s, sh = h2 / s; c.save(); K.rr(c, x, y, w2, h2, r); c.clip();
   c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w2, h2); c.restore(); };
 
-// ── cadre de téléphone commun (340 × 620 px, le haut de l'écran vers le fond) ──
-function frame(c, light = true) {
+// ── fond d'écran commun (340 × 620 px, le haut de l'écran vers le fond) : la bordure noire et l'île sont en 3D ──
+function frame(c, light = true, bar = '#111') {
   const W2 = 340, H2 = 620; c.clearRect(0, 0, W2, H2);
-  c.fillStyle = C.ink; K.rr(c, 0, 0, W2, H2, 40); c.fill();
-  c.fillStyle = light ? '#fbfbf9' : '#f3f1ea'; K.rr(c, 12, 12, W2 - 24, H2 - 24, 30); c.fill();
-  c.fillStyle = C.ink; K.rr(c, W2 / 2 - 40, 22, 80, 16, 8); c.fill();
-  K.txt(c, '9:41', 34, 32, { size: 17, wt: 600 });
-  for (let i = 0; i < 4; i++) { c.fillStyle = C.ink; c.fillRect(244 + i * 7, 38 - (i + 1) * 4, 5, (i + 1) * 4); }
-  c.strokeStyle = C.ink; c.lineWidth = 2; K.rr(c, 278, 26, 26, 13, 3); c.stroke(); c.fillStyle = C.ink; c.fillRect(281, 29, 18, 7);
+  c.fillStyle = light ? '#fbfbf9' : '#ffffff'; c.fillRect(0, 0, W2, H2);
+  K.txt(c, '9:41', 36, 30, { size: 15, wt: 700, font: K.SANS, col: bar });
+  for (let i = 0; i < 4; i++) { c.fillStyle = bar; c.fillRect(250 + i * 6, 35 - (i + 1) * 3.5, 4, (i + 1) * 3.5); }
+  c.strokeStyle = bar; c.lineWidth = 1.6; K.rr(c, 280, 24, 24, 12, 3.5); c.stroke(); c.fillStyle = bar; K.rr(c, 282.5, 26.5, 16, 7, 1.5); c.fill();
 }
 
-// le vieux site : une page d'ordinateur réduite dans le téléphone, texte minuscule, numéro dans une image, aucune photo
+// le vieux site : un vrai site de 2005 réduit dans le téléphone. Fond carrelé, titre WordArt arc-en-ciel, bandeau défilant,
+// boutons gris en relief, compteur de visites, « site en construction », images cassées, texte Times minuscule, numéro dans une image floue.
+const TMS = 'TMS, serif', CN = 'CN, IS, sans-serif';
 function drawOld(c, st) {
   frame(c, false);
-  const x0 = 24, y0 = 56, w2 = 292;
-  c.fillStyle = C.old; c.fillRect(x0, y0, w2, 26);
-  K.txt(c, 'MARC PLOMBERIE SARL', x0 + 6, y0 + 13, { size: 8, wt: 600, col: '#fff' });
-  for (let i = 0; i < 6; i++) K.txt(c, ['ACCUEIL', 'SOCIETE', 'SERVICES', 'TARIFS', 'LIENS', 'CONTACT'][i], x0 + 120 + i * 29, y0 + 13, { size: 5, wt: 500, col: '#e6ecf5' });
-  K.txt(c, 'Bienvenue sur notre site internet !!', x0 + 8, y0 + 48, { size: 9, wt: 700, col: '#3b4a66' });
-  const lines = (y, n, wmax = 270) => { for (let i = 0; i < n; i++) { c.fillStyle = '#b9c0cb'; c.fillRect(x0 + 8, y + i * 9, wmax - (i % 3) * 30, 3); } };
-  lines(y0 + 62, 9); lines(y0 + 160, 7, 160); lines(y0 + 240, 8);
-  // cadres d'images vides (« image introuvable »)
-  for (let i = 0; i < 2; i++) { const x = x0 + 190 + i * 0, y = y0 + 158 + i * 0; if (i) break; c.fillStyle = '#dfe3e8'; c.fillRect(x, y, 92, 64); c.strokeStyle = '#a9b1bd'; c.lineWidth = 1.5; c.strokeRect(x, y, 92, 64);
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + 92, y + 64); c.moveTo(x + 92, y); c.lineTo(x, y + 64); c.stroke(); }
-  for (let i = 0; i < 3; i++) { const x = x0 + 8 + i * 96, y = y0 + 330; c.fillStyle = '#e4e7ec'; c.fillRect(x, y, 86, 58); c.strokeStyle = '#b3bac5'; c.lineWidth = 1.5; c.strokeRect(x, y, 86, 58); }
-  lines(y0 + 400, 6);
-  // pied de page : le numéro, une image floue et pixellisée
-  c.fillStyle = '#5b6b86'; c.fillRect(x0, y0 + 470, w2, 52);
-  c.save(); c.filter = st.blur ? 'blur(1.6px)' : 'blur(.7px)'; c.fillStyle = '#e9edf3'; c.fillRect(x0 + 70, y0 + 482, 150, 26);
-  K.txt(c, 'Tél : 01 46 XX XX XX', x0 + 78, y0 + 495, { size: 11, wt: 600, col: '#4a5568' }); c.restore();
+  const x0 = 24, y0 = 56;
+  // fond carrelé façon « gouttes d'eau »
+  c.save(); c.beginPath(); c.rect(11, 42, 318, 568); c.clip();
+  c.fillStyle = '#5fb7d9'; c.fillRect(11, 42, 318, 568);
+  for (let j = 0; j < 30; j++) for (let i = 0; i < 18; i++) { const x = 11 + i * 19 + (j % 2) * 9, y = 44 + j * 20;
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 5, y + 8, x, y + 10); c.quadraticCurveTo(x - 5, y + 8, x, y); c.fill(); }
+  // page centrale : tableau beige à bordure en relief
+  c.fillStyle = '#fff8dc'; c.fillRect(18, 46, 304, 560); c.strokeStyle = '#808080'; c.lineWidth = 3; c.strokeRect(18, 46, 304, 560);
+  c.strokeStyle = '#ffffff'; c.lineWidth = 1; c.strokeRect(20.5, 48.5, 299, 555);
+  // bandeau d'en-tête : dégradé bleu criard, robinet en clip-art, titre WordArt arc-en-ciel incliné
+  const hg = c.createLinearGradient(0, 50, 0, 112); hg.addColorStop(0, '#000080'); hg.addColorStop(1, '#1e90ff'); c.fillStyle = hg; c.fillRect(22, 50, 296, 62);
+  c.fillStyle = '#b8b8b8'; c.fillRect(32, 62, 22, 8); c.fillRect(48, 62, 7, 20); c.fillStyle = '#e0e0e0'; c.fillRect(36, 57, 8, 6);
+  c.fillStyle = '#7fd3ff'; c.beginPath(); c.arc(51.5, 92, 3.5, 0, 7); c.fill(); c.beginPath(); c.moveTo(48, 91); c.lineTo(51.5, 84); c.lineTo(55, 91); c.fill();
+  c.save(); c.translate(185, 78); c.rotate(-.05); c.font = '700 27px ' + CN; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const rb = c.createLinearGradient(-110, 0, 110, 0); ['#ff0000', '#ff8c00', '#ffff00', '#00ff00', '#00bfff', '#ff00ff'].forEach((k, i) => rb.addColorStop(i / 5, k));
+  c.fillStyle = '#000'; c.fillText('Plomberie Marc', 2.5, 2.5); c.lineWidth = 3; c.strokeStyle = '#000'; c.strokeText('Plomberie Marc', 0, 0); c.fillStyle = rb; c.fillText('Plomberie Marc', 0, 0); c.restore();
+  K.txt(c, 'Artisan plombier chauffagiste depuis 1987 !!!', 185, 102, { size: 8.5, wt: 'italic 400', font: TMS, col: '#ffff00', align: 'center' });
+  // bandeau défilant (marquee)
+  c.fillStyle = '#ff0000'; c.fillRect(22, 113, 296, 15);
+  c.save(); c.beginPath(); c.rect(22, 113, 296, 15); c.clip();
+  const msg = '*** BIENVENUE SUR NOTRE SITE !!! *** PROMO CHAUDIERE -10% *** DEVIS GRATUIT *** ';
+  c.font = '700 10px ' + CN; const mw = c.measureText(msg).width, off = (st.mq || 0) % mw;
+  for (let k = -1; k < 3; k++) K.txt(c, msg, 22 - off + k * mw, 121, { size: 10, wt: 700, font: CN, col: '#ffff00' });
+  c.restore();
+  // menu : boutons gris en relief, liens bleus soulignés
+  ['Accueil', 'Société', 'Services', 'Tarifs', 'Liens', 'Livre d\'or'].forEach((m, i) => { const x = 22 + i * 49.3;
+    c.fillStyle = '#c0c0c0'; c.fillRect(x, 130, 48, 16); c.fillStyle = '#fff'; c.fillRect(x, 130, 48, 1.5); c.fillRect(x, 130, 1.5, 16);
+    c.fillStyle = '#404040'; c.fillRect(x, 144.5, 48, 1.5); c.fillRect(x + 46.5, 130, 1.5, 16);
+    const w3 = K.txt(c, m, x + 24, 138.5, { size: 7.5, wt: 400, font: TMS, col: '#0000ee', align: 'center' }); c.fillStyle = '#0000ee'; c.fillRect(x + 24 - w3 / 2, 142, w3, .7); });
+  // colonne de gauche : menu violet, compteur, « en construction »
+  c.fillStyle = '#800080'; c.fillRect(24, 152, 86, 112);
+  K.txt(c, 'MENU', 67, 160, { size: 9, wt: 700, font: CN, col: '#ffff00', align: 'center' });
+  ['Qui sommes-nous', 'Nos prestations', 'Débouchage', 'Chaudières', 'Salle de bain', 'Plan d\'accès', 'Contact'].forEach((m, i) => {
+    c.fillStyle = '#00ff00'; c.fillRect(29, 171 + i * 12.5, 3, 3); K.txt(c, m, 36, 173 + i * 12.5, { size: 7, wt: 400, font: TMS, col: '#ffffff' }); });
+  c.fillStyle = '#000'; c.fillRect(24, 268, 86, 30); K.txt(c, 'Visiteurs :', 28, 275, { size: 6.5, wt: 400, font: TMS, col: '#fff' });
+  K.txt(c, '004127', 67, 288, { size: 13, wt: 600, font: K.MONO, col: '#33ff33', align: 'center', ls: 1.5 });
+  // « site en construction » : rayures jaunes et noires, plot de chantier
+  c.save(); c.beginPath(); c.rect(24, 302, 86, 34); c.clip(); c.fillStyle = '#ffd700'; c.fillRect(24, 302, 86, 34);
+  c.fillStyle = '#111'; for (let k = -4; k < 12; k++) { c.beginPath(); c.moveTo(24 + k * 12, 302); c.lineTo(30 + k * 12, 302); c.lineTo(18 + k * 12, 336); c.lineTo(12 + k * 12, 336); c.fill(); }
+  c.fillStyle = '#ffd700'; c.fillRect(30, 309, 74, 20); c.restore();
+  c.fillStyle = '#ff6600'; c.beginPath(); c.moveTo(38, 327); c.lineTo(42, 311); c.lineTo(46, 327); c.fill(); c.fillStyle = '#fff'; c.fillRect(39.5, 318, 5, 2.5);
+  K.txt(c, 'SITE EN', 76, 315, { size: 7.5, wt: 700, font: CN, col: '#000', align: 'center' }); K.txt(c, 'CONSTRUCTION', 76, 324, { size: 7.5, wt: 700, font: CN, col: '#000', align: 'center' });
+  K.txt(c, 'Ajoutez-nous à vos favoris !', 67, 346, { size: 6.5, wt: 'italic 400', font: TMS, col: '#ff00ff', align: 'center' });
+  // colonne de droite : titre souligné, pavés de texte Times minuscules (illisibles sur téléphone)
+  K.txt(c, 'Bienvenue sur notre site internet !!', 116, 160, { size: 10.5, wt: 700, font: CN, col: '#ff0000' }); c.fillStyle = '#ff0000'; c.fillRect(116, 167, 196, .8);
+  const para = ['Marc Plomberie SARL vous accueille sur son site internet. Notre entreprise', 'familiale intervient pour tous vos travaux de plomberie, chauffage,', 'sanitaire, dépannage et entretien de chaudière sur Clamart et ses', 'environs. Nous sommes à votre disposition pour tout renseignement.', 'N\'hésitez pas à nous contacter par téléphone ou par fax. Nous vous', 'remercions de votre visite et à très bientôt sur notre site !!!'];
+  const bloc = (y, n) => { for (let i = 0; i < n; i++) K.txt(c, para[i % para.length], 116, y + i * 8, { size: 5.6, wt: 400, font: TMS, col: '#000000' }); };
+  bloc(178, 6); c.fillStyle = 'rgba(0,255,0,.55)'; c.fillRect(150, 214, 64, 6);
+  K.txt(c, 'NOS SERVICES :', 116, 236, { size: 8, wt: 700, font: TMS, col: '#000080' }); bloc(246, 5);
+  // l'étoile « NOUVEAU ! » qui clignote
+  if (Math.floor((st.mq || 0) / 30) % 2 === 0) { c.save(); c.translate(282, 300); c.fillStyle = '#ffff00'; c.strokeStyle = '#ff0000'; c.lineWidth = 1.5; c.beginPath();
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, r = k % 2 ? 13 : 22; c.lineTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * .8); } c.closePath(); c.fill(); c.stroke();
+    c.rotate(-.2); K.txt(c, 'NOUVEAU !', 0, 0, { size: 7.5, wt: 700, font: CN, col: '#ff0000', align: 'center' }); c.restore(); }
+  bloc(300, 3);
+  // nos réalisations : trois images cassées (icône déchirée + nom de fichier)
+  K.txt(c, 'Nos réalisations :', x0 + 8, 376, { size: 9, wt: 700, font: CN, col: '#008000' });
+  for (let i = 0; i < 3; i++) { const x = x0 + 8 + i * 96, y = y0 + 330; c.fillStyle = '#f0f0f0'; c.fillRect(x, y, 86, 58); c.strokeStyle = '#a0a0a0'; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, 85, 57);
+    c.fillStyle = '#fff'; c.fillRect(x + 4, y + 4, 12, 14); c.strokeStyle = '#999'; c.strokeRect(x + 4.5, y + 4.5, 11, 13); c.fillStyle = '#d33'; c.fillRect(x + 6, y + 12, 4, 4); c.fillStyle = '#3a3'; c.fillRect(x + 10, y + 7, 4, 4);
+    K.txt(c, 'chantier' + (i + 1) + '.JPG', x + 20, y + 11, { size: 6, wt: 400, font: TMS, col: '#555' }); }
+  bloc(450, 4);
+  // pied de page violet : le numéro dans une image floue
+  c.fillStyle = '#330066'; c.fillRect(x0, y0 + 470, 292, 52);
+  c.save(); c.filter = st.blur ? 'blur(1.6px)' : 'blur(.8px)'; c.fillStyle = '#d8d8d8'; c.fillRect(x0 + 70, y0 + 482, 150, 26);
+  K.txt(c, 'Tél : 01 46 XX XX XX', x0 + 78, y0 + 495, { size: 11, wt: 'italic 400', font: TMS, col: '#606060' }); c.restore();
+  K.txt(c, 'Dernière mise à jour : 12/03/2009 · Meilleur affichage en 800x600', 170, y0 + 532, { size: 5.5, wt: 400, font: TMS, col: '#000', align: 'center' });
+  K.txt(c, '© Marc Plomberie SARL · Webmaster', 170, y0 + 541, { size: 5.5, wt: 400, font: TMS, col: '#0000ee', align: 'center' });
+  c.restore();
   if (st.num) { c.save(); c.setLineDash([7, 5]); c.strokeStyle = C.red; c.lineWidth = 4; K.rr(c, x0 + 60, y0 + 474, 170, 42, 8); c.stroke(); c.restore(); }
+  if (st.numX) K.cross(c, x0 + 252, y0 + 495, 34, C.red, 7);
   if (st.noImg) for (let i = 0; i < 3; i++) K.cross(c, x0 + 51 + i * 96, y0 + 359, 30, C.red, 6);
-  if (st.blur) { c.fillStyle = 'rgba(251,251,249,.35)'; c.fillRect(12, 12, 316, 596); }
+  if (st.blur) { c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(11, 42, 318, 568); }
 }
 
 // le nouveau site : vierge (pointillés), puis métier, photos et bouton apparaissent dans l'ordre
@@ -117,7 +171,7 @@ export function build(ctx) {
 
   // cartes (canevas à 3,4× : le texte reste net en gros plan)
   const cv = {}, cd = {}, state = {};
-  const mk = (n, draw, init) => { const d = CARDS[n], [cnv, x] = K.canvas(d.w * 1000, d.h * 1000, 3.4); cv[n] = x; draw(x, init); state[n] = JSON.stringify(init); const g = card(world, cnv, d.w, d.h, PH); g.position.copy(d.c); g.rotation.y = d.yaw; scene.add(g); cd[n] = g; };
+  const mk = (n, draw, init) => { const d = CARDS[n], [cnv, x] = K.canvas(d.w * 1000, d.h * 1000, 3.4); cv[n] = x; draw(x, init); state[n] = JSON.stringify(init); const g = makePhone(world, cnv, d.w, d.h, { frame: n === 'old' ? '#3b3d42' : '#c9b48a' }); g.position.copy(d.c); g.rotation.y = d.yaw; scene.add(g); cd[n] = g; };
   const re = (n, draw, st) => { const k = JSON.stringify(st); if (k === state[n]) return; state[n] = k; draw(cv[n], st); cd[n].userData.redraw(); };
   mk('old', drawOld, {}); mk('neu', drawNew, {});
 
@@ -211,9 +265,11 @@ export function build(ctx) {
   };
 
   // distribution
-  const gas = makeMonster(toArt(GASPARD, GPAL), .0068, 'gaspard', .9), marc = makeMonster(toArt(MARC, MPAL), .0068, 'marc', .9), bell = makeMonster(toArt(BELL, { Y: C.accent, y: '#a87a1f', D: '#6b4a32' }), .0068, 'bell');
-  const xNum = makeMonster(toArt(CROSS, { R: C.red }), .009, 'x', .6);
-  for (const m of [gas, marc, bell, xNum]) scene.add(m.root);
+  const gas = makeGaspard(.021), marc = makeMarc(.021), bell = makeBell(.03);
+  for (const m of [gas, marc, bell]) scene.add(m.root);
+  const GP = { content: POSES.content, declic: POSES.declic, joie: POSES.joie, saut: { visage: { bouche: 'rire', sourcils: .8 }, brasG: { main: [-2.0, 3.6, .5], coude: -1 }, brasD: { main: [2.0, 3.6, .5], coude: -1 }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' }, queueLeve: .4 },
+    pouce: { visage: { bouche: 'sourire' }, brasD: { main: [2.4, 3.2, .7] }, mainD: { forme: 'pouce' } } };
+  let gpk = '';
 
   // lieux
   const PL = {
@@ -241,32 +297,34 @@ export function build(ctx) {
   // sujets pour la caméra
   Object.assign(ctx.subj, {
     old: () => at('old', 170, 310, .02), oldTent: () => at('old', 170, 300, .03).lerp(tent.position.clone().setY(.03), .45), oldNum: () => at('old', 170, 520, .02), oldMid: () => at('old', 170, 240, .02), oldImg: () => at('old', 170, 380, .02),
-    neu: () => at('neu', 170, 300, .02), neuLow: () => at('neu', 170, 470, .02), neuHdr: () => at('neu', 170, 170, .02), neuPh: () => at('neu', 170, 380, .02), neuBtn: () => at('neu', 170, 540, .02),
-    marc: () => marc.root.position.clone().add(V(0, .05, 0)), endC: () => endCard.position.clone().setY(0).add(V(.015, .01, .06)), mid: () => V(0, 0, -.04), wide: () => V(-.02, 0, -.06),
+    neu: () => at('neu', 170, 300, .02), neuLow: () => at('neu', 170, 470, .02), neuHdr: () => at('neu', 205, 190, .02), neuPh: () => at('neu', 205, 395, .02), neuBtn: () => at('neu', 130, 530, .02),
+    marc: () => marc.root.position.clone().add(V(0, .05, 0)), gas: () => gas.root.position.clone().setY(.02).add(V(0, .055, 0)), endC: () => endCard.position.clone().setY(0).add(V(.015, .01, .06)), mid: () => V(0, 0, -.04), wide: () => V(-.02, 0, -.06),
   });
 
   // ── animation, image par image ──
   return t => {
     // le vieux site : défauts marqués dans l'ordre des questions
-    re('old', drawOld, { num: t >= T.num ? 1 : 0, blur: t >= T.blur && t < v(4) ? 1 : 0, noImg: t >= T.noImg ? 1 : 0 });
+    re('old', drawOld, { mq: Math.floor(t * 30) * 1.2, num: t >= T.num ? 1 : 0, blur: t >= T.blur && t < v(4) ? 1 : 0, noImg: t >= T.noImg ? 1 : 0, numX: t >= T.numX && t < v(4) ? 1 : 0 });
     re('neu', drawNew, { hdr: t >= T.hdr + .45 ? 1 : 0, ph: t >= T.photos[2] + .2 ? 3 : 0, btn: t >= T.btnSlam + .3 ? 1 : 0, lines: t >= T.photos[2] + .2 ? 1 : 0 });
 
     // chevalet-titre : visible au début, se replie à l'arrivée sur le nouveau site
     tent.scale.setScalar(Math.max(.001, 1 - ss(seg(t, v(4) + .2, v(4) + .5))));
 
     // la croix sur le numéro
-    { const p = pop(t, T.numX, .35, .04); xNum.set({ pos: at('old', 285, 495, PH + .002).add(V(0, p.y, 0)), vis: t >= T.numX && t < v(4), e: p.e, hinge: p.hinge, sq: p.sq, yaw: -.2 }); }
 
     // Marc : triste près du vieux site, puis heureux quand son téléphone sonne
     { const p = pop(t, T.marcPop, .45, .05), bb = beatBounce(t, T.marcJoy, DUR, .03), sad = t < T.ring;
       const jump = t >= T.marcJoy && t < T.marcJoy + .5 ? .09 * arc(seg(t, T.marcJoy, T.marcJoy + .5)) : 0;
-      marc.set({ pos: PL.marc0.clone().add(V(0, p.y + (sad ? 0 : bb.y) + jump, 0)), e: p.e, hinge: p.hinge, sq: p.sq * (sad ? 1 : bb.sq), yaw: -.55 + (sad ? 0 : .3), vis: true });
+      marc.set({ pos: PL.marc0.clone().add(V(0, p.y + (sad ? 0 : bb.y) + jump, 0)), e: p.hinge, hinge: 1, sq: p.sq * (sad ? 1 : bb.sq), yaw: -.55 + (sad ? 0 : .3), vis: true });
+      marc.pose(t < T.ring ? { humeur: 'triste', bras: 'bas', tel: false } : t < T.marcJoy ? { humeur: 'content', bras: 'tel', tel: true } : { humeur: 'content', bras: 'haut', tel: false });
       marc.blink((t + .4) % 2.1 < .12); }
 
     // Gaspard : pop sur la carte vierge, sauts de bloc en bloc, tamponne le bouton
     { const hp = hops(t, gasHops, PL.gas0), p = pop(t, T.gasPop, .45, .06);
       const sq = squash(t, hp.lands, hp.takeoffs, hp.air) * p.sq, fin = t >= T.finale, bb = beatBounce(t, T.finale + .3, DUR, .02);
-      gas.set({ pos: hp.pos.clone().add(V(0, p.y + (fin ? bb.y : 0), 0)), e: p.e, hinge: p.hinge, sq: sq * (fin ? bb.sq : 1), yaw: t < T.btn ? .25 : -.35, vis: t >= T.gasPop - .3 });
+      gas.set({ pos: hp.pos.clone().add(V(0, p.y + (fin ? bb.y : 0), 0)), e: p.hinge, hinge: 1, sq: sq * (fin ? bb.sq : 1), yaw: t < T.btn ? .25 : -.35, vis: t >= T.gasPop - .3 });
+      const air = gasHops.some(h => t > h.t0 && t < h.t1), k = t >= T.finale ? 'pouce' : (t >= T.btnSlam - .05 && t < T.btnSlam + .9) ? 'joie' : air ? 'saut' : t < T.hdr ? 'declic' : 'content';
+      if (k !== gpk) { gpk = k; gas.pose(GP[k]); }
       gas.blink((t + 1.1) % 1.9 < .12); }
 
     // bloc métier : sort du papier et monte (UI rises)
@@ -285,7 +343,7 @@ export function build(ctx) {
     { const [a, b] = T.fly, p = seg(t, a, b), from = at('neu', 170, 552, .05), to = PL.marc0.clone().add(V(0, .16, 0));
       const pos = from.clone().lerp(to, ss(p)); pos.y += .25 * arc(p); const tap = t > b && t < b + .5 ? .01 * Math.abs(Math.sin((t - b) * 12)) : 0;
       const pp = pop(t, T.send, .35, .04);
-      bell.set({ pos: t < a ? from.clone().add(V(0, pp.y, 0)) : pos.add(V(0, -tap, 0)), e: pp.e, hinge: pp.hinge, sq: pp.sq, vis: t >= T.send && t < T.marcJoy + .2, yaw: .4 }); }
+      bell.set({ pos: t < a ? from.clone().add(V(0, pp.y, 0)) : pos.add(V(0, -tap, 0)), e: pp.hinge, hinge: 1, sq: pp.sq, vis: t >= T.send && t < T.marcJoy + .2, yaw: .4 }); }
 
     // pastilles de questions et de réponses
 

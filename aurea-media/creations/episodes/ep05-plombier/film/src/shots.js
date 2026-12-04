@@ -20,15 +20,15 @@ export const KEYS = [
   [v(4) - .1, 'oldImg', .56, -.08, 1.05, 40, null, R],
   // 5. fouet en arc vers la carte vierge, Gaspard surgit
   [v(4) + .2, 'mid', 1.2, .0, 1.0, 44],
-  [T.gasPop + .15, 'neu', .78, -.25, .9, 42],
-  [T.hdr - .05, 'neuHdr', .62, -.18, .95, 40],
-  [v(5) - .2, 'neuHdr', .6, -.12, 1.0, 40, null, R],
+  [T.gasPop + .15, 'gas', .55, -.15, .5, 40],
+  [T.hdr - .05, 'neuHdr', .66, -.18, .72, 40],
+  [v(5) - .2, 'neuHdr', .64, -.12, .78, 40, null, R],
   // 6. les photos tombent
   [v(5) + .2, 'neuPh', .6, -.05, 1.0, 40],
   [v(6) - .2, 'neuPh', .58, .0, 1.02, 40, null, R],
   // 7. le bouton sort, Gaspard l'écrase
-  [v(6) + .2, 'neuBtn', .56, .08, .98, 40],
-  [T.btnSlam + .4, 'neuBtn', .54, .1, 1.0, 40, null, R],
+  [v(6) + .2, 'neuBtn', .62, .08, .72, 40],
+  [T.btnSlam + .4, 'neuBtn', .6, .12, .74, 40, null, R],
   // 8. résultat : fouet en arc au-dessus du bureau vers Marc, le téléphone sonne
   [T.fly[0] - .05, 'neuLow', .9, .05, 1.0, 42, null, R],
   [T.fly[1] + .1, 'marc', .62, .35, .62, 42],
