@@ -85,7 +85,7 @@ main { padding: 10mm 10mm 7mm 9mm; display: flex; flex-direction: column; min-wi
 mark { background: linear-gradient(transparent 58%, rgba(215,255,63,.85) 58%); color: inherit; padding: 0 .3mm; }
 
 /* 4. Les offres : quatre marches. */
-.plans { display: grid; grid-template-columns: 20mm repeat(4, 1fr); align-items: end; }
+.plans { display: grid; grid-template-columns: 20mm repeat(3, 1fr); align-items: end; }
 .pl, .lab { display: flex; flex-direction: column; }
 .step { display: flex; flex-direction: column; justify-content: flex-start; padding: 2.2mm 2.4mm; border-radius: 2.4mm 2.4mm 0 0; color: #fff; }
 .step .code { font-size: 7px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
@@ -176,9 +176,7 @@ mark { background: linear-gradient(transparent 58%, rgba(215,255,63,.85) 58%); c
 
     <section class="sec"><span class="no">04</span><div>
       <h2>Les offres, par licence builder</h2>
-      <div class="plans"><div class="lab"><div class="row">Utilisateurs d’application</div><div class="row">Crédits IA par builder et par mois</div><div class="row">Engagement</div></div><div class="pl s1">
-      <div class="step" style="height:20mm"><span class="code">Build</span><b class="nm">Starter</b><span class="pr">25 €</span><span class="un">/ builder / mois</span></div>
-      <div class="row">Jusqu’à 5, sans authentification</div><div class="row">100</div><div class="row">Trimestriel</div></div><div class="pl s2">
+      <div class="plans"><div class="lab"><div class="row">Utilisateurs d’application</div><div class="row">Crédits IA par builder et par mois</div><div class="row">Engagement</div></div><div class="pl s2">
       <div class="step" style="height:24mm"><span class="code">Control</span><b class="nm">Business</b><span class="pr">50 €</span><span class="un">/ builder / mois</span></div>
       <div class="row">10 inclus, puis 10 €</div><div class="row">300</div><div class="row">Trimestriel</div></div><div class="pl s3">
       <div class="step" style="height:28mm"><span class="code">Protect</span><b class="nm">Sovereign</b><span class="pr">100 €</span><span class="un">/ builder / mois</span></div>
@@ -186,9 +184,8 @@ mark { background: linear-gradient(transparent 58%, rgba(215,255,63,.85) 58%); c
       <div class="step" style="height:32mm"><span class="code">Scale</span><b class="nm">Enterprise</b><span class="pr">Sur contrat</span><span class="un"></span></div>
       <div class="row">Tarifs de volume</div><div class="row">Mutualisés</div><div class="row">Annuel, dès 12 k€</div></div></div>
       <div class="notes">
-        <div><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E3BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></svg><span><b>Au‑delà de 12 k€ par an</b> (40 builders Starter, 20 Business ou 10 Sovereign), on passe en Enterprise.</span></div>
-        <div><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E3BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg><span><b>Monter en gamme</b> : applications privées ou SSO, Business. Données sensibles, Sovereign. Plusieurs équipes ou gouvernance centrale, Enterprise.</span></div>
-        <div class="warn"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#B4331F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></svg><span><b>Vigilance Starter</b> : applications publiques uniquement, jamais de données confidentielles.</span></div>
+        <div><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E3BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6" /> <path d="m22 7-8.5 8.5-5-5L2 17" /></svg><span><b>Au‑delà de 12 k€ par an</b> (20 Business ou 10 Sovereign), on passe en Enterprise.</span></div>
+        <div><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E3BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" /></svg><span><b>Choisir son offre</b> : Business pour les applications privées et le SSO, Sovereign pour les données sensibles, Enterprise pour plusieurs équipes ou une gouvernance centrale.</span></div>
       </div>
     </div></section>
 

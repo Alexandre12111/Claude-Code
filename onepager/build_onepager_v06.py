@@ -55,7 +55,6 @@ def tail_v():
 
 
 PLANS = [  # (code, nom, prix, unité, utilisateurs, crédits, engagement, hauteur de marche en mm, classe)
-    ('Build', 'Starter', '25\u00a0€', '/ builder / mois', 'Jusqu’à 5, sans authentification', '100', 'Trimestriel', 20, 's1'),
     ('Control', 'Business', '50\u00a0€', '/ builder / mois', '10 inclus, puis 10\u00a0€', '300', 'Trimestriel', 24, 's2'),
     ('Protect', 'Sovereign', '100\u00a0€', '/ builder / mois', '10 inclus, puis 10\u00a0€', '500', 'Trimestriel', 28, 's3'),
     ('Scale', 'Enterprise', 'Sur contrat', '', 'Tarifs de volume', 'Mutualisés', 'Annuel, dès 12\u00a0k€', 32, 's4'),
@@ -155,7 +154,7 @@ main {{ padding: 10mm 10mm 7mm 9mm; display: flex; flex-direction: column; min-w
 mark {{ background: linear-gradient(transparent 58%, rgba(215,255,63,.85) 58%); color: inherit; padding: 0 .3mm; }}
 
 /* 4. Les offres : quatre marches. */
-.plans {{ display: grid; grid-template-columns: 20mm repeat(4, 1fr); align-items: end; }}
+.plans {{ display: grid; grid-template-columns: 20mm repeat(3, 1fr); align-items: end; }}
 .pl, .lab {{ display: flex; flex-direction: column; }}
 .step {{ display: flex; flex-direction: column; justify-content: flex-start; padding: 2.2mm 2.4mm; border-radius: 2.4mm 2.4mm 0 0; color: #fff; }}
 .step .code {{ font-size: 7px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }}
@@ -248,9 +247,8 @@ mark {{ background: linear-gradient(transparent 58%, rgba(215,255,63,.85) 58%); 
       <h2>Les offres, par licence builder</h2>
       {plans()}
       <div class="notes">
-        <div>{ic('trending-up', 12, '#1E3BFF')}<span><b>Au‑delà de 12 k€ par an</b> (40 builders Starter, 20 Business ou 10 Sovereign), on passe en Enterprise.</span></div>
-        <div>{ic('target', 12, '#1E3BFF')}<span><b>Monter en gamme</b> : applications privées ou SSO, Business. Données sensibles, Sovereign. Plusieurs équipes ou gouvernance centrale, Enterprise.</span></div>
-        <div class="warn">{ic('circle-alert', 12, '#B4331F')}<span><b>Vigilance Starter</b> : applications publiques uniquement, jamais de données confidentielles.</span></div>
+        <div>{ic('trending-up', 12, '#1E3BFF')}<span><b>Au‑delà de 12 k€ par an</b> (20 Business ou 10 Sovereign), on passe en Enterprise.</span></div>
+        <div>{ic('target', 12, '#1E3BFF')}<span><b>Choisir son offre</b> : Business pour les applications privées et le SSO, Sovereign pour les données sensibles, Enterprise pour plusieurs équipes ou une gouvernance centrale.</span></div>
       </div>
     </div></section>
 
