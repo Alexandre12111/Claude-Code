@@ -6,7 +6,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.varLib.instancer import instantiateVariableFont
 
-FD = "/home/user/Claude-Code/maquettes/aurea-media/assets/fonts/"
+import os as _os
+FD = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fonts") + "/"
 
 def load(name, wght=None):
     f = TTFont(FD + name)
@@ -14,8 +15,8 @@ def load(name, wght=None):
         f = instantiateVariableFont(f, {"wght": wght})
     return f
 
-SERIF = load("instrument-serif-latin-400-normal.woff2")
-SANS = load("geist-latin-wght-normal.woff2", 420)
+SERIF = load("EBGaramond-Regular.ttf")
+SANS = load("HankenGrotesk-Medium.ttf")
 
 def glyphs(font, txt):
     cmap = font.getBestCmap(); gs = font.getGlyphSet(); hm = font["hmtx"]
@@ -55,7 +56,7 @@ def logo(bg, mono, name, sub, tag=True, pad=70, uid="a"):
     capT = -chS * S                          # haut des capitales (y négatif)
     mid = capT / 2
     nS = 34; nCH = cap_h(SERIF) * nS
-    bandH = nCH * 2.75
+    bandH = nCH * 3.1
     bY0 = mid - bandH / 2 + 6
     name_d, _ = run(SERIF, "CHARLES CULIOLI-PAOLI", nS, 0, bY0 + bandH / 2 + nCH / 2, width=mono_w)
     sS = 21; sCH = cap_h(SANS) * sS
@@ -91,7 +92,7 @@ def parts():
     S = 520; chS = cap_h(SERIF)
     mono_d, mono_w = run(SERIF, "CCP", S, 0, 0, track=-0.015)
     capT = -chS * S; mid = capT / 2
-    nS = 34; nCH = cap_h(SERIF) * nS; bandH = nCH * 2.75; bY0 = mid - bandH / 2 + 6
+    nS = 34; nCH = cap_h(SERIF) * nS; bandH = nCH * 3.1; bY0 = mid - bandH / 2 + 6
     name_d, _ = run(SERIF, "CHARLES CULIOLI-PAOLI", nS, 0, bY0 + bandH / 2 + nCH / 2, width=mono_w)
     sS = 21; sCH = cap_h(SANS) * sS; gap = 64
     sub_d, sub_w = run(SANS, "AVOCAT PÉNALISTE", sS, 0, sCH + gap, track=0.42)

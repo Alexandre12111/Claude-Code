@@ -383,7 +383,7 @@
   var whenFonts = function (cb) {
     try {
       if (document.fonts && document.fonts.load) {
-        Promise.all([document.fonts.load('400 120px "Instrument Serif"'), document.fonts.load('italic 400 120px "Instrument Serif"'), document.fonts.load("500 40px Geist")]).then(cb, cb);
+        Promise.all([document.fonts.load('400 120px "EB Garamond"'), document.fonts.load('italic 400 120px "EB Garamond"'), document.fonts.load('500 40px "Hanken Grotesk"')]).then(cb, cb);
         return;
       }
     } catch (e) {}
@@ -490,13 +490,13 @@
     var sideTex = canvasTex(sideCv); sideTex.wrapS = T3.RepeatWrapping;
     var paintSide = function (txt) {
       var c = sideCv.getContext("2d"); c.fillStyle = "#151515"; c.fillRect(0, 0, 4096, 64);
-      c.fillStyle = "#8d8a83"; c.font = "500 25px Geist, Arial, sans-serif"; c.textBaseline = "middle";
+      c.fillStyle = "#8d8a83"; c.font = "500 25px Hanken Grotesk, Arial, sans-serif"; c.textBaseline = "middle";
       var s = (txt + "     ").toUpperCase(), x = 10;
       while (x < 4080) for (var i = 0; i < s.length && x < 4080; i++) { c.fillText(s[i], x, 34); x += c.measureText(s[i]).width + 7; }
       sideTex.needsUpdate = true;
     };
     var SIDE = { p: "Paris · 75 · Vingt arrondissements", e: "Essonne · 91 · Communes du département" };
-    paintSide(SIDE.p);
+    paintSide(SIDE[(opts && opts.zone) || "p"]);
     var topM = new T3.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.5, metalness: 0.2, envMapIntensity: 0.3 });
     var plinth = new T3.Mesh(new T3.CylinderGeometry(RAD, RAD + 1.4, PH, 160, 1),
       [new T3.MeshStandardMaterial({ map: sideTex, roughness: 0.5, metalness: 0.2, envMapIntensity: 0.6 }), topM, topM]);
@@ -528,12 +528,12 @@
       var c = document.createElement("canvas"); c.width = 256; c.height = 128; var x = c.getContext("2d");
       x.fillStyle = main ? "#c2412b" : "#121212";
       x.beginPath(); if (x.roundRect) x.roundRect(20, 22, 216, 84, 42); else x.rect(20, 22, 216, 84); x.fill();
-      x.fillStyle = "#f1ede4"; x.font = "600 54px Geist, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, 128, 66);
+      x.fillStyle = "#f1ede4"; x.font = "600 54px Hanken Grotesk, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, 128, 66);
       return canvasTex(c);
     };
     var numTex = function (txt, light) {
       var c = document.createElement("canvas"); c.width = 128; c.height = 128; var x = c.getContext("2d");
-      x.fillStyle = light ? "rgba(241,237,228,.9)" : "rgba(18,18,18,.5)"; x.font = 'italic 400 84px "Instrument Serif", Georgia, serif';
+      x.fillStyle = light ? "rgba(241,237,228,.9)" : "rgba(18,18,18,.5)"; x.font = 'italic 400 84px "EB Garamond", Georgia, serif';
       x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, 64, 70);
       return canvasTex(c);
     };
@@ -652,7 +652,7 @@
       };
       return Z;
     };
-    var zones = { p: mkZone("p"), e: mkZone("e") }, cur = "p";
+    var zones = { p: mkZone("p"), e: mkZone("e") }, cur = (opts && opts.zone) || "p";
     zones.e.g.visible = zones.e.pg.visible = zones.e.ag.visible = false;
     whenFonts(function () { if (S.dead) return; paintSide(SIDE[cur]); });
 
@@ -784,8 +784,8 @@
       var x = plateC.getContext("2d");
       x.fillStyle = "#f1ede4"; x.fillRect(0, 0, 512, 160); grainFill(x, 512, 160, false, 400);
       x.fillStyle = "#121212"; x.textAlign = "center"; x.textBaseline = "middle";
-      x.font = 'italic 400 64px "Instrument Serif", Georgia, serif'; x.fillText("Expertises", 256, 72);
-      x.fillStyle = "#c2412b"; x.font = "500 18px Geist, Arial, sans-serif"; x.fillText("C U L I O L I - P A O L I", 256, 124);
+      x.font = 'italic 400 64px "EB Garamond", Georgia, serif'; x.fillText("Expertises", 256, 72);
+      x.fillStyle = "#c2412b"; x.font = "500 18px Hanken Grotesk, Arial, sans-serif"; x.fillText("C U L I O L I - P A O L I", 256, 124);
     };
     paintPlate();
     var plateTex = canvasTex(plateC);
@@ -817,32 +817,32 @@
       var x = c.getContext("2d"), w = CVW, h = CVH;
       x.fillStyle = "#" + tone.toString(16).padStart(6, "0"); x.fillRect(0, 0, w, h); grainFill(x, w, h, false, 3000);
       x.fillStyle = "rgba(18,18,18,.08)"; x.fillRect(0, 26, w, 3);
-      x.fillStyle = "#8d8a83"; x.font = "500 20px Geist, Arial, sans-serif"; x.textBaseline = "alphabetic";
+      x.fillStyle = "#8d8a83"; x.font = "500 20px Hanken Grotesk, Arial, sans-serif"; x.textBaseline = "alphabetic";
       x.fillText("C A B I N E T   C U L I O L I - P A O L I", 64, 92);
-      x.fillStyle = "#c2412b"; x.font = '400 120px "Instrument Serif", Georgia, serif'; x.fillText(String(k + 1).padStart(2, "0"), 60, 230);
-      x.fillStyle = "#121212"; fitFont(x, title, w - 420, 76, 40, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(title, 64, 320);
+      x.fillStyle = "#c2412b"; x.font = '400 120px "EB Garamond", Georgia, serif'; x.fillText(String(k + 1).padStart(2, "0"), 60, 230);
+      x.fillStyle = "#121212"; fitFont(x, title, w - 420, 76, 40, '400 %px "EB Garamond", Georgia, serif'); x.fillText(title, 64, 320);
       x.fillStyle = "#c2412b"; x.fillRect(64, 352, 60, 3);
       x.strokeStyle = "rgba(18,18,18,.22)"; x.lineWidth = 2;
       x.strokeRect(w - 360, 140, 296, 120);
-      x.fillStyle = "#8d8a83"; x.font = "500 16px Geist, Arial, sans-serif"; x.fillText("D O S S I E R", w - 340, 172);
-      x.fillStyle = "#121212"; x.font = 'italic 400 64px "Instrument Serif", Georgia, serif'; x.fillText("n° " + String(k + 1).padStart(2, "0"), w - 340, 240);
+      x.fillStyle = "#8d8a83"; x.font = "500 16px Hanken Grotesk, Arial, sans-serif"; x.fillText("D O S S I E R", w - 340, 172);
+      x.fillStyle = "#121212"; x.font = 'italic 400 64px "EB Garamond", Georgia, serif'; x.fillText("n° " + String(k + 1).padStart(2, "0"), w - 340, 240);
       x.fillStyle = "rgba(18,18,18,.1)"; for (var li = 0; li < 6; li++) x.fillRect(64, 440 + li * 56, w - 128, 2);
     };
     var paintSheet = function (c, k, title, intro) {
       var x = c.getContext("2d"), w = SHW, h = SHH;
       x.fillStyle = "#f6f3ec"; x.fillRect(0, 0, w, h); grainFill(x, w, h, false, 2500);
-      x.fillStyle = "#c2412b"; x.font = "500 20px Geist, Arial, sans-serif"; x.textBaseline = "alphabetic";
+      x.fillStyle = "#c2412b"; x.font = "500 20px Hanken Grotesk, Arial, sans-serif"; x.textBaseline = "alphabetic";
       x.fillText(("E X P E R T I S E   " + String(k + 1).padStart(2, "0").split("").join(" ")), 70, 90);
-      x.fillStyle = "#121212"; var fs = fitFont(x, title, w - 140, 76, 40, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(title, 70, 90 + fs + 20);
-      x.fillStyle = "#4a4844"; x.font = "400 34px Geist, Arial, sans-serif";
+      x.fillStyle = "#121212"; var fs = fitFont(x, title, w - 140, 76, 40, '400 %px "EB Garamond", Georgia, serif'); x.fillText(title, 70, 90 + fs + 20);
+      x.fillStyle = "#4a4844"; x.font = "400 34px Hanken Grotesk, Arial, sans-serif";
       wrapLines(x, intro, w - 140).slice(0, 4).forEach(function (l, i) { x.fillText(l, 70, 90 + fs + 95 + i * 50); });
-      x.fillStyle = "#c2412b"; x.font = "500 20px Geist, Arial, sans-serif"; x.fillText("O U V R I R   L E   D O S S I E R   →", 70, h - 60);
+      x.fillStyle = "#c2412b"; x.font = "500 20px Hanken Grotesk, Arial, sans-serif"; x.fillText("O U V R I R   L E   D O S S I E R   →", 70, h - 60);
     };
     var paintTab = function (c, k, title, onT) {
       var x = c.getContext("2d"), w = 640, h = 184; x.clearRect(0, 0, w, h);
       x.fillStyle = onT ? "#c2412b" : "#f8f5ef"; x.fillRect(0, 0, w, h);
-      x.fillStyle = onT ? "rgba(241,237,228,.85)" : "#c2412b"; x.font = "600 30px Geist, Arial, sans-serif"; x.textBaseline = "middle"; x.fillText(String(k + 1).padStart(2, "0"), 24, 96);
-      x.fillStyle = onT ? "#f1ede4" : "#121212"; fitFont(x, title, w - 112, 90, 30, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(title, 86, 100);
+      x.fillStyle = onT ? "rgba(241,237,228,.85)" : "#c2412b"; x.font = "600 30px Hanken Grotesk, Arial, sans-serif"; x.textBaseline = "middle"; x.fillText(String(k + 1).padStart(2, "0"), 24, 96);
+      x.fillStyle = onT ? "#f1ede4" : "#121212"; fitFont(x, title, w - 112, 90, 30, '400 %px "EB Garamond", Georgia, serif'); x.fillText(title, 86, 100);
     };
     var tabX = [-0.85, 0.05, 0.85];
     var folders = items.map(function (it, k) {
@@ -1084,14 +1084,14 @@
       x.strokeStyle = "rgba(0,0,0,.6)"; x.lineWidth = 3; x.strokeRect(60, 60, w - 120, h - 120);
       x.strokeStyle = "rgba(255,255,255,.08)"; x.strokeRect(63, 63, w - 120, h - 120);
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.font = 'italic 400 230px "Instrument Serif", Georgia, serif'; deboss(x, "C·C—P", w / 2, h * 0.44);
-      x.fillStyle = "#c2412b"; x.font = "500 30px Geist, Arial, sans-serif"; x.fillText("P A R C O U R S", w / 2, h * 0.44 + 170);
-      x.fillStyle = "rgba(241,237,228,.55)"; x.font = '400 44px "Instrument Serif", Georgia, serif'; x.fillText("Charles Culioli-Paoli", w / 2, h - 170);
+      x.font = 'italic 400 230px "EB Garamond", Georgia, serif'; deboss(x, "C·C—P", w / 2, h * 0.44);
+      x.fillStyle = "#c2412b"; x.font = "500 30px Hanken Grotesk, Arial, sans-serif"; x.fillText("P A R C O U R S", w / 2, h * 0.44 + 170);
+      x.fillStyle = "rgba(241,237,228,.55)"; x.font = '400 44px "EB Garamond", Georgia, serif'; x.fillText("Charles Culioli-Paoli", w / 2, h - 170);
     };
     var paintEnd = function (c) {
       var x = c.getContext("2d"), w = TX, h = TY;
       x.fillStyle = "#b23a25"; x.fillRect(0, 0, w, h);
-      x.fillStyle = "rgba(241,237,228,.13)"; x.font = 'italic 400 54px "Instrument Serif", Georgia, serif'; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillStyle = "rgba(241,237,228,.13)"; x.font = 'italic 400 54px "EB Garamond", Georgia, serif'; x.textAlign = "center"; x.textBaseline = "middle";
       for (var r = 0; r < 16; r++) for (var q = 0; q < 6; q++) x.fillText("C·C—P", (q + (r % 2 ? 0.5 : 0)) * 200, 40 + r * 92);
       x.fillStyle = "rgba(0,0,0,.12)"; x.fillRect(0, 0, w, h);
     };
@@ -1102,30 +1102,30 @@
     var CIN = "#c2412b", INK = "#121212", MIN = "#8d8a83";
     var spaced = function (t) { return t.toUpperCase().split("").join(" "); };
     var runHead = function (x, w, left, right) {
-      x.textBaseline = "alphabetic"; x.fillStyle = MIN; x.font = "500 22px Geist, Arial, sans-serif";
+      x.textBaseline = "alphabetic"; x.fillStyle = MIN; x.font = "500 22px Hanken Grotesk, Arial, sans-serif";
       x.textAlign = "left"; x.fillText(left, 90, 110); x.textAlign = "right"; x.fillText(right, w - 90, 110); x.textAlign = "left";
       x.fillStyle = "rgba(18,18,18,.15)"; x.fillRect(90, 135, w - 180, 2);
     };
-    var folio = function (x, w, h, n) { x.fillStyle = MIN; x.font = "500 22px Geist, Arial, sans-serif"; x.textAlign = "center"; x.fillText(String(n), w / 2, h - 70); x.textAlign = "left"; };
+    var folio = function (x, w, h, n) { x.fillStyle = MIN; x.font = "500 22px Hanken Grotesk, Arial, sans-serif"; x.textAlign = "center"; x.fillText(String(n), w / 2, h - 70); x.textAlign = "left"; };
     var stamp = function (x, X, Y) {
       x.save(); x.translate(X, Y); x.rotate(-0.07); x.strokeStyle = CIN; x.setLineDash([9, 7]); x.lineWidth = 3;
-      x.strokeRect(-160, -36, 320, 66); x.fillStyle = CIN; x.font = "600 24px Geist, Arial, sans-serif"; x.textAlign = "center"; x.fillText("À  C O N F I R M E R", 0, 8); x.restore();
+      x.strokeRect(-160, -36, 320, 66); x.fillStyle = CIN; x.font = "600 24px Hanken Grotesk, Arial, sans-serif"; x.textAlign = "center"; x.fillText("À  C O N F I R M E R", 0, 8); x.restore();
     };
     /* page de droite : le détail du chapitre */
     var paintRecto = function (c, k) {
       var d = data[k], x = c.getContext("2d"), w = TX, h = TY; paper(x, w, h);
       runHead(x, w, spaced("Parcours"), String(k + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0"));
-      x.fillStyle = CIN; x.font = "600 26px Geist, Arial, sans-serif"; x.fillText(spaced(d.lab), 90, 205);
+      x.fillStyle = CIN; x.font = "600 26px Hanken Grotesk, Arial, sans-serif"; x.fillText(spaced(d.lab), 90, 205);
       var y;
       if (d.src) {
         var ih = Math.round(h * 0.31);
         if (d.im) drawCover(x, d.im, 90, 240, w - 180, ih, 0.25); else { x.fillStyle = "#e3dccf"; x.fillRect(90, 240, w - 180, ih); }
         y = 240 + ih + 100;
       } else y = 330;
-      x.fillStyle = INK; var fs = fitFont(x, d.cap, w - 180, 84, 50, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(d.cap, 90, y);
+      x.fillStyle = INK; var fs = fitFont(x, d.cap, w - 180, 84, 50, '400 %px "EB Garamond", Georgia, serif'); x.fillText(d.cap, 90, y);
       x.fillStyle = CIN; x.fillRect(90, y + 34, 70, 4);
       y += 110;
-      x.fillStyle = "#3d3b37"; x.font = "400 38px Geist, Arial, sans-serif";
+      x.fillStyle = "#3d3b37"; x.font = "400 38px Hanken Grotesk, Arial, sans-serif";
       var ls = wrapLines(x, d.txt, w - 180).slice(0, 5);
       ls.forEach(function (l, i) { x.fillText(l, 90, y + i * 54); });
       y += ls.length * 54 + 50;
@@ -1133,8 +1133,8 @@
       d.facts.forEach(function (f, i) {
         var ry = y + i * rowH;
         x.fillStyle = "rgba(18,18,18,.14)"; x.fillRect(90, ry - rowH + 22, w - 180, 2);
-        x.fillStyle = CIN; x.font = "600 22px Geist, Arial, sans-serif"; x.fillText(String(i + 1).padStart(2, "0"), 90, ry);
-        x.fillStyle = INK; fitFont(x, f, w - 330, d.facts.length > 4 ? 44 : 50, 30, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(f, 160, ry + 4);
+        x.fillStyle = CIN; x.font = "600 22px Hanken Grotesk, Arial, sans-serif"; x.fillText(String(i + 1).padStart(2, "0"), 90, ry);
+        x.fillStyle = INK; fitFont(x, f, w - 330, d.facts.length > 4 ? 44 : 50, 30, '400 %px "EB Garamond", Georgia, serif'); x.fillText(f, 160, ry + 4);
       });
       if (d.tc) stamp(x, w - 270, h - 150);
       folio(x, w, h, k * 2 + 2);
@@ -1145,33 +1145,33 @@
       x.save(); x.scale(-1, 1); x.translate(-w, 0); x.textBaseline = "alphabetic"; x.textAlign = "left";
       if (i === 0) {
         runHead(x, w, spaced("Carnet de parcours"), "C·C—P");
-        x.fillStyle = INK; x.font = '400 92px "Instrument Serif", Georgia, serif'; x.fillText("Charles", 90, 270); x.fillText("Culioli-Paoli", 90, 360);
-        x.fillStyle = MIN; x.font = "500 26px Geist, Arial, sans-serif"; x.fillText(spaced("Avocat pénaliste · Paris"), 90, 425);
-        x.fillStyle = CIN; x.font = "600 24px Geist, Arial, sans-serif"; x.fillText(spaced("Sommaire"), 90, 560);
+        x.fillStyle = INK; x.font = '400 92px "EB Garamond", Georgia, serif'; x.fillText("Charles", 90, 270); x.fillText("Culioli-Paoli", 90, 360);
+        x.fillStyle = MIN; x.font = "500 26px Hanken Grotesk, Arial, sans-serif"; x.fillText(spaced("Avocat pénaliste · Paris"), 90, 425);
+        x.fillStyle = CIN; x.font = "600 24px Hanken Grotesk, Arial, sans-serif"; x.fillText(spaced("Sommaire"), 90, 560);
         data.forEach(function (d, k) {
           var ry = 650 + k * 80;
           x.fillStyle = "rgba(18,18,18,.14)"; x.fillRect(90, ry + 26, w - 180, 2);
-          x.fillStyle = CIN; x.font = "600 22px Geist, Arial, sans-serif"; x.fillText(String(k + 1).padStart(2, "0"), 90, ry);
-          x.fillStyle = INK; fitFont(x, d.cap, w - 380, 46, 28, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(d.cap, 160, ry + 4);
-          x.fillStyle = MIN; x.font = "500 22px Geist, Arial, sans-serif"; x.textAlign = "right"; x.fillText(spaced(d.lab), w - 90, ry); x.textAlign = "left";
+          x.fillStyle = CIN; x.font = "600 22px Hanken Grotesk, Arial, sans-serif"; x.fillText(String(k + 1).padStart(2, "0"), 90, ry);
+          x.fillStyle = INK; fitFont(x, d.cap, w - 380, 46, 28, '400 %px "EB Garamond", Georgia, serif'); x.fillText(d.cap, 160, ry + 4);
+          x.fillStyle = MIN; x.font = "500 22px Hanken Grotesk, Arial, sans-serif"; x.textAlign = "right"; x.fillText(spaced(d.lab), w - 90, ry); x.textAlign = "left";
         });
         folio(x, w, h, 1);
       } else if (i < N) {
         var d = data[i];
         runHead(x, w, spaced("Chapitre " + String(i + 1).padStart(2, "0")), spaced(d.lab));
-        x.strokeStyle = "rgba(18,18,18,.12)"; x.lineWidth = 3; x.font = '400 560px "Instrument Serif", Georgia, serif';
+        x.strokeStyle = "rgba(18,18,18,.12)"; x.lineWidth = 3; x.font = '400 560px "EB Garamond", Georgia, serif';
         x.strokeText(String(i + 1).padStart(2, "0"), 60, h * 0.5);
-        x.fillStyle = CIN; x.font = "600 26px Geist, Arial, sans-serif"; x.fillText(spaced(d.lab), 90, h * 0.62);
-        x.fillStyle = INK; var fs = fitFont(x, d.big || d.cap, w - 180, 230, 70, '400 %px "Instrument Serif", Georgia, serif');
+        x.fillStyle = CIN; x.font = "600 26px Hanken Grotesk, Arial, sans-serif"; x.fillText(spaced(d.lab), 90, h * 0.62);
+        x.fillStyle = INK; var fs = fitFont(x, d.big || d.cap, w - 180, 230, 70, '400 %px "EB Garamond", Georgia, serif');
         x.fillText(d.big || d.cap, 90, h * 0.62 + fs * 0.95);
-        x.fillStyle = MIN; x.font = 'italic 400 54px "Instrument Serif", Georgia, serif'; x.fillText(d.cap, 90, h * 0.62 + fs * 0.95 + 90);
+        x.fillStyle = MIN; x.font = 'italic 400 54px "EB Garamond", Georgia, serif'; x.fillText(d.cap, 90, h * 0.62 + fs * 0.95 + 90);
         folio(x, w, h, i * 2 + 1);
       } else {
         runHead(x, w, spaced("Carnet de parcours"), "");
-        x.fillStyle = INK; x.font = '400 96px "Instrument Serif", Georgia, serif'; x.fillText("Parlons de", 90, h * 0.42);
-        x.font = 'italic 400 96px "Instrument Serif", Georgia, serif'; x.fillStyle = CIN; x.fillText("votre dossier", 90, h * 0.42 + 100);
-        x.fillStyle = "#3d3b37"; x.font = "400 36px Geist, Arial, sans-serif"; x.fillText("Premier échange confidentiel.", 90, h * 0.42 + 200);
-        x.fillStyle = INK; x.font = 'italic 400 70px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", 90, h - 150);
+        x.fillStyle = INK; x.font = '400 96px "EB Garamond", Georgia, serif'; x.fillText("Parlons de", 90, h * 0.42);
+        x.font = 'italic 400 96px "EB Garamond", Georgia, serif'; x.fillStyle = CIN; x.fillText("votre dossier", 90, h * 0.42 + 100);
+        x.fillStyle = "#3d3b37"; x.font = "400 36px Hanken Grotesk, Arial, sans-serif"; x.fillText("Premier échange confidentiel.", 90, h * 0.42 + 200);
+        x.fillStyle = INK; x.font = 'italic 400 70px "EB Garamond", Georgia, serif'; x.fillText("C·C—P", 90, h - 150);
       }
       x.restore();
     };
@@ -1345,11 +1345,11 @@
     var paintFace = function (c, nTxt, title) {
       var x = c.getContext("2d"); x.clearRect(0, 0, TW, TH);
       x.strokeStyle = "rgba(241,237,228,.16)"; x.lineWidth = 2; x.strokeRect(10, 10, TW - 20, TH - 20);
-      x.fillStyle = "#c2412b"; x.font = '400 150px "Instrument Serif", Georgia, serif'; x.textBaseline = "alphabetic"; x.fillText(nTxt, 52, 180);
+      x.fillStyle = "#c2412b"; x.font = '400 150px "EB Garamond", Georgia, serif'; x.textBaseline = "alphabetic"; x.fillText(nTxt, 52, 180);
       x.fillStyle = "#f1ede4";
-      var fs = 118; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif';
+      var fs = 118; x.font = '400 ' + fs + 'px "EB Garamond", Georgia, serif';
       var lines = wrapLines(x, title, TW - 104);
-      while (lines.length > 3 && fs > 48) { fs -= 4; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif'; lines = wrapLines(x, title, TW - 104); }
+      while (lines.length > 3 && fs > 48) { fs -= 4; x.font = '400 ' + fs + 'px "EB Garamond", Georgia, serif'; lines = wrapLines(x, title, TW - 104); }
       lines.forEach(function (l, i) { x.fillText(l, 52, TH - 60 - (lines.length - 1 - i) * fs * 1.05); });
       x.fillStyle = "rgba(241,237,228,.3)";
       for (var t = 0; t < 24; t++) x.fillRect(52 + t * ((TW - 104) / 23), 230, 2, t % 6 ? 8 : 18);
@@ -1368,7 +1368,7 @@
     var paintTop = function () {
       var x = topC.getContext("2d"); x.clearRect(0, 0, 512, 512);
       x.fillStyle = "rgba(194,65,43,.9)"; x.textAlign = "center"; x.textBaseline = "middle";
-      x.font = 'italic 400 120px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", 256, 256);
+      x.font = 'italic 400 120px "EB Garamond", Georgia, serif'; x.fillText("C·C—P", 256, 256);
     };
     paintTop();
     var topTex = canvasTex(topC), top = new T3.Mesh(new T3.PlaneGeometry(1.4, 1.4), new T3.MeshStandardMaterial({ map: topTex, transparent: true, depthWrite: false, roughness: 0.3, metalness: 0.4 }));
@@ -1419,27 +1419,27 @@
       var x = c.getContext("2d");
       x.fillStyle = "#f3efe7"; x.fillRect(0, 0, CWp, CHp); grainFill(x, CWp, CHp, false, 5000);
       x.fillStyle = "#121212"; x.textBaseline = "alphabetic"; x.textAlign = "left";
-      x.font = 'italic 400 64px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", 110, 170);
-      x.font = "500 22px Geist, Arial, sans-serif"; x.fillStyle = "#8d8a83";
+      x.font = 'italic 400 64px "EB Garamond", Georgia, serif'; x.fillText("C·C—P", 110, 170);
+      x.font = "500 22px Hanken Grotesk, Arial, sans-serif"; x.fillStyle = "#8d8a83";
       x.fillText("CHARLES CULIOLI-PAOLI · AVOCAT PÉNALISTE", 330, 160);
       x.fillRect(110, 210, CWp - 220, 2);
-      x.fillStyle = "#c2412b"; x.font = "500 26px Geist, Arial, sans-serif"; x.fillText(lab.toUpperCase().split("").join(" ").slice(0, 70), 110, 300);
+      x.fillStyle = "#c2412b"; x.font = "500 26px Hanken Grotesk, Arial, sans-serif"; x.fillText(lab.toUpperCase().split("").join(" ").slice(0, 70), 110, 300);
       var y0 = 300;
       if (im) { drawCover(x, im, 110, 340, CWp - 220, 640, 0.25); y0 = 980; }
       x.fillStyle = "#121212";
-      var fs = im ? 84 : 116; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif';
+      var fs = im ? 84 : 116; x.font = '400 ' + fs + 'px "EB Garamond", Georgia, serif';
       var lines = wrapLines(x, title, CWp - 220);
-      while (lines.length > 4 && fs > 60) { fs -= 6; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif'; lines = wrapLines(x, title, CWp - 220); }
+      while (lines.length > 4 && fs > 60) { fs -= 6; x.font = '400 ' + fs + 'px "EB Garamond", Georgia, serif'; lines = wrapLines(x, title, CWp - 220); }
       lines.forEach(function (l, i) { x.fillText(l, 110, y0 + 60 + (i + 1) * fs * 1.02); });
       var ty = y0 + 60 + lines.length * fs * 1.02 + 80;
       x.fillStyle = "#c2412b"; x.fillRect(110, ty, 90, 4);
       x.fillStyle = "rgba(18,18,18,.12)";
       for (var r = 0, yy = ty + 70; yy < CHp - 200; r++, yy += 46) x.fillRect(110, yy, (CWp - 220) * (r % 5 === 4 ? 0.55 : 0.82 + ((r * 37) % 17) / 100), 12);
-      x.fillStyle = "#8d8a83"; x.font = "500 22px Geist, Arial, sans-serif"; x.fillText("PARIS · ESSONNE", 110, CHp - 110);
+      x.fillStyle = "#8d8a83"; x.font = "500 22px Hanken Grotesk, Arial, sans-serif"; x.fillText("PARIS · ESSONNE", 110, CHp - 110);
       x.textAlign = "right"; x.fillText("1 / 1", CWp - 110, CHp - 110);
       x.strokeStyle = "rgba(194,65,43,.55)"; x.lineWidth = 4; x.beginPath(); x.arc(CWp - 230, CHp - 290, 92, 0, Math.PI * 2); x.stroke();
       x.beginPath(); x.arc(CWp - 230, CHp - 290, 78, 0, Math.PI * 2); x.lineWidth = 1.5; x.stroke();
-      x.fillStyle = "rgba(194,65,43,.7)"; x.textAlign = "center"; x.font = 'italic 400 46px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", CWp - 230, CHp - 276);
+      x.fillStyle = "rgba(194,65,43,.7)"; x.textAlign = "center"; x.font = 'italic 400 46px "EB Garamond", Georgia, serif'; x.fillText("C·C—P", CWp - 230, CHp - 276);
       x.textAlign = "left";
     };
     paint(null);
@@ -1551,25 +1551,25 @@
       x.fillStyle = "rgba(18,18,18,.07)"; for (var r = 0; r < 7; r++) x.fillRect(70, 250 + r * 62, w - 140, 2);
       x.fillStyle = "#c2412b"; x.fillRect(70, 150, w - 140, 3);
       x.textBaseline = "alphabetic"; x.textAlign = "left";
-      x.font = "600 24px Geist, Arial, sans-serif"; x.fillText(("PIÈCE " + String(k + 1).padStart(2, "0")).split("").join(" "), 70, 112);
-      x.textAlign = "right"; x.fillStyle = "#8d8a83"; x.font = "500 22px Geist, Arial, sans-serif";
+      x.font = "600 24px Hanken Grotesk, Arial, sans-serif"; x.fillText(("PIÈCE " + String(k + 1).padStart(2, "0")).split("").join(" "), 70, 112);
+      x.textAlign = "right"; x.fillStyle = "#8d8a83"; x.font = "500 22px Hanken Grotesk, Arial, sans-serif";
       x.fillText(lab.toUpperCase().split("").join(" "), w - 70, 112); x.textAlign = "left";
       x.fillStyle = "#121212";
       var y = 240;
       if (d.title) {
-        var fs = fitFont(x, d.title, w - 140, 74, 44, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(d.title, 70, y + fs * 0.4); y += fs + 40;
-        x.fillStyle = "#4a4844"; x.font = "400 34px Geist, Arial, sans-serif";
+        var fs = fitFont(x, d.title, w - 140, 74, 44, '400 %px "EB Garamond", Georgia, serif'); x.fillText(d.title, 70, y + fs * 0.4); y += fs + 40;
+        x.fillStyle = "#4a4844"; x.font = "400 34px Hanken Grotesk, Arial, sans-serif";
         wrapLines(x, d.desc, w - 140).slice(0, 4).forEach(function (l, i) { x.fillText(l, 70, y + i * 50); });
       } else {
         var sz = 64, lines;
-        do { x.font = '400 ' + sz + 'px "Instrument Serif", Georgia, serif'; lines = wrapLines(x, d.desc, w - 140); sz -= 4; } while (lines.length > 5 && sz > 34);
+        do { x.font = '400 ' + sz + 'px "EB Garamond", Georgia, serif'; lines = wrapLines(x, d.desc, w - 140); sz -= 4; } while (lines.length > 5 && sz > 34);
         lines.slice(0, 6).forEach(function (l, i) { x.fillText(l, 70, y + 30 + i * (sz + 14)); });
       }
       if (d.tc) {
         x.save(); x.translate(w - 230, h - 90); x.rotate(-0.08); x.strokeStyle = "#c2412b"; x.setLineDash([8, 6]); x.lineWidth = 3;
-        x.strokeRect(-150, -34, 300, 62); x.fillStyle = "#c2412b"; x.font = "600 22px Geist, Arial, sans-serif"; x.textAlign = "center"; x.fillText("À  C O N F I R M E R", 0, 6); x.restore();
+        x.strokeRect(-150, -34, 300, 62); x.fillStyle = "#c2412b"; x.font = "600 22px Hanken Grotesk, Arial, sans-serif"; x.textAlign = "center"; x.fillText("À  C O N F I R M E R", 0, 6); x.restore();
       }
-      x.fillStyle = "#8d8a83"; x.font = 'italic 400 40px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", 70, h - 60);
+      x.fillStyle = "#8d8a83"; x.font = 'italic 400 40px "EB Garamond", Georgia, serif'; x.fillText("C·C—P", 70, h - 60);
     };
     var hash = function (k) { var s = Math.sin(k * 91.7 + 3.1) * 43758.5; return s - Math.floor(s); };
     var cards = data.map(function (d, k) {
@@ -1660,7 +1660,7 @@
         x.save(); if (blur) x.filter = "blur(" + blur + "px)";
         x.fillStyle = fill; x.strokeStyle = fill; x.textAlign = "center"; x.textBaseline = "middle";
         /* inscription circulaire */
-        x.font = "600 30px Geist, Arial, sans-serif";
+        x.font = "600 30px Hanken Grotesk, Arial, sans-serif";
         var txt = "AVOCAT PÉNALISTE · BARREAU DE PARIS · PARIS ET ESSONNE · ", R = CS * 0.4;
         for (var q = 0; q < txt.length; q++) {
           var an = q / txt.length * Math.PI * 2 - Math.PI / 2;
@@ -1752,11 +1752,11 @@
         x.strokeStyle = major ? "#f1ede4" : "rgba(241,237,228,.45)"; x.lineWidth = major ? 6 : 3;
         x.beginPath(); x.moveTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1); x.lineTo(c + Math.cos(a) * r2, c + Math.sin(a) * r2); x.stroke();
         if (major) {
-          x.fillStyle = hh === 24 || hh === 0 ? "#c2412b" : "#f1ede4"; x.font = '400 64px "Instrument Serif", Georgia, serif'; x.textAlign = "center"; x.textBaseline = "middle";
+          x.fillStyle = hh === 24 || hh === 0 ? "#c2412b" : "#f1ede4"; x.font = '400 64px "EB Garamond", Georgia, serif'; x.textAlign = "center"; x.textBaseline = "middle";
           x.fillText(hh === 0 ? "48" : String(hh), c + Math.cos(a) * c * 0.67, c + Math.sin(a) * c * 0.67);
         }
       }
-      x.fillStyle = "rgba(241,237,228,.55)"; x.font = "500 22px Geist, Arial, sans-serif"; x.textAlign = "center";
+      x.fillStyle = "rgba(241,237,228,.55)"; x.font = "500 22px Hanken Grotesk, Arial, sans-serif"; x.textAlign = "center";
       x.fillText("G A R D E   À   V U E", c, c - 150);
     };
     paintDial();
@@ -1768,7 +1768,7 @@
     var paintLabel = function (t) {
       var x = LC.getContext("2d"); x.clearRect(0, 0, 512, 160);
       x.fillStyle = "#f1ede4"; x.textAlign = "center"; x.textBaseline = "middle";
-      fitFont(x, t, 470, 96, 40, '400 %px "Instrument Serif", Georgia, serif'); x.fillText(t, 256, 84);
+      fitFont(x, t, 470, 96, 40, '400 %px "EB Garamond", Georgia, serif'); x.fillText(t, 256, 84);
     };
     var labT = canvasTex(LC), labM = new T3.MeshBasicMaterial({ map: labT, transparent: true, toneMapped: false });
     var label = new T3.Mesh(new T3.PlaneGeometry(0.9, 0.28), labM); label.position.set(0, -0.42, 0.012); rig.add(label);
@@ -1832,11 +1832,134 @@
       .to(nm, { scaleX: 1, duration: 0.7, ease: EZ }, 0.4);
   }
 
+  /* ---------- Bibliothèque des publications : des ouvrages reliés que l'on tire du rayon ----------
+     Les fiches HTML restent la source (titres, liens) ; le rayon n'en est qu'une mise en volume. */
+  function shelfGL(sec) {
+    var stage = $(".shelf-stage", sec), cards = $$(".blog-grid .art");
+    if (!stage || !cards.length) return null;
+    var host = document.createElement("div"); host.className = "gl-shelf"; host.setAttribute("aria-hidden", "true"); stage.appendChild(host);
+    var S = GLScene(host, { fov: 22, near: 0.5, far: 60, shadows: true, exposure: 1.05 });
+    sec.classList.add("is-gl");
+    var scene = S.scene, cam = S.cam;
+    scene.environment = studioEnv(S.r);
+    scene.add(new T3.HemisphereLight(0xffffff, 0x1a1a1a, 0.4));
+    var key = new T3.DirectionalLight(0xfff1e4, 1.25); key.position.set(-4, 6, 6); key.castShadow = true;
+    key.shadow.mapSize.set(2048, 1024); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; key.shadow.radius = 5;
+    var kc = key.shadow.camera; kc.left = -6; kc.right = 6; kc.bottom = -3; kc.top = 4; kc.near = 1; kc.far = 25; scene.add(key);
+    var rim = new T3.DirectionalLight(0xffd5c6, 0.7); rim.position.set(5, 3, -4); scene.add(rim);
+
+    var data = cards.map(function (el) {
+      return { title: (($("h3", el) || {}).textContent || "").trim(), theme: (($(".meta .label", el) || {}).textContent || "").trim(),
+        mins: (($(".mono-num", el) || {}).textContent || "").trim(), href: el.getAttribute("href"), c: el.getAttribute("data-c") || "", soon: el.classList.contains("is-soon") };
+    });
+    /* teintes en espace linéaire : encre, papier, cinabre, minéral */
+    var TONES = { procedure: [0x020202, "#f1ede4"], peines: [0xd8cdbb, "#121212"], international: [0x7a0c05, "#f1ede4"], affaires: [0x100e0c, "#f1ede4"], cyber: [0x030303, "#c2412b"] };
+    var hash = function (k) { var s = Math.sin(k * 57.3 + 1.7) * 43758.5; return s - Math.floor(s); };
+    var pageM = new T3.MeshStandardMaterial({ color: 0xe6ddcc, roughness: 0.95, envMapIntensity: 0.2 });
+    var rig = new T3.Group(); scene.add(rig);
+    var SW = 192, SH = 1024, x0 = 0, books = [];
+    var paintSpine = function (cv, d, k, tone) {
+      var x = cv.getContext("2d"), w = SW, h = SH, ink = tone[1];
+      x.fillStyle = "#" + ("000000" + (d.bg || "141414")).slice(-6); x.fillRect(0, 0, w, h);
+      grainFill(x, w, h, ink !== "#121212", 900);
+      x.fillStyle = ink; x.globalAlpha = 0.7; x.fillRect(18, 70, w - 36, 3); x.fillRect(18, 82, w - 36, 1); x.fillRect(18, h - 86, w - 36, 1); x.fillRect(18, h - 74, w - 36, 3); x.globalAlpha = 1;
+      x.save(); x.translate(w / 2 + 6, h - 170); x.rotate(-Math.PI / 2);
+      x.textAlign = "left"; x.textBaseline = "middle"; x.fillStyle = ink;
+      var fs = fitFont(x, d.title, h - 330, 58, 30, '400 %px "EB Garamond", Georgia, serif');
+      if (x.measureText(d.title).width > h - 330) {
+        var ws = d.title.split(" "), half = Math.ceil(ws.length / 2);
+        fitFont(x, ws.slice(0, half).join(" "), h - 330, 44, 24, '400 %px "EB Garamond", Georgia, serif');
+        x.fillText(ws.slice(0, half).join(" "), 0, -26); x.fillText(ws.slice(half).join(" "), 0, 26);
+      } else x.fillText(d.title, 0, 0);
+      x.restore();
+      x.fillStyle = ink; x.globalAlpha = 0.75; x.textAlign = "center"; x.font = "600 18px \"Hanken Grotesk\", Arial, sans-serif";
+      x.fillText(String(k + 1).padStart(2, "0"), w / 2, 130);
+      x.font = 'italic 400 34px "EB Garamond", Georgia, serif'; x.fillText("C·C—P", w / 2, h - 120); x.globalAlpha = 1;
+    };
+    data.forEach(function (d, k) {
+      var tone = TONES[d.c] || TONES.procedure;
+      var th = 0.24 + hash(k) * 0.12, hg = 1.6 + hash(k + 3) * 0.42, dp = 1.1;
+      var c = new T3.Color(tone[0]); d.bg = Math.round(Math.pow(c.r, 1 / 2.2) * 255).toString(16).padStart(2, "0") + Math.round(Math.pow(c.g, 1 / 2.2) * 255).toString(16).padStart(2, "0") + Math.round(Math.pow(c.b, 1 / 2.2) * 255).toString(16).padStart(2, "0");
+      var cv = document.createElement("canvas"); cv.width = SW; cv.height = SH; paintSpine(cv, d, k, tone);
+      var tex = canvasTex(cv);
+      var coverM = new T3.MeshStandardMaterial({ color: tone[0], roughness: 0.6, metalness: 0.02, envMapIntensity: 0.15 });
+      var spineM = new T3.MeshStandardMaterial({ map: tex, roughness: 0.55, envMapIntensity: 0.15 });
+      var mesh = new T3.Mesh(new T3.BoxGeometry(th, hg, dp), [coverM, coverM, pageM, pageM, spineM, pageM]);
+      mesh.position.y = hg / 2; mesh.castShadow = mesh.receiveShadow = true;
+      var g = new T3.Group(); g.add(mesh); rig.add(g);
+      g.position.x = x0 + th / 2; x0 += th + 0.012;
+      g.userData = { k: k, out: 0, cv: cv, tex: tex, tone: tone, base: g.position.x, lean: 0 };
+      books.push(g);
+    });
+    var totalW = x0;
+    rig.position.x = -totalW / 2;
+    /* serre-livres en métal cinabre et rayon laqué */
+    var endM = new T3.MeshStandardMaterial({ color: 0x6b0b04, metalness: 0.7, roughness: 0.3 });
+    [-0.09, totalW + 0.09].forEach(function (bx, j) {
+      var v = new T3.Mesh(new T3.BoxGeometry(0.04, 1.1, 0.9), endM); v.position.set(bx + (j ? 0.02 : -0.02), 0.55, 0); v.castShadow = true; rig.add(v);
+      var hz = new T3.Mesh(new T3.BoxGeometry(0.4, 0.03, 0.9), endM); hz.position.set(bx + (j ? -0.2 : 0.2), 0.015, 0); rig.add(hz);
+    });
+    var plank = new T3.Mesh(new T3.BoxGeometry(totalW + 2.2, 0.14, 1.7), new T3.MeshStandardMaterial({ color: 0x020202, roughness: 0.4, metalness: 0.1, envMapIntensity: 0.15 }));
+    plank.position.set(totalW / 2, -0.07, 0.05); plank.receiveShadow = true; rig.add(plank);
+    whenFonts(function () { if (S.dead) return; books.forEach(function (g, k) { paintSpine(g.userData.cv, data[k], k, g.userData.tone); g.userData.tex.needsUpdate = true; }); });
+
+    S.onResize = function (w, h) {
+      var t = Math.tan(cam.fov * DEG / 2), a = w / h, d = Math.max(2.9 / (2 * t), (totalW + 1.4) / (2 * t * a));
+      cam.position.set(0, 1.5, d); cam.lookAt(0, 0.8, 0);
+    };
+    S.onResize(S.w, S.h);
+
+    var card = $(".shelf-card", sec), cLab = card && $(".label", card), cB = card && $("b", card), cA = card && $("a", card);
+    var setCard = function (k) {
+      if (!card) return; var d = data[k];
+      cLab.textContent = d.theme + (d.mins ? " · " + d.mins : ""); cB.textContent = d.title;
+      if (d.href && !d.soon) { cA.setAttribute("href", d.href); cA.firstChild.nodeValue = "Lire "; cA.removeAttribute("aria-disabled"); }
+      else { cA.setAttribute("href", "#publications"); cA.firstChild.nodeValue = "À paraître "; cA.setAttribute("aria-disabled", "true"); }
+      if (motion) G.fromTo(card.children, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: D.s, stagger: 0.04, ease: EZ, overwrite: true });
+    };
+    var hov = -1, sel = 0, intro = { v: 0 }, mx = 0, cx = 0;
+    setCard(0);
+    S.onFrame = function (time) {
+      cx += (mx - cx) * 0.05;
+      rig.rotation.y = cx * 0.12 + Math.sin(time * 0.3) * 0.01;
+      books.forEach(function (g) {
+        var u = g.userData, target = u.k === hov ? 1 : 0;
+        u.out += (target - u.out) * 0.12;
+        var drop = (1 - clamp(intro.v * 1.8 - u.k * 0.06, 0, 1));
+        g.position.z = u.out * 0.5;
+        g.position.y = u.out * 0.06 + drop * 2.4;
+        g.rotation.x = u.out * 0.12;
+      });
+    };
+    var ray = new T3.Raycaster();
+    var hitK = function (e) {
+      ray.setFromCamera(S.ndc(e), cam);
+      var h = ray.intersectObjects(books, true);
+      for (var i = 0; i < h.length; i++) { var o = h[i].object; while (o && !(o.userData && o.userData.base !== undefined)) o = o.parent; if (o) return o.userData.k; }
+      return -1;
+    };
+    on(S.cv, "pointermove", function (e) {
+      var b = S.cv.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - 0.5;
+      if (e.pointerType !== "mouse") return;
+      var k = hitK(e); S.cv.style.cursor = k >= 0 ? "pointer" : "";
+      if (k !== hov) { hov = k; if (k >= 0) { sel = k; setCard(k); } }
+    });
+    on(S.cv, "pointerleave", function () { hov = -1; mx = 0; });
+    on(S.cv, "click", function (e) {
+      var k = hitK(e); if (k < 0) return;
+      if (e.pointerType !== "mouse" && k !== sel) { sel = k; hov = k; setCard(k); return; }
+      var d = data[k]; if (d.href && !d.soon && cA) cA.click();
+    });
+    ST.create({ trigger: sec, start: "top 75%", once: true, onEnter: function () { G.to(intro, { v: 1, duration: 2.2, ease: EZ }); } });
+    return S;
+  }
+
   /* ---------- Roue des expertises ---------- */
   $$(".wheel-sec").forEach(function (sec) {
     if (!motion) return;
     var wheel = $(".wheel", sec), items = $$(".wheel-item", sec), stage = $(".wheel-stage", sec), n = items.length, step = glOK ? 360 / n : Math.min(360 / n, 24);
     var cnt = $(".wheel-count b", sec), wdN = $(".wd-n", sec), wdT = $(".wd-t", sec), wdP = $(".wd-p", sec), wdA = $(".wd-a", sec);
+    var idxBtns = $$(".wheel-index button", sec), hovT = null;
     sec.classList.add("is-3d");
     var R = 0, h = 0;
     var measure = function () {
@@ -1848,6 +1971,7 @@
     var ang = { v: 0 }, idx = -1, tilt = 0, tiltT = 0, st = null, drum = null;
     var update = function (i) {
       cnt.textContent = String(i + 1).padStart(2, "0");
+      idxBtns.forEach(function (b, k) { b.classList.toggle("is-on", k === i); b.setAttribute("aria-current", k === i ? "true" : "false"); });
       var a = $("a", items[i]);
       wdN.textContent = String(i + 1).padStart(2, "0");
       wdT.textContent = $(".t", items[i]).textContent;
@@ -1878,12 +2002,13 @@
       } else G.to(ang, { v: i * step, duration: D.l, ease: EZ, overwrite: true });
     };
     var mmw = G.matchMedia();
-    mmw.add("(min-width: 901px)", function () {
-      pinned = true;
-      st = ST.create({ trigger: sec, pin: $(".wheel-pin", sec), start: "top top", end: "+=" + (n * 38) + "%",
-        snap: { snapTo: 1 / (n - 1), duration: { min: 0.3, max: 0.8 }, ease: "expo.out", delay: 0.05 },
-        onUpdate: function (s) { if (!dragging) G.to(ang, { v: s.progress * (n - 1) * step, duration: 0.7, ease: EZ, overwrite: true }); } });
-      return function () { pinned = false; st = null; };
+    idxBtns.forEach(function (b, k) {
+      on(b, "click", function () {
+        clearTimeout(hovT); goTo(k);
+        if (window.innerWidth < 901) { if (lenis) lenis.scrollTo(stage, { offset: -90, duration: 1 }); else stage.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      });
+      on(b, "pointerenter", function (e) { if (e.pointerType !== "mouse") return; clearTimeout(hovT); hovT = setTimeout(function () { goTo(k); }, 140); });
+      on(b, "pointerleave", function () { clearTimeout(hovT); });
     });
     off.push(function () { mmw.revert(); });
     if (glOK) drum = foldersGL(sec, stage, items, step, function (k) {
@@ -1937,14 +2062,14 @@
       on(nd, "focus", function () { setCard(nd); });
       on(nd, "click", function () { setCard(nd); });
     });
-    var mg = glOK ? mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) setCard(nd); } }) : null;
+    var mg = glOK ? mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) setCard(nd); } }, { zone: m3.getAttribute("data-zone") || "p" }) : null;
     if (mg) {
       $$(".plate", m3).forEach(function (pl) { $$(".needle", pl).forEach(function (nd, j) { on(nd, "focus", function () { mg.hot(j); }); }); });
       var hint = $(".map3d-hint", m3); if (hint) hint.textContent = fine ? "Glissez pour tourner la table · survolez un repère" : "Touchez un repère";
       ST.create({ trigger: m3, start: "top 72%", once: true, onEnter: mg.intro });
     }
     var grow = function (pl) { if (motion) G.fromTo($$(".nd-stick", pl), { height: 0 }, { height: function (i, el) { return getComputedStyle(el).getPropertyValue("--hgt"); }, duration: D.l, stagger: 0.06, ease: EZ, delay: 0.2 }); };
-    var zone3 = "p";
+    var zone3 = m3.getAttribute("data-zone") || "p";
     tabs3.forEach(function (t) { on(t, "click", function () {
       var z = t.getAttribute("data-zone"); if (z === zone3) return;
       var from = $('.plate[data-zone="' + zone3 + '"]', m3), to = $('.plate[data-zone="' + z + '"]', m3); zone3 = z;
@@ -2033,6 +2158,7 @@
     $$(".chap").forEach(function (c) { if ($("ol.pts", c)) fichesGL(c); });
     $$(".cta-band").forEach(sealGL);
     var hs = $(".hours"); if (hs) clockGL(hs);
+    var shs = $(".shelf-sec"); if (shs) shelfGL(shs);
   }
 
   /* ---------- Héros : profondeur à la souris ---------- */

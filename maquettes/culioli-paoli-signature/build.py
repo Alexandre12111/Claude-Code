@@ -274,12 +274,14 @@ def wheel_section(gav=False, head_tag="h2", dark=True):
         f'<li class="wheel-item" style="--i:{k}"><a href="{h(slug)}" data-intro="{E(intro)}"><span class="n">{k + 1:02d}</span><span class="t">{nav}</span></a></li>'
         for k, (slug, nav, intro) in enumerate(items))
     first = items[0]
+    index = "".join(f'<li><button type="button" data-k="{k}"{" class=\"is-on\"" if k == 0 else ""}><span>{k + 1:02d}</span>{nav}</button></li>' for k, (slug, nav, intro) in enumerate(items))
     return f"""
 <section class="wheel-sec{" dark" if dark else ""}" aria-labelledby="wheel-t"><div class="wheel-pin"><div class="wrap wheel-grid">
   <div class="wheel-head">
     <p class="label">Expertises · {n:02d}</p>
     <{head_tag} id="wheel-t" data-split>Le droit pénal, <em>sous tous ses angles</em></{head_tag}>
-    <p class="wheel-hint">Feuilletez les dossiers : défilement, glisser ou flèches du clavier.</p>
+    <p class="wheel-hint">Choisissez un dossier : il sort du classeur.</p>
+    <ol class="wheel-index" aria-label="Index des dossiers">{index}</ol>
     <div class="wheel-ctrl">
       <button type="button" class="wheel-btn" data-dir="-1" aria-label="Expertise précédente"><span aria-hidden="true">↑</span></button>
       <span class="wheel-count" aria-hidden="true"><b>01</b> / {n:02d}</span>
@@ -319,8 +321,8 @@ def geo3d_json():
     return '<script type="application/json" class="geo3d-data">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 
-def map3d_section():
-    """Table cartographique en 3D : Paris et l'Essonne posées en perspective, repères debout."""
+def map3d_section(zone=None):
+    """Table cartographique en 3D : Paris et l'Essonne posées en perspective, repères debout. zone = "p" ou "e" pour une page de territoire."""
     def plate(key, pins, zone, on):
         d = GEO_D[key]
         needles = ""
@@ -330,21 +332,36 @@ def map3d_section():
                         f'<span class="nd-base"></span><span class="nd-stick"><span class="nd-head">{num}</span></span></button>')
         return (f'<div class="plate{" is-on" if on else ""}" data-zone="{zone}"><svg class="plate-map" viewBox="0 0 100 100" aria-hidden="true"><path d="{d}"/></svg>'
                 f'<div class="plate-pins">{needles}</div><span class="plate-k">{ "75" if zone == "p" else "91"}</span></div>')
-    return f"""
-<section class="map3d" aria-labelledby="map3d-t"><div class="wrap map3d-grid">
-  <div class="map3d-txt">
-    <p class="label">Lieux d'intervention</p>
-    <h2 id="map3d-t" data-split>Paris <em>et</em> l'Essonne</h2>
-    <p class="map3d-lede">Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.</p>
-    <div class="map3d-tabs" role="tablist" aria-label="Choisir un territoire">
+    if zone == "e":
+        head = ("Essonne · 91", "Le cabinet <em>en Essonne</em>",
+                "Le tribunal judiciaire d'Évry-Courcouronnes juge les affaires pénales du département. Le cabinet intervient dans les commissariats de l'Essonne et au centre pénitentiaire de Fleury-Mérogis.",
+                f'<div class="map3d-card" aria-live="polite"><b>{re.sub("<[^>]+>", "", ESS_PINS[0][4])}</b><span>{re.sub("<[^>]+>", " ", ESS_PINS[0][5])}</span></div>',
+                plate("essonne", ESS_PINS, "e", True))
+    elif zone == "p":
+        head = ("Paris · 75", "Le cabinet <em>à Paris</em>",
+                "Le cabinet est installé dans le 8<sup>e</sup> arrondissement, à proximité du tribunal judiciaire des Batignolles et du Palais de justice de l'île de la Cité.",
+                '<div class="map3d-card" aria-live="polite"><b>Le cabinet</b><span>Paris 8<sup>e</sup>, adresse à confirmer</span></div>',
+                plate("paris", PARIS, "p", True))
+    else:
+        head = ("Lieux d'intervention", "Paris <em>et</em> l'Essonne",
+                "Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.",
+                '''<div class="map3d-tabs" role="tablist" aria-label="Choisir un territoire">
       <button type="button" role="tab" aria-selected="true" data-zone="p"><span>75</span>Paris</button>
       <button type="button" role="tab" aria-selected="false" data-zone="e"><span>91</span>Essonne</button>
     </div>
-    <div class="map3d-card" aria-live="polite"><b>Le cabinet</b><span>Paris 8<sup>e</sup>, adresse à confirmer</span></div>
+    <div class="map3d-card" aria-live="polite"><b>Le cabinet</b><span>Paris 8<sup>e</sup>, adresse à confirmer</span></div>''',
+                plate("paris", PARIS, "p", True) + plate("essonne", ESS_PINS, "e", False))
+    return f"""
+<section class="map3d{" map3d--zone" if zone else ""}"{f' data-zone="{zone}"' if zone else ""} aria-labelledby="map3d-t"><div class="wrap map3d-grid">
+  <div class="map3d-txt">
+    <p class="label">{head[0]}</p>
+    <h2 id="map3d-t" data-split>{head[1]}</h2>
+    <p class="map3d-lede">{head[2]}</p>
+    {head[3]}
     <p class="map3d-links"><a class="btn-line" href="interventions.html">Toutes les juridictions {ARR}</a><a class="btn-line" href="etablissements-penitentiaires.html">Établissements {ARR}</a></p>
   </div>
   <div class="map3d-stage" aria-hidden="false">
-    <div class="map3d-tilt"><div class="map3d-table">{plate("paris", PARIS, "p", True)}{plate("essonne", ESS_PINS, "e", False)}</div></div>
+    <div class="map3d-tilt"><div class="map3d-table">{head[4]}</div></div>
     <p class="map3d-hint">Survolez ou touchez un repère</p>{geo3d_json()}
     <p class="map3d-src">Contours : Ville de Paris (ODbL), IGN et Etalab</p>
   </div>
@@ -566,6 +583,8 @@ def expertise_page(p):
     nav = "".join(f'<li><a href="#{a}">{b}</a></li>' for a, b in toc)
     if slug == "avocat-garde-a-vue-paris":
         head += hours_section()
+    if slug in ("avocat-penaliste-paris", "avocat-penaliste-essonne"):
+        head += map3d_section("p" if slug == "avocat-penaliste-paris" else "e")
     return head + f"""
 <section class="doc"><div class="wrap">
   <nav class="toc" aria-label="Sommaire" style="position:static;margin-bottom:1rem"><p class="label muted">Sur cette page</p><ol style="display:flex;flex-wrap:wrap;gap:0 2rem;border:0">{nav}</ol></nav>
@@ -650,7 +669,13 @@ def blog_body():
     return page_head("Publications <em>juridiques</em>",
                      "Des analyses et des guides rédigés par <strong>Me Charles Culioli-Paoli</strong> pour comprendre une procédure, connaître ses droits et préparer sa défense. Chaque publication renvoie vers l'expertise concernée.",
                      [("Publications", "")], img="bibliotheque-lecteur.webp", label="Publications · N° 01", actions=False) + f"""
-<section class="doc" style="padding-top:clamp(3rem,6vw,5rem)"><div class="wrap">
+<section class="dark shelf-sec" aria-labelledby="shelf-t"><div class="wrap">
+  <div class="shelf-head"><p class="label" style="color:var(--mineral)">Bibliothèque</p><h2 id="shelf-t" data-split>Les publications <em>du cabinet</em></h2>
+    <p class="shelf-hint">Survolez un ouvrage pour le tirer du rayon, cliquez pour l'ouvrir.</p></div>
+  <div class="shelf-stage"></div>
+  <p class="shelf-card" aria-live="polite"><span class="label"></span><b></b><a class="btn-line" href="#publications">Lire {ARR}</a></p>
+</div></section>
+<section class="doc" id="publications" style="padding-top:clamp(3rem,6vw,5rem)"><div class="wrap">
   <div class="mag-grid">
     <div class="mag-feat">{art_card(feat)}</div>
     <div class="mag-side"><p class="label">Sélection</p>{art_card(ARTICLES[0], pic=False)}{art_card(ARTICLES[1], pic=False)}</div>
@@ -758,8 +783,8 @@ def direction_body():
 <section class="chap"><span class="chap-num">I.</span><div class="chap-head"><span class="label">Idée</span><h2>Un dossier, <em>une voix</em></h2></div><div class="chap-body prose">
 <p class="lede-l">Le site se lit comme une plaidoirie : une ouverture monumentale, un manifeste, puis les pièces du dossier, une à une.</p>
 <p>Noir profond et papier ivoire, gris minéral pour les informations secondaires, un seul accent rouge cinabre : celui de l'urgence, des numéros de chapitre et des liens. Pas d'or, pas de dégradé, pas de carte générique. Photographies en noir et blanc neutre, portraits compris, avec un grain de papier discret.</p></div></section>
-<section class="chap"><span class="chap-num">II.</span><div class="chap-head"><span class="label">Typographie</span><h2>Instrument Serif <em>et</em> Geist</h2></div><div class="chap-body prose">
-<p>Instrument Serif pour les titres monumentaux et les italiques expressives, Geist pour le texte, la navigation et l'interface. Le nom de l'avocat est composé sur toute la largeur de l'écran à l'accueil.</p></div></section>
+<section class="chap"><span class="chap-num">II.</span><div class="chap-head"><span class="label">Typographie</span><h2>EB Garamond <em>et</em> Hanken Grotesk</h2></div><div class="chap-body prose">
+<p>EB Garamond, un Garamond d'édition, pour les titres et les italiques ; Hanken Grotesk, une linéale sobre, pour le texte, la navigation et l'interface. Le nom de l'avocat est composé sur toute la largeur de l'écran à l'accueil.</p></div></section>
 <section class="chap"><span class="chap-num">III.</span><div class="chap-head"><span class="label">Mouvement</span><h2>Lent, <em>précis</em>, utile</h2></div><div class="chap-body"><ol class="pts">
 <li>Préchargement : initiales C·C–P, compteur relié au chargement réel des images, sortie en rideau.</li>
 <li>Curseur : point cinabre et anneau à inertie, libellés contextuels (Découvrir, Lire, Écrire), effet magnétique sur les boutons ronds.</li>
@@ -831,7 +856,7 @@ def render(p, body):
 <meta name="theme-color" content="#0B0B0B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Hanken+Grotesk:wght@300..600&display=swap">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{{if(sessionStorage.getItem("ccp-visited")&&!sessionStorage.getItem("ccp-curtain"))document.documentElement.classList.remove("curtain-in")}}catch(e){{}}</script>
