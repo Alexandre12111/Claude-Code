@@ -147,6 +147,44 @@ def page():
 </main></body></html>"""
 
 
+LAND_CSS = """
+@page{size:297mm 210mm;margin:0}
+.page.land{width:297mm;height:210mm;flex-direction:row}
+@media print{.page.land{height:209.6mm}}
+.land .hero{width:108mm;flex:none;display:flex;flex-direction:column;padding:7mm 8mm 7mm}
+.land .hero .mark{left:10mm;top:-40mm}
+.land .hero .glow{right:-50mm;top:auto;bottom:-20mm}
+.land .tag{display:none}
+.land .tcw small{font-size:6pt}
+.land .hg{display:flex;flex-direction:column;gap:7mm;margin-top:7mm;flex:1;align-items:stretch}
+.land .hero h1{font-size:21.5pt}
+.land .hero .lead{font-size:8.4pt}
+.land .dwrap{margin:auto 2mm auto 0}
+.land .f1{left:-4mm;top:34mm}
+.land .f2{right:-3mm;bottom:-5mm}
+.land .rcol{flex:1;min-width:0;display:flex;flex-direction:column}
+.land .body{padding:5.4mm 8mm 0;gap:2.6mm}
+.land .foot{padding:2mm 8mm 3mm}
+.land .hw{grid-template-columns:1fr 62mm}
+.land .cta{grid-template-columns:1fr 27mm;padding:3.2mm 4mm}
+.land .qr svg{width:19mm;height:19mm}
+.land .sh small{font-size:6.6pt}
+"""
+
+
+def page_land():
+    h = page()
+    for a, b in [('<main class="page">', '<main class="page land">'), ('</header>\n<section class="body">', '</header>\n<div class="rcol"><section class="body">'),
+                 ('</main>', '</div></main>'), ('</style>', LAND_CSS + '</style>'), ('<title>TimeCraft · Suivi des temps R&amp;D</title>', '<title>TimeCraft · Suivi des temps R&amp;D (paysage)</title>')]:
+        assert h.count(a) == 1, a
+        h = h.replace(a, b)
+    return h
+
+
 out = os.path.join(HERE, 'TimeCraft_OnePager_Client.html')
 open(out, 'w', encoding='utf-8').write(page())
 print(out)
+
+out2 = os.path.join(HERE, 'TimeCraft_OnePager_Client_Paysage.html')
+open(out2, 'w', encoding='utf-8').write(page_land())
+print(out2)
