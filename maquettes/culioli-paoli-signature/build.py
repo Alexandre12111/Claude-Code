@@ -31,7 +31,7 @@ def logo_sprite():
             f'<path id="lg-m" d="{L_["mono"]}"/><path id="lg-n" d="{L_["name"]}"/><path id="lg-s" d="{L_["sub"]}"/>{top}{bot}</defs></svg>')
 
 
-def logo_svg(cls="", tag=True, label=True):
+def logo_svg(cls="", tag=True, label=True, name=True):
     """Logo CCP : monogramme coupé par le bandeau du nom, mention « Avocat pénaliste »."""
     L_ = LOGO; p = 8
     h_ = (L_["bottom"] if tag else 4) - L_["top"] + 2 * p
@@ -40,7 +40,9 @@ def logo_svg(cls="", tag=True, label=True):
     return (f'<svg class="logo-ccp {cls}" viewBox="{-p} {L_["top"] - p} {L_["w"] + 2 * p} {h_:.1f}" {lab} focusable="false">'
             f'<g class="lg-h lg-top"><use href="#lg-m" clip-path="url(#lg-ct)"/></g>'
             f'<g class="lg-h lg-bot"><use href="#lg-m" clip-path="url(#lg-cb)"/></g>'
-            f'<use class="lg-n" href="#lg-n"/>{s_}</svg>')
+            + (f'<use class="lg-n" href="#lg-n"/>' if name else
+               f'<rect class="lg-r" x="0" y="{L_["band_y"] + L_["band_h"] / 2 - 7:.1f}" width="{L_["w"]}" height="14"/>')
+            + f'{s_}</svg>')
 from pages_expertises import EXPERTISES, GAV
 from pages_lieux import ESSONNE, FLEURY, ETAB
 from pages_cabinet import HONORAIRES
@@ -150,7 +152,7 @@ def chrome_top(active):
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="Accueil, Charles Culioli-Paoli, avocat" data-magnetic=".2">
-      <span class="logo-mark">{mono()}</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
+      <span class="logo-mark">{logo_svg("logo-ccp--head", tag=False, label=False, name=False)}</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
       <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
@@ -350,23 +352,44 @@ def map3d_section():
 
 
 DECK = [
-    ("Portrait", None, "charles-salle-pas-perdus.webp", "Tribunal judiciaire de Paris"),
-    ("Formation", "LL.M.", None, "Harvard Law School"),
-    ("Formation", "Master", None, "Sciences Po"),
-    ("Expérience", "Parquet", None, "Parquet de Paris, à confirmer"),
-    ("Langues", "FR · EN · ES · AR · CO", None, "Français, anglais, espagnol, arabe, corse"),
+    # (rubrique, grand titre, image, légende, texte, repères, à confirmer)
+    ("Portrait", None, "charles-salle-pas-perdus.webp", "Tribunal judiciaire de Paris",
+     "Avocat pénaliste indépendant, Charles Culioli-Paoli défend les personnes mises en cause comme les victimes, de la garde à vue à l'exécution de la peine.",
+     ["Paris et Essonne", "Un interlocuteur unique", "Chaque dossier suivi personnellement"], False),
+    ("Formation", "LL.M.", None, "Harvard Law School",
+     "Master of Laws à Cambridge, Massachusetts : common law et procédure pénale américaine.",
+     ["Cambridge, Massachusetts", "Common law", "Procédure pénale américaine"], True),
+    ("Formation", "Master", None, "École de droit de Sciences Po",
+     "Master en droit à Paris, orienté contentieux et international.",
+     ["Paris", "Contentieux", "International"], True),
+    ("Expérience", "Défense", None, "Cabinets de défense pénale",
+     "Expérience au sein de cabinets parisiens consacrés à la défense pénale.",
+     ["Fedida & Associés", "Schapira Associés", "Paris"], True),
+    ("Expérience", "Parquet", None, "Parquet de Paris",
+     "Expérience au ministère public, du côté de l'accusation.",
+     ["Ministère public", "Tribunal judiciaire de Paris"], True),
+    ("Barreau", "2025", None, "Barreau de Paris",
+     "Prestation de serment en 2025. Barreau de New York mentionné sur sa fiche professionnelle.",
+     ["Barreau de Paris", "Barreau de New York"], True),
+    ("Langues", "FR · EN · ES · AR · CO", None, "Cinq langues de travail",
+     "Échanges possibles en anglais et en espagnol avec les clients et les interlocuteurs étrangers.",
+     ["Français, anglais, espagnol", "Arabe, corse"], True),
+    ("Domaines", "07", None, "Domaines d'activité dominante",
+     "De l'enquête à l'exécution de la peine, à Paris et en Essonne.",
+     [x["nav"] for x in EXPERTISES], False),
 ]
 
 
 def deck_section():
     """Le cabinet en cartes 3D : un paquet que l'on fait défiler en cliquant."""
     cards = ""
-    for k, (lab, big, img, cap) in enumerate(DECK):
+    for k, (lab, big, img, cap, txt, facts, tc) in enumerate(DECK):
         if img:
             inner = f'<img src="assets/img/{img}" alt="Me Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy">'
         else:
             inner = f'<span class="dk-big">{big}</span>'
-        cards += f'<li class="dk-card{" dk-card--img" if img else ""}" style="--k:{k}"><span class="dk-lab">{lab}</span>{inner}<span class="dk-cap">{cap}</span><span class="dk-num">{k + 1:02d} / {len(DECK):02d}</span></li>'
+        da = f' data-txt="{html.escape(txt)}" data-facts="{html.escape("|".join(facts))}"' + (' data-tc="1"' if tc else "")
+        cards += f'<li class="dk-card{" dk-card--img" if img else ""}" style="--k:{k}"{da}><span class="dk-lab">{lab}</span>{inner}<span class="dk-cap">{cap}</span><span class="dk-num">{k + 1:02d} / {len(DECK):02d}</span></li>'
     return f"""
 <section class="dark deck-sec"><div class="wrap deck-grid">
   <div class="deck-txt">
@@ -375,6 +398,7 @@ def deck_section():
     <p class="lede" style="color:var(--mineral)">Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.</p>
     <p class="book-hint">Faites défiler pour tourner les pages du carnet.</p>
     <div class="wheel-ctrl book-ctrl"><button type="button" class="wheel-btn book-prev" aria-label="Page précédente"><span aria-hidden="true">←</span></button><span class="wheel-count book-count" aria-hidden="true"><b>00</b> / {len(DECK):02d}</span><button type="button" class="wheel-btn deck-next book-next" aria-label="Page suivante"><span aria-hidden="true">→</span></button></div>
+    <p class="book-note" aria-live="polite"><b></b><span></span></p>
     <p class="deck-ctrl"><a class="btn-line" href="charles-culioli-paoli-avocat.html" style="color:var(--paper)">Le parcours complet {ARR}</a></p>
   </div>
   <div class="deck-stage"><ul class="deck" aria-label="Parcours en cartes">{cards}</ul></div>
@@ -540,6 +564,8 @@ def expertise_page(p):
     chap("lectures", "Publications", "Pour <em>aller plus loin</em>",
          '<div class="reads">' + "".join(art_card(a, pic=False) for a in reads) + f'</div><p style="margin-top:2.4rem;display:flex;flex-wrap:wrap;gap:.6rem 0">{rel}</p>', wide=True)
     nav = "".join(f'<li><a href="#{a}">{b}</a></li>' for a, b in toc)
+    if slug == "avocat-garde-a-vue-paris":
+        head += hours_section()
     return head + f"""
 <section class="doc"><div class="wrap">
   <nav class="toc" aria-label="Sommaire" style="position:static;margin-bottom:1rem"><p class="label muted">Sur cette page</p><ol style="display:flex;flex-wrap:wrap;gap:0 2rem;border:0">{nav}</ol></nav>
@@ -636,7 +662,7 @@ def blog_body():
   <div class="blog-grid">{art_card(feat)}{grid}</div>
   <p class="blog-empty" hidden>Aucune publication ne correspond à votre recherche.</p>
   <p class="small muted" style="margin-top:3rem;max-width:62ch">Ligne éditoriale prévue : que risque-t-on, comment se déroule la procédure, quels délais de prescription, quels recours, comment se défendre. Chaque article renverra vers l'expertise concernée et vers la prise de contact.</p>
-</div></section>"""
+</div></section>""" + cta_band("Une question sur <em>votre procédure</em>&nbsp;?")
 
 
 def article_body():
