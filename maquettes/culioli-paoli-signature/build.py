@@ -277,58 +277,41 @@ def xl_list(tag="h3", gav=False):
     return f'<ul class="xl">{rows}</ul>', ""
 
 
-SITUATIONS = [
-    ("Un proche vient d'être placé en garde à vue", "Garde à vue", "avocat-garde-a-vue-paris"),
-    ("Vous êtes convoqué pour une audition", "Droit pénal général", "avocat-penaliste-paris"),
-    ("Votre entreprise est visée par une enquête", "Droit pénal des affaires", "avocat-droit-penal-des-affaires"),
-    ("Vous devez comparaître devant le tribunal", "Plaidoirie", "avocat-plaidoirie-penale"),
-    ("Une personne est visée par un mandat d'arrêt européen", "Extradition", "avocat-extradition"),
-    ("Vous faites l'objet d'une notice rouge Interpol", "Droit pénal international", "avocat-droit-penal-international"),
-    ("Vous êtes condamné, ou un proche est détenu", "Aménagement de peine", "avocat-amenagement-de-peine"),
-    ("Votre société a subi une cyberattaque", "Cybercriminalité", "avocat-cybercriminalite"),
-]
-
-
-def situations_section():
-    """Entrée par situation : la personne choisit ce qui lui arrive, pas une catégorie juridique."""
-    rows = "".join(
-        f'<li><a href="{h(slug)}"><span class="si-n">{k + 1:02d}</span><span class="si-t">{t}</span><span class="si-d">{d}</span><span class="si-a" aria-hidden="true">{ARR}</span></a></li>'
-        for k, (t, d, slug) in enumerate(SITUATIONS))
-    return f"""
-<section class="situ" aria-labelledby="situ-t"><div class="wrap">
-  <div class="situ-head">
-    <p class="label">Votre situation</p>
-    <h2 id="situ-t" data-split>Que vous <em>arrive-t-il</em>&nbsp;?</h2>
-    <p class="situ-sub">Choisissez la situation la plus proche de la vôtre : vous arrivez directement sur la page qui vous concerne.</p>
-  </div>
-  <ol class="situ-list">{rows}</ol>
-</div></section>"""
-
-
 def wheel_section(gav=False, head_tag="h2", dark=True):
-    """Les expertises en fiches de dossier : tout est visible, un clic ouvre la page."""
+    """Classeur des expertises : un tiroir de chemises à onglets que l'on feuillette (défilement, glisser, flèches, clavier)."""
     items = [(x["slug"], x["nav"], DETAILS[x["slug"]]["intro"]) for x in EXPERTISES]
     if gav:
         items.append(("avocat-garde-a-vue-paris", "Garde à vue", "Les droits de la personne gardée à vue et le rôle de l'avocat dès la première heure."))
     n = len(items)
-    cards = ""
-    for k, (slug, nav, intro) in enumerate(items):
-        img = IMG.get(slug, "charles-tribunal.webp")
-        cards += (f'<li class="xf{" xf--wide" if k == 0 and n % 2 else ""}"><a href="{h(slug)}">'
-                  f'<span class="xf-tab">Dossier {k + 1:02d}</span>'
-                  f'<figure class="xf-img"><img src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy"></figure>'
-                  f'<span class="xf-body"><{"h3" if head_tag == "h2" else "h2"} class="xf-t">{nav}</{"h3" if head_tag == "h2" else "h2"}>'
-                  f'<span class="xf-p">{re.sub("<[^>]+>", "", intro)}</span>'
-                  f'<span class="xf-a">Ouvrir le dossier {ARR}</span></span></a></li>')
+    lis = "".join(
+        f'<li class="wheel-item" style="--i:{k}"><a href="{h(slug)}" data-intro="{E(intro)}"><span class="n">{k + 1:02d}</span><span class="t">{nav}</span></a></li>'
+        for k, (slug, nav, intro) in enumerate(items))
+    first = items[0]
+    index = "".join(f'<li><button type="button" data-k="{k}"{" class=\"is-on\"" if k == 0 else ""}><span>{k + 1:02d}</span>{nav}</button></li>' for k, (slug, nav, intro) in enumerate(items))
     return f"""
-<section class="xfiles{" dark" if dark else ""}" aria-labelledby="wheel-t"><div class="wrap">
-  <div class="xf-head">
-    <p class="label">Expertises · {n:02d} dossiers</p>
+<section class="wheel-sec{" dark" if dark else ""}" aria-labelledby="wheel-t"><div class="wheel-pin"><div class="wrap wheel-grid">
+  <div class="wheel-head">
+    <p class="label">Expertises · {n:02d}</p>
     <{head_tag} id="wheel-t" data-split>Le droit pénal, <em>sous tous ses angles</em></{head_tag}>
-    <p class="xf-sub">Chaque dossier présente la procédure, le rôle de l'avocat et les questions les plus fréquentes.</p>
+    <p class="wheel-hint">Choisissez un dossier : il sort du classeur.</p>
+    <ol class="wheel-index" aria-label="Index des dossiers">{index}</ol>
+    <div class="wheel-ctrl">
+      <button type="button" class="wheel-btn" data-dir="-1" aria-label="Expertise précédente"><span aria-hidden="true">↑</span></button>
+      <span class="wheel-count" aria-hidden="true"><b>01</b> / {n:02d}</span>
+      <button type="button" class="wheel-btn" data-dir="1" aria-label="Expertise suivante"><span aria-hidden="true">↓</span></button>
+    </div>
   </div>
-  <ul class="xf-grid" style="--n:{n}">{cards}</ul>
-</div></section>"""
+  <div class="wheel-stage" tabindex="0" role="group" aria-roledescription="classeur" aria-label="Expertises du cabinet">
+    <div class="wheel-glow" aria-hidden="true"></div>
+    <ul class="wheel" style="--n:{n}">{lis}</ul>
+  </div>
+  <div class="wheel-detail" aria-live="polite">
+    <span class="wd-n">01</span>
+    <p class="wd-t">{first[1]}</p>
+    <p class="wd-p">{first[2]}</p>
+    <a class="btn-line wd-a" href="{h(first[0])}">Découvrir l'expertise {ARR}</a>
+  </div>
+</div></div></section>"""
 
 
 def geo_xy(key, lon, lat):
@@ -492,42 +475,27 @@ def home_body():
     pm = geo("paris", "Carte de Paris")
     em = geo("essonne", "Carte de l'Essonne")
     return f"""
-<section class="hero hero--plain" aria-label="Présentation">
+<section class="hero" aria-label="Présentation">
   <div class="hero-portrait"><img src="assets/img/charles-portrait.webp" width="400" height="400" alt="Portrait de Me Charles Culioli-Paoli, avocat pénaliste à Paris" fetchpriority="high"></div>
-  <div class="wrap hero-main">
-    <p class="label" data-hero-rise>Me Charles Culioli-Paoli · Barreau de Paris{T}</p>
-    <h1 class="hero-h1" data-hero-rise>Avocat pénaliste <em>à Paris et en Essonne</em></h1>
-    <p class="hero-lede" data-hero-rise>Garde à vue, convocation, instruction, audience, exécution de la peine : le cabinet défend les personnes mises en cause et les victimes, à chaque étape de la procédure.</p>
-    <div class="hero-cta" data-hero-rise>
-      <a class="btn-solid" href="contact.html">Prendre rendez-vous {ARR}</a>
-      <button class="btn-ghost" type="button" data-urgence><i></i>Urgence garde à vue</button>
-    </div>
-    <ul class="hero-proof" data-hero-rise><li>Sciences Po</li><li>Harvard Law School</li><li>Parquet de Paris</li><li>Paris · Essonne</li></ul>
+  <div class="hero-top">
+    <p class="label" data-hero-rise>Avocat pénaliste · Barreau de Paris{T}</p>
+    <p data-hero-rise>Défense pénale des personnes mises en cause et des victimes, de la garde à vue à l'exécution de la peine. Paris et Essonne.</p>
   </div>
-  <a class="hero-card" href="avocat-garde-a-vue-paris.html" data-hero-rise>
-    <img src="assets/img/louvre-nuit.webp" alt="" width="1200" height="800">
-    <span><b>Un proche est en garde à vue&nbsp;?</b><small>Ses droits et le rôle de l'avocat, heure par heure</small></span>
-    <i aria-hidden="true">→</i>
-  </a>
+  <h1 class="hero-name" data-hero-split><span class="line">Culioli</span><span class="line dash">-</span><span class="l2"><span class="line it">Paoli</span></span><span class="sr-only" style="position:absolute;left:-9999px">, avocat pénaliste à Paris</span></h1>
+  <div class="hero-bottom">
+    <p class="hero-claim" data-hero-rise>La défense pénale, <b>pièce par pièce.</b></p>
+    <div class="hero-scroll" data-hero-rise><i></i><span class="label">Défiler</span></div>
+    <a class="btn-round" href="charles-culioli-paoli-avocat.html" data-magnetic=".35" data-orbit data-hero-rise>Découvrir<br>le cabinet</a>
+  </div>
 </section>
 
-{situations_section()}
+<section class="manifesto"><div class="wrap">
+  <p class="label">Manifeste</p>
+  <p class="manifesto-text" data-scrub>Chaque dossier pénal raconte une histoire incomplète. Le travail de l'avocat est de la <em>lire entièrement</em>, d'en éprouver chaque pièce, puis de la rendre <em>audible</em> devant le juge.</p>
+  <div class="manifesto-sign"><p data-rise>Charles Culioli-Paoli, avocat pénaliste. Formulation à valider avec le cabinet.</p></div>
+</div></section>
 
 {wheel_section()}
-
-<section class="manifesto manifesto--s"><div class="wrap ms-grid">
-  <div class="ms-q">
-    <p class="label">Méthode</p>
-    <p class="manifesto-text">Lire le dossier <em>entièrement</em>, en éprouver chaque pièce, puis le rendre <em>audible</em> devant le juge.</p>
-    <p class="ms-sign">Charles Culioli-Paoli, avocat pénaliste. Formulation à valider avec le cabinet.</p>
-  </div>
-  <dl class="ms-facts">
-    <div><dt>07</dt><dd>domaines du droit pénal</dd></div>
-    <div><dt>02</dt><dd>départements : Paris et Essonne</dd></div>
-    <div><dt>01</dt><dd>interlocuteur, du premier échange à la décision</dd></div>
-    <div><dt>05</dt><dd>langues de travail{T}</dd></div>
-  </dl>
-</div></section>
 
 {map3d_section()}
 
