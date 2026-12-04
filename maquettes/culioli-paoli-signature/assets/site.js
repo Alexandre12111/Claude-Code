@@ -364,25 +364,26 @@
 
   /* ---------- Liste d'expertises : image qui suit le curseur ---------- */
   var xl = $(".xl"), pv = $(".xl-preview"), xlZoom = null;
-  if (xl && pv && motion) {
-    /* Ouverture cinématographique : l'aperçu s'agrandit jusqu'au plein écran */
+  if (xl && motion) {
+    /* Ouverture cinématographique : la ligne s'ouvre en plein écran sur le nom de l'expertise */
     xlZoom = function (a, href) {
-      var list = $$("a", xl), i = list.indexOf(a), im = $$("img", pv)[i], thumb = $(".thumb", a);
-      var pr = pv.getBoundingClientRect(), visible = parseFloat(getComputedStyle(pv).opacity) > 0.5;
-      var r = visible ? pr : (thumb && thumb.offsetWidth ? thumb.getBoundingClientRect() : a.getBoundingClientRect());
+      var r = a.getBoundingClientRect();
       var z = document.createElement("div"); z.className = "xl-zoom";
-      z.innerHTML = '<img alt="" src="' + (im ? (im.currentSrc || im.src) : "") + '"><b></b>';
+      z.innerHTML = '<span class="n"></span><b></b>';
+      $(".n", z).textContent = $(".n", a).textContent;
       $("b", z).textContent = $("h2, h3", a).textContent;
       z.style.left = r.left + "px"; z.style.top = r.top + "px"; z.style.width = r.width + "px"; z.style.height = r.height + "px";
-      document.body.appendChild(z); G.set(pv, { opacity: 0 });
+      document.body.appendChild(z);
       G.timeline()
-        .to(z, { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight, duration: 1.05, ease: "expo.inOut" })
-        .fromTo($("img", z), { scale: 1.25 }, { scale: 1, duration: 1.4, ease: "expo.out" }, 0)
-        .from($("b", z), { yPercent: 110, opacity: 0, duration: 0.9, ease: "expo.out" }, 0.55)
+        .to(z, { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight, duration: 1, ease: "expo.inOut" })
+        .from($("b", z), { yPercent: 110, opacity: 0, duration: 0.9, ease: "expo.out" }, 0.45)
+        .from($(".n", z), { opacity: 0, duration: 0.6 }, 0.6)
         .add(function () {
-          if (curtain) { G.set(curtain, { y: 0, yPercent: 0, display: "grid", opacity: 0 }); G.to(curtain, { opacity: 1, duration: 0.4, onComplete: function () { store.set("ccp-curtain", "1"); z.remove(); go(href); } }); }
-          else go(href);
-        }, 1.45);
+          store.set("ccp-curtain", "1");
+          if (!curtain) { go(href); return; }
+          G.set(curtain, { y: 0, yPercent: 0, display: "grid", opacity: 0 });
+          G.to(curtain, { opacity: 1, duration: 0.35, onComplete: function () { z.remove(); go(href); } });
+        }, 1.35);
     };
   }
   if (xl && pv && fine && motion) {

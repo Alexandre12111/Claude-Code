@@ -546,9 +546,10 @@ html.is-docked .logo-txt{opacity:0}
 .xl a:hover h2{transform:translateX(1.2rem);font-style:italic}
 @media (max-width:900px){.xl h2{grid-column:2}.xl-light .xl:hover a:not(:hover) h2{color:inherit}}
 .xl-zoom{position:fixed;z-index:440;overflow:hidden;pointer-events:none;background:var(--black)}
+.xl-zoom .n{position:absolute;left:var(--gut);top:calc(env(safe-area-inset-top,0px) + 120px);font:500 .72rem/1 var(--sans);letter-spacing:.16em;color:var(--cinabre)}
 .xl-zoom img{width:100%;height:100%;object-fit:cover}
 .xl-zoom b{position:absolute;left:var(--gut);bottom:clamp(1.5rem,4vw,3rem);font:400 clamp(3rem,9vw,9rem)/.9 var(--serif);letter-spacing:-.03em;color:var(--paper)}
-.xl-zoom::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,11,.1),rgba(11,11,11,.65))}
+.xl-zoom-x::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,11,.1),rgba(11,11,11,.65))}
 .xl-zoom b{z-index:1}
 
 /* Images d'en-tête des pages intérieures : plus compactes */
@@ -675,3 +676,7 @@ html.urg-open .site-header{opacity:0}
 @keyframes orbit{to{transform:rotate(360deg)}}
 .cursor.is-small{transform-origin:center}
 @media (prefers-reduced-motion:reduce){.cursor-ring.is-orbit .orbit{animation:none}}
+
+/* v4 : sans curseur personnalisé, liste d'expertises sans images */
+.xl .thumb{display:none!important}
+@media (max-width:900px){.xl a{grid-template-columns:2.4rem minmax(0,1fr)}}

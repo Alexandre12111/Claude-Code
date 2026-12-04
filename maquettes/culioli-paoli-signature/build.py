@@ -86,7 +86,6 @@ def chrome_top(active):
   <div class="pl-bar"><i></i></div>
 </div>
 <div class="curtain" aria-hidden="true"><span>Culioli-Paoli</span></div>
-<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"><b>Voir</b><svg class="orbit" viewBox="0 0 100 100"><defs><path id="orbit-p" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><text><textPath href="#orbit-p">Défense pénale · Paris · Essonne · Défense pénale · Paris · Essonne ·</textPath></text></svg></div>
 <div class="mock-flag"><b>Univers D · Signature</b> · maquette de travail, contenus soumis à la validation de Me Culioli-Paoli · <a href="direction-artistique.html">Direction artistique</a> · <a href="plan-seo.html">Plan SEO</a></div>
 <header class="site-header">
   <div class="wrap">
@@ -197,12 +196,9 @@ def xl_list(tag="h3", gav=False):
         items.append(("avocat-garde-a-vue-paris", "Garde à vue", "Les droits de la personne gardée à vue et le rôle de l'avocat dès la première heure."))
     rows, prevs = "", ""
     for i, (slug, nav, intro) in enumerate(items, 1):
-        img = IMG[slug]
         rows += (f'<li><a href="{h(slug)}" data-cursor="Découvrir"><span class="n">{i:02d}</span><{tag}>{nav}</{tag}>'
-                 f'<p>{intro}</p><span class="go" aria-hidden="true"></span>'
-                 f'<img class="thumb" src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy"></a></li>')
-        prevs += f'<img src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy">'
-    return f'<ul class="xl">{rows}</ul>', f'<div class="xl-preview" aria-hidden="true">{prevs}</div>'
+                 f'<p>{intro}</p><span class="go" aria-hidden="true"></span></a></li>')
+    return f'<ul class="xl">{rows}</ul>', ""
 
 
 HOURS = [
@@ -263,7 +259,6 @@ def home_body():
   <p style="margin-top:2.4rem"><a class="btn-line" href="expertises.html" style="color:var(--paper)">Toutes les expertises {ARR}</a></p>
 </div>
 {prevs}</section>
-{hours_section()}
 
 <section class="hz" aria-label="Lieux d'intervention"><div class="hz-pin">
   <div class="hz-track" data-cursor="← Glisser →">
@@ -358,7 +353,7 @@ def expertise_page(p):
     title = p.get("h1", p["h1_plain"])
     meta = [(re.sub("<[^>]+>", "", a), b) for a, b in p.get("aside", [])][:3]
     crumbs_items = [(l, s) for l, s in p.get("crumbs", [])] + [(p["nav"], "")]
-    head = page_head(title, p["intro"], crumbs_items, img=img, meta=meta, label=p.get("cote", "Expertise").replace("Expertise · ", "Expertise "))
+    head = page_head(title, p["intro"], crumbs_items, meta=meta, label=p.get("cote", "Expertise").replace("Expertise · ", "Expertise "))
     chapters, n = [], 0
     roman = ["I.", "II.", "III.", "IV.", "V.", "VI.", "VII.", "VIII.", "IX."]
     toc = []
