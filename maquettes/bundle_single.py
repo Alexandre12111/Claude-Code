@@ -37,6 +37,10 @@ for name in sorted(used):
     with open(os.path.join(src, "assets/img", name), "rb") as fh:
         imgs[name] = base64.b64encode(fh.read()).decode()
 
+cdn_scripts = "".join(f'<script src="{u}"></script>' for u in dict.fromkeys(
+    u for f in sorted(glob.glob(os.path.join(src, "*.html")))
+    for u in re.findall(r'<script src="(https://[^"]+)"', open(f, encoding="utf-8").read().split("<body>")[0])))
+
 font_links = "".join(f'<link rel="stylesheet" href="{u}">' for u in dict.fromkeys(
     u for f in glob.glob(os.path.join(src, "*.html"))
     for u in re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)">', open(f, encoding="utf-8").read())))
@@ -56,6 +60,7 @@ doc = f"""<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {font_links}
 <style>{css}</style>
+{cdn_scripts}
 </head>
 <body>
 <div id="app"></div>
@@ -86,13 +91,20 @@ doc = f"""<!doctype html>
   }}
   document.addEventListener("click", function (e) {{
     var a = e.target.closest && e.target.closest("a[href]");
-    if (!a) return;
+    if (!a || e.defaultPrevented) return;
     var m = a.getAttribute("href").match(/^([a-z0-9\\-]+)\\.html(?:#([a-z0-9\\-]+))?$/);
     if (!m) return;
     e.preventDefault();
     try {{ history.replaceState(null, "", "#" + m[1]); }} catch (err) {{}}
     show(m[1], m[2]);
   }});
+  window.__SPA = function (href) {{
+    var m = href.match(/^([a-z0-9\\-]+)\\.html(?:#([a-z0-9\\-]+))?$/);
+    if (!m) {{ location.href = href; return; }}
+    window.__fromSPA = true;
+    try {{ history.replaceState(null, "", "#" + m[1]); }} catch (err) {{}}
+    show(m[1], m[2]);
+  }};
   var start = (location.hash || "").slice(1);
   show(document.getElementById("tpl-" + start) ? start : "index");
 }})();
