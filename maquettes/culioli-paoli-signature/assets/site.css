@@ -1103,3 +1103,14 @@ html,body{overflow-x:clip}
 }
 .is-found>summary,h2.is-found{animation:found 2.4s var(--ease) .6s}
 @keyframes found{0%,60%{color:var(--cinabre)}100%{color:inherit}}
+
+/* ==================== v16 · Fond crème à la place des fonds noirs ==================== */
+:root{--cream:#EDE4D1;--cream-2:#E3D8C2}
+.dark,.hero,.ph,.wheel-sec.dark,.site-footer,.menu,.preloader,.curtain{--black:var(--cream);--black-2:var(--cream-2);--paper:#121212;--line-l:rgba(18,18,18,.16);--mineral:#6F6B63;--mineral-2:#5F5D58}
+body::before{background:var(--cream)}
+.dark .btn-fill{background:var(--ink);color:#F1EDE4;border-color:var(--ink)}
+.dark .btn-fill:hover{background:var(--cinabre);border-color:var(--cinabre);color:#fff}
+.map3d-card,.gl-tip,.atlas-card,.face{--black:#0B0B0B;--paper:#F1EDE4}
+:is(.dark,.hero,.ph,.site-footer,.menu,.wheel-sec) .btn-fill{background:var(--ink);color:#F1EDE4;border-color:var(--ink)}
+:is(.dark,.hero,.ph,.site-footer,.menu,.wheel-sec) .btn-fill:hover{background:var(--cinabre);border-color:var(--cinabre);color:#fff}
+@media (max-width:900px){.hero .hero-portrait img{opacity:.5}}
