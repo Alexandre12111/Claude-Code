@@ -131,6 +131,7 @@
       <span class="logo-mark"><svg class="logo-ccp logo-ccp--head" viewBox="-8 -347.6 988.9 359.6" aria-hidden="true" focusable="false"><g class="lg-h lg-top"><use href="#lg-m" clip-path="url(#lg-ct)"/></g><g class="lg-h lg-bot"><use href="#lg-m" clip-path="url(#lg-cb)"/></g><rect class="lg-r" x="0" y="-170.8" width="972.9" height="14"/></svg></span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
+      <button class="head-link head-search" type="button" data-search aria-haspopup="dialog" aria-controls="search" aria-label="Rechercher dans le site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg><span class="hs-t">Rechercher</span><kbd class="hs-k">⌘K</kbd></button>
       <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
       <a class="head-link" href="contact.html">Rendez-vous</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic=".3"><span>Menu</span><span class="bars"><i></i><i></i></span></button>
@@ -148,7 +149,7 @@
     </div>
   </div>
 </nav>
-<main id="contenu" data-page-title="Plan SEO">
+<main id="contenu" data-slug="plan-seo" data-page-title="Plan SEO">
 <section class="ph"><div class="wrap">
 <ol class="crumbs" aria-label="Fil d'Ariane"><li><a href="index.html">Accueil</a></li><li aria-current="page">Plan SEO</li></ol>
 <div class="ph-grid">
@@ -173,6 +174,18 @@
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span></div>
   </div>
 </footer>
+<dialog class="search-dlg" id="search" aria-labelledby="search-t">
+  <div class="sd-in">
+    <div class="sd-bar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
+      <label id="search-t" for="search-q" class="sr-only">Rechercher dans le site</label>
+      <input id="search-q" type="search" placeholder="Garde à vue, Évry, détention provisoire…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="search-res" aria-autocomplete="list">
+      <button class="sd-close" type="button" data-search-close aria-label="Fermer la recherche"><kbd>Échap</kbd></button>
+    </div>
+    <div class="sd-res" id="search-res" role="listbox" aria-label="Résultats"></div>
+    <p class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span class="sd-n" aria-live="polite"></span></p>
+  </div>
+</dialog>
 <dialog class="urgence" id="urgence" aria-labelledby="urg-title">
   <div class="urg-in">
     <p class="urg-word" aria-hidden="true">Urgence</p>

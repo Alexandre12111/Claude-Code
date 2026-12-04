@@ -131,6 +131,7 @@
       <span class="logo-mark"><svg class="logo-ccp logo-ccp--head" viewBox="-8 -347.6 988.9 359.6" aria-hidden="true" focusable="false"><g class="lg-h lg-top"><use href="#lg-m" clip-path="url(#lg-ct)"/></g><g class="lg-h lg-bot"><use href="#lg-m" clip-path="url(#lg-cb)"/></g><rect class="lg-r" x="0" y="-170.8" width="972.9" height="14"/></svg></span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
+      <button class="head-link head-search" type="button" data-search aria-haspopup="dialog" aria-controls="search" aria-label="Rechercher dans le site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg><span class="hs-t">Rechercher</span><kbd class="hs-k">⌘K</kbd></button>
       <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
       <a class="head-link" href="contact.html">Rendez-vous</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic=".3"><span>Menu</span><span class="bars"><i></i><i></i></span></button>
@@ -148,7 +149,7 @@
     </div>
   </div>
 </nav>
-<main id="contenu" data-page-title="Mentions légales">
+<main id="contenu" data-slug="mentions-legales" data-page-title="Mentions légales">
 <section class="ph"><div class="wrap">
 <ol class="crumbs" aria-label="Fil d'Ariane"><li><a href="index.html">Accueil</a></li><li aria-current="page">Mentions légales</li></ol>
 <div class="ph-grid">
@@ -156,15 +157,15 @@
   
 </div>
 </div></section>
-<section class="doc"><div class="wrap"><section class="chap chap--wide"><span class="chap-num">§</span><div class="chap-head" style="grid-column:3/13"><span class="label">Informations</span><h2>Cadre <em>légal</em></h2></div><div class="chap-body prose">
-<h2 style="margin-top:0">Éditeur du site</h2>
+<section class="doc"><div class="wrap"><section class="chap chap--wide"><span class="chap-num">§</span><div class="chap-head" style="grid-column:3/13"><span class="label">Informations</span><h2 id="cadre-legal">Cadre <em>légal</em></h2></div><div class="chap-body prose">
+<h2 id="editeur-du-site" style="margin-top:0">Éditeur du site</h2>
 <p>Me Charles Culioli-Paoli, avocat au Barreau de Paris<span class="todo">à confirmer</span>. Structure d'exercice : à compléter (exercice individuel, SELARL ou autre). Adresse : 264 rue du Faubourg Saint-Honoré, 75008 Paris<span class="todo">à confirmer</span>. Numéro de toque, SIRET et numéro de TVA intracommunautaire : à compléter.</p>
 <p>Avocat soumis aux règles de la profession d'avocat : loi n° 71-1130 du 31 décembre 1971, décret n° 2005-790 du 12 juillet 2005 et Règlement intérieur national (RIN), consultables sur le site du <a href="https://www.cnb.avocat.fr/" target="_blank" rel="noopener">Conseil national des barreaux</a>.</p>
-<h2>Médiation de la consommation</h2><p>En cas de litige, le client consommateur peut saisir gratuitement le Médiateur de la consommation de la profession d'avocat, après une démarche préalable écrite auprès de l'avocat.</p>
-<h2>Hébergement</h2><p>Hébergeur : à compléter (raison sociale, adresse, téléphone).</p>
+<h2 id="mediation-de-la-consommation">Médiation de la consommation</h2><p>En cas de litige, le client consommateur peut saisir gratuitement le Médiateur de la consommation de la profession d'avocat, après une démarche préalable écrite auprès de l'avocat.</p>
+<h2 id="hebergement">Hébergement</h2><p>Hébergeur : à compléter (raison sociale, adresse, téléphone).</p>
 <h2 id="donnees">Données personnelles</h2><p>Les données transmises via le formulaire sont utilisées uniquement pour répondre à la demande et ne sont pas transmises à des tiers. Durée de conservation, base légale et droits (accès, rectification, effacement, opposition) : à compléter. Réclamation possible auprès de la CNIL.</p>
 <h2 id="cookies">Cookies</h2><p>Le site utilise une mesure d'audience respectueuse de la vie privée, sans dépôt de cookie publicitaire. Bandeau de consentement à configurer si un outil soumis à consentement est ajouté.</p>
-<h2>Communication de l'avocat</h2><p>Les informations publiées sont générales et ne constituent pas une consultation juridique. Elles ne préjugent pas de l'issue d'un dossier. Les domaines présentés sont des domaines d'activité et non des mentions de spécialisation.</p>
+<h2 id="communication-de-l-avocat">Communication de l'avocat</h2><p>Les informations publiées sont générales et ne constituent pas une consultation juridique. Elles ne préjugent pas de l'issue d'un dossier. Les domaines présentés sont des domaines d'activité et non des mentions de spécialisation.</p>
 <p>E-mail de contact : contact@cabinet-exemple.fr<span class="todo">e-mail de démonstration</span></p></div></section></div></section>
 </main>
 <footer class="site-footer">
@@ -182,6 +183,18 @@
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span></div>
   </div>
 </footer>
+<dialog class="search-dlg" id="search" aria-labelledby="search-t">
+  <div class="sd-in">
+    <div class="sd-bar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
+      <label id="search-t" for="search-q" class="sr-only">Rechercher dans le site</label>
+      <input id="search-q" type="search" placeholder="Garde à vue, Évry, détention provisoire…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="search-res" aria-autocomplete="list">
+      <button class="sd-close" type="button" data-search-close aria-label="Fermer la recherche"><kbd>Échap</kbd></button>
+    </div>
+    <div class="sd-res" id="search-res" role="listbox" aria-label="Résultats"></div>
+    <p class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span class="sd-n" aria-live="polite"></span></p>
+  </div>
+</dialog>
 <dialog class="urgence" id="urgence" aria-labelledby="urg-title">
   <div class="urg-in">
     <p class="urg-word" aria-hidden="true">Urgence</p>

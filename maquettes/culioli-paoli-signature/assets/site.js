@@ -99,14 +99,9 @@
   try { ctTitles = JSON.parse(curtain.getAttribute("data-titles") || "{}"); } catch (e) {}
   var ctTitle = function (href) { return ctTitles[href.replace(/\.html.*$/, "")] || "Culioli-Paoli"; };
   var go = function (href) { if (window.__SPA) window.__SPA(href); else window.location.href = href; };
-  $$("a[href]").forEach(function (a) {
-    var href = a.getAttribute("href");
-    if (!/^[a-z0-9\-]+\.html(#[a-z0-9\-]+)?$/i.test(href) || a.target) return;
-    on(a, "click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-      e.preventDefault();
+  var navTo = function (href, a) {
       if (menuOpen) closeMenu(true);
-      if (motion && xlZoom && a.closest(".xl")) { xlZoom(a, href); return; }
+      if (motion && xlZoom && a && a.closest(".xl")) { xlZoom(a, href); return; }
       if (!motion || !curtain) { go(href); return; }
       var title = ctTitle(href);
       ctT.textContent = title; store.set("ccp-ct", title);
@@ -116,6 +111,13 @@
         .fromTo(ctT, { xPercent: 18, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.9, ease: EZ }, 0.3)
         .fromTo(ctK, { opacity: 0 }, { opacity: 1, duration: D.s, ease: EZ }, 0.4)
         .add(function () { store.set("ccp-curtain", "1"); go(href); }, 0.95);
+  };
+  $$("a[href]").forEach(function (a) {
+    var href = a.getAttribute("href");
+    if (!/^[a-z0-9\-]+\.html(#[a-z0-9\-]+)?$/i.test(href) || a.target || a.closest(".search-dlg")) return;
+    on(a, "click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault(); navTo(href, a);
     });
   });
   on(window, "pageshow", function (e) { if (e.persisted && curtain && G) G.set(curtain, { y: 0, yPercent: 100 }); });
@@ -152,6 +154,136 @@
     links.forEach(function (a, i) {
       on(a, "pointerenter", function () { prev.forEach(function (p, j) { p.classList.toggle("on", j === i); }); });
     });
+  }
+
+  /* ---------- Recherche globale : ⌘K / Ctrl+K, index généré par build.py ---------- */
+  var SEARCH = /*@SEARCH*/[{"g":"Pages","t":"Accueil","d":"Me Charles Culioli-Paoli, avocat pénaliste à Paris, diplômé de Harvard Law School et de Sciences Po. Garde à vue, instruction, audience. Prendre conta","u":"index.html","k":"avocat pénaliste Paris"},{"g":"Dans les pages","t":"Le droit pénal, sous tous ses angles","d":"Accueil","u":"index.html#wheel-t","k":""},{"g":"Dans les pages","t":"Paris et l'Essonne","d":"Accueil · Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.","u":"index.html#map3d-t","k":""},{"g":"Dans les pages","t":"Un avocat, un dossier, une voix.","d":"Accueil · Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.","u":"index.html#un-avocat-un-dossier-une-voix","k":""},{"g":"Pages","t":"Le cabinet","d":"Le parcours de Me Charles Culioli-Paoli, avocat pénaliste à Paris : LL.M. de Harvard Law School, Master de Sciences Po, et sa vision de la défense pén","u":"charles-culioli-paoli-avocat.html","k":"Charles Culioli-Paoli avocat"},{"g":"Dans les pages","t":"Défendre, c'est d'abord comprendre","d":"Le cabinet · Charles Culioli-Paoli exerce en droit pénal, aux côtés des personnes mises en cause comme des victimes.","u":"charles-culioli-paoli-avocat.html#defendre-c-est-d-abord-comprendre","k":""},{"g":"Dans les pages","t":"Paris, Cambridge, le Parquet","d":"Le cabinet","u":"charles-culioli-paoli-avocat.html#paris-cambridge-le-parquet","k":""},{"g":"Dans les pages","t":"Écouter, lire, décider, défendre","d":"Le cabinet","u":"charles-culioli-paoli-avocat.html#ecouter-lire-decider-defendre","k":""},{"g":"Dans les pages","t":"Ce que la défense exige","d":"Le cabinet · La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la per","u":"charles-culioli-paoli-avocat.html#ce-que-la-defense-exige","k":""},{"g":"Dans les pages","t":"Déontologie","d":"Le cabinet · Honoraires fixés par une convention écrite, secret professionnel, information régulière sur l'avancement du dossier. Les domaines présent","u":"charles-culioli-paoli-avocat.html#deontologie","k":""},{"g":"Pages","t":"Expertises","d":"Droit pénal général, pénal des affaires, extradition, droit pénal international, aménagement de peine, cybercriminalité et plaidoirie : les expertises","u":"expertises.html","k":"avocat droit pénal Paris"},{"g":"Dans les pages","t":"Le droit pénal, sous tous ses angles","d":"Expertises","u":"expertises.html#wheel-t","k":""},{"g":"Lieux","t":"Droit pénal général","d":"Avocat pénaliste à Paris, Me Charles Culioli-Paoli défend les personnes mises en cause et les victimes, de la garde à vue à l'audience. Échange rapide","u":"avocat-penaliste-paris.html","k":"avocat pénaliste Paris"},{"g":"Dans les pages","t":"Le cabinet à Paris","d":"Droit pénal général · Le cabinet est installé dans le 8e arrondissement, à proximité du tribunal judiciaire des Batignolles et du Palais de justice de","u":"avocat-penaliste-paris.html#map3d-t","k":""},{"g":"Dans les pages","t":"Le rôle de l'avocat pénaliste","d":"Droit pénal général · Le droit pénal sanctionne les comportements que la loi qualifie d'infractions : contraventions, délits et crimes. Face à une pro","u":"avocat-penaliste-paris.html#le-role-de-l-avocat-penaliste","k":""},{"g":"Dans les pages","t":"Les situations dans lesquelles le cabinet intervient","d":"Droit pénal général","u":"avocat-penaliste-paris.html#les-situations-dans-lesquelles-le-cabinet-interv","k":""},{"g":"Dans les pages","t":"Une méthode de défense","d":"Droit pénal général","u":"avocat-penaliste-paris.html#une-methode-de-defense","k":""},{"g":"Questions","t":"Quand faut-il contacter un avocat pénaliste ?","d":"Le plus tôt possible : dès la réception d'une convocation, avant une audition libre, ou dès le placement en garde à vue d'un proche. Les premiers acte","u":"avocat-penaliste-paris.html#q-quand-faut-il-contacter-un-avocat-penaliste","k":"Droit pénal général"},{"g":"Questions","t":"L'avocat peut-il intervenir en dehors de Paris ?","d":"Oui. Un avocat inscrit au Barreau de Paris peut plaider devant toutes les juridictions pénales de France. Le cabinet intervient notamment en Essonne e","u":"avocat-penaliste-paris.html#q-l-avocat-peut-il-intervenir-en-dehors-de-paris","k":"Droit pénal général"},{"g":"Questions","t":"Comment sont fixés les honoraires ?","d":"Les honoraires font l'objet d'une convention écrite, conformément à la loi. Ils dépendent de la complexité du dossier, du temps consacré et des dilige","u":"avocat-penaliste-paris.html#q-comment-sont-fixes-les-honoraires","k":"Droit pénal général"},{"g":"Expertises","t":"Droit pénal des affaires","d":"Avocat en droit pénal des affaires à Paris : abus de biens sociaux, blanchiment, fraude fiscale, corruption. Défense des dirigeants, enquête et audien","u":"avocat-droit-penal-des-affaires.html","k":"avocat droit pénal des affaires Paris"},{"g":"Dans les pages","t":"Les infractions concernées","d":"Droit pénal des affaires","u":"avocat-droit-penal-des-affaires.html#les-infractions-concernees","k":""},{"g":"Dans les pages","t":"Perquisition, audition, garde à vue : les premiers actes","d":"Droit pénal des affaires · Les procédures économiques et financières commencent souvent par une perquisition au siège de l'entreprise ou au domicile d","u":"avocat-droit-penal-des-affaires.html#perquisition-audition-garde-a-vue-les-premiers-a","k":""},{"g":"Dans les pages","t":"Les issues possibles de la procédure","d":"Droit pénal des affaires · Selon le dossier, l'avocat peut discuter d'une issue négociée ou préparer la défense au fond :","u":"avocat-droit-penal-des-affaires.html#les-issues-possibles-de-la-procedure","k":""},{"g":"Dans les pages","t":"La méthode du cabinet","d":"Droit pénal des affaires","u":"avocat-droit-penal-des-affaires.html#la-methode-du-cabinet","k":""},{"g":"Questions","t":"Un dirigeant peut-il être poursuivi en même temps que sa société ?","d":"Oui. La responsabilité pénale de la personne morale n'exclut pas celle des personnes physiques auteurs ou complices des mêmes faits (article 121-2 du ","u":"avocat-droit-penal-des-affaires.html#q-un-dirigeant-peut-il-etre-poursuivi-en-meme-temp","k":"Droit pénal des affaires"},{"g":"Questions","t":"Une procédure fiscale peut-elle mener à des poursuites pénales ?","d":"Oui. Certains redressements peuvent donner lieu à une plainte pour fraude fiscale ou à une transmission au parquet. L'articulation entre la procédure ","u":"avocat-droit-penal-des-affaires.html#q-une-procedure-fiscale-peut-elle-mener-a-des-pour","k":"Droit pénal des affaires"},{"g":"Expertises","t":"Extradition","d":"Avocat en extradition à Paris : mandat d'arrêt européen, demande d'extradition, audience devant la chambre de l'instruction. Intervention rapide, en a","u":"avocat-extradition.html","k":"avocat extradition"},{"g":"Dans les pages","t":"Le mandat d'arrêt européen","d":"Extradition · Entre États membres de l'Union européenne, la remise d'une personne recherchée repose sur le mandat d'arrêt européen. La procédure est j","u":"avocat-extradition.html#le-mandat-d-arret-europeen","k":""},{"g":"Dans les pages","t":"L'extradition hors Union européenne","d":"Extradition · Lorsque l'État requérant n'est pas membre de l'Union européenne, la procédure d'extradition comporte une phase judiciaire, devant la cha","u":"avocat-extradition.html#l-extradition-hors-union-europeenne","k":""},{"g":"Dans les pages","t":"Les axes de défense","d":"Extradition","u":"avocat-extradition.html#les-axes-de-defense","k":""},{"g":"Dans les pages","t":"Une intervention coordonnée","d":"Extradition","u":"avocat-extradition.html#une-intervention-coordonnee","k":""},{"g":"Questions","t":"Faut-il consentir à sa remise ?","d":"Cela dépend du dossier. Le consentement accélère la procédure mais a des effets sur certaines garanties. Cette décision doit être prise après un échan","u":"avocat-extradition.html#q-faut-il-consentir-a-sa-remise","k":"Extradition"},{"g":"Questions","t":"Peut-on rester libre pendant la procédure ?","d":"La chambre de l'instruction peut ordonner un placement sous contrôle judiciaire ou une assignation à résidence sous surveillance électronique, à la pl","u":"avocat-extradition.html#q-peut-on-rester-libre-pendant-la-procedure","k":"Extradition"},{"g":"Expertises","t":"Droit pénal international","d":"Avocat en droit pénal international à Paris : notice rouge Interpol, entraide pénale, procédures transfrontières. Un avocat formé à Harvard Law School","u":"avocat-droit-penal-international.html","k":"avocat droit pénal international"},{"g":"Dans les pages","t":"Notice rouge Interpol","d":"Droit pénal international · Une notice rouge est une demande de localisation et d'arrestation provisoire diffusée par Interpol à la demande d'un État ","u":"avocat-droit-penal-international.html#notice-rouge-interpol","k":""},{"g":"Dans les pages","t":"Entraide pénale et enquêtes transfrontières","d":"Droit pénal international · Les enquêtes modernes mobilisent l'entraide pénale : demandes d'entraide, décisions d'enquête européennes, équipes commune","u":"avocat-droit-penal-international.html#entraide-penale-et-enquetes-transfrontieres","k":""},{"g":"Dans les pages","t":"Défense des personnes de nationalité étrangère","d":"Droit pénal international · Le cabinet accompagne aussi les personnes étrangères poursuivies en France, ainsi que les Français poursuivis à l'étranger","u":"avocat-droit-penal-international.html#defense-des-personnes-de-nationalite-etrangere","k":""},{"g":"Questions","t":"Peut-on contester une notice rouge Interpol ?","d":"Oui. Une demande peut être adressée à la Commission de contrôle des fichiers d'Interpol pour accéder aux données, les faire rectifier ou les faire sup","u":"avocat-droit-penal-international.html#q-peut-on-contester-une-notice-rouge-interpol","k":"Droit pénal international"},{"g":"Expertises","t":"Aménagement de peine","d":"Avocat en aménagement de peine : bracelet électronique, semi-liberté, libération conditionnelle. Défense devant le juge de l'application des peines.","u":"avocat-amenagement-de-peine.html","k":"avocat aménagement de peine"},{"g":"Dans les pages","t":"Les mesures d'aménagement","d":"Aménagement de peine · Le détail des conditions est présenté dans notre guide de l'aménagement de peine.","u":"avocat-amenagement-de-peine.html#les-mesures-d-amenagement","k":""},{"g":"Dans les pages","t":"Construire un projet crédible","d":"Aménagement de peine · Le juge de l'application des peines apprécie le projet de réinsertion : emploi ou formation, hébergement, suivi médical, indemn","u":"avocat-amenagement-de-peine.html#construire-un-projet-credible","k":""},{"g":"Dans les pages","t":"Les étapes de l'accompagnement","d":"Aménagement de peine","u":"avocat-amenagement-de-peine.html#les-etapes-de-l-accompagnement","k":""},{"g":"Questions","t":"Quel juge est compétent pour un détenu ?","d":"Pour une personne détenue, le juge de l'application des peines compétent est celui de la juridiction dans le ressort de laquelle se trouve l'établisse","u":"avocat-amenagement-de-peine.html#q-quel-juge-est-competent-pour-un-detenu","k":"Aménagement de peine"},{"g":"Questions","t":"Les proches peuvent-ils contacter l'avocat ?","d":"Oui. Les proches d'une personne détenue peuvent prendre contact avec le cabinet pour organiser la défense. L'avocat échange ensuite directement avec l","u":"avocat-amenagement-de-peine.html#q-les-proches-peuvent-ils-contacter-l-avocat","k":"Aménagement de peine"},{"g":"Expertises","t":"Cybercriminalité","d":"Avocat en cybercriminalité à Paris : fraude informatique, cyberattaque, escroquerie en ligne, cyberharcèlement. Défense des victimes et des mis en cau","u":"avocat-cybercriminalite.html","k":"avocat cybercriminalité"},{"g":"Dans les pages","t":"Les infractions numériques","d":"Cybercriminalité","u":"avocat-cybercriminalite.html#les-infractions-numeriques","k":""},{"g":"Dans les pages","t":"Entreprise victime d'une cyberattaque","d":"Cybercriminalité · Après une attaque, les premières heures comptent : préservation des preuves, déclaration aux autorités compétentes, plainte, et art","u":"avocat-cybercriminalite.html#entreprise-victime-d-une-cyberattaque","k":""},{"g":"Dans les pages","t":"Défense des personnes mises en cause","d":"Cybercriminalité · Les dossiers numériques reposent sur des preuves techniques : adresses IP, réquisitions aux opérateurs, analyses de supports saisis","u":"avocat-cybercriminalite.html#defense-des-personnes-mises-en-cause","k":""},{"g":"Questions","t":"Faut-il porter plainte après une cyberattaque ?","d":"Oui, dans la plupart des cas. La plainte permet l'ouverture d'une enquête et peut être exigée par l'assureur. Elle doit être accompagnée d'éléments te","u":"avocat-cybercriminalite.html#q-faut-il-porter-plainte-apres-une-cyberattaque","k":"Cybercriminalité"},{"g":"Expertises","t":"Plaidoirie","d":"Avocat en défense criminelle : cour d'assises, cour criminelle départementale, tribunal correctionnel. Une plaidoirie préparée à partir du dossier.","u":"avocat-plaidoirie-penale.html","k":"avocat cour d'assises"},{"g":"Dans les pages","t":"Les juridictions de jugement","d":"Plaidoirie · Les délits sont jugés par le tribunal correctionnel. Les crimes relèvent de la cour d'assises, composée de magistrats et de jurés, ou, po","u":"avocat-plaidoirie-penale.html#les-juridictions-de-jugement","k":""},{"g":"Dans les pages","t":"Préparer une audience criminelle","d":"Plaidoirie","u":"avocat-plaidoirie-penale.html#preparer-une-audience-criminelle","k":""},{"g":"Dans les pages","t":"Une conception de la plaidoirie","d":"Plaidoirie","u":"avocat-plaidoirie-penale.html#une-conception-de-la-plaidoirie","k":""},{"g":"Questions","t":"Peut-on faire appel d'un arrêt de cour d'assises ?","d":"Oui. L'appel est examiné par une autre cour d'assises, désignée par la chambre criminelle de la Cour de cassation. Le délai d'appel est de dix jours à","u":"avocat-plaidoirie-penale.html#q-peut-on-faire-appel-d-un-arret-de-cour-d-assises","k":"Plaidoirie"},{"g":"Expertises","t":"Garde à vue","d":"Avocat en garde à vue à Paris et en Essonne : entretien confidentiel, assistance aux auditions, droits du gardé à vue. Le cabinet intervient en urgenc","u":"avocat-garde-a-vue-paris.html","k":"avocat garde à vue Paris"},{"g":"Dans les pages","t":"Les heures qui comptent","d":"Garde à vue · 0 h","u":"avocat-garde-a-vue-paris.html#hours-t","k":""},{"g":"Dans les pages","t":"Les droits de la personne gardée à vue","d":"Garde à vue","u":"avocat-garde-a-vue-paris.html#les-droits-de-la-personne-gardee-a-vue","k":""},{"g":"Dans les pages","t":"Ce que fait l'avocat","d":"Garde à vue","u":"avocat-garde-a-vue-paris.html#ce-que-fait-l-avocat","k":""},{"g":"Dans les pages","t":"Conseils aux proches","d":"Garde à vue · Les proches n'ont pas accès au dossier. Ils peuvent toutefois désigner un avocat : celui-ci se présente alors au service d'enquête, et l","u":"avocat-garde-a-vue-paris.html#conseils-aux-proches","k":""},{"g":"Questions","t":"Un proche peut-il choisir l'avocat ?","d":"Oui. Un proche peut désigner un avocat, dont la désignation doit ensuite être confirmée par la personne gardée à vue.","u":"avocat-garde-a-vue-paris.html#q-un-proche-peut-il-choisir-l-avocat","k":"Garde à vue"},{"g":"Questions","t":"La personne doit-elle répondre aux questions ?","d":"Non. Elle a le droit de se taire. L'avocat l'aide à choisir l'attitude la plus adaptée à son dossier.","u":"avocat-garde-a-vue-paris.html#q-la-personne-doit-elle-repondre-aux-questions","k":"Garde à vue"},{"g":"Lieux","t":"Lieux d'intervention","d":"Paris et villes de l'Essonne : tribunaux, cour d'appel, commissariats et Fleury-Mérogis. Les lieux où intervient Me Charles Culioli-Paoli, avocat péna","u":"interventions.html","k":"avocat pénaliste Paris Essonne"},{"g":"Dans les pages","t":"Les juridictions compétentes","d":"Lieux d'intervention · Les établissements pénitentiaires","u":"interventions.html#les-juridictions-competentes","k":""},{"g":"Lieux","t":"Essonne","d":"Avocat pénaliste en Essonne : garde à vue, tribunal judiciaire d'Évry-Courcouronnes, détenus de Fleury-Mérogis. Me Culioli-Paoli intervient dans tout ","u":"avocat-penaliste-essonne.html","k":"avocat pénaliste Essonne"},{"g":"Dans les pages","t":"Le cabinet en Essonne","d":"Essonne · Le tribunal judiciaire d'Évry-Courcouronnes juge les affaires pénales du département. Le cabinet intervient dans les commissariats de l'Esso","u":"avocat-penaliste-essonne.html#map3d-t","k":""},{"g":"Dans les pages","t":"Le tribunal judiciaire d'Évry-Courcouronnes","d":"Essonne · Le tribunal judiciaire d'Évry-Courcouronnes est la juridiction pénale de l'Essonne : tribunal correctionnel, juges d'instruction, juge des l","u":"avocat-penaliste-essonne.html#le-tribunal-judiciaire-d-evry-courcouronnes","k":""},{"g":"Dans les pages","t":"Les villes où le cabinet intervient","d":"Essonne · Liste des services d'enquête à vérifier avant publication.","u":"avocat-penaliste-essonne.html#les-villes-ou-le-cabinet-intervient","k":""},{"g":"Dans les pages","t":"Les situations les plus fréquentes","d":"Essonne","u":"avocat-penaliste-essonne.html#les-situations-les-plus-frequentes","k":""},{"g":"Questions","t":"Un avocat parisien peut-il plaider à Évry-Courcouronnes ?","d":"Oui. En matière pénale, un avocat inscrit à un barreau français peut plaider devant toutes les juridictions pénales, y compris le tribunal judiciaire ","u":"avocat-penaliste-essonne.html#q-un-avocat-parisien-peut-il-plaider-a-evry-courco","k":"Essonne"},{"g":"Lieux","t":"Établissements pénitentiaires","d":"Avocat pour une personne détenue : détention provisoire, mise en liberté, discipline et aménagement de peine. Fleury-Mérogis, La Santé, Fresnes.","u":"etablissements-penitentiaires.html","k":"avocat prison"},{"g":"Dans les pages","t":"Ce que l'avocat peut faire","d":"Établissements pénitentiaires · Avocat en aménagement de peine","u":"etablissements-penitentiaires.html#ce-que-l-avocat-peut-faire","k":""},{"g":"Dans les pages","t":"Où le cabinet se rend","d":"Établissements pénitentiaires","u":"etablissements-penitentiaires.html#ou-le-cabinet-se-rend","k":""},{"g":"Lieux","t":"Fleury-Mérogis","d":"Avocat pour un détenu du centre pénitentiaire de Fleury-Mérogis : mise en liberté, discipline, aménagement de peine devant le juge d'Évry-Courcouronne","u":"avocat-centre-penitentiaire-fleury-merogis.html","k":"avocat Fleury-Mérogis"},{"g":"Dans les pages","t":"L'établissement","d":"Fleury-Mérogis · Ouvert à la fin des années 1960, le centre pénitentiaire de Fleury-Mérogis, en Essonne, est souvent présenté comme le plus grand étab","u":"avocat-centre-penitentiaire-fleury-merogis.html#l-etablissement","k":""},{"g":"Dans les pages","t":"Rencontrer une personne détenue","d":"Fleury-Mérogis · L'avocat obtient un permis de communiquer délivré par le magistrat en charge du dossier, généralement le juge d'instruction. Il peut ","u":"avocat-centre-penitentiaire-fleury-merogis.html#rencontrer-une-personne-detenue","k":""},{"g":"Dans les pages","t":"Les démarches que l'avocat peut engager","d":"Fleury-Mérogis","u":"avocat-centre-penitentiaire-fleury-merogis.html#les-demarches-que-l-avocat-peut-engager","k":""},{"g":"Dans les pages","t":"Informations pour les proches","d":"Fleury-Mérogis · Les proches peuvent contacter le cabinet pour organiser la défense. Le permis de visite familial relève d'une procédure distincte : i","u":"avocat-centre-penitentiaire-fleury-merogis.html#informations-pour-les-proches","k":""},{"g":"Questions","t":"Quel juge est compétent pour un aménagement de peine à Fleury-Mérogis ?","d":"Pour une personne détenue à Fleury-Mérogis, le juge de l'application des peines compétent est celui du tribunal judiciaire d'Évry-Courcouronnes, jurid","u":"avocat-centre-penitentiaire-fleury-merogis.html#q-quel-juge-est-competent-pour-un-amenagement-de-p","k":"Fleury-Mérogis"},{"g":"Questions","t":"L'avocat peut-il rendre visite à un détenu sans limite ?","d":"L'avocat peut communiquer librement avec la personne qu'il défend. Pour une personne en détention provisoire, il doit disposer d'un permis de communiq","u":"avocat-centre-penitentiaire-fleury-merogis.html#q-l-avocat-peut-il-rendre-visite-a-un-detenu-sans","k":"Fleury-Mérogis"},{"g":"Pages","t":"Publications","d":"Guides pratiques et analyses en droit pénal : garde à vue, aménagement de peine, extradition, pénal des affaires et cybercriminalité, classés par thèm","u":"ressources.html","k":"guide procédure pénale"},{"g":"Dans les pages","t":"Les publications du cabinet","d":"Publications · Bracelet électronique, semi-liberté, libération conditionnelle : ce que prévoit le Code de procédure pénale, qui décide et comment prép","u":"ressources.html#shelf-t","k":""},{"g":"Publications","t":"Aménagement de peine : conditions, procédure et délais","d":"Exécution des peines · Bracelet électronique, semi-liberté, libération conditionnelle : ce que prévoit le Code de procédure pénale, qui décide et comm","u":"guide-amenagement-de-peine.html","k":""},{"g":"Publications","t":"Garde à vue : vos droits et le rôle de l'avocat","d":"Procédure pénale · Durée, entretien confidentiel, droit au silence : l'essentiel à connaître dans les premières heures.","u":"avocat-garde-a-vue-paris.html","k":""},{"g":"Publications","t":"Mandat d'arrêt européen : les premières heures","d":"International · Arrestation, présentation au parquet général, consentement à la remise : comment se défendre.","u":"avocat-extradition.html","k":""},{"g":"Publications","t":"Aménagement de peine, le guide","d":"Bracelet électronique, semi-liberté, libération conditionnelle : conditions de l'aménagement de peine, procédure devant le juge et conseils pour la de","u":"guide-amenagement-de-peine.html","k":"aménagement de peine"},{"g":"Dans les pages","t":"Le principe","d":"Aménagement de peine, le guide · L'aménagement de peine permet d'exécuter une peine d'emprisonnement autrement qu'en détention, ou de sortir de détent","u":"guide-amenagement-de-peine.html#principe","k":""},{"g":"Dans les pages","t":"À quel moment le demander","d":"Aménagement de peine, le guide · Depuis la réforme entrée en vigueur en mars 2020, la juridiction de jugement peut aménager elle-même les peines d'emp","u":"guide-amenagement-de-peine.html#quand","k":""},{"g":"Dans les pages","t":"Les mesures possibles","d":"Aménagement de peine, le guide","u":"guide-amenagement-de-peine.html#mesures","k":""},{"g":"Dans les pages","t":"Préparer le dossier","d":"Aménagement de peine, le guide","u":"guide-amenagement-de-peine.html#dossier","k":""},{"g":"Dans les pages","t":"Les recours","d":"Aménagement de peine, le guide · Les décisions du juge de l'application des peines peuvent faire l'objet d'un appel devant la chambre de l'application","u":"guide-amenagement-de-peine.html#recours","k":""},{"g":"Questions","t":"Combien de temps dure la procédure ?","d":"Les délais varient selon les juridictions et la situation de la personne. Il faut compter plusieurs semaines, parfois plusieurs mois, entre le dépôt d","u":"guide-amenagement-de-peine.html#q-combien-de-temps-dure-la-procedure","k":"Aménagement de peine, le guide"},{"g":"Questions","t":"Peut-on demander un aménagement sans avocat ?","d":"Oui, mais l'assistance d'un avocat permet de construire un dossier complet et de défendre le projet lors du débat devant le juge.","u":"guide-amenagement-de-peine.html#q-peut-on-demander-un-amenagement-sans-avocat","k":"Aménagement de peine, le guide"},{"g":"Pages","t":"Honoraires","d":"Comment sont fixés les honoraires de Me Charles Culioli-Paoli, avocat pénaliste à Paris : convention écrite, forfait ou temps passé, transparence.","u":"honoraires.html","k":"honoraires avocat pénaliste Paris"},{"g":"Dans les pages","t":"Comment sont fixés les honoraires","d":"Honoraires · Les honoraires tiennent compte de la complexité du dossier, du temps consacré, de l'urgence et des diligences nécessaires. Ils sont prése","u":"honoraires.html#comment-sont-fixes-les-honoraires","k":""},{"g":"Dans les pages","t":"Obtenir une estimation","d":"Honoraires","u":"honoraires.html#obtenir-une-estimation","k":""},{"g":"Pages","t":"Contact","d":"Prendre rendez-vous avec Me Charles Culioli-Paoli, avocat pénaliste à Paris 8e : formulaire, WhatsApp ou ligne d'urgence pénale pour une garde à vue.","u":"contact.html","k":"contacter avocat pénaliste Paris"},{"g":"Dans les pages","t":"Exposer votre situation","d":"Contact","u":"contact.html#exposer-votre-situation","k":""},{"g":"Dans les pages","t":"Demande prête à être envoyée","d":"Contact · Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirmera la réception par email.","u":"contact.html#demande-prete-a-etre-envoyee","k":""},{"g":"Dans les pages","t":"Où nous trouver","d":"Contact","u":"contact.html#ou-nous-trouver","k":""}]/*@*/;
+  var sDlg = $("#search"), sQ = sDlg && $("#search-q", sDlg), sRes = sDlg && $("#search-res", sDlg), sN = sDlg && $(".sd-n", sDlg);
+  if (sDlg && sQ && SEARCH.length) {
+    var fold = function (t) { return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
+    SEARCH.forEach(function (e) { e._t = fold(e.t); e._a = fold(e.t + " " + e.k + " " + e.d); });
+    var ORDER = ["Expertises", "Lieux", "Questions", "Publications", "Dans les pages", "Pages"];
+    var SUGG = ["avocat-garde-a-vue-paris.html", "avocat-penaliste-paris.html", "avocat-penaliste-essonne.html", "guide-amenagement-de-peine.html", "contact.html", "honoraires.html"];
+    var sItems = [], sAct = 0, sOpener = null, sT = null;
+    var esc = function (t) { return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var mark = function (t, ws) {
+      if (!ws.length) return esc(t);
+      var f = fold(t), hit = new Array(t.length + 1).join("0").split("");
+      ws.forEach(function (w) { var i = f.indexOf(w); while (i >= 0 && w) { for (var j = i; j < i + w.length; j++) hit[j] = "1"; i = f.indexOf(w, i + w.length); } });
+      var o = "", inM = false;
+      for (var i = 0; i < t.length; i++) { var h = hit[i] === "1"; if (h !== inM) { o += h ? "<mark>" : "</mark>"; inM = h; } o += esc(t[i]); }
+      return o + (inM ? "</mark>" : "");
+    };
+    var score = function (e, ws) {
+      var s = 0;
+      for (var i = 0; i < ws.length; i++) {
+        var w = ws[i], p = e._t.indexOf(w);
+        if (p >= 0) s += p === 0 || e._t.charAt(p - 1) === " " ? 12 : 7;
+        else if (e._a.indexOf(w) >= 0) s += 3;
+        else if (w.length > 4 && e._a.indexOf(w.replace(/(es|e|s|x)$/, "")) >= 0) s += 2;
+        else if (ws.length > 2) s -= 4;
+        else return 0;
+      }
+      if (s <= 0) return 0;
+      return s + (e.g === "Expertises" || e.g === "Lieux" ? 2 : 0) + (e.g === "Pages" ? 1 : 0);
+    };
+    var render = function () {
+      var q = fold(sQ.value.trim()), ws = q.split(/[\s'’,.;:()-]+/).filter(function (w) { return w.length > 1 || /\d/.test(w); });
+      var list;
+      if (!ws.length) {
+        list = SUGG.map(function (u) { for (var i = 0; i < SEARCH.length; i++) if (SEARCH[i].u === u) return SEARCH[i]; return null; }).filter(Boolean)
+          .map(function (e) { return { e: e, g: "Suggestions" }; });
+      } else {
+        list = SEARCH.map(function (e) { return { e: e, s: score(e, ws), g: e.g }; }).filter(function (r) { return r.s > 0; })
+          .sort(function (a, b) { return b.s - a.s; }).slice(0, 24);
+        var cap = {}; list = list.filter(function (r) { cap[r.g] = (cap[r.g] || 0) + 1; return cap[r.g] <= 6; });
+        list.sort(function (a, b) { return ORDER.indexOf(a.g) - ORDER.indexOf(b.g) || b.s - a.s; });
+      }
+      var html = "", g = null, n = 0;
+      list.forEach(function (r) {
+        if (r.g !== g) { if (g !== null) html += "</div>"; g = r.g; html += '<div class="sd-g" role="group" aria-label="' + esc(g) + '"><p class="sd-gl" aria-hidden="true">' + esc(g) + "</p>"; }
+        html += '<a class="sd-it" role="option" id="sd-o' + n + '" href="' + esc(r.e.u) + '" aria-selected="false"><b>' + mark(r.e.t, ws) + "</b><span>" + mark(r.e.d, ws) + '</span><i aria-hidden="true">→</i></a>';
+        n++;
+      });
+      if (g !== null) html += "</div>";
+      if (!n) html = '<p class="sd-empty">Aucun résultat pour « ' + esc(sQ.value.trim()) + ' ». Essayez « garde à vue », « Évry » ou « appel », ou <a href="contact.html">écrivez au cabinet</a>.</p>';
+      sRes.innerHTML = html;
+      sItems = $$(".sd-it", sRes); sAct = 0; setAct(0, true);
+      sN.textContent = ws.length ? (n ? n + (n > 1 ? " résultats" : " résultat") : "Aucun résultat") : "Suggestions";
+      if (motion && n) G.fromTo(sItems.slice(0, 8), { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: D.s, stagger: 0.025, ease: EZ, overwrite: true });
+    };
+    var setAct = function (i, quiet) {
+      if (!sItems.length) { sQ.removeAttribute("aria-activedescendant"); return; }
+      sAct = (i + sItems.length) % sItems.length;
+      sItems.forEach(function (a, k) { a.classList.toggle("is-act", k === sAct); a.setAttribute("aria-selected", k === sAct ? "true" : "false"); });
+      sQ.setAttribute("aria-activedescendant", sItems[sAct].id);
+      if (!quiet) sItems[sAct].scrollIntoView({ block: "nearest" });
+    };
+    var curSlug = ($("main") && $("main").getAttribute("data-slug")) || "index";
+    var pendA = store.get("ccp-anchor");
+    if (pendA) {
+      store.set("ccp-anchor", "");
+      var tA = document.getElementById(pendA);
+      if (tA) {
+        if (tA.tagName === "DETAILS") tA.open = true;
+        setTimeout(function () { if (lenis) lenis.scrollTo(tA, { offset: -110, immediate: true }); else window.scrollTo(0, tA.getBoundingClientRect().top + window.scrollY - 110); if (ST) ST.refresh(); }, 120);
+        tA.classList.add("is-found");
+      }
+    }
+    var openSearch = function (opener) {
+      if (sDlg.open) return;
+      sOpener = opener || document.activeElement;
+      if (menuOpen && closeMenu) closeMenu(true);
+      if (lenis) lenis.stop();
+      root.classList.add("search-open");
+      if (sDlg.showModal) sDlg.showModal(); else sDlg.setAttribute("open", "");
+      sQ.value = ""; render(); sQ.focus();
+      if (motion) G.fromTo($(".sd-in", sDlg), { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: D.m, ease: EZ });
+    };
+    var closeSearch = function () { if (sDlg.open) sDlg.close(); };
+    var follow = function (a) {
+      var href = a.getAttribute("href"), m = href.match(/^([a-z0-9\-]+)\.html(?:#([a-z0-9\-]+))?$/);
+      closeSearch();
+      if (!m) return;
+      if (m[1] === curSlug && m[2]) {
+        var t = document.getElementById(m[2]);
+        if (t) { if (t.tagName === "DETAILS") t.open = true; if (lenis) lenis.scrollTo(t, { offset: -110, duration: 1.2 }); else t.scrollIntoView({ behavior: "smooth" }); }
+        return;
+      }
+      if (m[2]) store.set("ccp-anchor", m[2]);
+      navTo(href);
+    };
+    on(sDlg, "close", function () {
+      root.classList.remove("search-open"); if (lenis) lenis.start();
+      if (sOpener && sOpener.focus && document.contains(sOpener)) sOpener.focus();
+    });
+    on(sDlg, "click", function (e) { if (e.target === sDlg) closeSearch(); });
+    on(sDlg, "cancel", function (e) { e.preventDefault(); closeSearch(); });
+    on(sRes, "click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); follow(a);
+    });
+    on(sRes, "pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var a = e.target.closest && e.target.closest(".sd-it"), k = sItems.indexOf(a);
+      if (k >= 0 && k !== sAct) setAct(k, true);
+    });
+    on(sQ, "input", function () { clearTimeout(sT); sT = setTimeout(function () { sT = null; render(); }, 60); });
+    on(sQ, "keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); setAct(sAct + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setAct(sAct - 1); }
+      else if (e.key === "Enter") { e.preventDefault(); if (sT) { clearTimeout(sT); sT = null; render(); } if (sItems[sAct]) follow(sItems[sAct]); }
+    });
+    var sClose = $("[data-search-close]", sDlg); if (sClose) on(sClose, "click", closeSearch);
+    $$("[data-search]").forEach(function (b) { on(b, "click", function () { openSearch(b); }); });
+    on(document, "keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (sDlg.open) closeSearch(); else openSearch(); }
+      else if (e.key === "/" && !sDlg.open && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || "")) && !e.target.isContentEditable) { e.preventDefault(); openSearch(); }
+    });
+    var hk = $(".hs-k"); if (hk && !/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) hk.textContent = "Ctrl K";
+    off.push(function () { if (sDlg.open) { try { sDlg.close(); } catch (e) {} } root.classList.remove("search-open"); });
   }
 
   /* ---------- Urgence pénale : mode plein écran ---------- */
@@ -1268,11 +1400,12 @@
     };
 
     /* ----- pilotage : défilement épinglé (bureau), boutons, clavier, toucher ----- */
-    var cnt = $(".book-count b", sec), hint = $(".book-hint", sec), stEl = null, pinned = false, cur = -1;
+    var cnt = $(".book-count b", sec), stEl = null, pinned = false, cur = -1, toc = null;
     var noteB = $(".book-note b", sec), noteS = $(".book-note span", sec);
     var setIdx = function () {
       var i = Math.round(P.t); if (i === cur) return; cur = i;
       if (cnt) cnt.textContent = String(i).padStart(2, "0");
+      if (toc) toc.forEach(function (bt) { var on_ = +bt.getAttribute("data-k") === i; bt.classList.toggle("is-on", on_); bt.setAttribute("aria-current", on_ ? "true" : "false"); });
       if (noteB) {
         var d = data[i - 1];
         noteB.textContent = d ? d.cap : "Carnet de parcours";
@@ -1284,17 +1417,8 @@
       if (pinned && stEl) { var y = stEl.start + (stEl.end - stEl.start) * (i / N); if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else window.scrollTo({ top: y, behavior: "smooth" }); }
       else { P.t = i; setIdx(); }
     };
-    var mm = G.matchMedia();
-    mm.add("(min-width: 901px)", function () {
-      pinned = true;
-      stEl = ST.create({ trigger: sec, pin: true, start: "top top", end: "+=" + (N * 45) + "%",
-        snap: { snapTo: 1 / N, duration: { min: 0.3, max: 0.9 }, ease: "power2.inOut", delay: 0.05 },
-        onUpdate: function (s) { P.t = s.progress * N; setIdx(); } });
-      if (hint) hint.textContent = "Faites défiler pour tourner les pages du carnet, ou cliquez sur une page.";
-      return function () { pinned = false; stEl = null; };
-    });
-    off.push(function () { mm.revert(); });
-    if (!pinned && hint) hint.textContent = "Touchez une page ou glissez pour tourner les pages du carnet.";
+    var toc = $$(".book-toc button", sec);
+    toc.forEach(function (bt) { on(bt, "click", function () { goTo(+bt.getAttribute("data-k")); }); });
     var nb = $(".book-next", sec), pb = $(".book-prev", sec);
     if (nb) on(nb, "click", function () { goTo(cur + 1); });
     if (pb) on(pb, "click", function () { goTo(cur - 1); });

@@ -159,6 +159,7 @@
       <span class="logo-mark"><svg class="logo-ccp logo-ccp--head" viewBox="-8 -347.6 988.9 359.6" aria-hidden="true" focusable="false"><g class="lg-h lg-top"><use href="#lg-m" clip-path="url(#lg-ct)"/></g><g class="lg-h lg-bot"><use href="#lg-m" clip-path="url(#lg-cb)"/></g><rect class="lg-r" x="0" y="-170.8" width="972.9" height="14"/></svg></span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
+      <button class="head-link head-search" type="button" data-search aria-haspopup="dialog" aria-controls="search" aria-label="Rechercher dans le site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg><span class="hs-t">Rechercher</span><kbd class="hs-k">⌘K</kbd></button>
       <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
       <a class="head-link" href="contact.html">Rendez-vous</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic=".3"><span>Menu</span><span class="bars"><i></i><i></i></span></button>
@@ -176,7 +177,7 @@
     </div>
   </div>
 </nav>
-<main id="contenu" data-page-title="Accueil">
+<main id="contenu" data-slug="index" data-page-title="Accueil">
 
 <section class="hero" aria-label="Présentation">
   <div class="hero-portrait"><img src="assets/img/charles-portrait.webp" width="400" height="400" alt="Portrait de Me Charles Culioli-Paoli, avocat pénaliste à Paris" fetchpriority="high"></div>
@@ -247,9 +248,10 @@
 <section class="dark deck-sec"><div class="wrap deck-grid">
   <div class="deck-txt">
     <p class="label" style="color:var(--mineral)">Le cabinet</p>
-    <h2 data-split>Un avocat, <em>un dossier</em>, une voix.</h2>
+    <h2 id="un-avocat-un-dossier-une-voix" data-split>Un avocat, <em>un dossier</em>, une voix.</h2>
     <p class="lede" style="color:var(--mineral)">Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.</p>
-    <p class="book-hint">Faites défiler pour tourner les pages du carnet.</p>
+    <p class="book-hint">Choisissez un chapitre : le carnet s'ouvre à la bonne page.</p>
+    <ol class="book-toc" aria-label="Sommaire du carnet"><li><button type="button" data-k="1"><span>01</span>Tribunal judiciaire de Paris</button></li><li><button type="button" data-k="2"><span>02</span>Harvard Law School</button></li><li><button type="button" data-k="3"><span>03</span>École de droit de Sciences Po</button></li><li><button type="button" data-k="4"><span>04</span>Cabinets de défense pénale</button></li><li><button type="button" data-k="5"><span>05</span>Parquet de Paris</button></li><li><button type="button" data-k="6"><span>06</span>Barreau de Paris</button></li><li><button type="button" data-k="7"><span>07</span>Cinq langues de travail</button></li><li><button type="button" data-k="8"><span>08</span>Domaines d'activité dominante</button></li></ol>
     <div class="wheel-ctrl book-ctrl"><button type="button" class="wheel-btn book-prev" aria-label="Page précédente"><span aria-hidden="true">←</span></button><span class="wheel-count book-count" aria-hidden="true"><b>00</b> / 08</span><button type="button" class="wheel-btn deck-next book-next" aria-label="Page suivante"><span aria-hidden="true">→</span></button></div>
     <p class="book-note" aria-live="polite"><b></b><span></span></p>
     <p class="deck-ctrl"><a class="btn-line" href="charles-culioli-paoli-avocat.html" style="color:var(--paper)">Le parcours complet <span class="arr" aria-hidden="true"></span></a></p>
@@ -272,6 +274,18 @@
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span></div>
   </div>
 </footer>
+<dialog class="search-dlg" id="search" aria-labelledby="search-t">
+  <div class="sd-in">
+    <div class="sd-bar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
+      <label id="search-t" for="search-q" class="sr-only">Rechercher dans le site</label>
+      <input id="search-q" type="search" placeholder="Garde à vue, Évry, détention provisoire…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="search-res" aria-autocomplete="list">
+      <button class="sd-close" type="button" data-search-close aria-label="Fermer la recherche"><kbd>Échap</kbd></button>
+    </div>
+    <div class="sd-res" id="search-res" role="listbox" aria-label="Résultats"></div>
+    <p class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span class="sd-n" aria-live="polite"></span></p>
+  </div>
+</dialog>
 <dialog class="urgence" id="urgence" aria-labelledby="urg-title">
   <div class="urg-in">
     <p class="urg-word" aria-hidden="true">Urgence</p>

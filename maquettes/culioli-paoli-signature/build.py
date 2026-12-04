@@ -155,6 +155,7 @@ def chrome_top(active):
       <span class="logo-mark">{logo_svg("logo-ccp--head", tag=False, label=False, name=False)}</span><span class="logo-txt">Charles Culioli-Paoli<br>Avocat pénaliste</span><span class="logo-name" aria-hidden="true">Culioli<em>-</em>Paoli</span>
     </a>
     <div class="head-right">
+      <button class="head-link head-search" type="button" data-search aria-haspopup="dialog" aria-controls="search" aria-label="Rechercher dans le site"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg><span class="hs-t">Rechercher</span><kbd class="hs-k">⌘K</kbd></button>
       <button class="head-link head-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
       <a class="head-link" href="contact.html">Rendez-vous</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-magnetic=".3"><span>Menu</span><span class="bars"><i></i><i></i></span></button>
@@ -192,6 +193,18 @@ def chrome_bottom():
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span></div>
   </div>
 </footer>
+<dialog class="search-dlg" id="search" aria-labelledby="search-t">
+  <div class="sd-in">
+    <div class="sd-bar">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
+      <label id="search-t" for="search-q" class="sr-only">Rechercher dans le site</label>
+      <input id="search-q" type="search" placeholder="Garde à vue, Évry, détention provisoire…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="search-res" aria-autocomplete="list">
+      <button class="sd-close" type="button" data-search-close aria-label="Fermer la recherche"><kbd>Échap</kbd></button>
+    </div>
+    <div class="sd-res" id="search-res" role="listbox" aria-label="Résultats"></div>
+    <p class="sd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span class="sd-n" aria-live="polite"></span></p>
+  </div>
+</dialog>
 <dialog class="urgence" id="urgence" aria-labelledby="urg-title">
   <div class="urg-in">
     <p class="urg-word" aria-hidden="true">Urgence</p>
@@ -407,13 +420,15 @@ def deck_section():
             inner = f'<span class="dk-big">{big}</span>'
         da = f' data-txt="{html.escape(txt)}" data-facts="{html.escape("|".join(facts))}"' + (' data-tc="1"' if tc else "")
         cards += f'<li class="dk-card{" dk-card--img" if img else ""}" style="--k:{k}"{da}><span class="dk-lab">{lab}</span>{inner}<span class="dk-cap">{cap}</span><span class="dk-num">{k + 1:02d} / {len(DECK):02d}</span></li>'
+    toc = "".join(f'<li><button type="button" data-k="{k + 1}"><span>{k + 1:02d}</span>{cap}</button></li>' for k, (lab, big, img, cap, txt, facts, tc) in enumerate(DECK))
     return f"""
 <section class="dark deck-sec"><div class="wrap deck-grid">
   <div class="deck-txt">
     <p class="label" style="color:var(--mineral)">Le cabinet</p>
     <h2 data-split>Un avocat, <em>un dossier</em>, une voix.</h2>
     <p class="lede" style="color:var(--mineral)">Avocat pénaliste indépendant, Charles Culioli-Paoli suit personnellement chaque dossier, du premier échange jusqu'à la décision.</p>
-    <p class="book-hint">Faites défiler pour tourner les pages du carnet.</p>
+    <p class="book-hint">Choisissez un chapitre : le carnet s'ouvre à la bonne page.</p>
+    <ol class="book-toc" aria-label="Sommaire du carnet">{toc}</ol>
     <div class="wheel-ctrl book-ctrl"><button type="button" class="wheel-btn book-prev" aria-label="Page précédente"><span aria-hidden="true">←</span></button><span class="wheel-count book-count" aria-hidden="true"><b>00</b> / {len(DECK):02d}</span><button type="button" class="wheel-btn deck-next book-next" aria-label="Page suivante"><span aria-hidden="true">→</span></button></div>
     <p class="book-note" aria-live="polite"><b></b><span></span></p>
     <p class="deck-ctrl"><a class="btn-line" href="charles-culioli-paoli-avocat.html" style="color:var(--paper)">Le parcours complet {ARR}</a></p>
@@ -870,7 +885,7 @@ def render(p, body):
 </head>
 <body>
 {chrome_top(ACTIVE.get(p["slug"], "expertises" if p.get("group") in ("expertise", "procedure") else ""))}
-<main id="contenu" data-page-title="{E(SHORT.get(p["slug"], p.get("nav", "")))}">
+<main id="contenu" data-slug="{p["slug"]}" data-page-title="{E(SHORT.get(p["slug"], p.get("nav", "")))}">
 {L.local_links(body)}
 </main>
 {chrome_bottom()}
@@ -889,8 +904,71 @@ def seo_plan_body(pages):
 <section class="doc"><div class="wrap"><div class="table-wrap"><table><thead><tr><th>Page</th><th>Mot-clé</th><th>Title</th><th>Meta description</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>"""
 
 
+def slugify(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", html.unescape(re.sub("<[^>]+>", " ", t))).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:48].strip("-")
+
+
+def txt(t):
+    return re.sub(r"\s+", " ", html.unescape(re.sub("<[^>]+>", " ", re.sub(r"</?sup>", "", t)))).replace(" ,", ",").replace(" .", ".").strip()
+
+
+def anchors(body):
+    """Ancres stables sur les h2 et les questions, pour que la recherche mène au bon passage."""
+    used = set(re.findall(r'id="([^"]+)"', body))
+    def uid(base):
+        k, i = base or "section", 2
+        while k in used:
+            k = f"{base}-{i}"; i += 1
+        used.add(k); return k
+    body = re.sub(r"<h2(?![^>]*\bid=)([^>]*)>(.*?)</h2>", lambda m: f'<h2 id="{uid(slugify(m.group(2)))}"{m.group(1)}>{m.group(2)}</h2>', body, flags=re.S)
+    body = re.sub(r"<details(?![^>]*\bid=)([^>]*)><summary>(.*?)</summary>", lambda m: f'<details id="{uid("q-" + slugify(m.group(2)))}"{m.group(1)}><summary>{m.group(2)}</summary>', body, flags=re.S)
+    return body
+
+
+LIEUX = {"interventions", "etablissements-penitentiaires", "avocat-penaliste-paris", "avocat-penaliste-essonne", "avocat-centre-penitentiaire-fleury-merogis"}
+
+
+def search_index(pages):
+    idx, seen = [], set()
+    from collections import Counter
+    cnt = Counter(txt(t) for p, body in pages for t in set(re.findall(r"<h2[^>]*>(.*?)</h2>", body, re.S)))
+    generic = {t for t, n in cnt.items() if n >= 3} | {"Vos questions", "Questions fréquentes", "À lire ensuite", "Pour aller plus loin"}
+    def add(g, t, d, u, k=""):
+        if (t, u) in seen or not t: return
+        seen.add((t, u)); idx.append({"g": g, "t": t, "d": d[:150], "u": u, "k": k})
+    for p, body in pages:
+        slug, href = p["slug"], h(p["slug"])
+        name = txt(SHORT.get(slug, p.get("nav", "")))
+        g = "Lieux" if slug in LIEUX else "Expertises" if p.get("group") in ("expertise", "procedure") else "Publications" if slug == "guide-amenagement-de-peine" else "Pages"
+        add(g, name, p["desc"], href, p.get("kw", ""))
+        for m in re.finditer(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', body, re.S):
+            t = txt(m.group(2))
+            if t and t.lower() != name.lower() and t not in generic and not t.endswith("?"):
+                end = body.find("<h2", m.end()); chunk = body[m.end():(end if end > 0 else m.end() + 1600)][:1600]
+                nxt = re.search(r'<p(?![^>]*class="[^"]*(?:label|hint|note|card|ctrl|links))[^>]*>(.*?)</p>', chunk, re.S)
+                add("Dans les pages", t, name + (" · " + txt(nxt.group(1)) if nxt else ""), f"{href}#{m.group(1)}")
+        for m in re.finditer(r'<details id="([^"]+)"[^>]*><summary>(.*?)</summary>\s*<div>(.*?)</div>', body, re.S):
+            add("Questions", txt(m.group(2)), txt(m.group(3)), f"{href}#{m.group(1)}", name)
+        if slug == "ressources":
+            for m in re.finditer(r'<a class="art[^"]*" href="([^"]+)"[^>]*>(?:(?!</a>).)*?<span class="label">(.*?)</span>(?:(?!</a>).)*?<h3[^>]*>(.*?)</h3>\s*<p>(.*?)</p>', body, re.S):
+                if m.group(1).endswith(".html"):
+                    add("Publications", txt(m.group(3)), txt(m.group(2)) + " · " + txt(m.group(4)), m.group(1))
+    return idx
+
+
+def inject_search(idx):
+    js = os.path.join(ROOT, "assets", "site.js")
+    src = open(js, encoding="utf-8").read()
+    data = json.dumps(idx, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    src2 = re.sub(r"/\*@SEARCH\*/.*?/\*@\*/", lambda m: "/*@SEARCH*/" + data + "/*@*/", src, count=1, flags=re.S)
+    if src2 != src:
+        open(js, "w", encoding="utf-8").write(src2)
+
+
 def main():
-    out = []
+    out, bodies = [], []
     for p in PAGES:
         slug = p["slug"]
         if slug in BODIES:
@@ -899,8 +977,11 @@ def main():
             body = expertise_page(p)
         else:
             continue
+        body = anchors(body)
         open(os.path.join(ROOT, h(slug)), "w", encoding="utf-8").write(render(p, body))
         out.append(p)
+        if not p.get("noindex"):
+            bodies.append((p, body))
     extra = [({"slug": "direction-artistique", "nav": "Direction artistique", "title": "Direction artistique | Univers Signature", "desc": "Document de travail.", "noindex": True}, direction_body()),
              ({"slug": "plan-seo", "nav": "Plan SEO", "title": "Plan SEO | Univers Signature", "desc": "Document de travail.", "noindex": True}, seo_plan_body(PAGES))]
     for p, body in extra:
@@ -908,7 +989,9 @@ def main():
     urls = "".join(f"<url><loc>{L.prod(p['slug'])}</loc><lastmod>{TODAY}</lastmod></url>\n" for p in out if not p.get("noindex"))
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE['url']}/sitemap.xml\n")
-    print(len(out) + len(extra), "pages écrites")
+    idx = search_index(bodies)
+    inject_search(idx)
+    print(len(out) + len(extra), "pages écrites,", len(idx), "entrées de recherche")
 
 
 if __name__ == "__main__":
