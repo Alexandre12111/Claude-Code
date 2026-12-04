@@ -48,6 +48,7 @@ def main():
     memos = [librosa.load(str(p), sr=16000)[0] for p in sorted((ICI / 'memos').glob('memo-*.flac'))]   # empreinte : tes 5 mémos originaux
     cible = np.mean(tts.ve.embeds_from_wavs(memos, sample_rate=16000), 0); cible /= np.linalg.norm(cible)
     for n, brut in enumerate(lignes):
+        if (sortie / f'l{n:02d}.json').exists(): continue   # reprise : réplique déjà faite
         intention, txt = brut.split('|', 1) if '|' in brut else ('pose', brut)
         fort = txt.startswith('!'); txt = txt.lstrip('!').strip()
         ex_l, cfg_l = (EX_FORT if fort else EX), CFG
