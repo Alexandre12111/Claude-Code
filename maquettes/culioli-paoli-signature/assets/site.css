@@ -973,3 +973,17 @@ html.menu-open .grid-lines,html.urg-open .grid-lines{opacity:0}
 
 /* v11 : aucun débordement horizontal des scènes WebGL */
 html,body{overflow-x:clip}
+
+/* ==================== v12 · Logo CCP (chargement et pied de page) ==================== */
+.lg-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.logo-ccp{display:block;width:100%;height:auto;overflow:visible;color:var(--paper)}
+.logo-ccp .lg-h,.logo-ccp .lg-s{fill:currentColor}
+.logo-ccp .lg-n{fill:var(--cinabre)}
+.logo-ccp--pl{width:clamp(240px,46vw,560px)}
+.foot-end{justify-content:space-between}
+.foot-top{color:var(--mineral);transition:color .3s}
+.foot-top:hover{color:var(--paper)}
+.foot-logo{display:block;width:min(100%,780px);margin:3.2rem 0 1rem;color:var(--paper)}
+.foot-logo:focus-visible{outline:1px solid var(--cinabre);outline-offset:12px}
+@media (max-width:640px){.foot-logo{margin-top:2.4rem}.logo-ccp--pl{width:min(78vw,340px)}}
+.foot-top{white-space:nowrap}

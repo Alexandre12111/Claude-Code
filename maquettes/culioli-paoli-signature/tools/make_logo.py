@@ -7,7 +7,6 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.varLib.instancer import instantiateVariableFont
 
 FD = "/home/user/Claude-Code/maquettes/aurea-media/assets/fonts/"
-OUT = sys.argv[1]
 
 def load(name, wght=None):
     f = TTFont(FD + name)
@@ -87,8 +86,29 @@ V = {
     "logo-papier-mono": dict(bg=None, mono=P["papier"], name=P["papier"], sub=P["papier"]),
     "monogramme-papier": dict(bg=P["papier"], mono=P["encre"], name=P["cinabre"], sub=None, tag=False),
 }
-import os
-os.makedirs(OUT, exist_ok=True)
-for k, o in V.items():
-    open(os.path.join(OUT, k + ".svg"), "w").write(logo(uid=k.replace("-", ""), **o))
-print("ok", list(V))
+def parts():
+    """Géométrie du logo pour l'intégrer en SVG en ligne dans le site."""
+    S = 520; chS = cap_h(SERIF)
+    mono_d, mono_w = run(SERIF, "CCP", S, 0, 0, track=-0.015)
+    capT = -chS * S; mid = capT / 2
+    nS = 34; nCH = cap_h(SERIF) * nS; bandH = nCH * 2.75; bY0 = mid - bandH / 2 + 6
+    name_d, _ = run(SERIF, "CHARLES CULIOLI-PAOLI", nS, 0, bY0 + bandH / 2 + nCH / 2, width=mono_w)
+    sS = 21; sCH = cap_h(SANS) * sS; gap = 64
+    sub_d, sub_w = run(SANS, "AVOCAT PÉNALISTE", sS, 0, sCH + gap, track=0.42)
+    r = lambda v: round(v, 1)
+    import re
+    sh = lambda d: re.sub(r"-?\d+\.\d+", lambda m: ("%.1f" % float(m.group())).rstrip("0").rstrip("."), d)
+    mono_d, name_d, sub_d = sh(mono_d), sh(name_d), sh(sub_d)
+    return dict(w=r(mono_w), top=r(capT), bottom=r(sCH + gap), band_y=r(bY0), band_h=r(bandH),
+                sub_x=r((mono_w - sub_w) / 2), mono=mono_d, name=name_d, sub=sub_d)
+
+if __name__ == "__main__":
+  import os, json
+  OUT = sys.argv[1]
+  if OUT.endswith(".py"):
+    open(OUT, "w").write("# Généré par tools/make_logo.py\nLOGO = " + json.dumps(parts(), ensure_ascii=False) + "\n")
+    print("ok data"); sys.exit()
+  os.makedirs(OUT, exist_ok=True)
+  for k, o in V.items():
+      open(os.path.join(OUT, k + ".svg"), "w").write(logo(uid=k.replace("-", ""), **o))
+  print("ok", list(V))

@@ -1783,27 +1783,52 @@
     }
   }
 
+  /* ---------- Logo CCP : le monogramme se fend pour laisser passer le nom ---------- */
+  function logoIn(svg, delay) {
+    if (!svg || !motion) return null;
+    var top = $(".lg-top", svg), bot = $(".lg-bot", svg), nm = $(".lg-n", svg), sb = $(".lg-s", svg);
+    var half = 30;
+    try { var r = $("#lg-cb").firstChild, t = $("#lg-ct").firstChild; half = (+r.getAttribute("y") - (+t.getAttribute("y") + +t.getAttribute("height"))) / 2; } catch (e) {}
+    G.set([top, bot], { opacity: 0 });
+    G.set(top, { y: half + 40 }); G.set(bot, { y: -half + 40 });
+    G.set(nm, { opacity: 0, scaleX: 0.86, transformOrigin: "50% 50%" });
+    if (sb) G.set(sb, { opacity: 0, y: 14 });
+    return G.timeline({ delay: delay || 0 })
+      .to([top, bot], { opacity: 1, duration: 0.7, ease: EZ }, 0)
+      .to(top, { y: half, duration: 0.8, ease: EZX }, 0)
+      .to(bot, { y: -half, duration: 0.8, ease: EZX }, 0)
+      .to([top, bot], { y: 0, duration: 0.9, ease: EZI }, 0.85)
+      .to(nm, { opacity: 1, scaleX: 1, duration: 0.9, ease: EZX }, 1.05)
+      .to(sb || {}, { opacity: 1, y: 0, duration: 0.7, ease: EZX }, 1.35);
+  }
+
+  var footLogo = $(".foot-logo .logo-ccp");
+  if (footLogo && motion && window.ScrollTrigger) {
+    var flt = logoIn(footLogo, 0);
+    if (flt) { flt.pause(); ST.create({ trigger: footLogo, start: "top 92%", once: true, onEnter: function () { flt.play(); } }); off.push(function () { flt.kill(); }); }
+  }
+
   /* ---------- Préchargement et rideau d'arrivée ---------- */
   var pre = $(".preloader");
   var firstVisit = !store.get("ccp-visited") && !window.__visited;
   if (pre && firstVisit && motion) {
     window.__visited = true; store.set("ccp-visited", "1");
-    var count = $(".pl-count", pre), bar = $(".pl-bar i", pre), plMono = $(".pl-mark .mono", pre);
+    var count = $(".pl-count", pre), bar = $(".pl-bar i", pre);
     var pics = $$("img").filter(function (i) { return !i.loading || i.loading !== "lazy"; }).slice(0, 6);
     var loaded = 0, target = { v: 0 }, shown = { v: 0 };
     var settle = function () { loaded++; };
     pics.forEach(function (i) { if (i.complete) settle(); else { i.addEventListener("load", settle, { once: true }); i.addEventListener("error", settle, { once: true }); } });
-    drawMono(plMono, 0.15, 1.3);
+    var plTl = logoIn($(".logo-ccp", pre), 0.15);
     var start = performance.now();
     var tick = function () {
-      var t = Math.min((performance.now() - start) / 1500, 1), ratio = pics.length ? loaded / pics.length : 1;
+      var t = Math.min((performance.now() - start) / 2300, 1), ratio = pics.length ? loaded / pics.length : 1;
       target.v = Math.min(t, ratio * 0.6 + t * 0.4) * 100;
-      if (performance.now() - start > 2600) target.v = 100;
+      if (performance.now() - start > 3200) target.v = 100;
       shown.v += (target.v - shown.v) * 0.12;
       if (target.v >= 100 && shown.v > 99.4) shown.v = 100;
       count.textContent = String(Math.round(shown.v)).padStart(3, "0");
       bar.style.transform = "scaleX(" + shown.v / 100 + ")";
-      if (shown.v < 100) requestAnimationFrame(tick); else leave();
+      if (shown.v < 100 || (plTl && plTl.progress() < 1)) requestAnimationFrame(tick); else leave();
     };
     var leave = function () {
       G.timeline()

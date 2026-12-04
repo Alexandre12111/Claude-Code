@@ -18,6 +18,29 @@ import re
 
 import legacy_build as L
 from content import PAGES, SITE, GUIDE, MENTIONS
+from logo_data import LOGO
+
+
+def logo_sprite():
+    """Tracés du logo définis une fois par page, réutilisés par le chargement et le pied de page."""
+    L_ = LOGO; x0, x1 = -40, L_["w"] + 40
+    top = f'<clipPath id="lg-ct" clipPathUnits="userSpaceOnUse"><rect x="{x0}" y="{L_["top"] - 60}" width="{x1 - x0}" height="{L_["band_y"] - L_["top"] + 60}"/></clipPath>'
+    yb = L_["band_y"] + L_["band_h"]
+    bot = f'<clipPath id="lg-cb" clipPathUnits="userSpaceOnUse"><rect x="{x0}" y="{yb}" width="{x1 - x0}" height="{60 - yb}"/></clipPath>'
+    return (f'<svg class="lg-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+            f'<path id="lg-m" d="{L_["mono"]}"/><path id="lg-n" d="{L_["name"]}"/><path id="lg-s" d="{L_["sub"]}"/>{top}{bot}</defs></svg>')
+
+
+def logo_svg(cls="", tag=True, label=True):
+    """Logo CCP : monogramme coupé par le bandeau du nom, mention « Avocat pénaliste »."""
+    L_ = LOGO; p = 8
+    h_ = (L_["bottom"] if tag else 4) - L_["top"] + 2 * p
+    lab = 'role="img" aria-label="Charles Culioli-Paoli, avocat pénaliste"' if label else 'aria-hidden="true"'
+    s_ = f'<use class="lg-s" href="#lg-s" transform="translate({L_["sub_x"]} 0)"/>' if tag else ""
+    return (f'<svg class="logo-ccp {cls}" viewBox="{-p} {L_["top"] - p} {L_["w"] + 2 * p} {h_:.1f}" {lab} focusable="false">'
+            f'<g class="lg-h lg-top"><use href="#lg-m" clip-path="url(#lg-ct)"/></g>'
+            f'<g class="lg-h lg-bot"><use href="#lg-m" clip-path="url(#lg-cb)"/></g>'
+            f'<use class="lg-n" href="#lg-n"/>{s_}</svg>')
 from pages_expertises import EXPERTISES, GAV
 from pages_lieux import ESSONNE, FLEURY, ETAB
 from pages_cabinet import HONORAIRES
@@ -115,9 +138,10 @@ def chrome_top(active):
         for i, (s, l, _) in enumerate(NAV, 1))
     previews = "".join(f'<img src="assets/img/{im}" alt="" width="900" height="1100" loading="lazy">' for _, _, im in NAV)
     return f"""<a class="skip" href="#contenu">Aller au contenu</a>
+{logo_sprite()}
 <div class="preloader" aria-hidden="true">
-  <div class="pl-mark">{mono("mono mono--pl")}</div>
-  <div class="pl-foot"><p class="pl-name">Charles Culioli-Paoli<br>Avocat · Barreau de Paris</p><p class="pl-count">000</p></div>
+  <div class="pl-mark">{logo_svg("logo-ccp--pl", label=False)}</div>
+  <div class="pl-foot"><p class="pl-name">Barreau de Paris<br>Paris et Essonne</p><p class="pl-count">000</p></div>
   <div class="pl-bar"><i></i></div>
 </div>
 <div class="curtain" aria-hidden="true" data-titles="{ct_titles()}"><span class="ct-k">Pièce suivante</span><span class="ct-t">Culioli-Paoli</span></div>
@@ -160,8 +184,8 @@ def chrome_bottom():
       <div><h2>Lieux</h2><ul><li><a href="interventions.html">Paris et Essonne</a></li><li><a href="avocat-penaliste-paris.html">Paris</a></li><li><a href="avocat-penaliste-essonne.html">Essonne</a></li><li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li></ul></div>
       <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Le cabinet</a></li><li><a href="ressources.html">Publications</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="contact.html">Contact</a></li><li><button class="urg" type="button" data-urgence style="padding:0"><i></i>Urgence pénale</button></li></ul></div>
     </div>
-    <div class="foot-end"><span class="foot-mono">{mono()}</span><span class="label">Avocat pénaliste · Paris et Essonne</span></div>
-    <p class="foot-word" aria-hidden="true">Culioli<em>-</em>Paoli</p>
+    <div class="foot-end"><span class="label">Barreau de Paris · Paris et Essonne</span><a class="label foot-top" href="#contenu">Haut de page</a></div>
+    <a class="foot-logo" href="index.html">{logo_svg("logo-ccp--foot")}</a>
     <div class="foot-legal"><span>© {datetime.date.today().year} Charles Culioli-Paoli, avocat. Informations générales ne constituant pas une consultation juridique. Photographies : Unsplash, portraits du cabinet.</span>
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a><a href="mentions-legales.html#cookies">Cookies</a></span></div>
   </div>
