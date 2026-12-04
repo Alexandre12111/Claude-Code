@@ -174,15 +174,16 @@ def page_head(title_html, intro, crumbs_items, img=None, meta=None, actions=True
 </div></section>"""
 
 
-def art_card(a, cls=""):
+def art_card(a, cls="", pic=None):
     title, url, theme, mins, img, ex = a
+    pic = bool(url) if pic is None else pic
     img = img.replace("stock-", "")
     tag = "a" if url else "div"
     href = f' href="{h(url.strip("/")) if url else ""}"' if url else ""
     soon = "" if url else '<span class="soon">À paraître</span>'
     cur = ' data-cursor="Lire"' if url else ""
-    return (f'<{tag} class="art{(" " + cls) if cls else ""}{"" if url else " is-soon"}"{href}{cur} data-k="{E(title)} {TH[theme]} {E(ex)}" data-c="{theme}">'
-            f'<figure data-mask><img src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy">{soon}</figure>'
+    return (f'<{tag} class="art{(" " + cls) if cls else ""}{"" if url else " is-soon"}{"" if pic else " no-img"}"{href}{cur} data-k="{E(title)} {TH[theme]} {E(ex)}" data-c="{theme}">'
+            + (f'<figure data-mask><img src="assets/img/{img}" alt="" width="1200" height="800" loading="lazy">{soon}</figure>' if pic else soon) +
             f'<div class="meta"><span class="label">{TH[theme]}</span><span class="mono-num">{mins} min</span></div>'
             f'<h3>{title}</h3><p>{ex}</p></{tag}>')
 
@@ -199,7 +200,7 @@ def home_body():
     pm = geo("paris", "Carte de Paris")
     em = geo("essonne", "Carte de l'Essonne")
     feat = art_card((FEATURED[0], FEATURED[1], FEATURED[2], FEATURED[3], FEATURED[4], FEATURED[5]))
-    side = art_card(ARTICLES[0]) + art_card(ARTICLES[1])
+    side = art_card(ARTICLES[0], pic=False) + art_card(ARTICLES[1], pic=False)
     return f"""
 <section class="hero" aria-label="Présentation">
   <div class="hero-portrait"><img src="assets/img/charles-portrait.webp" width="400" height="400" alt="Portrait de Me Charles Culioli-Paoli, avocat pénaliste à Paris" fetchpriority="high"></div>
@@ -233,8 +234,8 @@ def home_body():
   <div class="hz-track">
     <div class="hz-intro"><div><p class="label">Lieux d'intervention</p><h2 data-split>Paris <em>et</em> l'Essonne</h2><p>Tribunaux, commissariats, cour d'appel et établissements pénitentiaires : le cabinet intervient au plus près des juridictions.</p></div>
       <p><a class="btn-line" href="interventions.html">Voir les juridictions {ARR}</a></p></div>
-    <a class="hz-panel" href="avocat-penaliste-paris.html" data-cursor="Paris"><figure><img src="assets/img/seine-tour-eiffel.webp" alt="La Seine et la tour Eiffel" width="1400" height="933" loading="lazy">{pm}</figure><div class="cap"><h3>Paris</h3><span class="mono-num">75</span></div><p>Tribunal judiciaire des Batignolles, cour d'appel de Paris, commissariats d'arrondissement.</p></a>
-    <a class="hz-panel" href="avocat-penaliste-essonne.html" data-cursor="Essonne"><figure><img src="assets/img/cartes-anciennes.webp" alt="Cartes anciennes de la région parisienne" width="1400" height="933" loading="lazy">{em}</figure><div class="cap"><h3>Essonne</h3><span class="mono-num">91</span></div><p>Évry-Courcouronnes, Massy, Corbeil-Essonnes, Palaiseau, Longjumeau, Juvisy-sur-Orge, Étampes.</p></a>
+    <a class="hz-panel" href="avocat-penaliste-paris.html" data-cursor="Paris"><figure class="is-map">{pm}</figure><div class="cap"><h3>Paris</h3><span class="mono-num">75</span></div><p>Tribunal judiciaire des Batignolles, cour d'appel de Paris, commissariats d'arrondissement.</p></a>
+    <a class="hz-panel" href="avocat-penaliste-essonne.html" data-cursor="Essonne"><figure class="is-map">{em}</figure><div class="cap"><h3>Essonne</h3><span class="mono-num">91</span></div><p>Évry-Courcouronnes, Massy, Corbeil-Essonnes, Palaiseau, Longjumeau, Juvisy-sur-Orge, Étampes.</p></a>
     <a class="hz-panel" href="avocat-centre-penitentiaire-fleury-merogis.html" data-cursor="Lire"><figure><img src="assets/img/galerie-couloir.webp" alt="Couloir d'un bâtiment public" width="1400" height="933" loading="lazy"></figure><div class="cap"><h3>Fleury-Mérogis</h3><span class="mono-num">CP</span></div><p>Parloir avocat, mise en liberté, commission de discipline, aménagement de peine.</p></a>
     <div class="hz-panel hz-panel--txt"><p class="label">Juridictions</p>
       <ul><li><span>Tribunal judiciaire</span><span>Paris · Évry</span></li><li><span>Cour d'appel</span><span>Paris</span></li><li><span>Application des peines</span><span>Paris · Évry</span></li><li><span>Détention</span><span>La Santé · Fleury</span></li></ul>
@@ -373,7 +374,7 @@ def expertise_page(p):
         reads += [a for a in ARTICLES if a not in reads][: 3 - len(reads)]
     rel = "".join(f'<a class="btn-line" href="{h(s)}" style="margin-right:2rem">{t} {ARR}</a>' for s, t, _ in p.get("related", []))
     chap("lectures", "Publications", "Pour <em>aller plus loin</em>",
-         '<div class="reads">' + "".join(art_card(a) for a in reads) + f'</div><p style="margin-top:2.4rem;display:flex;flex-wrap:wrap;gap:.6rem 0">{rel}</p>', wide=True)
+         '<div class="reads">' + "".join(art_card(a, pic=False) for a in reads) + f'</div><p style="margin-top:2.4rem;display:flex;flex-wrap:wrap;gap:.6rem 0">{rel}</p>', wide=True)
     nav = "".join(f'<li><a href="#{a}">{b}</a></li>' for a, b in toc)
     return head + f"""
 <section class="doc"><div class="wrap">
@@ -442,7 +443,7 @@ def blog_body():
 <section class="doc" style="padding-top:clamp(3rem,6vw,5rem)"><div class="wrap">
   <div class="mag-grid">
     <div class="mag-feat">{art_card(feat)}</div>
-    <div class="mag-side"><p class="label">Sélection</p>{art_card(ARTICLES[0])}{art_card(ARTICLES[1])}</div>
+    <div class="mag-side"><p class="label">Sélection</p>{art_card(ARTICLES[0], pic=False)}{art_card(ARTICLES[1], pic=False)}</div>
   </div>
   <div class="blog-tools" style="margin-top:clamp(3rem,6vw,5rem)">
     <div class="search"><label for="blog-q">Rechercher une publication</label><input id="blog-q" type="search" placeholder="garde à vue, extradition, prescription…" autocomplete="off"></div>
@@ -461,7 +462,7 @@ def article_body():
     ids = re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', prose)
     toc = "".join(f'<li><a href="#{a}">{re.sub("<[^>]+>", "", b)}</a></li>' for a, b in ids) + '<li><a href="#faq">Questions fréquentes</a></li>'
     faq = '<h2 id="faq">Questions fréquentes</h2><div class="faq">' + "".join(f"<details><summary>{q}</summary><div><p>{a}</p></div></details>" for q, a in GUIDE["faq"]) + "</div>"
-    reads = "".join(art_card(a) for a in [x for x in ARTICLES if x[2] == "peines"][:1] + ARTICLES[:2])
+    reads = "".join(art_card(a, pic=False) for a in [x for x in ARTICLES if x[2] == "peines"][:1] + ARTICLES[:2])
     return page_head("Aménagement de peine : <em>conditions, procédure et délais</em>",
                      "Ce guide présente les principales mesures d'<strong>aménagement de peine</strong>, les conditions prévues par le Code de procédure pénale et la manière de préparer une demande devant le juge de l'application des peines.",
                      [("Publications", "ressources"), ("Aménagement de peine", "")], img="notes-carnet.webp", label="Guide · Exécution des peines · 6 min",

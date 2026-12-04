@@ -508,3 +508,11 @@ dialog.urgence[open]{animation:dlg .5s var(--ease)}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .preloader,.curtain{display:none}
 }
+/* v2 : cartes sans image, panneaux cartographiques */
+.hz-panel figure.is-map{border:1px solid var(--line);display:grid;place-items:center;background:transparent}
+.hz-panel figure.is-map .geo{position:static;width:72%;height:72%;mix-blend-mode:normal;color:currentColor}
+.hz-panel figure.is-map .geo .geo-shape{stroke-width:1}
+.art.no-img{border-top:1px solid currentColor;padding-top:1.1rem;position:relative}
+.art.no-img .meta{margin-top:0}
+.art.no-img .soon,.blog-grid .art.no-img .soon{position:static;display:inline-block;margin-bottom:.9rem;background:none;padding:0;color:var(--cinabre);font:500 .6rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.art.no-img h3{font-size:clamp(1.6rem,2.4vw,2.3rem)}
