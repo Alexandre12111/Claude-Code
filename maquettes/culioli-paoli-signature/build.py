@@ -26,6 +26,7 @@ from ressources_data import THEMES, FEATURED, ARTICLES
 from territoires import PARIS, ESSONNE as ESS_PINS, FACTS
 from ccp_icons import geo, geo_map
 from geo_shapes import GEO as _GEO
+from geo3d_data import GEO3D
 GEO_TF = {k: v["tf"] for k, v in _GEO.items() if v.get("tf")}
 GEO_D = {k: v["d"] for k, v in _GEO.items()}
 from home import HOME_FAQ
@@ -277,6 +278,21 @@ def geo_xy(key, lon, lat):
     return round(lon * k * sc + ox, 2), round(-lat * sc + oy, 2)
 
 
+def geo3d_json():
+    """Contours réels + repères projetés dans le repère des cartes WebGL (embarqués dans la page)."""
+    def pins(key, rows):
+        tf = GEO3D[key]["tf"]
+        out = []
+        for lon, lat, num, main, name, info in rows:
+            out.append({"x": round((lon - tf["lon0"]) * tf["kx"] * tf["k"], 2), "y": round((lat - tf["lat0"]) * tf["k"], 2),
+                        "n": num, "m": bool(main), "t": re.sub("<[^>]+>", "", name),
+                        "i": re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", info)).strip()})
+        return out
+    data = {"p": {"s": GEO3D["paris"]["shapes"], "pins": pins("paris", PARIS)},
+            "e": {"s": GEO3D["essonne"]["shapes"], "pins": pins("essonne", ESS_PINS)}}
+    return '<script type="application/json" class="geo3d-data">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+
 def map3d_section():
     """Table cartographique en 3D : Paris et l'Essonne posées en perspective, repères debout."""
     def plate(key, pins, zone, on):
@@ -303,7 +319,8 @@ def map3d_section():
   </div>
   <div class="map3d-stage" aria-hidden="false">
     <div class="map3d-tilt"><div class="map3d-table">{plate("paris", PARIS, "p", True)}{plate("essonne", ESS_PINS, "e", False)}</div></div>
-    <p class="map3d-hint">Survolez ou touchez un repère</p>
+    <p class="map3d-hint">Survolez ou touchez un repère</p>{geo3d_json()}
+    <p class="map3d-src">Contours : Ville de Paris (ODbL), IGN et Etalab</p>
   </div>
 </div></section>"""
 
@@ -769,6 +786,7 @@ def render(p, body):
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <script type="application/ld+json">
 {jsonld(p)}
 </script>
