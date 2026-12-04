@@ -925,6 +925,387 @@
     }, undefined, function () { S.kill(); });
   }
 
+  /* ---------- Outils de modelage partagés ---------- */
+  function rrShape(w, h, r) {
+    var s = new T3.Shape(), x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+  function faceGeo(w, h, r) {
+    var g = new T3.ShapeGeometry(rrShape(w, h, r), 8), uv = g.attributes.uv;
+    for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / w + 0.5, uv.getY(i) / h + 0.5);
+    return g;
+  }
+  /* image chargée en CORS : si le navigateur refuse (fichier local), on garde la version typographique */
+  function loadImg(src, cb, fail) {
+    if (!src) { if (fail) fail(); return; }
+    var im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = function () { cb(im); }; im.onerror = function () { if (fail) fail(); };
+    im.src = src;
+  }
+  function drawCover(x, im, dx, dy, dw, dh, py) {
+    var r = Math.max(dw / im.width, dh / im.height), sw = dw / r, sh = dh / r;
+    x.drawImage(im, (im.width - sw) / 2, (im.height - sh) * (py == null ? 0.5 : py), sw, sh, dx, dy, dw, dh);
+  }
+  function grainFill(x, w, h, dark, n) {
+    x.fillStyle = dark ? "#ffffff" : "#000000";
+    for (var i = 0; i < (n || 1800); i++) { x.globalAlpha = Math.random() * (dark ? 0.035 : 0.05); x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1); }
+    x.globalAlpha = 1;
+  }
+  function fitFont(x, txt, maxW, size, min, fam) {
+    var fs = size; x.font = fam.replace("%", fs);
+    while (x.measureText(txt).width > maxW && fs > min) { fs -= 2; x.font = fam.replace("%", fs); }
+    return fs;
+  }
+  function wrapLines(x, txt, maxW) {
+    var words = txt.split(/\s+/), lines = [], cur = "";
+    words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function softShadowTex() {
+    var c = document.createElement("canvas"); c.width = c.height = 256; var x = c.getContext("2d");
+    var g = x.createRadialGradient(128, 128, 4, 128, 128, 126);
+    g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(0.45, "rgba(0,0,0,.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    return canvasTex(c, false);
+  }
+  function stdLights(scene, dark) {
+    scene.add(new T3.HemisphereLight(0xffffff, dark ? 0x1a1a1a : 0x8f877b, dark ? 0.4 : 0.65));
+    var k = new T3.DirectionalLight(0xfff1e4, dark ? 1.5 : 1.25); k.position.set(-3, 5, 6); scene.add(k);
+    var r = new T3.DirectionalLight(0xffd5c6, dark ? 1.1 : 0.6); r.position.set(5, 2, -4); scene.add(r);
+    return k;
+  }
+
+  /* ---------- Paquet de cartes du cabinet ---------- */
+  function deckGL(sec, stage, cards) {
+    var host = document.createElement("div"); host.className = "gl-deck"; stage.appendChild(host);
+    var S = GLScene(host, { fov: 24, near: 0.5, far: 60, shadows: true, exposure: 1.05 });
+    sec.classList.add("is-gl");
+    var scene = S.scene, cam = S.cam;
+    scene.environment = studioEnv(S.r);
+    var key = stdLights(scene, true);
+    key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.radius = 6;
+    var kc = key.shadow.camera; kc.left = kc.bottom = -4; kc.right = kc.top = 4; kc.near = 1; kc.far = 20;
+    var warm = new T3.PointLight(PAL.cin, 0.7, 9); warm.position.set(2.5, -2.5, 2); scene.add(warm);
+    var CW = 2.4, CH = CW * 1.32, RR = 0.13, TH = 0.026, n = cards.length;
+    var bodyGeo = new T3.ExtrudeGeometry(rrShape(CW, CH, RR), { depth: TH, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.007, bevelSegments: 2, curveSegments: 10 });
+    bodyGeo.translate(0, 0, -TH / 2);
+    var fGeo = faceGeo(CW - 0.002, CH - 0.002, RR);
+    var edgeM = new T3.MeshStandardMaterial({ color: 0xd8d0c0, roughness: 0.85, envMapIntensity: 0.4 });
+    var PW = 1024, PHh = Math.round(1024 * 1.32);
+    var paintBack = function () {
+      var c = document.createElement("canvas"); c.width = PW; c.height = PHh; var x = c.getContext("2d");
+      x.fillStyle = "#131313"; x.fillRect(0, 0, PW, PHh); grainFill(x, PW, PHh, true, 2400);
+      x.strokeStyle = "rgba(194,65,43,.85)"; x.lineWidth = 3; x.strokeRect(46, 46, PW - 92, PHh - 92);
+      x.strokeStyle = "rgba(241,237,228,.12)"; x.lineWidth = 1.5;
+      for (var i = -PHh; i < PW; i += 34) { x.beginPath(); x.moveTo(i, 46); x.lineTo(i + PHh, PHh - 46); x.stroke(); }
+      x.fillStyle = "#131313"; x.fillRect(PW / 2 - 250, PHh / 2 - 120, 500, 240);
+      x.fillStyle = "#f1ede4"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.font = 'italic 400 150px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", PW / 2, PHh / 2 - 10);
+      x.fillStyle = "#c2412b"; x.font = "500 22px Geist, Arial, sans-serif"; x.fillText("A V O C A T   P É N A L I S T E", PW / 2, PHh / 2 + 82);
+      return c;
+    };
+    var backC = paintBack(), backTex = canvasTex(backC);
+    var backM = new T3.MeshStandardMaterial({ map: backTex, roughness: 0.5, metalness: 0.1, envMapIntensity: 0.6 });
+    var paintFront = function (c, d, im) {
+      var x = c.getContext("2d"), w = PW, h = PHh, light = !im;
+      x.clearRect(0, 0, w, h);
+      if (im) {
+        drawCover(x, im, 0, 0, w, h, 0.25);
+        var g = x.createLinearGradient(0, h * 0.45, 0, h); g.addColorStop(0, "rgba(11,11,11,0)"); g.addColorStop(1, "rgba(11,11,11,.85)");
+        x.fillStyle = g; x.fillRect(0, 0, w, h);
+      } else {
+        var bg = x.createLinearGradient(0, 0, w, h); bg.addColorStop(0, "#f6f2ea"); bg.addColorStop(1, "#e9e3d7");
+        x.fillStyle = bg; x.fillRect(0, 0, w, h); grainFill(x, w, h, false, 2600);
+        x.strokeStyle = "rgba(18,18,18,.12)"; x.lineWidth = 2; x.strokeRect(40, 40, w - 80, h - 80);
+      }
+      var ink = light ? "#121212" : "#f1ede4", mut = light ? "#8d8a83" : "rgba(241,237,228,.7)";
+      x.textBaseline = "alphabetic"; x.textAlign = "left";
+      x.fillStyle = "#c2412b"; x.font = "500 26px Geist, Arial, sans-serif"; x.fillText(d.lab.toUpperCase().split("").join(" "), 84, 120);
+      x.fillStyle = mut; x.textAlign = "right"; x.fillText(d.num, w - 84, 120); x.textAlign = "left";
+      if (d.big) {
+        x.fillStyle = ink;
+        var fs = fitFont(x, d.big, w - 168, 250, 70, '400 %px "Instrument Serif", Georgia, serif');
+        x.fillText(d.big, 84, h * 0.56 + fs * 0.3);
+        x.fillStyle = "#c2412b"; x.fillRect(84, h * 0.56 + fs * 0.3 + 46, 70, 4);
+      }
+      x.fillStyle = ink; x.font = '400 46px "Instrument Serif", Georgia, serif';
+      wrapLines(x, d.cap, w - 168).slice(0, 2).forEach(function (l, i, a) { x.fillText(l, 84, h - 96 - (a.length - 1 - i) * 54); });
+    };
+    var objs = cards.map(function (el, k) {
+      var im = $("img", el), d = {
+        lab: ($(".dk-lab", el) || {}).textContent || "", big: ($(".dk-big", el) || {}).textContent || "",
+        cap: ($(".dk-cap", el) || {}).textContent || "", num: ($(".dk-num", el) || {}).textContent || ""
+      };
+      var c = document.createElement("canvas"); c.width = PW; c.height = PHh;
+      paintFront(c, d, null);
+      var tex = canvasTex(c), fm = new T3.MeshStandardMaterial({ map: tex, roughness: 0.62, envMapIntensity: 0.45 });
+      var g = new T3.Group();
+      var body = new T3.Mesh(bodyGeo, edgeM); body.castShadow = body.receiveShadow = true;
+      var front = new T3.Mesh(fGeo, fm); front.position.z = TH / 2 + 0.0085; front.receiveShadow = true;
+      var back = new T3.Mesh(fGeo, backM); back.rotation.y = Math.PI; back.position.z = -TH / 2 - 0.0085;
+      g.add(body, front, back); scene.add(g);
+      g.userData = { k: k, d: d, c: c, tex: tex, front: front, hov: 0 };
+      if (im) loadImg(im.currentSrc || im.src, function (I) { if (S.dead) return; g.userData.im = I; paintFront(c, d, I); tex.needsUpdate = true; });
+      return g;
+    });
+    whenFonts(function () {
+      if (S.dead) return;
+      objs.forEach(function (g) { paintFront(g.userData.c, g.userData.d, g.userData.im || null); g.userData.tex.needsUpdate = true; });
+      var b2 = paintBack(); backC.getContext("2d").drawImage(b2, 0, 0); backTex.needsUpdate = true;
+    });
+    var order = objs.slice(), busy = false, mx = 0, my = 0, cx = 0, cy = 0, hov = null, intro = { v: 0 };
+    var slot = function (j) { return { x: j * 0.17, y: j * 0.13, z: -j * 0.36, rz: j * 2.6 * DEG, ry: -12 * DEG, rx: 3 * DEG }; };
+    var layout = function (instant) {
+      order.forEach(function (g, j) {
+        var s = slot(j);
+        if (instant) { g.position.set(s.x, s.y, s.z); g.rotation.set(s.rx, s.ry, s.rz); }
+        else { G.to(g.position, { x: s.x, y: s.y, z: s.z, duration: D.l, ease: EZ, overwrite: "auto" }); G.to(g.rotation, { x: s.rx, y: s.ry, z: s.rz, duration: D.l, ease: EZ, overwrite: "auto" }); }
+        g.visible = j < 5;
+      });
+    };
+    layout(true);
+    var next = function () {
+      if (busy) return; busy = true;
+      var top = order.shift(), s = slot(order.length);
+      order.push(top);
+      var tl = G.timeline({ onComplete: function () { top.rotation.y = s.ry; busy = false; } });
+      tl.to(top.position, { y: "+=" + 1.1, z: "+=" + 0.9, x: "-=" + 0.5, duration: 0.42, ease: "power2.out" }, 0)
+        .to(top.rotation, { y: s.ry - Math.PI * 2, x: -0.25, z: -0.2, duration: 1.15, ease: EZI }, 0)
+        .to(top.position, { x: s.x, y: s.y, z: s.z, duration: 0.75, ease: EZI }, 0.42)
+        .to(top.rotation, { x: s.rx, z: s.rz, duration: 0.6, ease: EZ }, 0.75);
+      order.forEach(function (g, j) {
+        if (g === top) return;
+        var t = slot(j);
+        G.to(g.position, { x: t.x, y: t.y, z: t.z, duration: D.l, ease: EZ, delay: 0.25 + j * 0.04, overwrite: "auto" });
+        G.to(g.rotation, { x: t.rx, y: t.ry, z: t.rz, duration: D.l, ease: EZ, delay: 0.25 + j * 0.04, overwrite: "auto" });
+        g.visible = j < 5;
+      });
+      top.visible = true;
+    };
+    var root = new T3.Group(); scene.add(root);
+    objs.forEach(function (g) { scene.remove(g); root.add(g); });
+    var dist = 9;
+    S.onResize = function (w, h) {
+      var t = Math.tan(cam.fov * DEG / 2), a = w / h;
+      dist = Math.max(4.6 / (2 * t), 4.2 / (2 * t * a));
+      cam.position.set(0.3, 0.25, dist); cam.lookAt(0.3, 0.25, 0);
+    };
+    S.onResize(S.w, S.h);
+    S.onFrame = function (t) {
+      cx += (mx - cx) * 0.06; cy += (my - cy) * 0.06;
+      root.rotation.y = cx * 0.35 + Math.sin(t * 0.4) * 0.03;
+      root.rotation.x = -cy * 0.22 + Math.sin(t * 0.33) * 0.02;
+      root.position.y = (1 - intro.v) * -4 + Math.sin(t * 0.8) * 0.04;
+      objs.forEach(function (g) {
+        var u = g.userData, tg = g === hov && g === order[0] && !busy ? 1 : 0;
+        u.hov += (tg - u.hov) * 0.12; u.front.position.z = TH / 2 + 0.0085; g.children[0].position.z = 0;
+        g.scale.setScalar(1 + u.hov * 0.025);
+      });
+    };
+    var ray = new T3.Raycaster();
+    var hit = function (e) { ray.setFromCamera(S.ndc(e), cam); var h = ray.intersectObjects(root.children, true); return h.length ? h[0].object.parent : null; };
+    on(S.cv, "pointermove", function (e) {
+      var b = S.cv.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - 0.5; my = (e.clientY - b.top) / b.height - 0.5;
+      if (e.pointerType === "mouse") { hov = hit(e); S.cv.style.cursor = hov ? "pointer" : ""; }
+    });
+    on(S.cv, "pointerleave", function () { mx = my = 0; hov = null; });
+    on(S.cv, "click", function (e) { if (hit(e)) next(); });
+    ST.create({ trigger: sec, start: "top 75%", once: true, onEnter: function () {
+      G.to(intro, { v: 1, duration: 1.6, ease: EZ });
+      order.forEach(function (g, j) { G.from(g.rotation, { x: -1.2, duration: 1.6, ease: EZ, delay: 0.1 + j * 0.08 }); });
+    } });
+    return { next: next };
+  }
+
+  /* ---------- Cube de la méthode : un bloc d'encre satiné ---------- */
+  function cubeGL(cw, lis) {
+    var stage = $(".cube-stage", cw), faces = $$(".face", cw);
+    if (!stage || faces.length < 4) return false;
+    var host = document.createElement("div"); host.className = "gl-cube"; stage.appendChild(host);
+    var S = GLScene(host, { fov: 24, near: 0.5, far: 40, exposure: 1.05 });
+    cw.classList.add("is-gl", "is-live");
+    var scene = S.scene, cam = S.cam;
+    scene.environment = studioEnv(S.r);
+    stdLights(scene, true);
+    var SZ = 2, B = 0.13, CR = 0.1;
+    var geo = new T3.ExtrudeGeometry(rrShape(SZ - 2 * B, SZ - 2 * B, CR), { depth: SZ - 2 * B, bevelEnabled: true, bevelThickness: B, bevelSize: B, bevelSegments: 6, curveSegments: 10 });
+    geo.translate(0, 0, -(SZ - 2 * B) / 2);
+    var bodyM = new T3.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.3, roughness: 0.32, envMapIntensity: 0.28 });
+    var cube = new T3.Group(), body = new T3.Mesh(geo, bodyM); body.rotation.x = Math.PI / 2; cube.add(body); scene.add(cube);
+    var FW = SZ - 2 * (CR + B) - 0.04, FH = SZ - 2 * B - 0.04, TW = 768, TH = Math.round(768 * FH / FW);
+    var paintFace = function (c, nTxt, title) {
+      var x = c.getContext("2d"); x.clearRect(0, 0, TW, TH);
+      x.strokeStyle = "rgba(241,237,228,.16)"; x.lineWidth = 2; x.strokeRect(10, 10, TW - 20, TH - 20);
+      x.fillStyle = "#c2412b"; x.font = '400 150px "Instrument Serif", Georgia, serif'; x.textBaseline = "alphabetic"; x.fillText(nTxt, 52, 180);
+      x.fillStyle = "#f1ede4";
+      var fs = 118; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif';
+      var lines = wrapLines(x, title, TW - 104);
+      while (lines.length > 3 && fs > 48) { fs -= 4; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif'; lines = wrapLines(x, title, TW - 104); }
+      lines.forEach(function (l, i) { x.fillText(l, 52, TH - 60 - (lines.length - 1 - i) * fs * 1.05); });
+      x.fillStyle = "rgba(241,237,228,.3)";
+      for (var t = 0; t < 24; t++) x.fillRect(52 + t * ((TW - 104) / 23), 230, 2, t % 6 ? 8 : 18);
+    };
+    var fgeo = new T3.PlaneGeometry(FW, FH), fobjs = [];
+    faces.forEach(function (f, k) {
+      if (k > 3) return;
+      var c = document.createElement("canvas"); c.width = TW; c.height = TH;
+      var nTxt = ($(".n", f) || {}).textContent || String(k + 1).padStart(2, "0"), title = ($("b", f) || {}).textContent || "";
+      paintFace(c, nTxt, title);
+      var tex = canvasTex(c), m = new T3.Mesh(fgeo, new T3.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.4, metalness: 0.2, depthWrite: false }));
+      var piv = new T3.Group(); piv.rotation.y = k * Math.PI / 2; m.position.z = SZ / 2 + 0.004; piv.add(m); cube.add(piv);
+      fobjs.push({ c: c, tex: tex, n: nTxt, t: title });
+    });
+    var topC = document.createElement("canvas"); topC.width = topC.height = 512;
+    var paintTop = function () {
+      var x = topC.getContext("2d"); x.clearRect(0, 0, 512, 512);
+      x.fillStyle = "rgba(194,65,43,.9)"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.font = 'italic 400 120px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", 256, 256);
+    };
+    paintTop();
+    var topTex = canvasTex(topC), top = new T3.Mesh(new T3.PlaneGeometry(1.4, 1.4), new T3.MeshStandardMaterial({ map: topTex, transparent: true, depthWrite: false, roughness: 0.3, metalness: 0.4 }));
+    top.rotation.x = -Math.PI / 2; top.position.y = SZ / 2 + 0.004; cube.add(top);
+    whenFonts(function () { if (S.dead) return; fobjs.forEach(function (o) { paintFace(o.c, o.n, o.t); o.tex.needsUpdate = true; }); paintTop(); topTex.needsUpdate = true; });
+    var shadow = new T3.Mesh(new T3.PlaneGeometry(3.4, 3.4), new T3.MeshBasicMaterial({ map: softShadowTex(), transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -SZ / 2 - 0.45; scene.add(shadow);
+    S.onResize = function (w, h) {
+      var t = Math.tan(cam.fov * DEG / 2), a = w / h, d = Math.max(3.9 / (2 * t), 3.4 / (2 * t * a));
+      cam.position.set(0, 1.25, d); cam.lookAt(0, -0.1, 0);
+    };
+    S.onResize(S.w, S.h);
+    var rot = { v: 0 }, mxy = 0, cur = 0, tilt = 0;
+    var setOn = function (i) { lis.forEach(function (l, j) { l.classList.toggle("is-on", j === i); }); };
+    setOn(0);
+    ST.create({ trigger: cw, start: "top 75%", end: "bottom 30%", scrub: 0.8, onUpdate: function (s) {
+      rot.v = s.progress * 3; var i = Math.min(3, Math.round(s.progress * 3)); if (i !== cur) { cur = i; setOn(i); }
+    } });
+    var rv = 0;
+    S.onFrame = function (t) {
+      rv += (rot.v - rv) * 0.08; tilt += (mxy - tilt) * 0.06;
+      cube.rotation.y = -24 * DEG - rv * Math.PI / 2;
+      cube.rotation.x = tilt * 0.35;
+      cube.position.y = Math.sin(t * 0.9) * 0.08;
+      var s = 1 - Math.sin(t * 0.9) * 0.06; shadow.scale.set(s, s, 1); shadow.material.opacity = 0.9 * s;
+    };
+    if (fine) on(cw, "pointermove", function (e) { var r = cw.getBoundingClientRect(); mxy = (e.clientY - r.top) / r.height - 0.5; });
+    return true;
+  }
+
+  /* ---------- En-tête des pages : la pièce du dossier, une feuille vivante et son trombone ---------- */
+  function sheetGL(ph) {
+    var h1 = $("h1", ph);
+    if (!h1) return;
+    var fig = $(".ph-img", ph), fimg = fig && $("img", fig);
+    var host = document.createElement("div"); host.className = "gl-sheet" + (fig ? " has-img" : ""); ph.appendChild(host);
+    var S = GLScene(host, { fov: 28, near: 0.1, far: 50, exposure: 0.8 });
+    S.cv.style.opacity = "0";
+    var scene = S.scene, cam = S.cam;
+    scene.environment = studioEnv(S.r);
+    scene.add(new T3.HemisphereLight(0xffffff, 0x101010, 0.35));
+    var key = new T3.DirectionalLight(0xfff0e2, 1.7); key.position.set(-4, 5, 5); scene.add(key);
+    var rimL = new T3.DirectionalLight(0xffc9b8, 0.8); rimL.position.set(5, -1, -3); scene.add(rimL);
+    var title = h1.textContent.replace(/\s+/g, " ").trim(), lab = ($(".ph .label", ph) || {}).textContent || "Culioli-Paoli";
+    var SW = 2.1, SH = 2.97, CWp = 1240, CHp = 1754;
+    var c = document.createElement("canvas"); c.width = CWp; c.height = CHp;
+    var paint = function (im) {
+      var x = c.getContext("2d");
+      x.fillStyle = "#f3efe7"; x.fillRect(0, 0, CWp, CHp); grainFill(x, CWp, CHp, false, 5000);
+      x.fillStyle = "#121212"; x.textBaseline = "alphabetic"; x.textAlign = "left";
+      x.font = 'italic 400 64px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", 110, 170);
+      x.font = "500 22px Geist, Arial, sans-serif"; x.fillStyle = "#8d8a83";
+      x.fillText("CHARLES CULIOLI-PAOLI · AVOCAT PÉNALISTE", 330, 160);
+      x.fillRect(110, 210, CWp - 220, 2);
+      x.fillStyle = "#c2412b"; x.font = "500 26px Geist, Arial, sans-serif"; x.fillText(lab.toUpperCase().split("").join(" ").slice(0, 70), 110, 300);
+      var y0 = 300;
+      if (im) { drawCover(x, im, 110, 340, CWp - 220, 640, 0.25); y0 = 980; }
+      x.fillStyle = "#121212";
+      var fs = im ? 84 : 116; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif';
+      var lines = wrapLines(x, title, CWp - 220);
+      while (lines.length > 4 && fs > 60) { fs -= 6; x.font = '400 ' + fs + 'px "Instrument Serif", Georgia, serif'; lines = wrapLines(x, title, CWp - 220); }
+      lines.forEach(function (l, i) { x.fillText(l, 110, y0 + 60 + (i + 1) * fs * 1.02); });
+      var ty = y0 + 60 + lines.length * fs * 1.02 + 80;
+      x.fillStyle = "#c2412b"; x.fillRect(110, ty, 90, 4);
+      x.fillStyle = "rgba(18,18,18,.12)";
+      for (var r = 0, yy = ty + 70; yy < CHp - 200; r++, yy += 46) x.fillRect(110, yy, (CWp - 220) * (r % 5 === 4 ? 0.55 : 0.82 + ((r * 37) % 17) / 100), 12);
+      x.fillStyle = "#8d8a83"; x.font = "500 22px Geist, Arial, sans-serif"; x.fillText("PARIS · ESSONNE", 110, CHp - 110);
+      x.textAlign = "right"; x.fillText("1 / 1", CWp - 110, CHp - 110);
+      x.strokeStyle = "rgba(194,65,43,.55)"; x.lineWidth = 4; x.beginPath(); x.arc(CWp - 230, CHp - 290, 92, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.arc(CWp - 230, CHp - 290, 78, 0, Math.PI * 2); x.lineWidth = 1.5; x.stroke();
+      x.fillStyle = "rgba(194,65,43,.7)"; x.textAlign = "center"; x.font = 'italic 400 46px "Instrument Serif", Georgia, serif'; x.fillText("C·C—P", CWp - 230, CHp - 276);
+      x.textAlign = "left";
+    };
+    paint(null);
+    var tex = canvasTex(c);
+    var stack = new T3.Group(); scene.add(stack);
+    var geo = new T3.PlaneGeometry(SW, SH, 36, 50), base = geo.attributes.position.array.slice();
+    var frontM = new T3.MeshStandardMaterial({ map: tex, roughness: 0.82, envMapIntensity: 0.35, side: T3.FrontSide });
+    var backM = new T3.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.9, envMapIntensity: 0.3, side: T3.BackSide });
+    var topSheet = new T3.Group(); topSheet.add(new T3.Mesh(geo, frontM), new T3.Mesh(geo, backM)); stack.add(topSheet);
+    var plainM = new T3.MeshStandardMaterial({ color: 0xe9e4d9, roughness: 0.9, envMapIntensity: 0.3, side: T3.DoubleSide });
+    [[0.09, -0.07, -0.035, 0.045], [-0.06, -0.12, -0.07, -0.04]].forEach(function (o) {
+      var g2 = new T3.PlaneGeometry(SW, SH, 8, 10), p2 = g2.attributes.position;
+      for (var i = 0; i < p2.count; i++) p2.setZ(i, Math.pow((SH / 2 - p2.getY(i)) / SH, 2) * 0.05);
+      g2.computeVertexNormals();
+      var m = new T3.Mesh(g2, plainM); m.position.set(o[0], o[1], o[2]); m.rotation.z = o[3]; stack.add(m);
+    });
+    /* trombone cinabre, modelé comme un fil continu */
+    var pts = [], arcP = function (cx, cy, r, a0, a1) { for (var i = 0; i <= 14; i++) { var a = a0 + (a1 - a0) * i / 14; pts.push(new T3.Vector3(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 0)); } };
+    pts.push(new T3.Vector3(0, -0.28, 0)); arcP(0.15, 0.62, 0.15, Math.PI, 0); arcP(0.15, -0.42, 0.15, 0, -Math.PI);
+    pts.push(new T3.Vector3(0, 0.02, 0)); pts.push(new T3.Vector3(0.0, 0.18, 0)); pts.push(new T3.Vector3(0.0, 0.48, 0));
+    arcP(0.11, 0.48, 0.11, Math.PI, 0); pts.push(new T3.Vector3(0.22, -0.12, 0));
+    var clipCurve = new T3.CatmullRomCurve3(pts, false, "centripetal");
+    var clip = new T3.Mesh(new T3.TubeGeometry(clipCurve, 360, 0.016, 10, false), new T3.MeshStandardMaterial({ color: PAL.cin, metalness: 0.8, roughness: 0.25 }));
+    clip.position.set(-SW / 2 + 0.3, SH / 2 - 0.3, 0.02); clip.scale.setScalar(0.62); stack.add(clip);
+    var shadowM = new T3.MeshBasicMaterial({ map: softShadowTex(), transparent: true, depthWrite: false, opacity: 0.9 });
+    var shadow = new T3.Mesh(new T3.PlaneGeometry(SW * 1.9, SH * 1.6), shadowM); shadow.position.set(0.2, -0.25, -0.35); stack.add(shadow);
+
+    S.onResize = function (w, h) {
+      var t = Math.tan(cam.fov * DEG / 2), a = w / h, d = Math.max(4.7 / (2 * t), 3.6 / (2 * t * a));
+      cam.position.set(0, 0, d); cam.lookAt(0, 0, 0);
+    };
+    S.onResize(S.w, S.h);
+    var mx = 0, my = 0, cx = 0, cy = 0, hv = 0, hvT = 0, scr = { v: 0 }, enter = { v: 0 }, local = new T3.Vector2(9, 9);
+    var hitPlane = new T3.Mesh(new T3.PlaneGeometry(SW, SH), new T3.MeshBasicMaterial({ visible: false })); topSheet.add(hitPlane);
+    var ray = new T3.Raycaster();
+    on(ph, "pointermove", function (e) {
+      var b = host.getBoundingClientRect();
+      mx = (e.clientX - b.left) / b.width - 0.5; my = (e.clientY - b.top) / b.height - 0.5;
+      ray.setFromCamera(new T3.Vector2(mx * 2, -my * 2), cam);
+      var h = ray.intersectObject(hitPlane, false);
+      if (h.length) { var p = topSheet.worldToLocal(h[0].point.clone()); local.set(p.x, p.y); hvT = 1; } else hvT = 0;
+    });
+    on(ph, "pointerleave", function () { mx = my = 0; hvT = 0; });
+    var pos = geo.attributes.position;
+    S.onFrame = function (t) {
+      cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05; hv += (hvT - hv) * 0.06;
+      var curl = 0.18 + Math.sin(t * 0.5) * 0.06 + scr.v * 1.4;
+      for (var i = 0; i < pos.count; i++) {
+        var x = base[i * 3], y = base[i * 3 + 1], fromTop = (SH / 2 - y) / SH;
+        var z = Math.sin(x * 1.7 + t * 0.9) * 0.03 * fromTop + Math.sin(y * 2.1 - t * 0.7) * 0.02 * fromTop;
+        var u = (x / SW + 0.5) + (0.5 - y / SH) - 1.15; if (u > 0) z += curl * u * u * 1.8;
+        var dx = x - local.x, dy = y - local.y; z -= 0.09 * hv * Math.exp(-(dx * dx + dy * dy) * 6);
+        pos.setZ(i, z);
+      }
+      pos.needsUpdate = true; geo.computeVertexNormals();
+      var e = enter.v;
+      stack.rotation.set(-0.32 + cy * 0.18 + scr.v * 0.5, -0.5 + cx * 0.3 + (1 - e) * 0.6, 0.12 + (1 - e) * 0.2);
+      stack.position.set(0.1, (1 - e) * -2.4 + Math.sin(t * 0.7) * 0.05 + scr.v * 1.2, 0);
+    };
+    var curIm = null;
+    var reveal = function () { S.cv.style.opacity = "1"; G.to(enter, { v: 1, duration: 2.2, ease: EZ, delay: 0.2 }); };
+    if (ST) ST.create({ trigger: ph, start: "top top", end: "bottom top", scrub: true, onUpdate: function (s) { scr.v = s.progress; } });
+    if (fimg) {
+      loadImg(fimg.currentSrc || fimg.src, function (I) { if (S.dead) return; curIm = I; paint(I); tex.needsUpdate = true; ph.classList.add("is-gl-img"); },
+        function () { S.kill(); host.parentNode && host.parentNode.removeChild(host); });
+    }
+    whenFonts(function () { if (S.dead) return; paint(curIm); tex.needsUpdate = true; reveal(); });
+    ph.classList.add("is-gl");
+  }
+
   /* ==================== Blocs 3D ==================== */
 
   /* ---------- Roue des expertises ---------- */
@@ -1069,7 +1450,9 @@
 
   /* ---------- Cartes du cabinet ---------- */
   var deckEl = $(".deck");
-  if (deckEl) {
+  var dg = (deckEl && glOK) ? deckGL($(".deck-sec"), $(".deck-stage"), $$(".dk-card", deckEl)) : null;
+  if (dg) { var nb0 = $(".deck-next"); if (nb0) on(nb0, "click", dg.next); }
+  if (deckEl && !dg) {
     var cards = $$(".dk-card", deckEl), order = cards.slice(), busy = false;
     var layout = function (instant) {
       order.forEach(function (c, j) {
@@ -1102,6 +1485,7 @@
   $$(".cube-wrap").forEach(function (cw) {
     var cube = $(".cube", cw), lis = $$(".method--cube li", cw);
     if (!motion) return;
+    if (glOK && cubeGL(cw, lis)) return;
     cw.classList.add("is-live");
     var setOn = function (i) { lis.forEach(function (l, j) { l.classList.toggle("is-on", j === i); }); };
     setOn(0);
@@ -1112,6 +1496,7 @@
   });
 
   if (glOK && $(".hero")) heroGL($(".hero"));
+  if (glOK) $$(".ph").forEach(sheetGL);
 
   /* ---------- Héros : profondeur à la souris ---------- */
   var heroEl = $(".hero");

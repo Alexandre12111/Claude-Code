@@ -933,3 +933,19 @@ html.menu-open .grid-lines,html.urg-open .grid-lines{opacity:0}
   .map3d-stage{order:1;margin-top:1.4rem}
   .map3d-tabs{order:2}.map3d-card{order:3}.map3d-links{order:4}
 }
+
+/* ==================== v8 · WebGL : cartes, cube, en-têtes ==================== */
+.deck-sec.is-gl .deck{opacity:0;pointer-events:none}
+.gl-deck{position:absolute;inset:-8% -6%;z-index:1}
+.cube-wrap.is-gl .cube{display:none}
+.cube-stage{position:relative}
+.gl-cube{position:absolute;inset:-14% -10%}
+.ph>.wrap{position:relative;z-index:1}
+.gl-sheet{position:absolute;z-index:0;top:110px;bottom:120px;right:0;width:40%;pointer-events:none}
+.gl-sheet .gl-canvas{transition:opacity 1s var(--ease)}
+.ph.is-gl-img .ph-img{visibility:hidden}
+@media (max-width:900px){
+  .gl-sheet{top:84px;right:-4%;width:44%;height:200px;bottom:auto;opacity:.5}
+  .gl-cube{inset:-6% 0}
+  .gl-deck{inset:-4% -4%}
+}
