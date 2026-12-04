@@ -58,5 +58,5 @@ claps ; thème complet sur les 3 dernières secondes sans voix. Musique baissée
 ## 7. Sous-titres et titres
 Barre de sous-titres du style (bas centre, boîte encre à 72 %), une ligne par réplique, langue unique (français).
 Mots dans le monde : seulement les mots-clés (MÉTIER, CHANTIERS, APPELER, 30 S) et les questions posées en pastilles sur le temps.
-Polices : DM Mono (étiquettes), Manrope ExtraBold (pastilles, titres, sous-titres), toutes deux OFL, embarquées.
+Polices : IBM Plex Mono (étiquettes), Instrument Sans ExtraBold (pastilles, titres, sous-titres), toutes deux OFL, embarquées.
 Palette : « gris froid et ambre » du style, l'accent ambre remplacé par l'or Aurea (#C9A961) ; rouge réservé aux défauts, vert au succès.
