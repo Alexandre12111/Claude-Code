@@ -1,43 +1,39 @@
-// Le plan-séquence de l'épisode 5 : [t, cible (Vector3 | sujet), distance, azimut, élévation, fov, décalage?, {ease}?] et secousses [t, amp, amortissement].
-// az 0 = caméra côté +z regardant vers −z (les cartes se lisent à l'endroit) ; él. en radians. Format vertical : fov vertical plus large.
+// Plan-séquence de l'épisode 5 (V3, studio) : [t, sujet, distance, azimut, élévation, fov, décalage?, {ease}?] et secousses [t, amp, amortissement].
+// az 0 = caméra côté +z (face aux écrans) ; le téléphone regarde vers az ≈ −0,32. Cadre vertical : un écran entier tient dans la hauteur.
 import { VO, DUR } from './vo.js';
 import { T } from './film.js';
-const R = { ease: 1 }, v = i => VO[i].t0, e = i => VO[i].t1;
-const w = (i, k) => (VO[i].w && VO[i].w[k] !== undefined) ? VO[i].w[k] : VO[i].t0 + k * .3;
+const R = { ease: 1 }, v = i => VO[i].t0;
 export const KEYS = [
-  // 1. chute sur le bureau, atterrissage sur le vieux site et la carte-titre
-  [0.0, 'old', 1.6, .45, 1.15, 44],
-  [Math.max(.9, v(0) + .4), 'oldTent', 1.05, .1, .95, 42],
-  [v(1) - .35, 'oldTent', 1.0, .06, .98, 42, null, R],
-  // 2. son numéro : montée pour lire le pied de page
-  [v(1) + .25, 'oldNum', .58, .05, 1.05, 40],
-  [v(2) - .25, 'oldNum', .55, .02, 1.08, 40, null, R],
-  // 3. sur téléphone : gros plan, la page est illisible
-  [v(2) + .2, 'oldMid', .42, -.05, 1.15, 38],
-  [v(3) - .25, 'oldMid', .4, -.02, 1.17, 38, null, R],
-  // 4. ses chantiers : recul léger sur les cadres vides
-  [v(3) + .25, 'oldImg', .56, -.1, 1.05, 40],
-  [v(4) - .1, 'oldImg', .56, -.08, 1.05, 40, null, R],
-  // 5. fouet en arc vers la carte vierge, Gaspard surgit
-  [v(4) + .2, 'mid', 1.2, .0, 1.0, 44],
-  [T.gasPop + .15, 'gas', .55, -.15, .5, 40],
-  [T.hdr - .05, 'neuHdr', .66, -.18, .72, 40],
-  [v(5) - .2, 'neuHdr', .64, -.12, .78, 40, null, R],
+  // 1. ouverture : tout le bureau, puis on avance vers l'ordinateur et son vieux site
+  [0.0, 'large0', 5.6, .32, .42, 40],
+  [v(1) - .25, 'pc', 4.1, .1, .26, 38, null, R],
+  // 2. « caché tout en bas » : la page défile, on s'approche du pied de page
+  [T.scroll[1] + .1, 'pcBas', 2.9, .04, .22, 36],
+  [v(2) - .3, 'pcBas', 2.75, .02, .22, 36, null, R],
+  // 3. sur téléphone : arc vers le support, le téléphone entier dans le cadre
+  [v(2) + .3, 'tel', 2.1, -.3, .16, 38],
+  [v(3) - .2, 'tel', 2.0, -.34, .16, 38, null, R],
+  // 4. ses chantiers : un peu plus près des images cassées
+  [v(3) + .3, 'telImg', 1.6, -.3, .14, 38],
+  [v(4) - .1, 'telImg', 1.55, -.28, .14, 38, null, R],
+  // 5. on recommence : recul, Gaspard arrive à côté du téléphone
+  [v(4) + .4, 'telGas', 2.85, -.1, .16, 40],
+  [T.hdr + .1, 'tel', 2.1, -.25, .16, 38],
+  [v(5) - .2, 'tel', 2.05, -.3, .16, 38, null, R],
   // 6. les photos tombent
-  [v(5) + .2, 'neuPh', .6, -.05, 1.0, 40],
-  [v(6) - .2, 'neuPh', .58, .0, 1.02, 40, null, R],
-  // 7. le bouton sort, Gaspard l'écrase
-  [v(6) + .2, 'neuBtn', .62, .08, .72, 40],
-  [T.btnSlam + .4, 'neuBtn', .6, .12, .74, 40, null, R],
-  // 8. résultat : fouet en arc au-dessus du bureau vers Marc, le téléphone sonne
-  [T.fly[0] - .05, 'neuLow', .9, .05, 1.0, 42, null, R],
-  [T.fly[1] + .1, 'marc', .62, .35, .62, 42],
-  [T.finale - .1, 'marc', .58, .4, .58, 42, null, R],
-  // 9. recul sur tout le bureau : vieux site au fond, nouveau devant, la carte de fin tombe à gauche
-  [T.finale + .9, 'wide', 2.0, .12, 1.12, 44],
-  [T.endCard + .3, 'wide', 1.9, .1, 1.12, 44, null, R],
-  // 10. on s'approche de la carte de fin pour qu'elle se lise sur téléphone
-  [T.endCard + 1.3, 'endC', 1.25, .04, 1.25, 40],
-  [DUR, 'endC', 1.18, .06, 1.27, 40],
+  [v(5) + .25, 'tel', 2.05, -.4, .14, 38],
+  [v(6) - .2, 'tel', 2.0, -.34, .14, 38, null, R],
+  // 7. le bouton : on descend vers le bas de l'écran et Gaspard
+  [v(6) + .25, 'telBtn', 2.1, -.1, .12, 38],
+  [T.btnSlam + .45, 'telBtn', 2.0, -.06, .12, 38, null, R],
+  // 8. résultat : on suit la bulle d'appel jusqu'à Marc
+  [T.fly[0] - .05, 'tel', 2.3, -.1, .16, 38, null, R],
+  [T.fly[1] + .1, 'marc', 2.2, .15, .2, 38],
+  [T.finale - .1, 'marc', 2.1, .2, .2, 38, null, R],
+  // 9. recul : l'ordinateur et le téléphone affichent le nouveau site ; la carte de fin tombe au premier plan
+  [T.finale + .8, 'large', 4.9, .08, .3, 40],
+  [T.endCard + .35, 'large', 4.6, .06, .3, 40, null, R],
+  [T.endCard + 1.4, 'fin', 2.4, .02, .34, 38],
+  [DUR, 'fin', 2.3, .05, .36, 38],
 ];
-export const SHAKES = [[T.numX, .002, 10], [T.btnSlam, .005, 8], [T.ring, .003, 9], [T.endCard + .25, .003, 9]];
+export const SHAKES = [[T.numX, .003, 10], [T.btnSlam, .006, 8], [T.ring, .003, 9], [T.endCard + .3, .004, 9]];

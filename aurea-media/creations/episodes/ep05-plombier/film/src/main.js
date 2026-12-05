@@ -12,7 +12,7 @@ const Q = new URLSearchParams(location.search);
 window.DUR = F.DUR;
 await Promise.all([document.fonts.load('500 20px PM'), document.fonts.load('600 20px PM'), document.fonts.load('700 40px IS'), document.fonts.load('600 40px IS'), document.fonts.load('800 40px IS', F.GLYPHS), document.fonts.load('700 20px CN'), document.fonts.load('400 20px TMS'), document.fonts.load('italic 400 20px TMS')]);
 
-const world = makeWorld({ mat: F.MAT, haze: '#e6e3e0' }), { renderer, scene, camera, sun, SUNDIR } = world;
+const world = makeWorld({ mat: F.MAT, haze: F.MAT === null ? '#d8cfc3' : '#e6e3e0' }), { renderer, scene, camera, sun, SUNDIR } = world;
 const ev = [];
 const ctx = { world, subj: {}, ev, camera };
 const update = F.build(ctx);

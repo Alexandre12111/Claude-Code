@@ -15,16 +15,17 @@ export function makeWorld(opt = {}) {
   const ANISO = renderer.capabilities.getMaxAnisotropy();
   const scene = new THREE.Scene();
   const HAZE = new THREE.Color(opt.haze || K.COL.paper).multiplyScalar(.97); scene.background = HAZE; scene.fog = new THREE.FogExp2(HAZE, .075);
-  const camera = new THREE.PerspectiveCamera(38, W / H, .005, 80);
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .25;
-  scene.add(new THREE.HemisphereLight(0xc8d6ff, 0xf3e3cc, .7));   // cool sky, warm bounce
-  const sun = new THREE.DirectionalLight(0xffdcb4, 3.8);   // early-morning sun: warm, low
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0001; sun.shadow.normalBias = .0006;
+  const camera = new THREE.PerspectiveCamera(38, W / H, .04, 80);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = opt.mat === null ? .45 : .25;
+  if (opt.mat !== null) scene.add(new THREE.HemisphereLight(0xc8d6ff, 0xf3e3cc, .7));   // cool sky, warm bounce
+  const sun = new THREE.DirectionalLight(0xffe6c8, opt.mat === null ? 1.7 : 3.8);   // studio : lumière principale douce ; sinon soleil bas du matin
+  sun.castShadow = true; sun.shadow.mapSize.set(opt.mat === null ? 2048 : 4096, opt.mat === null ? 2048 : 4096); sun.shadow.radius = 4; sun.shadow.bias = -.0001; sun.shadow.normalBias = .0006;
   scene.add(sun, sun.target);
-  const SUNDIR = new THREE.Vector3(-2.2, .92, -1.15).normalize();   // about 20° up from the back-left: long shadows
+  const SUNDIR = (opt.mat === null ? new THREE.Vector3(-1.2, 2.0, 1.4) : new THREE.Vector3(-2.2, .92, -1.15)).normalize();   // about 20° up from the back-left: long shadows
   const tex = cv => { const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = ANISO; return x; };
   const t = new THREE.CanvasTexture(K.dotTile()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
-  if (!opt.mat) {   // the whole desk is dotted paper
+  if (opt.mat === null) { /* décor fourni par le film (studio de la bibliothèque 3D) */ }
+  else if (!opt.mat) {   // the whole desk is dotted paper
     t.repeat.set(60 / (8 * D), 60 / (8 * D));
     const desk = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ map: t, roughness: .92 }));
     desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
