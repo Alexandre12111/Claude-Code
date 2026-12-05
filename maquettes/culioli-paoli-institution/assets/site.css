@@ -1453,3 +1453,85 @@ table,.kv,.ph-meta,.fiche-h,.bk-days,.bk-slots,.bk-sum,.urg-tel,a[href^="tel:"],
 .grv-f:last-child .grv-s{max-width:560px}
 .art.is-soon{opacity:1}
 @media (min-width:1000px){.js .pr-i:not(.is-on){opacity:.62}}
+
+/* =====================================================================
+   Passe 11 : pages intérieures (familles d'ouverture, cabinet, rythme,
+   index des expertises, repères pratiques, réassurance)
+   ===================================================================== */
+/* ---------- Expertises : ouverture photographique pleine page ---------- */
+.ph--photo{min-height:min(94vh,900px);display:flex;flex-direction:column;justify-content:flex-end}
+.ph--photo>.wrap{width:100%}
+.ph-bg{position:absolute;inset:0;z-index:-1;margin:0;overflow:hidden}
+.ph-bg img{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:cover;filter:url(#duo);opacity:.5}
+.ph-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,21,32,.55) 0%,rgba(14,21,32,.25) 35%,rgba(14,21,32,.88) 78%,var(--navy) 100%)}
+.ph--photo .ph-kw,.ph--photo .ph-fil{display:none}
+.ph--photo h1{font-size:clamp(2.8rem,6vw,6rem)}
+
+/* ---------- Lieux : le département en grand ---------- */
+.ph--lieu .ph-dep{left:auto;right:calc(var(--gut-r) - .04em);bottom:-.14em;font-size:clamp(9rem,26vw,26rem);-webkit-text-stroke:1px rgba(201,168,106,.5)}
+
+/* ---------- Cabinet : ouverture en portrait ---------- */
+.ph--portrait .ph-grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;align-items:start;row-gap:2.2rem}
+.ph--portrait .ph-l{grid-column:1/8;grid-row:1;align-self:end}
+.ph--portrait .ph-r{grid-column:1/7;grid-row:2}
+.ph--portrait .ph-pt{grid-column:8/13;grid-row:1/3;margin:0;position:relative}
+.ph-pt img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;filter:url(#duo)}
+.ph-pt::after{content:"";position:absolute;left:1.2rem;top:1.2rem;right:-1.2rem;bottom:2.6rem;border:1px solid rgba(201,168,106,.55);z-index:-1}
+.ph-pt figcaption{margin-top:.9rem;font:600 11px/1.3 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--on-navy-2)}
+.ph--portrait .ph-kw{display:none}
+@media (max-width:900px){.ph--portrait .ph-l,.ph--portrait .ph-r,.ph--portrait .ph-pt{grid-column:1/-1;grid-row:auto}.ph--portrait .ph-pt{max-width:420px;margin-right:1.2rem}}
+.fr-x{display:block;margin-bottom:.5rem;font:400 .9rem/1.4 var(--serif);color:var(--ink-2)}
+
+/* ---------- Fiches (cabinet, repères pratiques, réassurance) ---------- */
+.fsec{padding-block:clamp(4.5rem,8vw,7rem)}
+.fsec--stone{background:var(--bg-2)}
+.fsec-h{margin-bottom:clamp(2.2rem,4vw,3.2rem)}
+.fsec-h .h-sec{margin-top:1.4rem}
+.cvn--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cvn--4 .cvn-c:nth-child(2),.cvn--4 .cvn-c:nth-child(4){transform:translateY(clamp(0px,1.6vw,20px))}
+.fsec .cvn-c h3{font-size:clamp(1.4rem,1.8vw,1.75rem)}
+@media (max-width:1100px){.cvn--4{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.cvn--4{grid-template-columns:1fr}.cvn--4 .cvn-c:nth-child(n){transform:none}}
+
+/* ---------- Expertises : rythme ---------- */
+main[data-fam=exp] .doc .chap:nth-of-type(3n+2):not(.chap--wide){background:none;box-shadow:none;clip-path:none}
+main[data-fam=exp] .doc .chap#situations{background:var(--bg-2);box-shadow:0 0 0 100vmax var(--bg-2);clip-path:inset(0 -100vmax)}
+main[data-fam=exp] .pts{border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+main[data-fam=exp] .pts li{grid-template-columns:1fr;gap:1.2rem;align-content:start;padding:1.4rem 1.4rem 1.6rem;background:#FBFAF7;border:1px solid rgba(14,21,32,.12);font-size:1.02rem}
+main[data-fam=exp] .pts li::before{font:italic 400 1.5rem/1 var(--display);letter-spacing:0;color:var(--brass)}
+@media (max-width:640px){main[data-fam=exp] .pts{grid-template-columns:1fr}}
+.chap--fi .prose ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;counter-reset:fi}
+.chap--fi .prose ul li{counter-increment:fi;position:relative;margin:0;padding:3.2rem 1.4rem 1.5rem;background:#FBFAF7;border:1px solid rgba(14,21,32,.12);line-height:1.6}
+.chap--fi .prose ul li::before{content:"Axe · " counter(fi,upper-roman);position:absolute;left:1.4rem;top:1.2rem;right:1.4rem;padding-bottom:.7rem;border-bottom:1px dashed rgba(14,21,32,.2);background:none;width:auto;height:auto;border-radius:0;font:600 11px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+@media (max-width:640px){.chap--fi .prose ul{grid-template-columns:1fr}}
+.prose ol.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.6rem;counter-reset:st;position:relative}
+.prose ol.steps li{counter-increment:st;position:relative;margin:0;padding:3rem 0 0;border-top:1px solid var(--ink)}
+.prose ol.steps li::before{content:counter(st,upper-roman);position:absolute;left:0;top:1rem;font:italic 400 1.2rem/1 var(--display);color:var(--brass);background:none;width:auto;height:auto}
+.prose ol.steps li>div>b{font:400 1.2rem/1.25 var(--display);margin-bottom:.6rem}
+.mid-ph{margin:0;position:relative;height:clamp(320px,58vw,640px);overflow:hidden;background:var(--navy)}
+.mid-ph img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;filter:url(#duo)}
+
+/* ---------- Hub expertises : index visuel ---------- */
+.xi-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.xi:nth-child(1),.xi:nth-child(4),.xi:nth-child(7),.xi:nth-child(8){grid-column:span 2}
+.xi a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(340px,30vw,440px);padding:1.5rem;overflow:hidden;color:#fff;background:var(--navy);text-decoration:none;isolation:isolate}
+.xi-ph{position:absolute;inset:0;z-index:-1}
+.xi-ph img{width:100%;height:100%;object-fit:cover;filter:url(#duo);scale:1.04;transition:scale var(--t-3) var(--ease)}
+.xi-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,21,32,.55) 0%,rgba(14,21,32,.2) 35%,rgba(14,21,32,.92) 100%);transition:opacity var(--t-2) var(--ease)}
+.xi-n{position:absolute;left:1.5rem;top:1.3rem;font:italic 400 1.3rem/1 var(--display);color:var(--brass-l)}
+.xi-t{font:300 clamp(1.6rem,2.2vw,2.3rem)/1.04 var(--display);letter-spacing:-.02em;color:#fff}
+.xi-p{margin-top:.7rem;font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.8);max-width:38ch}
+.xi-go{display:inline-flex;align-items:center;gap:.6rem;margin-top:1.1rem;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--brass-l)}
+.xi-go .arr{transition:transform var(--t-2) var(--ease)}
+@media (hover:hover){.xi a:hover .xi-ph img{scale:1}.xi a:hover .xi-go .arr{transform:translateX(6px)}}
+.xi a:focus-visible{outline-offset:-5px;outline-color:var(--brass-l)}
+@media (max-width:1100px){.xi-l{grid-template-columns:1fr 1fr}.xi:nth-child(n){grid-column:auto}}
+@media (max-width:640px){.xi-l{grid-template-columns:1fr}.xi:nth-child(n){grid-column:auto}.xi a{min-height:300px}}
+@media print{.ph-bg,.mid-ph,.xi-ph{display:none!important}}
+/* fil d'Ariane aligné, quelle que soit la hauteur tactile des liens */
+.crumbs{align-items:center}
+.crumbs li{display:flex;align-items:center}
+.crumbs a{display:inline-flex;align-items:center;min-height:32px}
+/* lieux : le département dans sa propre bande, sous la fiche */
+.ph--lieu{padding-bottom:clamp(9rem,20vw,18rem)}
+.ph--lieu .ph-dep{left:calc(var(--gut) - .05em);right:auto;bottom:-.2em;font-size:clamp(9rem,22vw,22rem)}

@@ -660,9 +660,9 @@ def expertises_hub():
     return page_head("Sept expertises, <em>une seule exigence</em>",
                      "Le cabinet de <strong>Me Charles Culioli-Paoli</strong> intervient du premier acte d'enquête à l'exécution de la peine, pour les personnes mises en cause comme pour les victimes, à Paris et en Essonne.",
                      [("Expertises", "")], label="Expertises") + f"""
-<section class="sec sec--tight"><div class="wrap">{accordion(True, "h2")}
+<section class="sec sec--tight"><div class="wrap">{exp_index()}
   <p class="note" style="margin-top:3rem;max-width:60ch">Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p>
-</div></section>""" + cta_band()
+</div></section>""" + situations() + cta_band()
 
 
 BODIES = dict(B.BODIES)
@@ -1323,6 +1323,140 @@ def typo(html, lang="fr"):
     return "".join(out)
 
 
+# ----------------------------------------------------------------------------- Pages intérieures : familles, rythme, réassurance
+EXP_SLUGS = [x[0] for x in exp_items(True)]
+LIEUX = {"avocat-penaliste-essonne": "91", "avocat-centre-penitentiaire-fleury-merogis": "91", "interventions": "75 · 91", "etablissements-penitentiaires": "75 · 91"}
+MID_IMG = {"avocat-penaliste-paris": "charles-salle-pas-perdus.webp", "avocat-droit-penal-des-affaires": "notes-carnet.webp",
+           "avocat-extradition": "paris-pont-alexandre-iii.webp", "avocat-droit-penal-international": "paris-rue-haussmannienne.webp",
+           "avocat-amenagement-de-peine": "galerie-couloir.webp", "avocat-cybercriminalite": "notes-carnet.webp",
+           "avocat-plaidoirie-penale": "charles-tribunal.webp", "avocat-garde-a-vue-paris": "paris-rue-tour-eiffel.webp"}
+
+
+def family(slug):
+    if slug in EXP_SLUGS:
+        return "exp"
+    if slug in LIEUX:
+        return "lieu"
+    if slug == "charles-culioli-paoli-avocat":
+        return "cab"
+    return ""
+
+
+def exp_index():
+    """Hub : les expertises en grandes vignettes photographiques, aperçu au survol."""
+    out = ""
+    for k, (sl, n, intro, *_r) in enumerate(exp_items(True), 1):
+        txt = re.sub("<[^>]+>", "", intro).split(". ")[0].rstrip(".") + "."
+        im = f'<img src="assets/img/{IMG[sl]}" alt="" width="1200" height="900" loading="lazy" decoding="async">' if sl in IMG else ""
+        out += (f'<li class="xi" data-rv><a href="{h(sl)}"><span class="xi-ph">{im}</span><span class="xi-n">{k:02d}</span>'
+                f'<h2 class="xi-t">{n}</h2><span class="xi-p">{txt}</span><span class="xi-go">Voir l\'expertise {ARR}</span></a></li>')
+    return f'<ol class="xi-l">{out}</ol>'
+
+
+def fiche_cards(items, kicker="Fiche"):
+    li = ""
+    for i, (t, d) in enumerate(items):
+        li += (f'<li class="cvn-c" data-rv><p class="cvn-h"><span>{kicker} · {ROMAN[i]}</span><span>Réf. CCP</span></p>'
+               f'<h3>{t}</h3><p class="cvn-d">{d}</p></li>')
+    return f'<ol class="cvn cvn--{len(items)}">{li}</ol>'
+
+
+def fiche_section(lab, h2, hid, items, kicker, tone=""):
+    return f"""<section class="sec fsec{" fsec--" + tone if tone else ""}" aria-labelledby="{hid}"><div class="wrap">
+  <div class="fsec-h"><p class="lab" data-rv>{lab}</p><h2 id="{hid}" class="h-sec" data-lines>{h2}</h2></div>
+  {fiche_cards(items, kicker)}
+</div></section>"""
+
+
+REPERES = {
+    "avocat-penaliste-essonne": ("Repères pratiques", "Le tribunal <em>d'Évry-Courcouronnes</em>", [
+        ("Adresse", 'Tribunal judiciaire, 9 rue des Mazières, 91000 Évry-Courcouronnes<span class="todo">à confirmer</span>'),
+        ("Compétence pénale", "Tribunal correctionnel, juges d'instruction, juge des libertés et de la détention, juge de l'application des peines."),
+        ("En appel", "Les appels sont portés devant la cour d'appel de Paris."),
+        ("Le cabinet", f'Paris 8e, bureau secondaire à Massy{T}')]),
+    "avocat-centre-penitentiaire-fleury-merogis": ("Repères pratiques", "Le centre <em>pénitentiaire</em>", [
+        ("Adresse", 'Centre pénitentiaire, avenue des Peupliers, 91700 Fleury-Mérogis<span class="todo">à confirmer</span>'),
+        ("Prévenus", "Entretien au parloir avocat sur permis de communiquer délivré par le magistrat saisi du dossier."),
+        ("Condamnés", "Entretien sur présentation de la carte professionnelle et du justificatif de désignation."),
+        ("Juge compétent", "Le juge de l'application des peines du tribunal judiciaire d'Évry-Courcouronnes.")]),
+}
+
+ASSUR = {
+    "rendez-vous": ("Avant le rendez-vous", "Ce qu'il faut <em>savoir</em>", [
+        ("Confidentialité", "Tout ce qui est dit au cabinet est couvert par le secret professionnel, dès le premier échange."),
+        ("Réponse", f'Le cabinet confirme le rendez-vous par e-mail ou par téléphone{T}'),
+        ("Documents à apporter", "Convocation, décision ou pièces de procédure en votre possession. Liste indicative.")]),
+    "urgence-penale": ("En cas d'appel", "Ce qu'il faut <em>transmettre</em>", [
+        ("Qui", "Le nom complet de la personne concernée et, si possible, sa date de naissance."),
+        ("Où", "Le service d'enquête : commissariat ou brigade de gendarmerie, et la ville."),
+        ("Depuis quand", "L'heure approximative du début de la mesure et le motif, s'il est connu."),
+        ("Confidentialité", "Les échanges avec le cabinet sont couverts par le secret professionnel.")]),
+}
+
+
+def ph_family(slug, body):
+    """Ouvertures par famille : photographie pleine page (expertises), département en grand (lieux), portrait (cabinet)."""
+    fam = family(slug)
+    if fam == "exp" and slug in IMG:
+        bg = f'<figure class="ph-bg" aria-hidden="true" data-par><img src="assets/img/{IMG[slug]}" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>'
+        body = body.replace('<section class="ph">', '<section class="ph ph--photo">' + bg, 1)
+        body = re.sub(r'<figure class="ph-ph">.*?</figure>', "", body, count=1, flags=re.S)
+    elif fam == "lieu":
+        body = body.replace('<section class="ph">', '<section class="ph ph--lieu">', 1)
+        body = re.sub(r'<span class="ph-kw" aria-hidden="true">[^<]*</span>', f'<span class="ph-kw ph-dep" aria-hidden="true">{LIEUX[slug]}</span>', body, count=1)
+    elif fam == "cab":
+        body = body.replace('<section class="ph">', '<section class="ph ph--portrait">', 1)
+        fig = ('<figure class="ph-pt" data-rv><img src="assets/img/charles-robe.webp" alt="Portrait de Charles Culioli-Paoli en robe d\'avocat" '
+               'width="900" height="1317" fetchpriority="high" decoding="async"><figcaption>Charles Culioli-Paoli</figcaption></figure>')
+        body = re.sub(r'(<div class="ph-r">.*?</div>)', lambda m: m.group(1) + fig, body, count=1, flags=re.S)
+        body = re.sub(r'<figure class="ph-ph">.*?</figure>', "", body, count=1, flags=re.S)
+    return body
+
+
+def exp_rhythm(slug, body):
+    """Expertises : chapitres-listes en fiches, photographie à mi-parcours, moins de bandes teintées."""
+    def fi(m):
+        blk = m.group(0)
+        if re.search(r'<div class="chap-body"><div class="prose">\s*<ul>(?:(?!<h3|<p).)*</ul>\s*</div></div>', blk, re.S):
+            blk = blk.replace('<section class="chap"', '<section class="chap chap--fi"', 1)
+        return blk
+    body = re.sub(r'<section class="chap" id="[^"]*">.*?</section>', fi, body, flags=re.S)
+    mi = MID_IMG.get(slug)
+    anchor = '<section class="chap chap--wide" id="methode">'
+    if mi and anchor in body:
+        fig = (f'</div></section><figure class="mid-ph" aria-hidden="true" data-par><img src="assets/img/{mi}" alt="" width="1600" height="1000" loading="lazy" decoding="async"></figure>'
+               f'<section class="doc"><div class="wrap">')
+        body = body.replace(anchor, fig + anchor, 1)
+    return body
+
+
+def cab_portrait(body):
+    """Le cabinet : parcours en frise, vision en citation pleine page et engagements en fiches."""
+    a = body.index('<div class="chap"><span class="chap-num">II.</span>')
+    b = body.index('<div class="chap', a + 10)
+    fr = frise().replace('<p class="fr-note">', '<p class="fr-note"><span class="fr-x">Également inscrit au barreau de New York selon sa fiche professionnelle</span>', 1)
+    body = body[:a] + "</div></section>" + fr + '<section class="doc"><div class="wrap">' + body[b:]
+    a = body.index('<div class="chap"><span class="chap-num">IV.</span>')
+    b = body.index('<div class="chap"><span class="chap-num">V.</span>')
+    kv = re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", body[a:b])
+    q = quote("La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la personne défendue.",
+              "Charles Culioli-Paoli", '<span class="todo">formulation à valider</span>')
+    body = (body[:a] + "</div></section>" + q + fiche_section("Vision", "Ce que la défense <em>exige</em>", "ce-que-la-defense-exige", kv, "Engagement")
+            + '<section class="doc"><div class="wrap">' + body[b:])
+    n = iter(ROMAN)
+    return re.sub(r'(<div class="chap(?: chap--wide)?"><span class="chap-num">)[IVX]+\.', lambda m: m.group(1) + next(n) + ".", body)
+
+
+def dedupe_ids(body):
+    seen = {}
+
+    def f(m):
+        i = m.group(1)
+        seen[i] = seen.get(i, 0) + 1
+        return m.group(0) if seen[i] == 1 else f' id="{i}-{seen[i]}"'
+    return re.sub(r' id="([^"]+)"', f, body)
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
@@ -1343,6 +1477,20 @@ def main():
             body = SIGN[slug](body)
         if body.count('id="methode"') > 1:
             body = body.replace('<section class="chap" id="methode">', '<section class="chap" id="accompagnement">', 1)
+        body = ph_family(slug, body)
+        if family(slug) == "exp":
+            body = exp_rhythm(slug, body)
+        if slug == "charles-culioli-paoli-avocat":
+            body = cab_portrait(body)
+        if slug in REPERES:
+            lab, h2, items = REPERES[slug]
+            i = body.index('<section class="doc">')
+            body = body[:i] + fiche_section(lab, h2, "reperes-pratiques", items, "Repère", "stone") + body[i:]
+        if slug in ASSUR:
+            lab, h2, items = ASSUR[slug]
+            k = body.rfind('<section class="cta">') if slug == "urgence-penale" and '<section class="cta">' in body else len(body)
+            body = body[:k] + fiche_section(lab, h2, "a-savoir", items, "Repère", "stone") + body[k:]
+        body = dedupe_ids(body)
         nx = next_expertise(slug)
         if nx and '<section class="cta">' in body:
             i = body.index('<section class="cta">')
@@ -1353,7 +1501,7 @@ def main():
 
         # tableaux défilants : atteignables au clavier et nommés
         body = re.sub(r'<div class="table-wrap([^"]*)">', r'<div class="table-wrap\1" tabindex="0" role="region" aria-label="Tableau">', body)
-        open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(typo(render(p, body), p.get("lang", "fr")))
+        open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(typo(render(p, body).replace('<main id="contenu"', f'<main id="contenu" data-fam="{family(slug)}"', 1), p.get("lang", "fr")))
         n += 1
     og = []
     for p in list(B.PAGES) + NEW_PAGES:
