@@ -353,20 +353,21 @@ export function build(ctx) {
     m.castShadow = true; m.visible = false; scene.add(m);
     m.userData.base = pc.pointEcran((x + w2 / 2) / PCW, (y + h2 / 2) / PCH, .002).addScaledVector(ez, ep / 2); return m; });
 
-  // V5 : écran partagé avant / après (calque DOM au-dessus de l'image, comme les sous-titres)
-  const split = document.createElement('div'); split.id = 'split';
-  split.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;display:none;background:rgba(18,20,24,.8);pointer-events:none';
-  const colonne = (lbl, coul, x) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;top:330px;left:${x}px;width:470px;display:flex;flex-direction:column;align-items:center;gap:26px`;
-    const p = document.createElement('div'); p.textContent = lbl; p.style.cssText = `font:800 54px IS;color:#fff;background:${coul};padding:10px 34px 12px;border-radius:40px;letter-spacing:.04em`;
-    const f = document.createElement('div'); f.style.cssText = 'width:440px;height:951px;border-radius:64px;background:#1b1c1f;padding:14px;box-sizing:content-box;box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 0 0 3px #8d8f94';
-    const [cv, cx] = K.canvas(TW, TH, 2.6); cv.style.cssText = 'width:440px;height:951px;border-radius:52px;display:block'; f.appendChild(cv); d.append(p, f); split.appendChild(d); return [d, cx]; };
-  const [colA, xA] = colonne('AVANT', C.red, 50), [colB, xB] = colonne('APRÈS', C.green, 560);
+  // V5 : écran partagé avant / après, dessiné sur un seul canevas posé au-dessus de l'image (comme les sous-titres)
+  const [cvS, xS] = K.canvas(1080, 1920, 1); cvS.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;display:none;pointer-events:none';
+  document.body.appendChild(cvS); const split = cvS;
+  const [cA, xA] = K.canvas(TW, TH, 2.6), [cB, xB] = K.canvas(TW, TH, 2.6);
   drawTel(xA, { mq: 0, zoom: 1 }); drawTel(xB, { wipe: 1, hdr: 1, ph: 3, extra: 1, btn: 1 });
-  document.body.appendChild(split);
+  const colonne = (c, img, lbl, coul, x, y) => {
+    c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 60; c.shadowOffsetY = 26; c.fillStyle = '#1b1c1f'; K.rr(c, x - 14, y - 14, 468, 979, 64); c.fill(); c.restore();
+    c.strokeStyle = '#8d8f94'; c.lineWidth = 3; K.rr(c, x - 12.5, y - 12.5, 465, 976, 63); c.stroke();
+    c.save(); K.rr(c, x, y, 440, 951, 52); c.clip(); c.drawImage(img, x, y, 440, 951); c.restore();
+    c.font = '800 54px IS'; const lw = c.measureText(lbl).width + 70; c.fillStyle = coul; K.rr(c, x + 220 - lw / 2, y - 120, lw, 80, 40); c.fill();
+    K.txt(c, lbl, x + 220, y - 80, { size: 54, wt: 800, font: K.SANS, col: '#fff', align: 'center' }); };
   ctx.dom = t => { const [a, b] = T.split, on = t >= a && t < b; split.style.display = on ? 'block' : 'none'; if (!on) return;
     const pin = eo(seg(t, a, a + .4)), pout = ei(seg(t, b - .35, b)), qa = back(seg(t, a, a + .45), 1.6), qb = back(seg(t, a + .12, a + .57), 1.6);
-    split.style.opacity = Math.min(1, pin * 1.6) * (1 - pout);
-    colA.style.transform = `translate(${(1 - qa) * -620}px, ${-pout * 260}px)`; colB.style.transform = `translate(${(1 - qb) * 620}px, ${-pout * 260}px)`; };
+    xS.clearRect(0, 0, 1080, 1920); xS.globalAlpha = Math.min(1, pin * 1.6) * (1 - pout); xS.fillStyle = 'rgba(18,20,24,.8)'; xS.fillRect(0, 0, 1080, 1920);
+    colonne(xS, cA, 'AVANT', C.red, 64 + (1 - qa) * -620, 470 - pout * 260); colonne(xS, cB, 'APRÈS', C.green, 576 + (1 - qb) * 620, 470 - pout * 260); xS.globalAlpha = 1; };
 
   // personnages : Gaspard (11 cm), le présentateur, et Marc (9 cm)
   const SC = .09 / 5.9 * ECH, SCG = .10 / 5.9 * ECH;
