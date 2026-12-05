@@ -170,7 +170,7 @@ def chrome_bottom(lang="fr"):
       <div><h2>{t["ft_join"]}</h2><ul><li>{EMAIL}{EMAIL_T}</li><li><a class="ft-urg" href="urgence-penale.html"{hl}><i></i>{t["urg"]}</a></li><li><a href="{s["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></li></ul></div>
     </div>
     <div class="ft-end"><span>© {datetime.date.today().year} {t["copy"]}{T}. {t["disclaimer"]}</span>
-      <span><a href="mentions-legales.html"{hl}>{t["legal"]}</a><a href="mentions-legales.html#donnees"{hl}>{t["privacy"]}</a></span></div>
+      <span><a href="mentions-legales.html"{hl}>{t["legal"]}</a><a href="mentions-legales.html#donnees"{hl}>{t["privacy"]}</a><a href="brief-photo.html"{hl}>{"Brief photo (document de travail)" if lang == "fr" else "Photo brief (working document)"}</a></span></div>
   </div>
   <p class="ft-giant" aria-hidden="true">Culioli-Paoli</p>
 </footer>
@@ -193,6 +193,8 @@ def page_head(title_html, intro, crumbs_items, img=None, meta=None, actions=True
         kind = "Fiche d'expertise" if (label or "").startswith("Expertise") else "Fiche"
         ref = f"Réf. CCP · {num.group(1)}" if num else "Réf. CCP"
         m = f'<div class="fiche-d" data-rv><p class="fiche-h"><span>{kind}</span><span>{ref}</span></p>{m}</div>'
+    else:
+        m = '<div class="fiche-d fiche-d--min" data-rv><p class="fiche-h"><span>Fiche</span><span>Réf. CCP</span></p></div>'
     act = ('<p class="ph-act" data-rv><a class="btn" href="rendez-vous.html">Prendre rendez-vous ' + ARR + '</a>'
            '<button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p>') if actions else ""
     lab = f'<p class="lab" data-rv>{label}</p>' if label else ""
@@ -471,6 +473,8 @@ def home_body():
 </section>
 
 
+{situations()}
+
 <section class="sec exp" id="expertises-accueil" aria-labelledby="exp-t"><div class="wrap split">
   <div class="split-l">
     <p class="lab" data-rv>Expertises</p>
@@ -601,6 +605,8 @@ def home_en():
   </ul>
 </section>
 
+
+{situations("en")}
 
 <section class="sec exp" aria-labelledby="exp-t"><div class="wrap split">
   <div class="split-l">
@@ -1093,6 +1099,230 @@ SIGN = {"honoraires": lambda b: sign_honoraires(b), "contact": lambda b: sign_co
         "charles-culioli-paoli-avocat": lambda b: sign_cabinet(b)}
 
 
+# ----------------------------------------------------------------------------- Accueil : entrée par situation
+SIT = {
+    "fr": [("J'ai reçu une convocation de la police", "Audition libre ou garde à vue : préparer l'entretien", "avocat-garde-a-vue-paris", False),
+           ("Un proche est en garde à vue", "Les bons réflexes et la ligne d'urgence", "urgence-penale", True),
+           ("Un proche est détenu", "Détention provisoire, aménagement de peine, parloirs", "etablissements-penitentiaires", False),
+           ("Je suis victime d'une infraction", "Plainte, constitution de partie civile, indemnisation", "avocat-penaliste-paris", False),
+           ("Mon entreprise est mise en cause", "Enquête, perquisition, responsabilité du dirigeant", "avocat-droit-penal-des-affaires", False),
+           ("Une demande d'extradition me vise", "Mandat d'arrêt européen, extradition hors Union", "avocat-extradition", False)],
+    "en": [("I have been summoned by the police", "Voluntary interview or custody: preparing for it", "avocat-garde-a-vue-paris", False),
+           ("A relative is in police custody", "What to do and the emergency line", "urgence-penale", True),
+           ("A relative is in detention", "Pre-trial detention, sentence adjustment, visits", "etablissements-penitentiaires", False),
+           ("I am the victim of an offence", "Complaint, civil party claim, compensation", "avocat-penaliste-paris", False),
+           ("My company is under investigation", "Investigation, search, liability of executives", "avocat-droit-penal-des-affaires", False),
+           ("An extradition request concerns me", "European arrest warrant, extradition outside the EU", "avocat-extradition", False)],
+}
+
+
+def situations(lang="fr"):
+    en = lang == "en"
+    hl = ' hreflang="fr"' if en else ""
+    li = "".join(f'<li data-rv><a class="sit-a{" sit-a--u" if u else ""}" href="{h(sl)}"{hl}><span class="sit-n">{ROMAN[i]}</span>'
+                 f'<span class="sit-t">{t}</span><span class="sit-s">{"<i></i>" if u else ""}{d}</span>{ARR}</a></li>'
+                 for i, (t, d, sl, u) in enumerate(SIT[lang]))
+    lab, h2, note = (("Your situation", "Where <em>are you now?</em>", "Entry points to be approved by the firm") if en
+                     else ("Votre situation", "Où en <em>êtes-vous&nbsp;?</em>", "Entrées à valider par le cabinet"))
+    return f"""<section class="sec sit" aria-labelledby="sit-t"><div class="wrap">
+  <div class="sit-head"><div><p class="lab" data-rv>{lab}</p><h2 id="sit-t" class="h-sec" data-lines>{h2}</h2></div><p class="sit-note"><span class="todo">{note}</span></p></div>
+  <ul class="sit-l">{li}</ul>
+</div></section>"""
+
+
+# ----------------------------------------------------------------------------- Pages expertises : expertise suivante
+def next_expertise(slug):
+    items = exp_items(True)
+    slugs = [x[0] for x in items]
+    if slug not in slugs:
+        return ""
+    k = slugs.index(slug)
+    ns, nn = items[(k + 1) % len(items)][:2]
+    im = f'<img src="assets/img/{IMG[ns]}" alt="" width="1600" height="1000" loading="lazy" decoding="async">' if ns in IMG else ""
+    return f"""<section class="nx" aria-label="Expertise suivante"><a class="nx-a" href="{h(ns)}">
+  <span class="nx-ph" aria-hidden="true">{im}</span>
+  <span class="nx-in wrap"><span class="nx-k">Expertise suivante · {(k + 2 if k + 1 < len(items) else 1):02d} / {len(items):02d}</span>
+  <span class="nx-t">{nn}</span><span class="nx-go">Lire l'expertise {ARR}</span></span>
+</a></section>"""
+
+
+# ----------------------------------------------------------------------------- Gravures au trait (évocations provisoires)
+def _hatch(x0, y0, x1, y1, step=5):
+    """Hachures à 45° découpées dans un rectangle."""
+    out, hh, c = [], y1 - y0, x0 - (y1 - y0)
+    while c < x1:
+        ax, ay = c, y1
+        if ax < x0:
+            ay, ax = y1 - (x0 - ax), x0
+        bx, by = c + hh, y0
+        if bx > x1:
+            by, bx = y0 + (bx - x1), x1
+        if ay > by and bx > ax:
+            out.append(f"M{ax:.1f} {ay:.1f}L{bx:.1f} {by:.1f}")
+        c += step
+    return "".join(out)
+
+
+def grav_paris():
+    """Tribunal de Paris (Batignolles) : volumes empilés en retrait, façades vitrées, terrasses plantées."""
+    blocks = [(30, 386, 370, 440), (118, 272, 300, 386), (138, 172, 280, 272), (156, 88, 262, 172)]
+    p, lt, sh = [], [], []
+    for x0, y0, x1, y1 in blocks:
+        p.append(f"M{x0} {y1}V{y0}H{x1}V{y1}")
+        for x in range(x0 + 6, x1, 6):
+            lt.append(f"M{x} {y0 + 3}V{y1}")
+        for y in range(y0 + 14, y1, 14):
+            lt.append(f"M{x0} {y}H{x1}")
+        sh.append(_hatch(x1 - (x1 - x0) * 0.28, y0, x1, y1, 4))
+    trees = ""
+    for x0, y0, x1, _ in blocks[:3]:
+        lt.append(f"M{x0} {y0 - 6}H{x1}")  # garde-corps des terrasses
+        for x in range(x0 + 4, x1, 10):
+            lt.append(f"M{x} {y0}V{y0 - 6}")
+    canopy = "M146 80H272M150 80V88M268 80V88M158 72H260M164 72V80M254 72V80"
+    ground = "M0 440H400" + "".join(f"M{x} 446L{x + 10} 456" for x in range(4, 396, 9))
+    return f"""<svg class="grv-s" viewBox="0 0 400 470" aria-hidden="true" focusable="false">
+  <path class="g-lt" d="{''.join(lt)}"/><path class="g-sh" d="{''.join(sh)}"/>
+  <path class="g-st" d="{''.join(p)}{canopy}{ground}"/><g class="g-tr">{trees}</g></svg>"""
+
+
+def grav_cite():
+    """Palais de la Cité : avant-corps à colonnes sur un grand degré, ailes à baies cintrées, combles."""
+    st, lt, sh = [], [], []
+    st.append("M0 372H520")
+    for i in range(6):
+        y = 372 - i * 7
+        w = 300 - i * 18
+        st.append(f"M{260 - w / 2} {y}H{260 + w / 2}V{y - 7}")
+    st.append("M40 330V158H480V330")  # corps
+    st.append("M176 330V128H344V330")  # avant-corps
+    st.append("M170 128H350V112H170Z M176 112V96H344V112")  # entablement et attique
+    st.append("M40 158L58 118H176M344 118H462L480 158")  # combles
+    for x in range(70, 160, 34):
+        st.append(f"M{x} 118V108H{x + 14}V118")  # lucarnes
+    for x in range(364, 450, 34):
+        st.append(f"M{x} 118V108H{x + 14}V118")
+    cols = [196, 236, 276, 316]
+    for c in cols:
+        st.append(f"M{c} 330V146M{c + 10} 330V146M{c - 3} 146H{c + 13}V140H{c - 3}Z")
+        for k in range(1, 5):
+            lt.append(f"M{c + 2 * k} 148V328")
+    for a, b in zip(cols, cols[1:] + [336]):
+        if b - a > 20:
+            sh.append(_hatch(a + 12, 150, b - 2, 330, 3.5))
+    for wx0 in (54, 364):
+        for i in range(3):
+            x = wx0 + i * 36
+            for y0 in (176, 254):
+                st.append(f"M{x} {y0 + 52}V{y0 + 12}A11 11 0 0 1 {x + 22} {y0 + 12}V{y0 + 52}Z")
+                sh.append(_hatch(x + 2, y0 + 10, x + 20, y0 + 50, 3))
+    for y in range(166, 330, 10):
+        lt.append(f"M40 {y}H176M344 {y}H480")
+    sh.append(_hatch(170, 112, 350, 128, 3))
+    return f"""<svg class="grv-s" viewBox="0 0 520 400" aria-hidden="true" focusable="false">
+  <path class="g-lt" d="{''.join(lt)}"/><path class="g-sh" d="{''.join(sh)}"/><path class="g-st" d="{''.join(st)}"/></svg>"""
+
+
+def gravures():
+    return f"""<section class="grv" aria-labelledby="grv-t"><div class="wrap">
+  <div class="grv-head"><p class="lab" data-rv>Les lieux</p><h2 id="grv-t" class="h-sec" data-lines>Là où <em>se joue la défense</em></h2></div>
+  <div class="grv-g">
+    <figure class="grv-f" data-rv>{grav_paris()}<figcaption><b>Tribunal de Paris</b><span>Batignolles, Paris 17e</span></figcaption></figure>
+    <figure class="grv-f" data-rv>{grav_cite()}<figcaption><b>Palais de la Cité</b><span>Cour d'appel de Paris, île de la Cité</span></figcaption></figure>
+  </div>
+  <p class="grv-tmp">Évocations au trait, illustrations provisoires : à confier à un illustrateur (voir le brief)</p>
+</div></section>"""
+
+
+# ----------------------------------------------------------------------------- Document de travail : brief photo et illustration
+SHOTS = [
+    ("Portrait d'ouverture", "Accueil, grande image d'ouverture", "16:10 paysage",
+     "Charles en robe ou en costume sombre, cadré à droite pour laisser respirer le titre à gauche. Lumière naturelle latérale, fond de bureau légèrement flou."),
+    ("Portrait éditorial", "Section « L'avocat », page « Le cabinet »", "4:5 vertical",
+     "Trois quarts, regard hors champ ou caméra, attitude posée. Une version en robe, une version en costume."),
+    ("Les mains et le dossier", "Honoraires, rendez-vous", "3:2",
+     "Mains sur un dossier fermé, stylo, carnet. Aucun texte lisible à l'image."),
+    ("La robe", "Cartes d'expertises, pages intérieures", "4:5",
+     "Robe posée sur un dossier de chaise ou un portemanteau, détail du rabat et des boutons."),
+    ("Matières", "Fonds de section, bandeaux", "1:1 et 3:2",
+     "Gros plans de papier, de cuir, de laiton et de bois du bureau, en lumière rasante."),
+    ("Le bureau", "Contact, rendez-vous", "16:9",
+     "Vue d'ensemble du bureau en lumière du matin, sans personne, sans document visible."),
+    ("L'entrée de l'immeuble", "Contact", "4:5 vertical",
+     "Porte et plaque, rue du Faubourg Saint-Honoré, à confirmer selon l'accord de la copropriété."),
+    ("En mouvement", "Urgence pénale, parcours", "3:2",
+     "Charles marchant, serviette à la main, lumière de fin de journée. Visage net ou de dos, selon préférence."),
+    ("Les juridictions", "Juridictions, pages locales", "16:9",
+     "Extérieurs du tribunal de Paris et du tribunal d'Évry-Courcouronnes, sans personne identifiable, autorisations à vérifier."),
+]
+
+
+def brief_body():
+    rows = "".join(f'<tr><th scope="row"><span class="bf-n">{ROMAN[i]}</span>{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for i, (a, b, c, d) in enumerate(SHOTS))
+    return page_head("Brief <em>photo et illustration</em>",
+                     "Document de travail pour le photographe et l'illustrateur : intentions, liste des images, contraintes et livrables. Il remplace les images d'illustration de la maquette.",
+                     [("Brief photo", "")], actions=False, label="Document de travail · non indexé") + f"""
+<section class="doc"><div class="wrap">
+<section class="chap"><span class="chap-num">I.</span><div class="chap-head"><span class="label">Intention</span><h2 id="intention" data-split>Une série, <em>pas des images</em></h2></div><div class="chap-body prose">
+<p class="lede-l">Une trentaine d'images cohérentes, prises en une demi-journée, qui racontent un avocat présent, précis et discret.</p>
+<p>Lumière naturelle, de préférence le matin, contraste doux. Couleurs neutres et chaudes, sans filtre : le site applique lui-même le traitement bichrome marine et papier. Prévoir de l'espace libre dans le cadre pour accueillir les titres.</p>
+</div></section>
+<section class="chap chap--wide"><span class="chap-num">II.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Liste des plans</span><h2 id="liste-des-plans" data-split>Neuf plans <em>et leur emplacement</em></h2></div>
+<div class="chap-body"><div class="table-wrap rep"><table><thead><tr><th scope="col">Plan</th><th scope="col">Emplacement</th><th scope="col">Format</th><th scope="col">Indications</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
+<section class="chap"><span class="chap-num">III.</span><div class="chap-head"><span class="label">Contraintes</span><h2 id="contraintes" data-split>Déontologie <em>et discrétion</em></h2></div><div class="chap-body prose">
+<ul><li>Aucun document lisible à l'image : le secret professionnel s'applique aussi aux photographies.</li>
+<li>Aucune personne reconnaissable autre que Me Culioli-Paoli sans autorisation écrite.</li>
+<li>Pas de mise en scène de menottes, de barreaux ou de clichés judiciaires.</li>
+<li>Prises de vue dans les juridictions et port de la robe hors audience : autorisations et usages à vérifier auprès des juridictions et du barreau.</li></ul>
+</div></section>
+<section class="chap"><span class="chap-num">IV.</span><div class="chap-head"><span class="label">Illustration</span><h2 id="illustration" data-split>Gravures <em>au trait</em></h2></div><div class="chap-body prose">
+<p>Quatre dessins à l'encre, trait unique et hachures, sans couleur : le tribunal de Paris, le palais de la Cité, le tribunal d'Évry-Courcouronnes et la façade du cabinet. Les évocations de la page Juridictions donnent le registre attendu.</p>
+<p>Livraison en fichiers vectoriels (SVG), pour le site, les courriers et les cartes de visite.</p>
+</div></section>
+<section class="chap"><span class="chap-num">V.</span><div class="chap-head"><span class="label">Livrables</span><h2 id="livrables" data-split>Formats <em>et droits</em></h2></div><div class="chap-body"><dl class="kv">
+<div><dt>Photographies</dt><dd>25 à 30 images retouchées, 3 000 px minimum côté long, sRGB, fichiers bruts conservés</dd></div>
+<div><dt>Illustrations</dt><dd>4 dessins vectoriels, déclinaisons trait seul</dd></div>
+<div><dt>Droits</dt><dd>Site, réseaux, impression : étendue et durée à négocier<span class="todo">à confirmer</span></dd></div>
+<div><dt>Calendrier</dt><dd>Une demi-journée de prise de vue<span class="todo">à confirmer</span></dd></div>
+</dl></div></section>
+</div></section>"""
+
+
+NEW_PAGES.append(dict(slug="brief-photo", nav="Brief photo", schema_label="WebPage", kw="brief photo", noindex=True,
+                      title="Brief photo et illustration : document de travail | CCP",
+                      desc="Document de travail du cabinet Culioli-Paoli : intentions, liste des plans, contraintes déontologiques et livrables pour le photographe et l'illustrateur.",
+                      h1_plain="Brief photo et illustration"))
+BODIES["brief-photo"] = brief_body
+
+
+# ----------------------------------------------------------------------------- Typographie française
+_TAG = re.compile(r"(<[^>]+>)")
+
+
+def typo(html, lang="fr"):
+    """Espaces fines insécables, apostrophes et guillemets typographiques, dans le texte seulement."""
+    out, skip = [], None
+    for part in _TAG.split(html):
+        if part.startswith("<"):
+            m = re.match(r"<(/?)(script|style|textarea|title)\b", part, re.I)
+            if m:
+                skip = None if m.group(1) else m.group(2).lower()
+            out.append(part)
+            continue
+        if skip or not part.strip():
+            out.append(part)
+            continue
+        t = re.sub(r"(\w)'(?=\w)", "\\1\u2019", part)
+        if lang == "fr":
+            t = re.sub(r"(?:&nbsp;| |\u00a0)([;:!?])", "\u202f\\1", t)
+            t = re.sub(r"«(?:&nbsp;| |\u00a0)?", "«\u202f", t)
+            t = re.sub(r"(?:&nbsp;| |\u00a0)?»", "\u202f»", t)
+            t = re.sub(r"\bn° ", "n°\u00a0", t)
+            t = re.sub(r"(\d) (%|€)", "\\1\u00a0\\2", t)
+        out.append(t)
+    return "".join(out)
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
@@ -1111,9 +1341,19 @@ def main():
             body = inner_dress(slug, body)
         if slug in SIGN:
             body = SIGN[slug](body)
+        if body.count('id="methode"') > 1:
+            body = body.replace('<section class="chap" id="methode">', '<section class="chap" id="accompagnement">', 1)
+        nx = next_expertise(slug)
+        if nx and '<section class="cta">' in body:
+            i = body.index('<section class="cta">')
+            body = body[:i] + nx + body[i:]
+        if slug in ("interventions", "avocat-penaliste-paris") and '<section class="doc">' in body:
+            i = body.index('<section class="doc">')
+            body = body[:i] + gravures() + body[i:]
+
         # tableaux défilants : atteignables au clavier et nommés
         body = re.sub(r'<div class="table-wrap([^"]*)">', r'<div class="table-wrap\1" tabindex="0" role="region" aria-label="Tableau">', body)
-        open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(render(p, body))
+        open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(typo(render(p, body), p.get("lang", "fr")))
         n += 1
     og = []
     for p in list(B.PAGES) + NEW_PAGES:
