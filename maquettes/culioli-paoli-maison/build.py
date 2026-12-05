@@ -27,7 +27,7 @@ ARR = '<span class="arr" aria-hidden="true"></span>'
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
 NAV = [("charles-culioli-paoli-avocat", "Le cabinet"), ("expertises", "Expertises"), ("interventions", "Lieux"),
-       ("ressources", "Publications"), ("honoraires", "Honoraires"), ("contact", "Contact")]
+       ("honoraires", "Honoraires"), ("contact", "Contact")]
 
 
 # ----------------------------------------------------------------------------- Chrome
@@ -68,7 +68,7 @@ def chrome_bottom():
       <p class="ft-addr">{s["address"]}{T}<br>Sur rendez-vous, au cabinet ou en visioconférence</p>
     </div>
     <div class="ft-grid">
-      <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Me Charles Culioli-Paoli</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="ressources.html">Publications</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Me Charles Culioli-Paoli</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h2>Expertises</h2><ul>{exp}<li><a href="avocat-garde-a-vue-paris.html">Garde à vue</a></li></ul></div>
       <div><h2>Lieux</h2><ul><li><a href="avocat-penaliste-paris.html">Paris</a></li><li><a href="avocat-penaliste-essonne.html">Essonne</a></li><li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li></ul></div>
       <div><h2>Joindre</h2><ul><li>{EMAIL}{EMAIL_T}</li><li><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></li><li><a href="{s["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li></ul></div>
@@ -131,11 +131,10 @@ def index_list(gav=False, tag="h3"):
     if gav:
         items.append(("avocat-garde-a-vue-paris", "Garde à vue", "Les droits de la personne gardée à vue et le rôle de l'avocat dès la première heure.", "Commissariats et brigades de Paris et de l'Essonne"))
     rows = "".join(
-        f'<li><a href="{h(s)}" data-img="{IMG.get(s, "architecture-blanche.webp")}"><span class="ix-n">{ROMAN[k]}</span>'
+        f'<li><a href="{h(s)}"><span class="ix-n">{ROMAN[k]}</span>'
         f'<{tag} class="ix-t">{n}</{tag}><span class="ix-d">{re.sub("<[^>]+>", "", j)}</span><span class="ix-a">{ARR}</span></a></li>'
         for k, (s, n, d, j) in enumerate(items))
-    pics = "".join(f'<img src="assets/img/{IMG.get(s, "architecture-blanche.webp")}" alt="" width="1200" height="800" loading="lazy" data-k="{k}">' for k, (s, *_ ) in enumerate(items))
-    return f'<div class="ix"><ol class="ix-list">{rows}</ol><div class="ix-pv" aria-hidden="true">{pics}</div></div>'
+    return f'<div class="ix ix--plain"><ol class="ix-list">{rows}</ol></div>'
 
 
 def wheel_section(gav=False, head_tag="h2", dark=True):
@@ -150,16 +149,60 @@ B.page_head = page_head
 B.cta_band = cta_band
 B.cube_method = method_list
 B.hours_section = hours_simple
-B.map3d_section = lambda zone=None: ""
+_map3d = B.map3d_section
+
+
+def map3d_maison(zone=None):
+    m = _map3d(zone)
+    for a, b in (('class="label"', 'class="lab"'), ('btn-line', 'lk'), ('data-split', 'data-lines')):
+        m = m.replace(a, b)
+    return m
+
+
+B.map3d_section = map3d_maison
 B.wheel_section = wheel_section
-B.geo3d_json = lambda: ""
 
 
 # ----------------------------------------------------------------------------- Accueil
+def tour_cards():
+    """Cartels des expertises, accrochés aux colonnes pendant la traversée du péristyle."""
+    out = ""
+    for k, x in enumerate(EXPERTISES):
+        j = re.sub("<[^>]+>", "", DETAILS[x["slug"]]["juri"])
+        out += (f'<a class="hx-card" href="{h(x["slug"])}" data-k="{k}" data-side="{-1 if k % 2 == 0 else 1}">'
+                f'<span class="hx-card-n">{ROMAN[k]}</span><span class="hx-card-t">{x["nav"]}</span>'
+                f'<span class="hx-card-d">{j}</span><span class="hx-card-a">Découvrir {ARR}</span></a>')
+    return out
+
+
+PARCOURS = [("LL.M., Harvard Law School", "Cambridge, Massachusetts"),
+            ("Master en droit, École de droit de Sciences Po", "Paris"),
+            ("Fedida &amp; Associés, Schapira Associés", "Cabinets de défense pénale, Paris"),
+            ("Parquet de Paris", "Ministère public"),
+            ("Barreau de Paris", "Prestation de serment en 2025")]
+
+
+def home_form():
+    prof = "".join(f'<label class="chip"><input type="radio" name="profil" value="{v}"><span>{v}</span></label>'
+                   for v in ("Personne mise en cause", "Victime", "Proche d'une personne concernée", "Entreprise ou dirigeant"))
+    return f"""<form id="contact-form" class="form hf" novalidate>
+      <fieldset><legend>Vous êtes</legend><div class="chips">{prof}</div></fieldset>
+      <fieldset><legend>Domaine concerné</legend><div class="chips">{B.DOM_CHIPS}</div></fieldset>
+      <div class="field"><label for="message">Votre situation, en quelques lignes</label><textarea id="message" name="message" rows="4" required aria-describedby="msg-help"></textarea><span class="help" id="msg-help">Nature de la procédure, juridiction, échéance éventuelle. Ne joignez aucune pièce.</span></div>
+      <div class="hf-grid">
+        <div class="field"><label for="nom">Nom et prénom</label><input id="nom" name="nom" autocomplete="name" required></div>
+        <div class="field"><label for="email">Adresse email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="tel">Téléphone</label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      </div>
+      <label class="check"><input type="checkbox" id="rgpd" name="rgpd"> <span>J'accepte que mes données soient utilisées pour être recontacté par le cabinet. Elles ne sont jamais transmises à des tiers. <a href="mentions-legales.html#donnees">Politique de confidentialité</a></span></label>
+      <span class="err" id="rgpd-err" aria-live="polite"></span>
+      <button class="hf-send" type="submit">Envoyer la demande {ARR}</button>
+    </form>
+    <div class="form-success" id="form-success" tabindex="-1" hidden><p class="lab">Maquette</p><h3>Demande prête à être envoyée</h3><p>Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirmera la réception par email.</p></div>"""
+
+
 def home_body():
-    reads = "".join(
-        f'<li data-rv><a href="{h(u.strip("/"))}"><span class="pb-k">{B.TH[th]}</span><span class="pb-t">{t}</span><span class="pb-m">{m} min</span></a></li>'
-        for t, u, th, m, _, _ in [B.FEATURED] + [a for a in ARTICLES if a[1]][:2])
+    parc = "".join(f'<li data-rv><b>{a}</b><span>{b}{T}</span></li>' for a, b in PARCOURS)
     return f"""
 <section class="hx" aria-label="Présentation">
   <div class="hx-stage">
@@ -168,50 +211,49 @@ def home_body():
     <div class="hx-copy wrap">
       <h1 class="hx-h1"><span class="hx-name" data-hx>Culioli<span class="wm-h">-</span>Paoli</span><span class="hx-sub" data-hx>Avocat pénaliste à Paris</span></h1>
       <p class="hx-txt" data-hx>Défense pénale des personnes et des entreprises, devant les juridictions de Paris et de l'Essonne.</p>
-      <p class="hx-scroll" data-hx><i></i>Défiler</p>
+      <p class="hx-scroll" data-hx><i></i>Entrer</p>
     </div>
+    <nav class="hx-cards" aria-label="Expertises du cabinet">{tour_cards()}</nav>
+    <div class="hx-end wrap" aria-hidden="true">
+      <p class="lab">À la barre</p>
+      <p class="hx-end-t">Chaque dossier se prépare <em>pour l'audience.</em></p>
+      <a class="lk" href="avocat-plaidoirie-penale.html" tabindex="-1">La plaidoirie {ARR}</a>
+    </div>
+    <div class="hx-prog" aria-hidden="true"><span>Péristyle</span><i><b></b></i><span>Salle d'audience</span></div>
   </div>
 </section>
 
-<section class="sec sec--intro"><div class="wrap two">
-  <p class="lab two-l" data-rv><span class="lab-n">I</span>Le cabinet</p>
-  <div>
-    <p class="big" data-lines>Le cabinet assiste les personnes mises en cause et les victimes, de l'enquête à l'exécution de la peine. Chaque dossier est suivi personnellement par Me&nbsp;Charles Culioli-Paoli.</p>
-    <p data-rv style="margin-top:2.4rem"><a class="lk" href="charles-culioli-paoli-avocat.html">Le cabinet {ARR}</a></p>
-  </div>
-</div></section>
-
-<section class="sec" aria-labelledby="ix-t"><div class="wrap">
-  <div class="sec-h"><p class="lab"><span class="lab-n">II</span>Expertises</p><h2 id="ix-t" class="sr-only">Expertises du cabinet</h2></div>
+<section class="sec ix-sec" aria-labelledby="ix-t"><div class="wrap">
+  <div class="sec-h"><p class="lab">Expertises</p><h2 id="ix-t" class="sr-only">Expertises du cabinet</h2></div>
   {index_list()}
 </div></section>
 
-<figure class="bleed" data-bleed>
-  <div class="bleed-in"><img src="assets/img/charles-salle-pas-perdus.webp" alt="Me Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy"></div>
-  <figcaption class="wrap">Tribunal judiciaire de Paris</figcaption>
-</figure>
-
-<section class="sec"><div class="wrap two">
-  <p class="lab two-l" data-rv><span class="lab-n">III</span>Juridictions</p>
-  <div class="places">
-    <div data-rv><h2>Paris</h2><ul><li>Tribunal judiciaire de Paris</li><li>Cour d'appel de Paris</li><li>Commissariats et services d'enquête</li></ul><a class="lk" href="avocat-penaliste-paris.html">Avocat pénaliste à Paris {ARR}</a></div>
-    <div data-rv><h2>Essonne</h2><ul><li>Tribunal judiciaire d'Évry-Courcouronnes</li><li>Centre pénitentiaire de Fleury-Mérogis</li><li>Commissariats du département</li></ul><a class="lk" href="avocat-penaliste-essonne.html">Avocat pénaliste en Essonne {ARR}</a></div>
+<section class="sec who" aria-labelledby="who-t"><div class="wrap who-grid">
+  <figure class="who-pic" data-who><img src="assets/img/charles-salle-pas-perdus.webp" alt="Me Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy"><figcaption>Tribunal judiciaire de Paris</figcaption></figure>
+  <div class="who-txt">
+    <p class="lab" data-rv><span class="lab-n">I</span>Le cabinet</p>
+    <h2 id="who-t" data-lines>Me Charles <em>Culioli-Paoli</em></h2>
+    <p class="who-lede" data-rv>Avocat pénaliste indépendant, il assiste les personnes mises en cause et les victimes, de l'enquête à l'exécution de la peine, et suit personnellement chaque dossier.</p>
+    <ol class="who-list">{parc}</ol>
+    <p class="who-lang" data-rv><span>Langues</span>Français, anglais, espagnol, arabe, corse{T}</p>
+    <p data-rv><a class="lk" href="charles-culioli-paoli-avocat.html">Le parcours complet {ARR}</a></p>
   </div>
 </div></section>
 
-<section class="sec"><div class="wrap two">
-  <p class="lab two-l" data-rv><span class="lab-n">IV</span>Publications</p>
-  <div><ol class="pubs">{reads}</ol><p data-rv style="margin-top:2.4rem"><a class="lk" href="ressources.html">Toutes les publications {ARR}</a></p></div>
-</div></section>
+{map3d_maison().replace('<p class="lab">', '<p class="lab" data-rv><span class="lab-n">II</span>', 1)}
 
-<section class="plq" aria-labelledby="plq-t"><div class="wrap plq-grid">
-  <div class="plq-stage"><div class="plq-gl" aria-hidden="true"></div>
-    <div class="plq-flat" aria-hidden="true"><span>Charles Culioli-Paoli</span><small>Avocat à la Cour</small></div></div>
-  <div class="plq-txt">
-    <p class="lab" data-rv><span class="lab-n">V</span>Nous rencontrer</p>
+<section class="plq" id="rencontrer" aria-labelledby="plq-t"><div class="wrap plq-grid">
+  <div class="plq-l">
+    <p class="lab" data-rv><span class="lab-n">III</span>Nous rencontrer</p>
     <h2 id="plq-t" data-lines>{SITE["address"].replace(", ", ",<br>")}</h2>
     <p data-rv class="note">Adresse à confirmer. Rendez-vous au cabinet ou en visioconférence.</p>
-    <p class="plq-act" data-rv><a class="lk lk--l" href="contact.html">Prendre rendez-vous {ARR}</a><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p>
+    <div class="plq-stage"><div class="plq-gl" aria-hidden="true"></div>
+      <div class="plq-flat" aria-hidden="true"><span>Charles Culioli-Paoli</span><small>Avocat à la Cour</small></div></div>
+    <p class="plq-act" data-rv><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button><a class="lk" href="{SITE["whatsapp"]}" target="_blank" rel="noopener">WhatsApp {ARR}</a></p>
+  </div>
+  <div class="plq-form" data-rv>
+    <p class="lab">Écrire au cabinet</p>
+    {home_form()}
   </div>
 </div></section>"""
 
@@ -295,9 +337,11 @@ def main():
         if slug in BODIES:
             body = BODIES[slug]()
         elif p.get("sections"):
-            body = band_for(p, B.expertise_page(p))
+            body = B.expertise_page(p) if p.get("group") in ("expertise", "procedure") else band_for(p, B.expertise_page(p))
         else:
             continue
+        if p.get("group") in ("expertise", "procedure"):
+            body = re.sub(r'<figure class="ph-band".*?</figure>', "", body, flags=re.S)
         body = B.anchors(body)
         open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(render(p, body))
         n += 1
