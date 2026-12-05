@@ -428,11 +428,6 @@ def home_body():
   </ul>
 </section>
 
-<section class="sec mf" aria-labelledby="mf-t">{filigree()}<div class="wrap">
-  <p class="lab" data-rv>Le cabinet</p>
-  <h2 id="mf-t" class="mf-h" data-lines>Un cabinet de défense pénale à vos côtés, <em>de la première audition jusqu'au délibéré.</em></h2>
-  <ol class="mf-list">{pil}</ol>
-</div></section>
 
 <section class="sec exp" id="expertises-accueil" aria-labelledby="exp-t"><div class="wrap split">
   <div class="split-l">
@@ -461,10 +456,6 @@ def home_body():
 
 {frise()}
 
-<section class="sec mt" aria-labelledby="mt-t"><div class="wrap">
-  <div class="mt-h"><p class="lab" data-rv>Méthode</p><h2 id="mt-t" class="h-sec" data-lines>Quatre temps, <em>un seul interlocuteur</em></h2></div>
-  <ol class="mt-list">{meth}</ol>
-</div></section>
 
 {map3d_f()}
 
@@ -560,11 +551,6 @@ def home_en():
   </ul>
 </section>
 
-<section class="sec mf" aria-labelledby="mf-t">{filigree()}<div class="wrap">
-  <p class="lab" data-rv>The firm</p>
-  <h2 id="mf-t" class="mf-h" data-lines>A criminal defence firm by your side, <em>from the first interview to the verdict.</em></h2>
-  <ol class="mf-list">{pil}</ol>
-</div></section>
 
 <section class="sec exp" aria-labelledby="exp-t"><div class="wrap split">
   <div class="split-l">
@@ -590,10 +576,6 @@ def home_en():
 
 {frise("en")}
 
-<section class="sec mt" aria-labelledby="mt-t"><div class="wrap">
-  <div class="mt-h"><p class="lab" data-rv>Method</p><h2 id="mt-t" class="h-sec" data-lines>Four stages, <em>one point of contact</em></h2></div>
-  <ol class="mt-list">{meth}</ol>
-</div></section>
 
 <section class="ct" id="contact-en" aria-labelledby="ct-t"><div class="wrap">{band()}<div class="ct-grid">
   <div class="ct-l">
