@@ -111,10 +111,11 @@
     try { sessionStorage.setItem("ccp-v", "1"); } catch (e) {}
     window.__ccpVeil = true;
     if (lenis) lenis.stop();
+    veil.classList.toggle("is-draw", false); void veil.offsetWidth; veil.classList.toggle("is-draw", true);
     G.timeline()
       .fromTo(veil, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "expo.inOut" })
-      .fromTo(vlogo, { opacity: 0, y: 10 }, { opacity: 0.85, y: 0, duration: 0.3, ease: EZ }, 0.28)
-      .add(function () { go(href); }, "+=0.04");
+      .fromTo(vlogo, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: EZ }, 0.2)
+      .add(function () { go(href); }, "+=0.42");
   };
   $$("a[href]").forEach(function (a) {
     var href = a.getAttribute("href");
@@ -1111,6 +1112,27 @@
   $$(".mbar a").forEach(function (a) { if (a.getAttribute("href") === mpg + ".html") a.setAttribute("aria-current", "page"); });
 
   /* ---------- Gravures : tracé au trait à l'entrée ---------- */
+  /* Guides : le sommaire suit la lecture */
+  (function () {
+    var toc = $(".article .toc"); if (!toc || !("IntersectionObserver" in window)) return;
+    var links = $$("a[href^='#']", toc), map = {};
+    links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.removeAttribute("aria-current"); });
+        var a = map[e.target.id]; if (a) a.setAttribute("aria-current", "location");
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    $$(".article .prose > h2[id]").forEach(function (h2) { io.observe(h2); });
+    off.push(function () { io.disconnect(); });
+  })();
+  /* Mega menu : Échap referme le panneau */
+  $$(".has-mega").forEach(function (li) {
+    on(li, "keydown", function (e) { if (e.key === "Escape") { var a = li.querySelector("a"); li.classList.toggle("mega-off", true); if (a) a.focus(); } });
+    on(li, "mouseleave", function () { li.classList.toggle("mega-off", false); });
+    on(li, "focusout", function (e) { if (!li.contains(e.relatedTarget)) li.classList.toggle("mega-off", false); });
+  });
   $$(".grv-f").forEach(function (f) {
     if (!window.IntersectionObserver) { f.classList.add("is-in"); return; }
     var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); f.classList.add("is-in"); } }, { threshold: 0.35 });

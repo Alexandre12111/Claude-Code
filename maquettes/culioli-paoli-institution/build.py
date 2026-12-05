@@ -117,8 +117,8 @@ def chrome_top(active, lang="fr"):
     t = TX[lang]
     nav = NAV if lang == "fr" else NAV_EN
     hl = ' hreflang="fr"' if lang == "en" else ""
-    links = "".join(f'<li><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}><span class="rl"><span>{l}</span><span aria-hidden="true">{l}</span></span></a></li>' for s, l in nav)
-    mlinks = "".join(f'<li><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}><span>{ROMAN[i]}</span><b>{l}</b>{ARR}</a></li>' for i, (s, l) in enumerate(nav))
+    links = "".join(f'<li{" class=\"has-mega\"" if s == "expertises" else ""}><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}><span class="rl"><span>{l}</span><span aria-hidden="true">{l}</span></span></a>{mega(lang) if s == "expertises" else ""}</li>' for s, l in nav)
+    mlinks = "".join(f'<li><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}><span>{ROMAN[i]}</span><b>{l}</b>{ARR}</a>{mnav_sub(lang) if s == "expertises" else ""}</li>' for i, (s, l) in enumerate(nav))
     return f"""{SPRITE}
 {loader()}
 <a class="skip" href="#contenu">{t["skip"]}</a>
@@ -148,6 +148,38 @@ def chrome_top(active, lang="fr"):
 </nav>
 <a class="fab-urg" href="urgence-penale.html"{hl}><i></i>{t["fab"]}</a>
 <nav class="mbar" aria-label="{"Accès rapide" if lang == "fr" else "Quick access"}"><a class="mbar-r" href="rendez-vous.html"{hl}>{icon("cal")}<span>{"Rendez-vous" if lang == "fr" else "Appointment"}</span></a><a class="mbar-u" href="urgence-penale.html"{hl}><i></i><span>{t["urg"]}</span></a></nav>"""
+
+
+def exp_names(lang="fr"):
+    items = exp_items(True)
+    if lang == "fr":
+        return [(sl, n) for sl, n, *_ in items]
+    en = [x[0] for x in EN_EXP] + ["Police custody"]
+    return [(sl, en[k] if k < len(en) else n) for k, (sl, n, *_) in enumerate(items)]
+
+
+def mega(lang="fr"):
+    """Panneau des expertises sous l'entrée « Expertises » du menu."""
+    hl = ' hreflang="fr"' if lang == "en" else ""
+    li = "".join(f'<li><a href="{h(sl)}"{hl}><span>{k:02d}</span>{n}</a></li>' for k, (sl, n) in enumerate(exp_names(lang), 1))
+    k, all_, urg, txt = (("Expertises", "Toutes les expertises", "Urgence pénale",
+                          "Personnes mises en cause, victimes, dirigeants : le cabinet intervient à chaque étape de la procédure pénale.")
+                         if lang == "fr" else
+                         ("Practice areas", "All practice areas", "Criminal emergency",
+                          "People under investigation, victims, executives: the firm acts at every stage of criminal proceedings."))
+    return f"""<div class="mega"><div class="mega-in">
+  <p class="mega-k">{k}</p>
+  <ol class="mega-l">{li}</ol>
+  <div class="mega-r"><svg class="mega-m" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
+    <p>{txt}</p><a class="lk" href="expertises.html"{hl}>{all_} {ARR}</a><a class="mega-u" href="urgence-penale.html"{hl}><i></i>{urg}</a></div>
+</div></div>"""
+
+
+def mnav_sub(lang="fr"):
+    hl = ' hreflang="fr"' if lang == "en" else ""
+    li = "".join(f'<li><a href="{h(sl)}"{hl}><span>{k:02d}</span>{n}</a></li>' for k, (sl, n) in enumerate(exp_names(lang), 1))
+    lab = "Les huit expertises" if lang == "fr" else "The eight practice areas"
+    return f'<details class="mnav-sub"><summary>{lab}{PLUS}</summary><ul>{li}</ul></details>'
 
 
 def chrome_bottom(lang="fr"):
@@ -285,13 +317,16 @@ B.wheel_section = wheel_section
 
 
 # ----------------------------------------------------------------------------- Accueil
+SEAL = '<svg class="bk-seal" viewBox="-70 -409.6 1112.9 479.6" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>'
+
+
 def home_form(lang="fr"):
     if lang == "en":
         prof = "".join(f'<label class="chip"><input type="radio" name="profil" value="{v}"><span>{v}</span></label>'
                        for v in ("Person under investigation", "Victim", "Relative of the person concerned", "Company or executive"))
         dom = "".join(f'<label class="chip"><input type="radio" name="domaine" value="{n}"><span>{n}</span></label>' for n, *_ in EN_EXP) + \
             '<label class="chip"><input type="radio" name="domaine" value="Not sure"><span>Not sure</span></label>'
-        return f"""<form id="contact-form" class="form hf" novalidate data-err="Please complete the required fields and accept the privacy policy.">
+        return f"""<form id="contact-form" class="form hf" novalidate data-err="Please complete the required fields and accept the privacy policy."><p class="fiche-h frm-h"><span>Write to the firm</span><span>Réf. CCP · Contact</span></p>
       <fieldset><legend>You are</legend><div class="chips">{prof}</div></fieldset>
       <fieldset><legend>Area concerned</legend><div class="chips">{dom}</div></fieldset>
       <div class="hf-grid">
@@ -304,10 +339,10 @@ def home_form(lang="fr"):
       <span class="err" id="rgpd-err" aria-live="polite"></span>
       <button class="btn btn--light hf-send" type="submit">Send the request {ARR}</button>
     </form>
-    <div class="form-success" id="form-success" tabindex="-1" hidden><p class="lab">Mock-up</p><h3>Request ready to be sent</h3><p>No data is transmitted in this mock-up. On the live site, the firm will confirm receipt by email.</p></div>"""
+    <div class="form-success" id="form-success" tabindex="-1" hidden>{SEAL}<p class="lab">Mock-up</p><h3>Request ready to be sent</h3><p>No data is transmitted in this mock-up. On the live site, the firm will confirm receipt by email.</p></div>"""
     prof = "".join(f'<label class="chip"><input type="radio" name="profil" value="{v}"><span>{v}</span></label>'
                    for v in ("Personne mise en cause", "Victime", "Proche d'une personne concernée", "Entreprise ou dirigeant"))
-    return f"""<form id="contact-form" class="form hf" novalidate>
+    return f"""<form id="contact-form" class="form hf" novalidate><p class="fiche-h frm-h"><span>Écrire au cabinet</span><span>Réf. CCP · Contact</span></p>
       <fieldset><legend>Vous êtes</legend><div class="chips">{prof}</div></fieldset>
       <fieldset><legend>Domaine concerné</legend><div class="chips">{B.DOM_CHIPS}</div></fieldset>
       <div class="hf-grid">
@@ -320,7 +355,7 @@ def home_form(lang="fr"):
       <span class="err" id="rgpd-err" aria-live="polite"></span>
       <button class="btn btn--light hf-send" type="submit">Envoyer la demande {ARR}</button>
     </form>
-    <div class="form-success" id="form-success" tabindex="-1" hidden><p class="lab">Maquette</p><h3>Demande prête à être envoyée</h3><p>Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirmera la réception par email.</p></div>"""
+    <div class="form-success" id="form-success" tabindex="-1" hidden>{SEAL}<p class="lab">Maquette</p><h3>Demande prête à être envoyée</h3><p>Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirmera la réception par email.</p></div>"""
 
 
 def filigree(cls="fil"):
@@ -483,6 +518,8 @@ def home_body():
   <div class="split-r" data-rv>{accordion(True, imgs=False)}{exp_cards(imgs=False)}</div>
 </div></section>
 
+<figure class="mid-ph intl" data-par><img src="assets/img/paris-toits.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><figcaption class="intl-c" aria-hidden="true"><span>Paris</span><i></i><span>Essonne</span></figcaption></figure>
+
 {procedure()}
 
 <section class="sec av" aria-labelledby="av-t"><div class="wrap av-grid">
@@ -613,6 +650,8 @@ def home_en():
   </div>
   <div class="split-r" data-rv>{accordion_en(False)}{exp_cards("en", False)}</div>
 </div></section>
+
+<figure class="mid-ph intl" data-par><img src="assets/img/paris-toits.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><figcaption class="intl-c" aria-hidden="true"><span>Paris</span><i></i><span>Essonne</span></figcaption></figure>
 
 {procedure("en")}
 
@@ -750,6 +789,7 @@ def rdv_body():
                      [("Prendre rendez-vous", "")], actions=False, label="Rendez-vous") + f"""
 <section class="sec sec--tight bk-sec"><div class="wrap bk-grid">
   <form class="bk" id="bk" novalidate data-err="Merci de compléter cette étape pour continuer.">
+    <p class="fiche-h frm-h"><span>Demande de rendez-vous</span><span>Réf. CCP · RDV</span></p>
     <ol class="bk-prog" aria-label="Étapes">{prog}</ol>
     <p class="bk-live sr-only" aria-live="polite"></p>
 
@@ -835,7 +875,7 @@ def notfound_body():
     <li><a class="lk" href="rendez-vous.html">Prendre rendez-vous {ARR}</a></li>
     <li><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></li>
   </ul>
-</div></section>"""
+</div><figure class="nf-g grv-f" aria-hidden="true">{grav_cite()}</figure></section>"""
 
 
 BODIES["404"] = notfound_body
@@ -1444,6 +1484,67 @@ def cab_portrait(body):
     return re.sub(r'(<div class="chap(?: chap--wide)?"><span class="chap-num">)[IVX]+\.', lambda m: m.group(1) + next(n) + ".", body)
 
 
+def guide_revue(body):
+    """Guides : lettrine, chapitres numérotés, notes de marge, citation mise en avant, tableau en fiches."""
+    a = body.find('<article class="prose">')
+    if a < 0:
+        return body
+    b = body.index("</article>", a)
+    art = body[a:b]
+    art = re.sub(r'(<article class="prose">\s*<h2[^>]*>.*?</h2>\s*)<p>', r'\1<p class="dc">', art, count=1, flags=re.S)
+    n = [0]
+
+    def note(m):
+        n[0] += 1
+        t = m.group(1)
+        return (f'<sup class="mn-r" aria-hidden="true">{n[0]}</sup><span class="mn" role="note"><b>{n[0]}</b>'
+                f'{t[0].upper() + t[1:]}</span>')
+    art = re.sub(r"\s*\(((?:article|articles) [^()]+?)\)", note, art)
+
+    def fiches(m):
+        heads = re.findall(r"<th>(.*?)</th>", m.group(0))
+        rows = re.findall(r"<tr>(.*?)</tr>", m.group(0).split("<tbody>")[1], re.S)
+        li = ""
+        for i, r in enumerate(rows):
+            cells = re.findall(r"<td>(.*?)</td>", r, re.S)
+            kv = "".join(f"<div><dt>{heads[j]}</dt><dd>{c}</dd></div>" for j, c in enumerate(cells[1:], 1))
+            li += (f'<li class="cvn-c"><p class="cvn-h"><span>{heads[0]} · {ROMAN[i]}</span><span>Réf. CCP</span></p>'
+                   f'<h3>{re.sub("<[^>]+>", "", cells[0])}</h3><dl class="cvn-kv">{kv}</dl></li>')
+        return f'<ol class="cvn gfi">{li}</ol>'
+    art = re.sub(r'<div class="table-wrap[^"]*"[^>]*><table>.*?</table></div>', fiches, art, flags=re.S)
+    art = art.replace('<div class="callout">', '<div class="callout pq">', 1)
+    return body[:a] + art + body[b:]
+
+
+def ressources_une(body):
+    return body.replace('<div class="mag-feat">', '<div class="mag-feat"><p class="mag-k">À la une</p>', 1)
+
+
+def contact_fiche(body):
+    body = body.replace('<div class="conv-top" aria-hidden="true">',
+                        '<p class="fiche-h frm-h"><span>Exposé de la situation</span><span>Réf. CCP · Contact</span></p><div class="conv-top" aria-hidden="true">', 1)
+    body = re.sub(r'<span class="q-n">0(\d)</span>', lambda m: f'<span class="q-n">{ROMAN[int(m.group(1)) - 1]}</span>', body)
+    return body.replace('<div class="form-success" id="form-success" tabindex="-1" hidden>', '<div class="form-success" id="form-success" tabindex="-1" hidden>' + SEAL, 1)
+
+
+def mentions_fiches(body):
+    a = body.index('<section class="doc">')
+    b = body.rindex("</section></div></section>") + len("</section></div></section>")
+    doc = body[a:b]
+    pr = doc[doc.index('<div class="chap-body prose">') + len('<div class="chap-body prose">'):doc.rindex("</div></section></div></section>")]
+    parts = re.split(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', pr)
+    li = ""
+    for i in range(1, len(parts), 3):
+        hid, t, c = parts[i], parts[i + 1], parts[i + 2].strip()
+        li += (f'<li class="cvn-c" data-rv><p class="cvn-h"><span>Article · {ROMAN[i // 3]}</span><span>Réf. CCP</span></p>'
+               f'<h3 id="{hid}">{t}</h3><div class="cvn-d">{c}</div></li>')
+    sec = f"""<section class="sec fsec ml" aria-labelledby="cadre-legal"><div class="wrap">
+  <div class="fsec-h"><p class="lab" data-rv>Informations</p><h2 id="cadre-legal" class="h-sec" data-lines>Cadre <em>légal</em></h2></div>
+  <ol class="cvn ml-f">{li}</ol>
+</div></section>"""
+    return body[:a] + sec + body[b:]
+
+
 def dedupe_ids(body):
     seen = {}
 
@@ -1487,6 +1588,14 @@ def main():
             lab, h2, items = ASSUR[slug]
             k = body.rfind('<section class="cta">') if slug == "urgence-penale" and '<section class="cta">' in body else len(body)
             body = body[:k] + fiche_section(lab, h2, "a-savoir", items, "Repère", "stone") + body[k:]
+        if slug.startswith("guide-"):
+            body = guide_revue(body)
+        if slug == "ressources":
+            body = ressources_une(body)
+        if slug == "contact":
+            body = contact_fiche(body)
+        if slug == "mentions-legales":
+            body = mentions_fiches(body)
         body = dedupe_ids(body)
         nx = next_expertise(slug)
         if nx and '<section class="cta">' in body:
