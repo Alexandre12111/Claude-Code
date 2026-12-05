@@ -22,7 +22,8 @@ pages, used = {}, set()
 for f in sorted(glob.glob(os.path.join(src, "*.html"))):
     slug = os.path.basename(f)[:-5]
     raw = open(f, encoding="utf-8").read()
-    body = re.search(r"<body>(.*)</body>", raw, re.S).group(1)
+    bm = re.search(r'<body(?: class="([^"]*)")?>(.*)</body>', raw, re.S)
+    bcls, body = bm.group(1) or "", bm.group(2)
     body = re.sub(r'<script src="assets/site.js" defer></script>', "", body)
     t = __import__("html").unescape(re.search(r"<title>(.*?)</title>", raw).group(1))
     fonts = re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)">', raw)
@@ -30,7 +31,7 @@ for f in sorted(glob.glob(os.path.join(src, "*.html"))):
         used.add(m)
     body = re.sub(r'src="assets/img/([\w\-.]+\.webp)"', r'data-img="\1"', body)
     body = re.sub(r'url\((?:&quot;|\')?assets/img/([\w\-.]+\.webp)(?:&quot;|\')?\)', lambda m: 'var(--img-' + m.group(1).replace('.', '_') + ')', body)
-    pages[slug] = {"title": t, "html": body}
+    pages[slug] = {"title": t, "html": body, "cls": bcls}
 
 imgs = {}
 for name in sorted(used):
@@ -39,7 +40,7 @@ for name in sorted(used):
 
 cdn_scripts = "".join(f'<script src="{u}"></script>' for u in dict.fromkeys(
     u for f in sorted(glob.glob(os.path.join(src, "*.html")))
-    for u in re.findall(r'<script src="(https://[^"]+)"', open(f, encoding="utf-8").read().split("<body>")[0])))
+    for u in re.findall(r'<script src="(https://[^"]+)"', open(f, encoding="utf-8").read().split("<body")[0])))
 
 font_links = "".join(f'<link rel="stylesheet" href="{u}">' for u in dict.fromkeys(
     u for f in glob.glob(os.path.join(src, "*.html"))
@@ -47,6 +48,7 @@ font_links = "".join(f'<link rel="stylesheet" href="{u}">' for u in dict.fromkey
 
 templates = "".join(f'<template id="tpl-{s}">{p["html"]}</template>' for s, p in pages.items())
 titles = json.dumps({s: p["title"] for s, p in pages.items()}, ensure_ascii=False)
+bclasses = json.dumps({s: p["cls"] for s, p in pages.items()})
 
 doc = f"""<!doctype html>
 <html lang="fr">
@@ -68,7 +70,7 @@ doc = f"""<!doctype html>
 <script id="img-data" type="application/json">{json.dumps(imgs)}</script>
 <script>
 (function () {{
-  var TITLES = {titles};
+  var TITLES = {titles}, BCLS = {bclasses};
   var DATA = JSON.parse(document.getElementById("img-data").textContent), URLS = {{}};
   Object.keys(DATA).forEach(function (k) {{
     var bin = atob(DATA[k]), arr = new Uint8Array(bin.length);
@@ -85,6 +87,7 @@ doc = f"""<!doctype html>
     app.innerHTML = tpl.innerHTML;
     app.querySelectorAll("[data-img]").forEach(function (im) {{ im.src = URLS[im.getAttribute("data-img")] || ""; }});
     document.title = TITLES[slug] || TITLES.index;
+    document.body.className = BCLS[slug] || "";
     siteJs();
     var target = anchor && document.getElementById(anchor);
     if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
