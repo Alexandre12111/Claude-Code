@@ -146,7 +146,8 @@ def chrome_top(active, lang="fr"):
   <p class="mnav-f">{SITE["address"]}{T}<a class="hd-lang" href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></p>
   <div class="mnav-cta"><a class="btn btn--light" href="rendez-vous.html"{hl}>{"Rendez-vous" if lang == "fr" else "Appointment"} {ARR}</a><a class="mnav-urg" href="urgence-penale.html"{hl}><i></i>{t["urg"]}</a></div>
 </nav>
-<a class="fab-urg" href="urgence-penale.html"{hl}><i></i>{t["fab"]}</a>"""
+<a class="fab-urg" href="urgence-penale.html"{hl}><i></i>{t["fab"]}</a>
+<nav class="mbar" aria-label="{"Accès rapide" if lang == "fr" else "Quick access"}"><a class="mbar-r" href="rendez-vous.html"{hl}>{icon("cal")}<span>{"Rendez-vous" if lang == "fr" else "Appointment"}</span></a><a class="mbar-u" href="urgence-penale.html"{hl}><i></i><span>{t["urg"]}</span></a></nav>"""
 
 
 def chrome_bottom(lang="fr"):
@@ -379,7 +380,8 @@ def frise(lang="fr"):
                      else ("Background", "A path <em>between Paris and Harvard</em>", "chronological order to be confirmed"))
     return f"""<section class="fr" aria-labelledby="fr-t"><div class="fr-pin">
   <div class="wrap fr-head"><div><p class="lab" data-rv>{lab}</p><h2 id="fr-t" class="h-sec" data-lines>{h2}</h2></div><p class="fr-note"><span class="todo">{note}</span></p></div>
-  <div class="fr-track"><div class="fr-line" aria-hidden="true"><i></i></div><ol class="fr-list">{li}</ol></div>
+  <div class="fr-track"><div class="fr-line" aria-hidden="true"><i></i></div><ol class="fr-list" aria-label="{lab}">{li}</ol></div>
+  <div class="wrap fr-c" aria-hidden="true"><span><b>I</b> / {ROMAN[len(FRISE[lang]) - 1]}</span><i><em></em></i><span class="fr-sw">{"Faire glisser" if lang == "fr" else "Swipe"}</span></div>
 </div></section>"""
 
 
@@ -401,14 +403,39 @@ PROC = [
 ]
 
 
-def procedure():
-    li = "".join(f'<li class="pr-i"><span class="pr-n">{ROMAN[i]}</span><div><h3>{a}</h3><p>{d}</p><p class="pr-role"><span>Le cabinet</span>{r}</p></div></li>'
-                 for i, (a, d, r, _) in enumerate(PROC))
+PROC_EN = [
+    ("Investigation", "A preliminary or flagrante delicto investigation, conducted by the police or the gendarmerie under the authority of the public prosecutor.",
+     "Advice from the first summons, preparation and assistance at voluntary interviews."),
+    ("Police custody", "A twenty-four hour measure, renewable once under the ordinary regime, during which the person is questioned by investigators.",
+     "Confidential interview, presence at questioning, written observations."),
+    ("Prosecutor's decision", "At the end of the investigation, the prosecutor decides: no further action, alternative measures, summons, immediate trial or a judicial inquiry.",
+     "Defence when brought before the prosecutor, request for an adjournment in immediate trial."),
+    ("Judicial inquiry", "The investigating judge leads the inquiry: formal charge or assisted witness status, judicial supervision or pre-trial detention.",
+     "Access to the case file, requests for investigative steps, motions to annul, applications for release."),
+    ("Trial", "Hearing before the criminal court, the departmental criminal court or the assize court.",
+     "Full reading of the case file, trial preparation, pleading."),
+    ("Appeal", "The decision may be challenged before the court of appeal within short deadlines: ten days as a rule for criminal offences.",
+     "Analysis of the decision, advice on whether to appeal, defence before the court."),
+    ("Enforcement of the sentence", "The sentence enforcement judge may adjust the sentence: electronic monitoring at home, day release, parole.",
+     "Applications for sentence adjustment, hearings before the sentence enforcement judge."),
+]
+
+
+def procedure(lang="fr"):
+    en = lang == "en"
+    rows = PROC_EN if en else [(a, d, r) for a, d, r, _ in PROC]
+    who = "The firm" if en else "Le cabinet"
+    li = "".join(f'<li class="pr-i"><span class="pr-n">{ROMAN[i]}</span><div><h3>{a}</h3><p>{d}</p><p class="pr-role"><span>{who}</span>{r}</p></div></li>'
+                 for i, (a, d, r) in enumerate(rows))
+    lab, h2, txt = (("Criminal procedure", "Proceedings <em>in seven stages</em>",
+                     "From the investigation to the enforcement of the sentence, the firm acts at every stage. General guidance under French law, wording to be approved by the firm.")
+                    if en else ("Procédure pénale", "La procédure <em>en sept étapes</em>",
+                                "De l'enquête à l'exécution de la peine, le cabinet intervient à chaque étape. Repères généraux, formulation à valider par le cabinet."))
     return f"""<section class="sec pr" aria-labelledby="pr-t"><div class="wrap pr-grid">
   <div class="pr-aside">
-    <p class="lab" data-rv>Procédure pénale</p>
-    <h2 id="pr-t" class="h-sec" data-lines>La procédure <em>en sept étapes</em></h2>
-    <p class="pr-txt" data-rv>De l'enquête à l'exécution de la peine, le cabinet intervient à chaque étape. Repères généraux, formulation à valider par le cabinet.</p>
+    <p class="lab" data-rv>{lab}</p>
+    <h2 id="pr-t" class="h-sec" data-lines>{h2}</h2>
+    <p class="pr-txt" data-rv>{txt}</p>
     <div class="pr-big" aria-hidden="true"><span class="pr-cur">I</span><span class="pr-of">/ VII</span></div>
     <div class="pr-bar" aria-hidden="true"><i></i></div>
   </div>
@@ -451,7 +478,7 @@ def home_body():
     <p class="split-txt" data-rv>Personnes mises en cause, victimes, dirigeants : le cabinet intervient à chaque étape de la procédure pénale.</p>
     <p data-rv><a class="lk" href="expertises.html">Toutes les expertises {ARR}</a></p>
   </div>
-  <div class="split-r" data-rv>{accordion(True)}</div>
+  <div class="split-r" data-rv>{accordion(True)}{exp_cards()}</div>
 </div></section>
 
 {procedure()}
@@ -463,6 +490,7 @@ def home_body():
     <h2 id="av-t" class="h-sec" data-lines>Charles <em>Culioli-Paoli</em></h2>
     <p class="av-role" data-rv>Avocat au Barreau de Paris{T}</p>
     <p class="av-lede" data-rv>Avocat pénaliste indépendant, il assiste les personnes mises en cause et les victimes, de l'enquête à l'exécution de la peine, et suit personnellement chaque dossier.</p>
+    {signature("fr", True)}
     <p class="av-act" data-rv><button class="btn" type="button" data-bio>Voir son parcours {PLUS}</button><a class="lk" href="charles-culioli-paoli-avocat.html">Page du cabinet {ARR}</a></p>
   </div>
 </div></section>
@@ -580,8 +608,10 @@ def home_en():
     <h2 id="exp-t" class="h-sec" data-lines>Practice areas <em>and expertise</em></h2>
     <p class="split-txt" data-rv>People under investigation, victims, executives: the firm acts at every stage of French criminal proceedings, in French, English or Spanish.</p>
   </div>
-  <div class="split-r" data-rv>{accordion_en()}</div>
+  <div class="split-r" data-rv>{accordion_en()}{exp_cards("en")}</div>
 </div></section>
+
+{procedure("en")}
 
 <section class="sec av" aria-labelledby="av-t"><div class="wrap av-grid">
   <figure class="av-pic" data-par><img src="assets/img/charles-salle-pas-perdus.webp" alt="Charles Culioli-Paoli in his gown in the main hall of the Paris court" width="1600" height="1200" loading="lazy" decoding="async"></figure>
@@ -590,6 +620,7 @@ def home_en():
     <h2 id="av-t" class="h-sec" data-lines>Charles <em>Culioli-Paoli</em></h2>
     <p class="av-role" data-rv>Member of the Paris Bar{T}</p>
     <p class="av-lede" data-rv>An independent criminal defence lawyer, he assists people under investigation and victims, from the investigation to the enforcement of the sentence, and handles every case personally.</p>
+    {signature("en", True)}
     <p class="av-act" data-rv><button class="btn" type="button" data-bio>His background {PLUS}</button></p>
   </div>
 </div></section>
@@ -843,7 +874,7 @@ def render(p, body):
 <meta name="theme-color" content="#0E1520">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
 <link rel="icon" href="{B.FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("veil-in")}}catch(e){{}}</script>
@@ -897,6 +928,171 @@ def inner_dress(slug, body):
     return body
 
 
+# ----------------------------------------------------------------------------- Signatures des pages intérieures
+def signature(lang="fr", small=False):
+    """Signature manuscrite PROVISOIRE : tracé typographique, à remplacer par la signature réelle (fichier SVG du client)."""
+    tmp = "Signature provisoire · à remplacer par la signature réelle" if lang == "fr" else "Temporary signature · to be replaced with the real one"
+    return f"""<figure class="sig{" sig--s" if small else ""}" data-sig>
+  <svg class="sig-svg" viewBox="0 0 560 150" aria-hidden="true" focusable="false"><text x="14" y="104" textLength="520" lengthAdjust="spacingAndGlyphs">Charles Culioli-Paoli</text></svg>
+  <figcaption class="sig-tmp">{tmp}</figcaption>
+</figure>"""
+
+
+def exp_cards(lang="fr"):
+    """Mobile : les expertises en grandes cartes photographiques à faire glisser (l'accordéon reste sur ordinateur)."""
+    items = exp_items(True)
+    go = "Voir l'expertise" if lang == "fr" else "Read more"
+    hl = ' hreflang="fr"' if lang == "en" else ""
+    out = ""
+    for k, (sl, n, intro, *_r) in enumerate(items, 1):
+        if lang == "en":
+            n, intro = (EN_EXP[k - 1][0], EN_EXP[k - 1][1]) if k - 1 < len(EN_EXP) else ("Police custody", "The rights of a person in police custody and the lawyer's role from the first hour.")
+        txt = re.sub("<[^>]+>", "", intro)
+        txt = txt.split(". ")[0].rstrip(".") + "."
+        im = f'<img src="assets/img/{IMG[sl]}" alt="" width="600" height="750" loading="lazy" decoding="async">' if sl in IMG else ""
+        out += (f'<li class="exc-i"><a href="{h(sl)}"{hl}><span class="exc-ph">{im}</span><span class="exc-n">{k:02d}</span>'
+                f'<span class="exc-t">{n}</span><span class="exc-p">{txt}</span><span class="exc-go">{go} {ARR}</span></a></li>')
+    lab = "Expertises" if lang == "fr" else "Practice areas"
+    return f"""<div class="exc"><ol class="exc-l" aria-label="{lab}" tabindex="0">{out}</ol>
+<p class="exc-c" aria-hidden="true"><b>01</b><span>/ {len(items):02d}</span><i><em></em></i></p></div>"""
+
+
+CONV = [
+    ("I", "Le forfait", "Adapté aux interventions bien délimitées.",
+     [("Exemples", "Assistance en garde à vue, audience correctionnelle, requête en aménagement de peine"),
+      ("Montant", 'Fixé dans la convention, avant toute diligence<span class="todo">montants à confirmer</span>')]),
+    ("II", "Le temps passé", "Adapté aux dossiers dont la durée est difficile à prévoir.",
+     [("Exemples", "Information judiciaire, droit pénal des affaires"),
+      ("Taux horaire", 'Précisé dans la convention<span class="todo">taux à confirmer</span>'),
+      ("Suivi", "Relevé détaillé des diligences communiqué")]),
+    ("III", "L'honoraire complémentaire de résultat", "Il peut s'ajouter à un honoraire fixe lorsque la convention le prévoit.",
+     [("Principe", "Toujours en complément d'un honoraire fixe"),
+      ("Limite", "La loi interdit un honoraire fixé uniquement en fonction du résultat")]),
+]
+
+
+def conventions():
+    cards = ""
+    for n, t, d, kv in CONV:
+        dl = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in kv)
+        cards += f"""<li class="cvn-c" data-rv>
+  <p class="cvn-h"><span>Convention · {n}</span><span>Réf. CCP · HON</span></p>
+  <h3>{t}</h3><p class="cvn-d">{d}</p><dl class="cvn-kv">{dl}</dl>
+  <p class="cvn-f" aria-hidden="true"><span>Lu et approuvé</span><i></i></p>
+</li>"""
+    return f"""<section class="chap chap--wide"><span class="chap-num">II.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Conventions</span><h2 id="trois-modes-de-convention" data-split>Trois modes <em>de convention</em></h2></div>
+  <div class="chap-body"><ol class="cvn">{cards}</ol>
+  <p class="small muted cvn-note">Chaque mission fait l'objet d'une convention d'honoraires écrite (article 10 de la loi n° 71-1130 du 31 décembre 1971). Aucun montant n'est affiché tant que le cabinet ne l'a pas validé.</p></div></section>"""
+
+
+def sign_honoraires(body):
+    i = body.index("<h3>Le forfait</h3>")
+    j = body.index("<h3>L'aide juridictionnelle</h3>")
+    body = body[:i] + body[j:]
+    k = body.index("</section></div></section>", body.index('<section class="doc">'))
+    return body[:k] + "</section>" + conventions() + "</div></section>" + body[k + len("</section></div></section>"):]
+
+
+PLAN = """<svg class="pl8" viewBox="0 0 600 520" role="img" aria-labelledby="pl8-t">
+  <title id="pl8-t">Plan stylisé du 8e arrondissement situant le cabinet rue du Faubourg Saint-Honoré, entre l'Étoile et le parc Monceau</title>
+  <defs><pattern id="pl8-g" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><path d="M0 0H26V26" fill="none" class="pl8-blk"/></pattern></defs>
+  <rect width="600" height="520" class="pl8-bg"/>
+  <rect width="600" height="520" fill="url(#pl8-g)"/>
+  <text x="572" y="150" class="pl8-arr" text-anchor="end">VIII<tspan dy="-80" font-size="44">e</tspan></text>
+  <path d="M-10 468 C 110 430 210 500 330 470 S 520 418 612 452" class="pl8-seine"/>
+  <text class="pl8-l pl8-l--w"><textPath href="#pl8-sp" startOffset="58%">La Seine</textPath></text>
+  <path id="pl8-sp" d="M-10 468 C 110 430 210 500 330 470 S 520 418 612 452" fill="none"/>
+  <ellipse cx="330" cy="168" rx="58" ry="40" class="pl8-park"/>
+  <text x="330" y="172" class="pl8-l" text-anchor="middle">Parc Monceau</text>
+  <g class="pl8-av">
+    <path d="M118 312 L 196 196"/><path d="M118 312 L 290 186"/><path d="M118 312 L 470 404"/><path d="M118 312 L 40 210"/>
+    <path d="M118 312 L 20 330"/><path d="M118 312 L 60 430"/><path d="M118 312 L 170 440"/><path d="M118 312 L 300 300"/>
+  </g>
+  <path id="pl8-fsh" d="M196 196 C 270 232 360 280 498 360" class="pl8-main"/>
+  <text class="pl8-l"><textPath href="#pl8-fsh" startOffset="18%">Rue du Faubourg Saint-Honoré</textPath></text>
+  <text class="pl8-l pl8-l--s"><textPath href="#pl8-ce" startOffset="30%">Champs-Élysées</textPath></text>
+  <path id="pl8-ce" d="M118 312 L 470 404" fill="none"/>
+  <circle cx="118" cy="312" r="20" class="pl8-pl"/><text x="118" y="352" class="pl8-l" text-anchor="middle">Étoile</text>
+  <rect x="458" y="392" width="26" height="26" class="pl8-pl"/><text x="471" y="440" class="pl8-l" text-anchor="middle">Concorde</text>
+  <g class="pl8-pin" transform="translate(206 204)"><circle r="30" class="pl8-halo"/><circle r="9" class="pl8-dot"/><path d="M-14 -14 L -46 -58 H -150" class="pl8-lead"/>
+    <text x="-150" y="-68" class="pl8-cab">Le cabinet</text></g>
+</svg>"""
+
+
+def contact_panels():
+    rows = [("pin", "Adresse", f"{SITE['address']}{T}"),
+            ("pin", "Bureau secondaire", f"Massy, Essonne{T}"),
+            ("cal", "Rendez-vous", f'<a class="ct-a" href="rendez-vous.html">Au cabinet, en visioconférence ou par téléphone {ARR}</a>'),
+            ("conv", "E-mail", f"{EMAIL}{EMAIL_T}"),
+            ("def", "Langues", f"Français, anglais, espagnol, arabe, corse{T}"),
+            ("gav", "Urgence pénale", '<button class="hd-urg" type="button" data-urgence><i></i>Afficher le numéro</button>')]
+    dl = "".join(f"<div><dt>{icon(i)}{a}</dt><dd>{b}</dd></div>" for i, a, b in rows)
+    q = SITE["address"].replace(" ", "+").replace(",", "")
+    return f"""<section class="ctp" aria-labelledby="ctp-t"><div class="wrap ctp-grid">
+  <div class="ctp-l">
+    <p class="lab" data-rv>Coordonnées</p>
+    <h2 id="ctp-t" class="h-sec" data-lines>Le cabinet, <em>Paris 8e</em></h2>
+    <dl class="ct-dl ctp-dl" data-rv>{dl}</dl>
+  </div>
+  <figure class="ctp-map" data-rv>{PLAN}
+    <figcaption><span>Plan stylisé, sans échelle, à titre indicatif.</span><a class="lk" href="https://www.openstreetmap.org/search?query={q}" target="_blank" rel="noopener">Ouvrir un plan détaillé {ARR}</a></figcaption>
+  </figure>
+</div></section>"""
+
+
+def sign_contact(body):
+    i = body.index('<section class="doc">')
+    body = body[:i] + contact_panels() + body[i:]
+    a = body.index('<section class="chap"><span class="chap-num">II.</span>')
+    b = body.index("</section>", body.index("</dl></div>", a)) + len("</section>")
+    return body[:a] + body[b:]
+
+
+JUR_IMG = [("jur-tj", "charles-tribunal.webp"), ("jur-ca", "charles-salle-pas-perdus.webp"), ("jur-jap", "notes-carnet.webp"),
+           ("jur-pen", "galerie-couloir.webp"), ("jur-enq", "paris-rue-haussmannienne.webp")]
+DEP = {"75": "Paris", "91": "Essonne", "92": "Hauts-de-Seine", "93": "Seine-Saint-Denis", "94": "Val-de-Marne", "77": "Seine-et-Marne", "78": "Yvelines", "95": "Val-d'Oise"}
+
+
+def sign_repertoire(slug, body):
+    """Juridictions et établissements : tableaux traités en répertoire, avec aperçu au survol."""
+    if slug == "interventions":
+        keys = iter(k for k, _ in JUR_IMG)
+        body = body.replace('<div class="table-wrap"><table>', '<div class="table-wrap rep"><table>', 1)
+        body = re.sub(r"<tr><th scope=\"row\">", lambda m: f'<tr data-hk="{next(keys, "")}"><th scope="row">', body)
+        im = "".join(f'<img data-k="{k}" src="assets/img/{f}" alt="" width="600" height="750" loading="lazy" decoding="async">' for k, f in JUR_IMG)
+        body += f'<div class="hov" aria-hidden="true">{im}</div>'
+    elif slug == "etablissements-penitentiaires":
+        body = body.replace('<div class="table-wrap"><table>', '<div class="table-wrap rep rep--etab"><table>', 1)
+        seen = []
+
+        def tag(m):
+            d = re.search(r"\((\d\d)\)", m.group(0))
+            d = d.group(1) if d else ""
+            if d and d not in seen:
+                seen.append(d)
+            return m.group(0).replace("<tr ", f'<tr data-hk="dep-{d}" ', 1) if d else m.group(0)
+        body = re.sub(r'<tr data-region="[a-z]+">.*?</tr>', tag, body, flags=re.S)
+        cards = "".join(f'<div class="hov-t" data-k="dep-{d}"><b>{d}</b><span>{DEP.get(d, "")}</span></div>' for d in seen)
+        body += f'<div class="hov hov--t" aria-hidden="true">{cards}</div>'
+    return body
+
+
+def sign_cabinet(body):
+    blk = f"""<section class="sig-s" aria-label="Signature"><div class="wrap sig-in">
+  <p class="sig-q" data-rv>Chaque dossier est suivi personnellement, de la première heure à la décision définitive.</p>
+  {signature("fr")}
+  <p class="sig-n">Charles Culioli-Paoli<span>Avocat au Barreau de Paris{T}</span></p>
+</div></section>"""
+    i = body.index('<section class="cta">')
+    return body[:i] + blk + body[i:]
+
+
+SIGN = {"honoraires": lambda b: sign_honoraires(b), "contact": lambda b: sign_contact(b),
+        "interventions": lambda b: sign_repertoire("interventions", b),
+        "etablissements-penitentiaires": lambda b: sign_repertoire("etablissements-penitentiaires", b),
+        "charles-culioli-paoli-avocat": lambda b: sign_cabinet(b)}
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
@@ -913,6 +1109,10 @@ def main():
         if slug not in ("index", "en"):
             body = dropcap(body)
             body = inner_dress(slug, body)
+        if slug in SIGN:
+            body = SIGN[slug](body)
+        # tableaux défilants : atteignables au clavier et nommés
+        body = re.sub(r'<div class="table-wrap([^"]*)">', r'<div class="table-wrap\1" tabindex="0" role="region" aria-label="Tableau">', body)
         open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(render(p, body))
         n += 1
     og = []

@@ -54,6 +54,14 @@ for sub, mime in (("tex", "image/webp"), ("models", "model/gltf-binary")):
             with open(os.path.join(d, name), "rb") as fh:
                 assets[sub + "/" + name] = [mime, base64.b64encode(fh.read()).decode()]
 
+# sprite SVG commun à toutes les pages : sorti une seule fois du gabarit de chaque page
+sprite = ""
+sps = {re.search(r'<svg class="sprite".*?</svg>', pg["html"], re.S).group(0) if '<svg class="sprite"' in pg["html"] else None for pg in pages.values()}
+if len(sps) == 1 and None not in sps:
+    sprite = sps.pop()
+    for pg in pages.values():
+        pg["html"] = pg["html"].replace(sprite, "", 1)
+
 templates = "".join(f'<template id="tpl-{s}">{p["html"]}</template>' for s, p in pages.items())
 titles = json.dumps({s: p["title"] for s, p in pages.items()}, ensure_ascii=False)
 bclasses = json.dumps({s: p["cls"] for s, p in pages.items()})
@@ -73,6 +81,7 @@ doc = f"""<!doctype html>
 {cdn_scripts}
 </head>
 <body>
+{sprite}
 <div id="app"></div>
 {templates}
 <script id="img-data" type="application/json">{json.dumps(imgs)}</script>

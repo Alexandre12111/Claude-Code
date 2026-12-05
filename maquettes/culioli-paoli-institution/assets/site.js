@@ -14,6 +14,7 @@
   var motion = !!(G && ST) && !reduce;
   var off = [];
   var on = function (el, ev, fn, opt) { if (!el) return; el.addEventListener(ev, fn, opt); off.push(function () { el.removeEventListener(ev, fn, opt); }); };
+  var ROMAN_JS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var EZ = "power3.out", EZL = "power2.inOut";
   if (G && ST) G.registerPlugin(ST);
@@ -90,8 +91,8 @@
       G.set(veil, { clipPath: "inset(0% 0% 0% 0%)" }); G.set(vlogo, { opacity: 1, y: 0 });
       root.classList.remove("veil-in");
       G.timeline({ delay: 0.12 })
-        .to(vlogo, { opacity: 0, y: -14, duration: 0.45, ease: "power2.in" })
-        .to(veil, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9, ease: "expo.inOut" }, 0.2)
+        .to(vlogo, { opacity: 0, y: -10, duration: 0.3, ease: "power2.in" })
+        .to(veil, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.65, ease: "expo.inOut" }, 0.12)
         .set(veil, { clipPath: "inset(100% 0% 0% 0%)" });
     } else root.classList.remove("veil-in");
   })();
@@ -111,9 +112,9 @@
     window.__ccpVeil = true;
     if (lenis) lenis.stop();
     G.timeline()
-      .fromTo(veil, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "expo.inOut" })
-      .fromTo(vlogo, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: EZ }, 0.4)
-      .add(function () { go(href); }, "+=0.12");
+      .fromTo(veil, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "expo.inOut" })
+      .fromTo(vlogo, { opacity: 0, y: 10 }, { opacity: 0.85, y: 0, duration: 0.3, ease: EZ }, 0.28)
+      .add(function () { go(href); }, "+=0.04");
   };
   $$("a[href]").forEach(function (a) {
     var href = a.getAttribute("href");
@@ -602,7 +603,7 @@
   /* ---------- Table cartographique 3D ---------- */
   var m3 = $(".map3d");
   if (m3) {
-    var tiltEl = $(".map3d-tilt", m3), stg = $(".map3d-stage", m3), plates = $$(".plate", m3), card = $(".map3d-card", m3), tabs3 = $$(".map3d-tabs button", m3);
+    var zone3, tiltEl = $(".map3d-tilt", m3), stg = $(".map3d-stage", m3), plates = $$(".plate", m3), card = $(".map3d-card", m3), tabs3 = $$(".map3d-tabs button", m3);
     var sp = { v: motion ? 0 : 1 }, mx = 0, my = 0, cx = 0, cy = 0;
     var setCard = function (nd) {
       $$(".needle", m3).forEach(function (x) { x.classList.toggle("is-hot", x === nd); });
@@ -615,14 +616,23 @@
       on(nd, "focus", function () { setCard(nd); });
       on(nd, "click", function () { setCard(nd); });
     });
-    var mg = glOK2 ? mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) setCard(nd); } }, { zone: m3.getAttribute("data-zone") || "p" }) : null;
-    if (mg) {
-      $$(".plate", m3).forEach(function (pl) { $$(".needle", pl).forEach(function (nd, j) { on(nd, "focus", function () { mg.hot(j); }); }); });
+    var mg = null, tick3 = null;
+    var initGL = function () {
+      if (mg || !glOK2) return;
+      mg = mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) setCard(nd); } }, { zone: zone3 });
+      if (!mg) return;
+      if (tick3) G.ticker.remove(tick3);
+      $$(".plate", m3).forEach(function (pl) { $$(".needle", pl).forEach(function (nd, j) { on(nd, "focus", function () { if (mg) mg.hot(j); }); }); });
       var hint = $(".map3d-hint", m3); if (hint) hint.textContent = fine ? "Glissez pour tourner la table · survolez un repère" : "Touchez un repère";
       ST.create({ trigger: m3, start: "top 72%", once: true, onEnter: mg.intro });
+    };
+    if (glOK2) {
+      /* Three.js n'est initialisé qu'à l'approche de la carte : rien n'est calculé au chargement */
+      var io3 = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io3.disconnect(); initGL(); } }, { rootMargin: "700px 0px" });
+      io3.observe(m3); off.push(function () { io3.disconnect(); });
     }
     var grow = function (pl) { if (motion) G.fromTo($$(".nd-stick", pl), { height: 0 }, { height: function (i, el) { return getComputedStyle(el).getPropertyValue("--hgt"); }, duration: D.l, stagger: 0.06, ease: EZ, delay: 0.2 }); };
-    var zone3 = m3.getAttribute("data-zone") || "p";
+    zone3 = m3.getAttribute("data-zone") || "p";
     tabs3.forEach(function (t) { on(t, "click", function () {
       var z = t.getAttribute("data-zone"); if (z === zone3) return;
       var from = $('.plate[data-zone="' + zone3 + '"]', m3), to = $('.plate[data-zone="' + z + '"]', m3); zone3 = z;
@@ -642,7 +652,7 @@
       G.set($$(".plate.is-on .nd-stick", m3), { height: 0 });
       on(stg, "pointermove", function (e) { var r = stg.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; });
       on(stg, "pointerleave", function () { mx = 0; my = 0; });
-      var tick3 = function () {
+      tick3 = function () {
         cx += (mx - cx) * 0.07; cy += (my - cy) * 0.07;
         tiltEl.style.transform = "rotateX(" + ((1 - sp.v) * -44 + cy * -8).toFixed(2) + "deg) rotateZ(" + (cx * 12 + (1 - sp.v) * 14).toFixed(2) + "deg) translateY(" + ((1 - sp.v) * 40).toFixed(1) + "px)";
       };
@@ -902,18 +912,18 @@
     off.push(function () { if (hov.parentNode) hov.parentNode.removeChild(hov); });
     G.set(hov, { xPercent: -50, yPercent: -50 });
     var hx = G.quickTo(hov, "x", { duration: 0.65, ease: "power3" }), hy = G.quickTo(hov, "y", { duration: 0.65, ease: "power3" });
-    var hrot = G.quickTo(hov, "rotation", { duration: 0.9, ease: "power3" }), hlx = 0;
-    var himgs = $$("img", hov);
+    var hrot = G.quickTo(hov, "rotation", { duration: 0.9, ease: "power3" }), hlx = 0, hside = 1;
+    var himgs = $$("[data-k]", hov);
     $$("[data-hk]").forEach(function (s) {
       on(s, "mouseenter", function () {
-        var k = s.getAttribute("data-hk");
+        var k = s.getAttribute("data-hk"); hside = s.tagName === "TR" ? -1 : 1;
         himgs.forEach(function (im) { im.classList.toggle("is-on", im.getAttribute("data-k") === k); });
         hov.classList.add("is-on");
       });
       on(s, "mouseleave", function () { hov.classList.remove("is-on"); });
     });
     on(window, "pointermove", function (e) {
-      hx(e.clientX - Math.min(window.innerWidth * 0.12, 200)); hy(e.clientY);
+      hx(e.clientX - hside * Math.min(window.innerWidth * 0.12, 200)); hy(e.clientY);
       hrot(clamp((e.clientX - hlx) * 0.35, -7, 7)); hlx = e.clientX;
     }, { passive: true });
     on(window, "scroll", function () { hov.classList.remove("is-on"); }, { passive: true });
@@ -1061,6 +1071,44 @@
     });
     show(0, false);
   }
+
+  /* ---------- Carrousels mobiles : frise du parcours et expertises, avec compteur ---------- */
+  var swipe = function (list, count, bar, fmt) {
+    if (!list || !count) return;
+    var items = list.children, n = items.length;
+    var upd = function () {
+      var max = list.scrollWidth - list.clientWidth, p = max > 0 ? list.scrollLeft / max : 0;
+      var k = Math.round(p * (n - 1));
+      count.textContent = fmt(k);
+      if (bar) bar.style.transform = "scaleX(" + ((k + 1) / n) + ")";
+    };
+    on(list, "scroll", upd, { passive: true }); upd();
+  };
+  var frl = $(".fr-list");
+  if (frl) {
+    swipe(frl, $(".fr-c b"), $(".fr-c em"), function (k) { return ROMAN_JS[k] || ""; });
+    var frMQ = window.matchMedia("(max-width: 899px)");
+    var frTab = function () { if (frMQ.matches) frl.setAttribute("tabindex", "0"); else frl.removeAttribute("tabindex"); };
+    frTab(); if (frMQ.addEventListener) { frMQ.addEventListener("change", frTab); off.push(function () { frMQ.removeEventListener("change", frTab); }); }
+  }
+  swipe($(".exc-l"), $(".exc-c b"), $(".exc-c em"), function (k) { return String(k + 1).padStart(2, "0"); });
+
+  /* ---------- Signature : tracée lorsqu'elle entre à l'écran ---------- */
+  $$("[data-sig]").forEach(function (sg) {
+    if (!motion || !window.IntersectionObserver) return;
+    sg.classList.add("is-pre");
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      var go2 = function () { sg.classList.add("is-in"); };
+      if (document.fonts && document.fonts.load) document.fonts.load('88px "Mrs Saint Delafield"').then(go2, go2); else go2();
+    }, { threshold: 0.6 });
+    io.observe(sg); off.push(function () { io.disconnect(); });
+  });
+
+  /* ---------- Barre basse mobile : page courante signalée ---------- */
+  var mpg = (document.body.className.match(/pg-([a-z\-]+)/) || [])[1];
+  $$(".mbar a").forEach(function (a) { if (a.getAttribute("href") === mpg + ".html") a.setAttribute("aria-current", "page"); });
 
   if (ST && motion) {
     ST.sort(); ST.refresh();
