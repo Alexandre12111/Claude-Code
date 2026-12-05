@@ -818,14 +818,21 @@
 
   /* ---------- Frise du parcours : défilement horizontal épinglé (ordinateur) ---------- */
   var fr = $(".fr"), frList = $(".fr-list"), frLine = $(".fr-line i");
-  if (fr && frList && motion && window.matchMedia("(min-width: 900px)").matches) {
-    var frDist = function () { return Math.max(0, frList.scrollWidth - window.innerWidth); };
-    G.to(frList, {
-      x: function () { return -frDist(); }, ease: "none",
-      scrollTrigger: { trigger: fr, start: "top top", end: function () { return "+=" + frDist(); }, pin: true, scrub: 0.8, invalidateOnRefresh: true,
-        onUpdate: function (s) { if (frLine) frLine.style.transform = "scaleX(" + s.progress + ")"; } }
+  /* la mise en page horizontale n'existe que si l'épinglage tourne ; sinon la frise reste verticale, à toutes les largeurs */
+  if (fr && frList && motion && G.matchMedia) {
+    var frMM = G.matchMedia();
+    frMM.add("(min-width: 900px)", function () {
+      fr.classList.add("is-h");
+      var frDist = function () { return Math.max(0, frList.scrollWidth - window.innerWidth); };
+      G.to(frList, {
+        x: function () { return -frDist(); }, ease: "none",
+        scrollTrigger: { trigger: fr, start: "top top", end: function () { return "+=" + frDist(); }, pin: true, scrub: 0.8, invalidateOnRefresh: true,
+          onUpdate: function (s) { if (frLine) frLine.style.transform = "scaleX(" + s.progress + ")"; } }
+      });
+      return function () { fr.classList.remove("is-h"); if (frLine) frLine.style.transform = ""; };
     });
-  } else if (frLine) frLine.style.transform = "none";
+    off.push(function () { frMM.revert(); });
+  }
 
   /* ---------- Citation : les mots s'éclairent au défilement ---------- */
   var qw = $$(".qt .w");
@@ -856,7 +863,7 @@
         G.to(cvm, { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" });
         G.to(cvm, { fillOpacity: 1, strokeOpacity: 0, duration: 0.9, delay: 1.8, ease: "power2.out" });
       });
-      G.timeline({ scrollTrigger: { trigger: ".hb", start: "top top", end: "+=80%", pin: true, scrub: 0.7,
+      G.timeline({ scrollTrigger: { trigger: ".hb", start: "top top", end: "+=80%", pin: true, scrub: 0.7, refreshPriority: 10,
           onLeave: function () { try { sessionStorage.setItem("ccp-cv", "1"); } catch (e) {} } } })
         .to(flap, { rotateY: -118, ease: "power1.inOut", duration: 1 })
         .to($(".hb-flap-f", cov), { boxShadow: "inset 0 0 0 1px rgba(201,168,106,.22), inset 0 0 0 14px #0E1520, inset 0 0 0 15px rgba(201,168,106,.35), inset 0 0 160px rgba(0,0,0,.55)", duration: 0.6 }, 0)
@@ -1053,6 +1060,11 @@
       if (ST) ST.refresh();
     });
     show(0, false);
+  }
+
+  if (ST && motion) {
+    ST.sort(); ST.refresh();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ST.sort(); ST.refresh(); });
   }
 
   /* ancre à l'arrivée (version fichier unique) */

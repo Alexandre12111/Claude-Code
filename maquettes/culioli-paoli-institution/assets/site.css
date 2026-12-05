@@ -1191,3 +1191,12 @@ html{scrollbar-color:var(--brass) var(--bg-2);scrollbar-width:thin}
 .cv-h{font-size:.74rem}
 .nf h1{font-family:var(--display)}
 @media (max-width:760px){.cv-h{bottom:5.5rem}}
+
+/* frise : verticale par défaut, horizontale seulement quand le défilement épinglé est actif */
+.fr:not(.is-h) .fr-list{flex-direction:column;width:auto;max-width:860px;padding:0 var(--gut-r) 0 calc(var(--gut) + 1.4rem)}
+.fr:not(.is-h) .fr-line{left:calc(var(--gut) + 5px);right:auto;top:0;bottom:0;width:1px;height:auto}
+.fr:not(.is-h) .fr-line i{transform:none!important;height:100%}
+.fr:not(.is-h) .fr-i{width:auto;padding:0 0 2.4rem 1.4rem}
+.fr:not(.is-h) .fr-i::before{left:-1.4rem;top:.25rem}
+.fr:not(.is-h) .fr-n{position:static;display:block;margin-bottom:.6rem}
+@media (min-width:900px){.fr:not(.is-h) .fr-track{max-width:calc(var(--wrap) + var(--gut) + var(--gut-r));margin-inline:auto}}
