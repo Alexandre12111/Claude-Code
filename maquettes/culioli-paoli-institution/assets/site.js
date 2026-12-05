@@ -87,6 +87,7 @@
     var vin = !!window.__ccpVeil;
     try { vin = vin || sessionStorage.getItem("ccp-v") === "1"; sessionStorage.removeItem("ccp-v"); } catch (e) {}
     window.__ccpVeil = false;
+    if (veil) veil.classList.toggle("veil--stone", window.__ccpVc === "stone");
     if (veil && vin && motion) {
       G.set(veil, { clipPath: "inset(0% 0% 0% 0%)" }); G.set(vlogo, { opacity: 1, y: 0 });
       root.classList.remove("veil-in");
@@ -111,6 +112,8 @@
     try { sessionStorage.setItem("ccp-v", "1"); } catch (e) {}
     window.__ccpVeil = true;
     if (lenis) lenis.stop();
+    window.__ccpVc = /^(charles-culioli-paoli-avocat|honoraires|contact|rendez-vous|mentions-legales)\.html/.test(href) ? "stone" : "navy";
+    veil.classList.toggle("veil--stone", window.__ccpVc === "stone");
     veil.classList.toggle("is-draw", false); void veil.offsetWidth; veil.classList.toggle("is-draw", true);
     G.timeline()
       .fromTo(veil, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "expo.inOut" })
@@ -613,15 +616,38 @@
       $("b", card).textContent = nd.getAttribute("data-name"); $("span", card).textContent = nd.getAttribute("data-info");
       if (motion) G.fromTo(card.children, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: D.s, stagger: 0.04, ease: EZ, overwrite: true });
     };
+    /* répertoire des lieux : un repère choisi sur la carte s'allume dans la liste, et inversement */
+    var jlBtns = $$(".jl-b");
+    var jlHot = function (z, j, scroll) {
+      var hit = null;
+      jlBtns.forEach(function (b) { var on_ = b.getAttribute("data-z") === z && +b.getAttribute("data-j") === j; b.classList.toggle("is-hot", on_); if (on_) hit = b; });
+      if (hit && scroll) {
+        var y = hit.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.35;
+        if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else window.scrollTo({ top: y, behavior: motion ? "smooth" : "auto" });
+      }
+    };
+    jlBtns.forEach(function (b) {
+      on(b, "click", function () {
+        var z = b.getAttribute("data-z"), j = +b.getAttribute("data-j");
+        if (z !== zone3) { var tb = $('.map3d-tabs button[data-zone="' + z + '"]', m3); if (tb) tb.click(); }
+        var y = m3.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 900 ? 40 : 80);
+        if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else window.scrollTo({ top: y, behavior: motion ? "smooth" : "auto" });
+        jlHot(z, j, false);
+        G.delayedCall(z !== zone3 ? 1.1 : 0.2, function () {
+          var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) setCard(nd);
+          if (mg) mg.hot(j);
+        });
+      });
+    });
     $$(".needle", m3).forEach(function (nd) {
       on(nd, "pointerenter", function () { setCard(nd); });
       on(nd, "focus", function () { setCard(nd); });
-      on(nd, "click", function () { setCard(nd); });
+      on(nd, "click", function () { setCard(nd); var pl = nd.closest(".plate"); jlHot(pl.getAttribute("data-zone"), $$(".needle", pl).indexOf(nd), true); });
     });
     var mg = null, tick3 = null;
     var initGL = function () {
       if (mg || !glOK2) return;
-      mg = mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) setCard(nd); } }, { zone: zone3 });
+      mg = mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) setCard(nd); jlHot(z, j, true); } }, { zone: zone3 });
       if (!mg) return;
       if (tick3) G.ticker.remove(tick3);
       $$(".plate", m3).forEach(function (pl) { $$(".needle", pl).forEach(function (nd, j) { on(nd, "focus", function () { if (mg) mg.hot(j); }); }); });
@@ -719,10 +745,37 @@
   /* ---------- Accueil : ouverture ---------- */
   var hb = $(".hb");
   if (hb && motion) {
-    var him = $(".hb-img img", hb);
+    var him = $(".hb-img img", hb), h1 = $(".hb-h1", hb), chars = [];
+    if (h1) {
+      h1.setAttribute("aria-label", h1.textContent.replace(/\s+/g, " ").trim());
+      var split = function (node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3) {
+            var frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach(function (w) {
+              if (!w) return;
+              if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(" ")); return; }
+              var ws = document.createElement("span"); ws.className = "hw"; ws.setAttribute("aria-hidden", "true");
+              Array.prototype.forEach.call(w, function (c) { var cs = document.createElement("span"); cs.className = "hc"; cs.textContent = c; ws.appendChild(cs); chars.push(cs); });
+              frag.appendChild(ws);
+            });
+            node.replaceChild(frag, n);
+          } else if (n.nodeType === 1 && n.tagName !== "BR") split(n);
+        });
+      };
+      split(h1);
+      G.set(h1, { opacity: 1, y: 0 });
+      G.set(chars, { yPercent: 118, rotate: 4 });
+    }
+    var h1Done = false;
+    var playH1 = function () { if (h1Done || !chars.length) return; h1Done = true; G.to(chars, { yPercent: 0, rotate: 0, duration: 1.15, stagger: 0.026, ease: EZ }); };
+    window.__ccpH1 = playH1;
+    var covWait = false;
+    try { covWait = !!$(".hb-cover") && sessionStorage.getItem("ccp-cv") !== "1"; } catch (e) {}
     G.set(him, { scale: 1.12 });
     whenOpen(function () {
-      G.to($$("[data-hb]", hb), { opacity: 1, y: 0, duration: DUR.l, stagger: 0.12, ease: EZ, delay: 0.1 });
+      if (!covWait) G.delayedCall(0.15, playH1);
+      G.to($$("[data-hb]", hb).filter(function (x) { return x !== h1; }), { opacity: 1, y: 0, duration: DUR.l, stagger: 0.12, ease: EZ, delay: 0.1 });
       G.to(him, { scale: 1, duration: 2.6, ease: EZ });
     });
     G.to($(".hb-img", hb), { yPercent: 18, ease: "none", scrollTrigger: { trigger: hb, start: "top top", end: "bottom top", scrub: true } });
@@ -878,6 +931,7 @@
       G.timeline({ scrollTrigger: { trigger: ".hb", start: "top top", end: "+=80%", pin: true, scrub: 0.7, refreshPriority: 10,
           onLeave: function () { try { sessionStorage.setItem("ccp-cv", "1"); } catch (e) {} } } })
         .to(flap, { rotateY: -118, ease: "power1.inOut", duration: 1 })
+        .add(function () { if (window.__ccpH1) window.__ccpH1(); }, 0.45)
         .to($(".hb-flap-f", cov), { boxShadow: "inset 0 0 0 1px rgba(201,168,106,.22), inset 0 0 0 14px #0E1520, inset 0 0 0 15px rgba(201,168,106,.35), inset 0 0 160px rgba(0,0,0,.55)", duration: 0.6 }, 0)
         .to(cov, { opacity: 0, duration: 0.15 }, 0.88);
       solidAt = window.innerHeight * 0.8 + 30;
@@ -1192,4 +1246,29 @@
     f.classList.toggle("is-open", on);
     b.setAttribute("aria-expanded", on ? "true" : "false");
   });
+})();
+
+/* thème : clair ou sombre selon le système, ou selon le choix fait dans le pied de page */
+(function () {
+  var root = document.documentElement, mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null, pref = null;
+  try { pref = localStorage.getItem("ccp-theme"); } catch (e) {}
+  var label = function () {
+    var dark = root.getAttribute("data-theme") === "dark";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-theme-t]"), function (b) {
+      var l = (b.getAttribute("data-l") || "Thème sombre|Thème clair").split("|"); b.textContent = dark ? l[1] : l[0]; b.setAttribute("aria-pressed", dark ? "true" : "false");
+    });
+  };
+  var apply = function () { root.setAttribute("data-theme", pref || (mq && mq.matches ? "dark" : "light")); label(); };
+  apply();
+  if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!pref) apply(); });
+  if (window.__ccpTheme) return;
+  window.__ccpTheme = true;
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-theme-t]");
+    if (!b) return;
+    pref = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    try { localStorage.setItem("ccp-theme", pref); } catch (err) {}
+    apply();
+  });
+  new MutationObserver(label).observe(document.body, { childList: true, subtree: false });
 })();

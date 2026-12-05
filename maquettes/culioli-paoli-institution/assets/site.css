@@ -1870,3 +1870,89 @@ main[data-fam="cab"] .sig-s{background:var(--bg-2)}
   .hs-i h3{margin-top:.5rem}
 }
 @media print{.kp{background:none}}
+
+/* ---------- Passe 16 : signature visuelle ---------- */
+/* 1. titre d'accueil lettre par lettre */
+.hb-h1 .hw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .12em 0;margin:0 -.04em -.12em 0;white-space:nowrap}
+.hb-h1 .hc{display:inline-block;will-change:transform;transform-origin:0 100%}
+
+/* 2. photographies : noir et blanc chaud, grain argentique */
+.hb-img img,.av-pic img,.ph-ph img,.bio-pic img,.art figure img,.ph-band img{filter:url(#duo)!important}
+.hb-img,.av-pic,.ph-bg,.ph-pt,.mid-ph,.xi-ph,.nx-ph,.bio-pic,.ph-band{isolation:isolate}
+.hb-img::before,.av-pic::before,.ph-bg::before,.ph-pt::before,.mid-ph::before,.xi-ph::before,.nx-ph::before,.bio-pic::before,.ph-band::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px;mix-blend-mode:overlay;opacity:.16}
+.mid-ph--cap figcaption{z-index:3}
+.ph-pt{position:relative}
+
+/* 3. pages expertise : illustration au trait doré */
+.ph--photo .ph-bg img{opacity:.34}
+.ph-ill{position:absolute;z-index:0;left:45%;top:calc(var(--hd) + clamp(1rem,2.5vw,2.5rem));width:clamp(200px,20vw,320px);height:auto;color:var(--brass-l);opacity:.62;pointer-events:none}
+.ph-ill *{fill:none;stroke:currentColor;stroke-width:1.1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.ph-ill g>*{stroke-dasharray:1 1;stroke-dashoffset:1;animation:ill-draw 2.6s var(--ease-l) .3s forwards}
+.ph-ill g>[stroke-dasharray]{stroke-dashoffset:0;opacity:0;animation:ill-fade 1s var(--ease) 1.6s forwards}
+.ph-ill g>*:nth-child(3n+2){animation-delay:.5s}.ph-ill g>*:nth-child(3n){animation-delay:.7s}
+@keyframes ill-draw{to{stroke-dashoffset:0}}
+@keyframes ill-fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ph-ill g>*{animation:none;stroke-dashoffset:0;opacity:1}}
+@media (max-width:899px){.ph-ill{left:auto;right:-8vw;top:auto;bottom:clamp(6rem,30vh,14rem);width:min(78vw,360px);opacity:.2}}
+@media print{.ph-ill{display:none}}
+
+/* 4. répertoire des lieux relié à la carte */
+.jl-l li{display:block;padding:0}
+.jl-b{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:2.4rem 1fr;gap:1rem;padding:1rem .6rem 1rem 0;cursor:pointer}
+.jl-b:focus-visible{outline:2px solid var(--brass);outline-offset:-2px}
+.jl-l li{transition:background var(--t-1) var(--ease),box-shadow var(--t-1) var(--ease)}
+.jl-l li:has(.jl-b:hover),.jl-l li:has(.jl-b.is-hot){background:var(--bg-2);box-shadow:inset 2px 0 0 var(--brass)}
+.jl-b.is-hot .k{color:var(--brass)}
+
+/* 5. typographie éditoriale */
+body{font-variant-numeric:oldstyle-nums proportional-nums}
+.bk,.conv,table,.ph-meta,.kp-n,.hs-n,.fr-n,.hx-n,.exc-n,.k,.hb-bar,.map3d,.cvn-kv,time,input,select,textarea{font-variant-numeric:lining-nums tabular-nums}
+.ref{font-variant-caps:all-small-caps;font-size:1.1em;letter-spacing:.04em;font-variant-numeric:oldstyle-nums}
+@media (max-width:640px){.prose p,.doc p,.ph-intro,.fiche-c p,.hs-i p,.kp-i p,.fr-d{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:8 3 3}}
+
+/* 6. pied de page : carte gravée, monogramme en filigrane */
+.ft{position:relative;isolation:isolate}
+.ft-mono{position:absolute;z-index:-1;right:-4vw;bottom:-6vw;width:min(78vw,1100px);height:auto;fill:#fff;opacity:.035;pointer-events:none}
+.ft-card{min-width:min(100%,330px);padding:1.2rem 1.4rem 1.3rem;border:1px solid rgba(201,168,106,.35);box-shadow:inset 0 0 0 5px #070C14,inset 0 0 0 6px rgba(201,168,106,.18);background:rgba(255,255,255,.015)}
+.ft-card .fiche-h{color:var(--brass-l);border-bottom-color:rgba(201,168,106,.25)}
+.ft-card .ft-addr{text-align:left;margin-top:.9rem;font:400 1.05rem/1.5 var(--serif);color:#E9E6DF}
+.ft-rdv{margin-top:.4rem;color:#A9AFB9}
+.ft-hr{margin-top:.9rem;padding-top:.8rem;border-top:1px dashed rgba(201,168,106,.25);display:flex;align-items:baseline;gap:.6rem;font-size:.82rem;color:#A9AFB9}
+.ft-hr span:first-child{margin-right:auto;font:600 10px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--brass-l)}
+.ft-theme{all:unset;cursor:pointer;margin-left:1.4rem;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(201,168,106,.5)}
+.ft-theme:focus-visible{outline:2px solid var(--brass-l);outline-offset:3px}
+
+/* 7. formulaires en étapes : barre de progression dorée */
+.conv-bar i{background:linear-gradient(90deg,var(--brass),var(--brass-l))}
+
+/* 8. voile de transition selon la destination */
+.veil.veil--stone{background:var(--stone)}
+.veil.veil--stone .veil-logo{color:var(--navy)}
+.veil.veil--stone .veil-logo .lg-l{fill:var(--navy)}
+.veil--stone .lg-n{fill:var(--brass)}
+
+/* 11. chargement : papier texturé à la place du fond uni */
+.hb-img,.av-pic,.ph-bg,.ph-pt,.mid-ph,.xi-ph,.nx-ph,.bio-pic,.ph-band,.exc-ph,.art figure{background-color:var(--bg-2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .47 0 0 0 0 .36 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.ph-bg,.mid-ph,.nx-ph,.xi-ph{background-color:var(--navy);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .47 0 0 0 0 .36 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.fr-lg img{background:none}
+
+/* 9. thème sombre */
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0C111A;--bg-2:#111824;--stone:#18202D;--ink:#ECE7DD;--ink-2:#C6CAD1;--muted:#9AA1AC;
+  --line:rgba(236,231,221,.15);--line-2:rgba(236,231,221,.07);
+  --navy:#060A11;--navy-2:#0C121C;--brass:#C9A86A;--brass-l:#D8BE8B;--accent:#E07A62}
+:root[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] body::after{mix-blend-mode:screen;opacity:.05}
+:root[data-theme="dark"] .hd.is-solid,:root[data-theme="dark"] .rbar{background:rgba(12,17,26,.94)}
+:root[data-theme="dark"] .btn:not(.btn--light):not(.btn--ghost){background:var(--brass);color:#0C111A;border-color:var(--brass)}
+:root[data-theme="dark"] .kp-i,:root[data-theme="dark"] .fr:not(.is-h) .fr-i,:root[data-theme="dark"] .cvn-c,:root[data-theme="dark"] .fiche-c{border-color:var(--line);box-shadow:none}
+:root[data-theme="dark"] .fr-lg img{filter:brightness(0) invert(.9)}
+:root[data-theme="dark"] .hs-i:not(:last-child)::after{background:var(--bg)}
+:root[data-theme="dark"] .ft,:root[data-theme="dark"] .cta{background:#05080E}
+:root[data-theme="dark"] .ft-card{box-shadow:inset 0 0 0 5px #05080E,inset 0 0 0 6px rgba(201,168,106,.18)}
+:root[data-theme="dark"] .veil.veil--stone{background:var(--stone)}
+:root[data-theme="dark"] .veil.veil--stone .veil-logo{color:#ECE7DD}
+:root[data-theme="dark"] .veil.veil--stone .veil-logo .lg-l{fill:#ECE7DD}
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select{background:var(--bg-2);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .mock-flag{background:rgba(0,0,0,.85)}
+.veil.veil--stone.is-draw .veil-logo use{stroke:var(--brass)}
