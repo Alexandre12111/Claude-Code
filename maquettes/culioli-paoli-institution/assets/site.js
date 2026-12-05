@@ -591,12 +591,63 @@
   }
   })();
 
+  /* ---------- Écran de chargement : monogramme, nom en bande, compteur, rideau ----------
+     Joué une seule fois par session ; les pages suivantes s'ouvrent directement. */
+  var heroQueue = [];
+  var whenOpen = function (fn) { if (heroQueue) heroQueue.push(fn); else fn(); };
+  var openSite = function () { var q = heroQueue || []; heroQueue = null; q.forEach(function (f) { f(); }); };
+  (function () {
+    var ld = $(".ld");
+    if (!ld) { openSite(); return; }
+    var seen = !!window.__ccpLd;
+    try { seen = seen || sessionStorage.getItem("ccp-ld") === "1"; sessionStorage.setItem("ccp-ld", "1"); } catch (e) {}
+    window.__ccpLd = true;
+    var done = function () { root.classList.add("ld-done"); if (ld.parentNode) ld.parentNode.removeChild(ld); if (lenis) lenis.start(); };
+    if (seen) { done(); openSite(); return; }
+    ld.style.animation = "none";
+    if (!motion) {
+      ld.style.transition = "opacity .5s"; setTimeout(function () { ld.style.opacity = "0"; openSite(); }, 700); setTimeout(done, 1300);
+      return;
+    }
+    if (lenis) lenis.stop();
+    var svg = $(".ld-logo", ld), nm = $(".lg-n", ld), tg = $(".lg-t", ld), num = $(".ld-n", ld), bar = $(".ld-c b", ld), curs = $$(".ld-cur i", ld), inn = $(".ld-in", ld);
+    var ready = Promise.race([
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+      new Promise(function (r) { setTimeout(r, 1200); })
+    ]);
+    var cnt = { v: 0 };
+    var tl = G.timeline({ paused: true });
+    tl.set(svg, { clipPath: "inset(0% 100% 0% 0%)" })
+      .set(nm, { opacity: 0, scaleX: 1.12, transformOrigin: "50% 50%" })
+      .set(tg, { opacity: 0, y: 24 })
+      .set($(".ld-c", ld), { opacity: 0 })
+      .to($(".ld-c", ld), { opacity: 1, duration: 0.5 }, 0.1)
+      .to(svg, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power3.inOut" }, 0.2)
+      .to(nm, { opacity: 1, scaleX: 1, duration: 1.1, ease: "power3.out" }, 0.9)
+      .to(tg, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.25)
+      .to(cnt, { v: 100, duration: 2.1, ease: "power2.inOut", onUpdate: function () { num.textContent = Math.round(cnt.v); bar.style.transform = "scaleX(" + (cnt.v / 100) + ")"; } }, 0);
+    G.set(svg, { clipPath: "inset(0% 100% 0% 0%)" });
+    var minTime = new Promise(function (r) { tl.eventCallback("onComplete", r); });
+    /* la séquence ne démarre qu'une fois la page prête, pour ne pas sauter d'images pendant le décodage */
+    ready.then(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { tl.play(0); }); }); });
+    minTime.then(function () {
+      if (!ld.parentNode) return;
+      G.to(inn, { y: -28, opacity: 0, duration: 0.6, ease: "power2.in" });
+      G.to(curs, { yPercent: -100, duration: 1.15, ease: "expo.inOut", stagger: 0.09, delay: 0.3, onComplete: done });
+      G.delayedCall(0.75, openSite);
+    });
+    off.push(function () { if (ld.parentNode) done(); });
+  })();
+
   /* ---------- Accueil : ouverture ---------- */
   var hb = $(".hb");
   if (hb && motion) {
-    G.to($$("[data-hb]", hb), { opacity: 1, y: 0, duration: 1.3, stagger: 0.12, ease: EZ, delay: 0.15 });
     var him = $(".hb-img img", hb);
-    G.fromTo(him, { scale: 1.12 }, { scale: 1, duration: 2.6, ease: "power2.out" });
+    G.set(him, { scale: 1.12 });
+    whenOpen(function () {
+      G.to($$("[data-hb]", hb), { opacity: 1, y: 0, duration: 1.3, stagger: 0.12, ease: EZ, delay: 0.1 });
+      G.to(him, { scale: 1, duration: 2.6, ease: "power2.out" });
+    });
     G.to($(".hb-img", hb), { yPercent: 18, ease: "none", scrollTrigger: { trigger: hb, start: "top top", end: "bottom top", scrub: true } });
     G.to($(".hb-in", hb), { yPercent: -12, opacity: 0.2, ease: "none", scrollTrigger: { trigger: hb, start: "40% top", end: "bottom top", scrub: true } });
   }

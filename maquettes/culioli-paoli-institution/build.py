@@ -10,6 +10,7 @@ Les contenus sont importés depuis ../culioli-paoli-signature (source unique).
 """
 import datetime
 import os
+import json
 import re
 import sys
 
@@ -39,6 +40,34 @@ PILLARS = [("Indépendant", "Un avocat, un cabinet. Chaque dossier est suivi per
            ("Discret", "Le secret professionnel couvre chaque échange. Les rendez-vous ont lieu au cabinet ou en visioconférence.")]
 
 
+# ----------------------------------------------------------------------------- Logo (monogramme CCP fourni, vectorisé et allégé)
+_LP = json.load(open(os.path.join(HERE, "logo_paths.json"), encoding="utf-8"))
+VB_FULL, VB_MONO = "-70 -409.6 1112.9 558.2", "-70 -409.6 1112.9 479.6"
+SPRITE = (f'<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+          f'<mask id="ccp-m" maskUnits="userSpaceOnUse" x="-70" y="-409.6" width="1112.9" height="558.2"><rect x="-70" y="-409.6" width="1112.9" height="558.2" fill="#fff"/><rect x="-70" y="-198.2" width="1112.9" height="68.8" fill="#000"/></mask>'
+          f'<symbol id="ccp-L" viewBox="{VB_FULL}"><path mask="url(#ccp-m)" d="{_LP["letters"]}"/></symbol>'
+          f'<symbol id="ccp-N" viewBox="{VB_FULL}"><path d="{_LP["name"]}"/></symbol>'
+          f'<symbol id="ccp-T" viewBox="{VB_FULL}"><g transform="{_LP["tag_tr"]}">' + "".join(f'<path d="{d}"/>' for d in _LP["tag"]) + '</g></symbol>'
+          f'</defs></svg>')
+
+
+def logo(cls="", tag=True, label=None):
+    """Logo complet (lettres, nom en bande, mention) par empilement des symboles."""
+    vb = VB_FULL if tag else VB_MONO
+    aria = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
+    t = '<use href="#ccp-T" class="lg-t" width="1112.9" height="558.2" x="-70" y="-409.6"/>' if tag else ""
+    return (f'<svg class="lg {cls}" viewBox="{vb}" {aria} focusable="false">'
+            f'<use href="#ccp-L" class="lg-l" width="1112.9" height="558.2" x="-70" y="-409.6"/>'
+            f'<use href="#ccp-N" class="lg-n" width="1112.9" height="558.2" x="-70" y="-409.6"/>{t}</svg>')
+
+
+def loader():
+    return f"""<div class="ld" aria-hidden="true">
+  <div class="ld-in">{logo("ld-logo")}<p class="ld-c"><span class="ld-n">0</span><i><b></b></i><span>Paris · Essonne</span></p></div>
+  <div class="ld-cur"><i></i><i></i></div>
+</div>"""
+
+
 # ----------------------------------------------------------------------------- Chrome
 def wordmark(cls=""):
     return (f'<span class="wm {cls}"><span class="wm-n">Culioli<span class="wm-h">-</span>Paoli</span>'
@@ -48,12 +77,14 @@ def wordmark(cls=""):
 def chrome_top(active):
     links = "".join(f'<li><a href="{h(s)}"{" aria-current=\"page\"" if s == active else ""}>{l}</a></li>' for s, l in NAV)
     mlinks = "".join(f'<li><a href="{h(s)}"><span>{i:02d}</span>{l}</a></li>' for i, (s, l) in enumerate(NAV, 1))
-    return f"""<a class="skip" href="#contenu">Aller au contenu</a>
+    return f"""{SPRITE}
+{loader()}
+<a class="skip" href="#contenu">Aller au contenu</a>
 <div class="veil" aria-hidden="true"></div>
 <div class="mock-flag"><b>Univers F · Institution</b><span class="mf-l"> · maquette comparative, contenus soumis à la validation de Me Culioli-Paoli</span></div>
 <header class="hd">
   <div class="hd-in">
-    <a class="hd-logo" href="index.html" aria-label="Culioli-Paoli, avocat, accueil">{wordmark()}</a>
+    <a class="hd-logo" href="index.html" aria-label="Charles Culioli-Paoli, avocat pénaliste, accueil">{logo("lg--hd", tag=False)}<span class="hd-sep" aria-hidden="true"></span>{wordmark()}</a>
     <nav class="hd-nav" aria-label="Navigation principale"><ul>{links}</ul></nav>
     <div class="hd-r">
       <button class="hd-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
@@ -74,7 +105,7 @@ def chrome_bottom():
     return f"""<footer class="ft">
   <div class="wrap">
     <div class="ft-top">
-      <a class="ft-logo" href="index.html">{wordmark("wm--l")}</a>
+      <a class="ft-logo" href="index.html" aria-label="Charles Culioli-Paoli, avocat pénaliste, accueil">{logo("lg--ft")}</a>
       <p class="ft-addr">{s["address"]}{T}<br>Sur rendez-vous, au cabinet ou en visioconférence</p>
     </div>
     <div class="ft-grid">

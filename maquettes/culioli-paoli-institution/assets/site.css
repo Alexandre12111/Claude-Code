@@ -629,3 +629,38 @@ html.js [data-hb]{opacity:0;transform:translateY(24px)}
 thead th{font-size:11px}
 .acc-n{font-size:11.5px}
 .acc-j span,.hd-menu span{font-size:11px}
+
+/* ===== Logo CCP ===== */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.lg{display:block;overflow:visible}
+.lg-l,.lg-t{fill:currentColor}
+.lg-n{fill:var(--logo-name,#C2412B)}
+:root{--cinabre:#C2412B;--cinabre-l:#E07A62}
+.hd{--logo-name:var(--cinabre-l)}
+.hd.is-solid{--logo-name:var(--cinabre)}
+.hd-logo{display:flex;align-items:center;gap:1rem;min-height:44px}
+.lg--hd{height:40px;width:auto;aspect-ratio:1112.9/479.6;transition:transform .6s var(--ease)}
+.hd-logo:hover .lg--hd{transform:translateY(-1px)}
+.hd-sep{width:1px;height:30px;background:currentColor;opacity:.3}
+@media (max-width:560px){.hd-sep,.hd-logo .wm{display:none}.lg--hd{height:34px}}
+.ft{--logo-name:var(--cinabre-l)}
+.ft-logo{display:block;color:#fff}
+.lg--ft{width:min(420px,78vw);height:auto;aspect-ratio:1112.9/558.2}
+
+/* ===== Écran de chargement ===== */
+.ld{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;color:#fff;--logo-name:var(--cinabre-l);pointer-events:none;animation:ldSafe .01s 6s forwards}
+.ld-cur{position:absolute;inset:0;z-index:-1;display:grid;grid-template-columns:1fr 1fr}
+.ld-cur i{background:var(--navy)}
+.ld-cur i+i{background:#101826}
+.ld-in{display:flex;flex-direction:column;align-items:center;gap:2.6rem;width:min(560px,80vw)}
+.ld-logo{width:100%;height:auto;aspect-ratio:1112.9/558.2}
+.ld-c{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:1rem;width:100%;font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--on-navy-2)}
+.ld-n{font-variant-numeric:tabular-nums;color:#fff}
+.ld-c i{position:relative;height:1px;background:rgba(255,255,255,.16);overflow:hidden}
+.ld-c b{position:absolute;inset:0;background:var(--brass-l);transform:scaleX(0);transform-origin:0 50%}
+html.ld-done .ld{display:none}
+@keyframes ldSafe{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.ld{animation-delay:1.2s}}
+html:not(.ld-done) body{background:var(--navy)}
+.ld .ld-logo{clip-path:inset(0 100% 0 0)}
+.hb-k{flex-wrap:wrap;row-gap:.5rem}.hb-k .todo{white-space:nowrap}@media (max-width:560px){.hb-k::before{width:24px}}
