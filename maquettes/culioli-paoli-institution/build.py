@@ -48,7 +48,7 @@ SPRITE = (f'<svg class="sprite" width="0" height="0" aria-hidden="true" focusabl
           f'<symbol id="ccp-L" viewBox="{VB_FULL}"><path mask="url(#ccp-m)" d="{_LP["letters"]}"/></symbol>'
           f'<symbol id="ccp-N" viewBox="{VB_FULL}"><path d="{_LP["name"]}"/></symbol>'
           f'<symbol id="ccp-T" viewBox="{VB_FULL}"><g transform="{_LP["tag_tr"]}">' + "".join(f'<path d="{d}"/>' for d in _LP["tag"]) + '</g></symbol>'
-          f'<symbol id="i-cab" viewBox="0 0 32 32"><path d="M4 12 16 5l12 7M6 12h20M8 14.5v9M13 14.5v9M19 14.5v9M24 14.5v9M5 26h22M4 28.5h24"/></symbol><symbol id="i-visio" viewBox="0 0 32 32"><path d="M4 8.5h17v13H4zM21 13.5l6.5-3.5v10l-6.5-3.5M9 26h7M12.5 21.5V26"/></symbol><symbol id="i-tel" viewBox="0 0 32 32"><path d="M10 4.5h3.5l2 6-2.8 2a14 14 0 0 0 7.8 7.8l2-2.8 6 2V23a3 3 0 0 1-3 3C14.5 26 6 17.5 6 7.5a3 3 0 0 1 3-3z"/></symbol><symbol id="i-gav" viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 1 0 24 12 12 0 1 1 0-24M16 9v7l5 3"/></symbol><symbol id="i-perq" viewBox="0 0 32 32"><path d="M13.5 5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 1 1 0-17M19.8 19.8 27.5 27.5"/></symbol><symbol id="i-def" viewBox="0 0 32 32"><path d="M16 5v21.5M10 27h12M6 9.5h20M6 9.5 3 17h6zM26 9.5 23 17h6zM3 17a3 3 0 0 0 6 0M23 17a3 3 0 0 0 6 0"/></symbol><symbol id="i-conv" viewBox="0 0 32 32"><path d="M4 8h24v16H4zM4 8.5l12 9 12-9"/></symbol><symbol id="i-pin" viewBox="0 0 32 32"><path d="M16 28s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15zM16 10a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></symbol><symbol id="i-cal" viewBox="0 0 32 32"><path d="M5 8h22v19H5zM5 13h22M11 5v6M21 5v6"/></symbol></defs></svg>')
+          f'<symbol id="i-cab" viewBox="0 0 32 32"><path d="M4 12 16 5l12 7M6 12h20M8 14.5v9M13 14.5v9M19 14.5v9M24 14.5v9M5 26h22M4 28.5h24"/></symbol><symbol id="i-visio" viewBox="0 0 32 32"><path d="M4 8.5h17v13H4zM21 13.5l6.5-3.5v10l-6.5-3.5M9 26h7M12.5 21.5V26"/></symbol><symbol id="i-tel" viewBox="0 0 32 32"><path d="M10 4.5h3.5l2 6-2.8 2a14 14 0 0 0 7.8 7.8l2-2.8 6 2V23a3 3 0 0 1-3 3C14.5 26 6 17.5 6 7.5a3 3 0 0 1 3-3z"/></symbol><symbol id="i-gav" viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 1 0 24 12 12 0 1 1 0-24M16 9v7l5 3"/></symbol><symbol id="i-perq" viewBox="0 0 32 32"><path d="M13.5 5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 1 1 0-17M19.8 19.8 27.5 27.5"/></symbol><symbol id="i-def" viewBox="0 0 32 32"><path d="M16 5v21.5M10 27h12M6 9.5h20M6 9.5 3 17h6zM26 9.5 23 17h6zM3 17a3 3 0 0 0 6 0M23 17a3 3 0 0 0 6 0"/></symbol><symbol id="i-conv" viewBox="0 0 32 32"><path d="M4 8h24v16H4zM4 8.5l12 9 12-9"/></symbol><symbol id="i-pin" viewBox="0 0 32 32"><path d="M16 28s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15zM16 10a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></symbol><symbol id="i-cal" viewBox="0 0 32 32"><path d="M5 8h22v19H5zM5 13h22M11 5v6M21 5v6"/></symbol><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".047 .42 .96"/><feFuncG type="table" tableValues=".074 .40 .92"/><feFuncB type="table" tableValues=".118 .36 .84"/></feComponentTransfer></filter></defs></svg>')
 
 
 def logo(cls="", tag=True, label=None):
@@ -109,7 +109,8 @@ def wordmark(cls="", lang="fr"):
 
 def band(txt="Charles Culioli-Paoli"):
     """Filet repris de la bande du logo : deux traits, le nom espacé au centre."""
-    return f'<div class="bd" aria-hidden="true"><i></i><span>{txt}</span><i></i></div>'
+    return (f'<div class="bd" aria-hidden="true"><i></i><svg class="bd-m" viewBox="{VB_MONO}"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>'
+            f'<span>{txt}</span><i></i></div>')
 
 
 def chrome_top(active, lang="fr"):
@@ -121,6 +122,7 @@ def chrome_top(active, lang="fr"):
     return f"""{SPRITE}
 {loader()}
 <a class="skip" href="#contenu">{t["skip"]}</a>
+<div class="print-h">{logo("lg--pr", tag=False)}<p>Charles Culioli-Paoli · {t["tagline"]}<br>{SITE["address"]} · {SITE["url"].replace("https://", "")}</p></div>
 <div class="veil" aria-hidden="true">{logo("veil-logo", tag=False)}</div>
 <div class="sp" aria-hidden="true"><i></i></div>
 <div class="cur" aria-hidden="true"><i></i></div>
@@ -169,6 +171,7 @@ def chrome_bottom(lang="fr"):
     <div class="ft-end"><span>© {datetime.date.today().year} {t["copy"]}{T}. {t["disclaimer"]}</span>
       <span><a href="mentions-legales.html"{hl}>{t["legal"]}</a><a href="mentions-legales.html#donnees"{hl}>{t["privacy"]}</a></span></div>
   </div>
+  <p class="ft-giant" aria-hidden="true">Culioli-Paoli</p>
 </footer>
 <dialog class="urg-dlg" id="urgence" aria-labelledby="urg-t">
   <button class="urg-x" type="button" data-urg-close aria-label="{t["close"]}"><i></i><i></i></button>
@@ -237,14 +240,19 @@ def accordion(gav=False, tag="h3", open_first=True):
         p = "".join(f"<li>{re.sub('<[^>]+>', '', x if isinstance(x, str) else x[0])}</li>" for x in pts[:4])
         p = f'<ul class="acc-pts">{p}</ul>' if p else ""
         out += f"""<details class="acc-i"{" open" if (open_first and k == 1) else ""}>
-  <summary><span class="acc-n">{k:02d}</span><{tag} class="acc-t">{n}</{tag}>{PLUS}</summary>
+  <summary data-hk="{s}"><span class="acc-n">{k:02d}</span><{tag} class="acc-t">{n}</{tag}>{PLUS}</summary>
   <div class="acc-b"><div class="acc-in">
     <p class="acc-intro">{intro}</p>{p}
     <p class="acc-j"><span>Juridictions</span>{re.sub("<[^>]+>", "", juri)}</p>
     <a class="lk" href="{h(s)}">Voir l'expertise {ARR}</a>
   </div></div>
 </details>"""
-    return f'<div class="acc">{out}</div>'
+    return f'<div class="acc">{out}</div>' + hover_imgs([s for s, *_ in exp_items(gav)])
+
+
+def hover_imgs(slugs):
+    im = "".join(f'<img data-k="{s}" src="assets/img/{IMG[s]}" alt="" width="600" height="750" loading="lazy" decoding="async">' for s in slugs if s in IMG)
+    return f'<div class="hov" aria-hidden="true">{im}</div>'
 
 
 def wheel_section(gav=False, head_tag="h2", dark=True):
@@ -415,6 +423,13 @@ def home_body():
     return f"""
 <section class="hb" aria-labelledby="hb-t">
   <figure class="hb-img"><img src="assets/img/charles-tribunal.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>
+  <div class="hb-cover" aria-hidden="true"><div class="hb-flap"><div class="hb-flap-f">
+    <p class="cv-k"><span>Dossier</span><span>Réf. CCP</span></p>
+    <svg class="cv-m" viewBox="{VB_MONO}"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
+    <p class="cv-n">Charles Culioli-Paoli</p><p class="cv-s">Avocat pénaliste · Paris · Essonne</p>
+    <p class="cv-h"><i></i>Ouvrir le dossier</p>
+  </div><div class="hb-flap-b"></div></div></div>
+  <div class="hb-lamp" aria-hidden="true"></div>
   <div class="hb-in wrap">
     <p class="hb-k" data-hb>Charles Culioli-Paoli · Avocat au Barreau de Paris{T}</p>
     <h1 id="hb-t" class="hb-h1" data-hb>Avocat pénaliste<br><em>à Paris</em></h1>
@@ -521,14 +536,14 @@ def accordion_en():
     for k, ((s, *_), (n, intro, pts, juri)) in enumerate(zip(exp_items(), EN_EXP), 1):
         li = "".join(f"<li>{x}</li>" for x in pts)
         out += f"""<details class="acc-i"{" open" if k == 1 else ""}>
-  <summary><span class="acc-n">{k:02d}</span><h3 class="acc-t">{n}</h3>{PLUS}</summary>
+  <summary data-hk="{s}"><span class="acc-n">{k:02d}</span><h3 class="acc-t">{n}</h3>{PLUS}</summary>
   <div class="acc-b"><div class="acc-in">
     <p class="acc-intro">{intro}</p><ul class="acc-pts">{li}</ul>
     <p class="acc-j"><span>Courts</span>{juri}</p>
     <a class="lk" href="{h(s)}" hreflang="fr">Read more (in French) {ARR}</a>
   </div></div>
 </details>"""
-    return f'<div class="acc">{out}</div>'
+    return f'<div class="acc">{out}</div>' + hover_imgs([s for s, *_ in exp_items()])
 
 
 def home_en():
@@ -538,6 +553,13 @@ def home_en():
     return f"""
 <section class="hb" aria-labelledby="hb-t">
   <figure class="hb-img"><img src="assets/img/charles-tribunal.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>
+  <div class="hb-cover" aria-hidden="true"><div class="hb-flap"><div class="hb-flap-f">
+    <p class="cv-k"><span>Case file</span><span>Réf. CCP</span></p>
+    <svg class="cv-m" viewBox="{VB_MONO}"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
+    <p class="cv-n">Charles Culioli-Paoli</p><p class="cv-s">Criminal defence lawyer · Paris</p>
+    <p class="cv-h"><i></i>Open the file</p>
+  </div><div class="hb-flap-b"></div></div></div>
+  <div class="hb-lamp" aria-hidden="true"></div>
   <div class="hb-in wrap">
     <p class="hb-k" data-hb>Charles Culioli-Paoli · Member of the Paris Bar{T}</p>
     <h1 id="hb-t" class="hb-h1" data-hb>Criminal defence<br><em>lawyer in Paris</em></h1>
@@ -754,6 +776,10 @@ NEW_PAGES = [
          title="Rendez-vous avocat pénaliste à Paris | Culioli-Paoli",
          desc="Prenez rendez-vous avec Me Charles Culioli-Paoli, avocat pénaliste à Paris : au cabinet, en visioconférence ou par téléphone, en quelques étapes.",
          h1_plain="Prendre rendez-vous avec le cabinet"),
+    dict(slug="404", nav="Pièce introuvable", schema_label="WebPage", kw="page introuvable", noindex=True,
+         title="Pièce introuvable : page non trouvée | Culioli-Paoli",
+         desc="La page demandée ne figure pas au dossier. Retrouvez les expertises, la ligne d'urgence pénale et la prise de rendez-vous du cabinet Culioli-Paoli.",
+         h1_plain="Pièce introuvable"),
     dict(slug="en", nav="English", schema_label="LegalService", kw="criminal defence lawyer Paris", lang="en",
          title="Criminal defence lawyer in Paris | Charles Culioli-Paoli",
          desc="Charles Culioli-Paoli, criminal defence lawyer in Paris: police custody, investigations, white-collar crime, extradition. Assistance in English.",
@@ -764,11 +790,28 @@ BODIES["rendez-vous"] = rdv_body
 BODIES["en"] = home_en
 
 
+def notfound_body():
+    return f"""<section class="nf" aria-labelledby="nf-t"><span class="ph-kw" aria-hidden="true">404</span><div class="wrap nf-in">
+  <p class="lab" data-rv>Erreur 404</p>
+  <h1 id="nf-t" data-lines>Pièce <em>introuvable</em></h1>
+  <p class="nf-p" data-rv>La page demandée ne figure pas au dossier. Elle a peut-être été déplacée, ou l'adresse contient une erreur.</p>
+  <ul class="nf-l" data-rv>
+    <li><a class="lk" href="index.html">Retour à l'accueil {ARR}</a></li>
+    <li><a class="lk" href="expertises.html">Les expertises {ARR}</a></li>
+    <li><a class="lk" href="rendez-vous.html">Prendre rendez-vous {ARR}</a></li>
+    <li><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></li>
+  </ul>
+</div></section>"""
+
+
+BODIES["404"] = notfound_body
+
+
 # ----------------------------------------------------------------------------- Rendu
 def render(p, body):
     lang = p.get("lang", "fr")
     robots = "noindex, nofollow" if p.get("noindex") else "index, follow, max-image-preview:large"
-    og = SITE["url"] + "/assets/img/" + IMG.get(p["slug"], "charles-tribunal.webp")
+    og = SITE["url"] + "/assets/og/" + p["slug"] + ".jpg"
     active = {"guide-amenagement-de-peine": "", "etablissements-penitentiaires": "interventions", "avocat-penaliste-essonne": "interventions",
               "avocat-centre-penitentiaire-fleury-merogis": "interventions"}.get(p["slug"], p["slug"] if p["slug"] in dict(NAV) else ("expertises" if p.get("group") in ("expertise", "procedure") else ""))
     alt = ""
@@ -794,11 +837,13 @@ def render(p, body):
 <meta property="og:description" content="{E(p["desc"])}">
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E1520">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&display=swap">
 <link rel="icon" href="{B.FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("veil-in")}}catch(e){{}}</script>
@@ -870,6 +915,11 @@ def main():
             body = inner_dress(slug, body)
         open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(render(p, body))
         n += 1
+    og = []
+    for p in list(B.PAGES) + NEW_PAGES:
+        if p["slug"] in BODIES or p.get("sections"):
+            og.append(dict(slug=p["slug"], h1=re.sub("<[^>]+>", "", p.get("h1_plain", "")), nav=p.get("nav", ""), lang=p.get("lang", "fr")))
+    json.dump(og, open(os.path.join(HERE, "og_pages.json"), "w"), ensure_ascii=False)
     for p in NEW_PAGES:
         print(p["slug"], len(p["title"]), len(p["desc"]))
     print(n, "pages écrites")
