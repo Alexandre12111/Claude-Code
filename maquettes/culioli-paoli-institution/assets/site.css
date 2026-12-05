@@ -1690,3 +1690,94 @@ main[data-fam=exp] .pts li::before{font:italic 400 1.5rem/1 var(--display);lette
 .map3d .lk{color:#fff}
 .map3d-hint,.map3d-src{color:rgba(255,255,255,.55)}
 .map3d .gl-tip{background:#F3EEE5;color:var(--navy)}
+
+/* ============================================================== Passe 14 */
+/* Page Expertises : sommaire typographique groupé par étape */
+.hub{padding-top:clamp(4rem,7vw,6rem)}
+.hub-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:1rem 2rem;padding-bottom:1.4rem;border-bottom:1px solid var(--ink)}
+.hub-k{font:italic 400 1.05rem/1.4 var(--display);color:var(--muted)}
+.hxg{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:0 clamp(1.5rem,3vw,3rem);padding-top:clamp(2.2rem,4vw,3.4rem)}
+.hxg+.hxg{border-top:1px solid var(--line);margin-top:clamp(1.6rem,3vw,2.4rem)}
+.hxg-h{position:sticky;top:110px;align-self:start;display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;align-items:baseline}
+.hxg-n{font:italic 300 2.6rem/1 var(--display);color:var(--brass)}
+.hxg-h h2{font:400 clamp(1.3rem,1.7vw,1.6rem)/1.2 var(--display);letter-spacing:-.01em}
+.hxg-c{grid-column:2;font:600 11px/1 var(--sans);letter-spacing:.18em;color:var(--muted)}
+.hxg-c::after{content:" expertise(s)";letter-spacing:.12em;text-transform:uppercase}
+.hx-l{list-style:none;padding:0;margin:0}
+.hx+.hx{border-top:1px solid var(--line)}
+.hx a{display:grid;grid-template-columns:3.6rem minmax(0,1fr) minmax(0,15rem) 2.4rem;gap:1.2rem 2rem;align-items:start;padding:1.6rem 0 1.8rem;color:inherit;text-decoration:none}
+.hx-n{font:italic 300 2.2rem/1 var(--display);color:var(--brass);padding-top:.2rem;transition:transform var(--t-2) var(--ease)}
+.hx-t{font:300 clamp(1.9rem,3.2vw,3rem)/1.02 var(--display);letter-spacing:-.025em;transition:color var(--t-1) var(--ease),transform var(--t-2) var(--ease)}
+.hx-p{display:block;margin-top:.8rem;max-width:44em;font:400 1rem/1.6 var(--serif);color:var(--ink-2)}
+.hx-tags{list-style:none;padding:0;margin:1rem 0 0;display:flex;flex-wrap:wrap;gap:.45rem}
+.hx-tags li{padding:.42rem .7rem;border:1px solid var(--line);font:500 11.5px/1.2 var(--sans);letter-spacing:.02em;color:var(--ink-2);background:rgba(255,255,255,.5)}
+.hx-j{padding-top:.6rem;font:400 .84rem/1.5 var(--sans);color:var(--muted)}
+.hx-j span{display:block;margin-bottom:.4rem;font:600 11px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+.hx-go{align-self:center;justify-self:end;width:2.4rem;height:2.4rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;transition:background var(--t-1) var(--ease),border-color var(--t-1) var(--ease)}
+.hx a:hover .hx-t,.hx a:focus-visible .hx-t{color:var(--brass);transform:translateX(.4rem)}
+.hx a:hover .hx-go,.hx a:focus-visible .hx-go{background:var(--navy);border-color:var(--navy);color:#fff}
+.hub-note{margin-top:clamp(3rem,5vw,4rem);max-width:46rem;padding:1.4rem 1.6rem;border:1px solid var(--line);background:var(--bg-2)}
+.hub-note .fiche-h{color:var(--brass)}
+.hub-note .fiche-h span:last-child{color:var(--muted)}
+.hub-note p:last-child{font:400 .92rem/1.6 var(--serif);color:var(--ink-2)}
+main[data-slug="expertises"] .sit{padding-top:clamp(3rem,5vw,4.5rem)}
+@media (max-width:1100px){.hx a{grid-template-columns:3rem minmax(0,1fr) 2.4rem}.hx-j{grid-column:2;padding-top:0}.hx-go{grid-row:1;grid-column:3}}
+@media (max-width:820px){.hxg{grid-template-columns:1fr}.hxg-h{position:static;margin-bottom:.4rem}}
+@media (max-width:560px){.hx a{grid-template-columns:2.4rem minmax(0,1fr);gap:.8rem 1rem}.hx-go{display:none}.hx-n{font-size:1.6rem}}
+
+/* Répertoire des lieux (Juridictions) */
+.jl-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem)}
+.jl-c h3{display:flex;align-items:baseline;gap:.7rem;padding-bottom:1rem;border-bottom:1px solid var(--ink);font:300 clamp(1.9rem,3vw,2.6rem)/1 var(--display)}
+.jl-c h3 span{font:600 11px/1 var(--sans);letter-spacing:.16em;color:var(--brass)}
+.jl-l{list-style:none;padding:0;margin:0}
+.jl-l li{display:grid;grid-template-columns:2.4rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.jl-l .k{font:italic 400 1.3rem/1.2 var(--display);color:var(--brass)}
+.jl-l b{display:block;font:400 1.12rem/1.3 var(--display)}
+.jl-l b+span{display:block;margin-top:.25rem;font:400 .86rem/1.5 var(--sans);color:var(--muted)}
+.jl-a{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-top:1.4rem}
+@media (max-width:820px){.jl-g{grid-template-columns:1fr}}
+
+/* Contact : coordonnées sur fond clair, la carte 3D prend le relais */
+.ctp--solo{background:var(--bg-2);color:var(--ink)}
+.ctp--solo .ctp-grid{grid-template-columns:1fr}
+.ctp--solo .h-sec{color:var(--ink)}
+.ctp--solo .h-sec em{color:var(--brass)}
+.ctp--solo .lab{color:var(--brass)}
+.ctp--solo .ctp-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2.4rem}
+.ctp--solo .ctp-dl dt,.ctp--solo .ctp-dl dd,.ctp--solo .ct-a,.ctp--solo .ctp-dl .hd-urg{color:var(--ink)}
+.ctp--solo .ctp-dl dt{color:var(--muted)}
+.ctp--solo .todo{color:var(--accent);border-color:currentColor}
+@media (max-width:900px){.ctp--solo .ctp-dl{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.ctp--solo .ctp-dl{grid-template-columns:1fr}}
+
+/* 404 : monogramme en filigrane */
+.nf-m{position:absolute;right:-4vw;bottom:-6vw;width:min(62vw,900px);height:auto;fill:none;stroke:rgba(201,168,106,.22);stroke-width:2.5;pointer-events:none;z-index:0}
+
+/* Accueil mobile : cartes d'expertise différenciées */
+.exc--txt .exc-i a{isolation:isolate}
+.exc--txt .exc-n{left:auto;right:1rem;top:.4rem;z-index:-1;font:italic 300 7.5rem/1 var(--display);color:rgba(255,255,255,.07)}
+.exc--txt .exc-i:nth-child(4n+1) a{border-top-color:var(--brass-l)}
+.exc--txt .exc-i:nth-child(4n+2) a{border-top-color:#E07A62}
+.exc--txt .exc-i:nth-child(4n+3) a{border-top-color:#9FB2CC}
+.exc--txt .exc-i:nth-child(4n+4) a{border-top-color:#E8E1D3}
+.exc--txt .exc-i a{border-top-width:3px}
+
+/* Rythme de l'accueil : ivoire et pierre alternés */
+main[data-slug="index"] .sec.av{background:var(--bg-2)}
+
+/* Échelle typographique : trois tailles de titres, deux de texte */
+:root{--fs-2:clamp(2.1rem,3.9vw,3.6rem);--fs-3:clamp(1.4rem,1.9vw,1.75rem);--fs-l:1.04rem}
+.h-sec,.map3d-txt h2,.sit h2,.chap-head h2{font-size:var(--fs-2);line-height:1.04;letter-spacing:-.025em}
+.cvn-c h3,.fsec .cvn-c h3,.gfi .cvn-c h3,.ml-f .cvn-c h3,.xi-t{font-size:var(--fs-3)}
+.split-txt,.map3d-lede,.ph-intro,.hx-p,.av-lede{font-size:var(--fs-l);line-height:1.65}
+
+/* Survols et focus harmonisés */
+.arr{transition:transform var(--t-1) var(--ease)}
+a:hover>.arr,button:hover>.arr,a:focus-visible>.arr{transform:translateX(5px)}
+.lk{background-image:linear-gradient(currentColor,currentColor);background-size:0 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size var(--t-2) var(--ease),color var(--t-1) var(--ease)}
+.lk:hover,.lk:focus-visible{background-size:100% 1px}
+:where(a,button,summary,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+:where(.hd,.mnav,.map3d,.cta,.ft,.ct,.nf,.hb,.ph,.ctp:not(.ctp--solo),.mega,.qt) :where(a,button,summary,input,textarea,[tabindex]):focus-visible{outline-color:var(--brass-l)}
+.hxg-c::after{content:none}
+.hxg-c{text-transform:uppercase}
+main[data-slug="expertises"] .ph-fil,main[data-slug="expertises"] .ph-kw{display:none}

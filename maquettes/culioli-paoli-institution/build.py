@@ -240,7 +240,7 @@ def page_head(title_html, intro, crumbs_items, img=None, meta=None, actions=True
 
 
 def cta_band(title="Parlons de <em>votre dossier</em>"):
-    return f"""<section class="cta"><div class="wrap">{band()}<div class="cta-in">
+    return f"""<section class="cta"><div class="wrap"><div class="cta-in">
   <h2 data-lines>{title}</h2>
   <p class="cta-r"><a class="btn btn--light" href="rendez-vous.html">Prendre rendez-vous {ARR}</a><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></p>
 </div></div></section>"""
@@ -342,7 +342,7 @@ def home_form(lang="fr"):
     <div class="form-success" id="form-success" tabindex="-1" hidden>{SEAL}<p class="lab">Mock-up</p><h3>Request ready to be sent</h3><p>No data is transmitted in this mock-up. On the live site, the firm will confirm receipt by email.</p></div>"""
     prof = "".join(f'<label class="chip"><input type="radio" name="profil" value="{v}"><span>{v}</span></label>'
                    for v in ("Personne mise en cause", "Victime", "Proche d'une personne concernée", "Entreprise ou dirigeant"))
-    return f"""<form id="contact-form" class="form hf" novalidate><p class="fiche-h frm-h"><span>Écrire au cabinet</span><span>Réf. CCP · Contact</span></p>
+    return f"""<form id="contact-form" class="form hf" novalidate><p class="fiche-h frm-h"><span>Formulaire</span><span>Réf. CCP · Contact</span></p>
       <fieldset><legend>Vous êtes</legend><div class="chips">{prof}</div></fieldset>
       <fieldset><legend>Domaine concerné</legend><div class="chips">{B.DOM_CHIPS}</div></fieldset>
       <div class="hf-grid">
@@ -539,7 +539,7 @@ def home_body():
 {frise()}
 
 
-<section class="ct" id="rencontrer" aria-labelledby="ct-t"><div class="wrap">{band()}<div class="ct-grid">
+<section class="ct" id="rencontrer" aria-labelledby="ct-t"><div class="wrap"><div class="ct-grid">
   <div class="ct-l">
     <p class="lab" data-rv>Contact</p>
     <h2 id="ct-t" class="h-sec" data-lines>Nous <em>rencontrer</em></h2>
@@ -669,7 +669,7 @@ def home_en():
 {frise("en")}
 
 
-<section class="ct" id="contact-en" aria-labelledby="ct-t"><div class="wrap">{band()}<div class="ct-grid">
+<section class="ct" id="contact-en" aria-labelledby="ct-t"><div class="wrap"><div class="ct-grid">
   <div class="ct-l">
     <p class="lab" data-rv>Contact</p>
     <h2 id="ct-t" class="h-sec" data-lines>Meet <em>the firm</em></h2>
@@ -689,12 +689,48 @@ def home_en():
 {bio_dialog("en")}"""
 
 
+HUB_GROUPS = [("L'enquête", ["avocat-garde-a-vue-paris", "avocat-penaliste-paris"]),
+              ("L'audience", ["avocat-plaidoirie-penale"]),
+              ("Après la condamnation", ["avocat-amenagement-de-peine"]),
+              ("International", ["avocat-extradition", "avocat-droit-penal-international"]),
+              ("Domaines spécialisés", ["avocat-droit-penal-des-affaires", "avocat-cybercriminalite"])]
+
+
+def hub_index():
+    items = {x[0]: x for x in exp_items(True)}
+    seen, out, k = [], "", 0
+    groups = [(t, [x for x in sl if x in items]) for t, sl in HUB_GROUPS]
+    rest = [x for x in items if not any(x in sl for _, sl in groups)]
+    if rest:
+        groups.append(("Autres expertises", rest))
+    for g, (title, slugs) in enumerate(groups):
+        rows = ""
+        for sl in slugs:
+            k += 1
+            _, n, intro, pts, juri = items[sl]
+            seen.append(sl)
+            txt = re.sub("<[^>]+>", "", intro).split(". ")[0].rstrip(".") + "."
+            tags = "".join(f"<li>{re.sub('<[^>]+>', '', x if isinstance(x, str) else x[0])}</li>" for x in pts[:4])
+            tags = f'<ul class="hx-tags">{tags}</ul>' if tags else ""
+            rows += (f'<li class="hx" data-rv><a href="{h(sl)}" data-hk="{sl}"><span class="hx-n">{k:02d}</span>'
+                     f'<span class="hx-m"><h3 class="hx-t">{n}</h3><span class="hx-p">{txt}</span>{tags}</span>'
+                     f'<span class="hx-j"><span>Juridictions</span>{re.sub("<[^>]+>", "", juri)}</span><span class="hx-go">{ARR}</span></a></li>')
+        out += (f'<section class="hxg" aria-labelledby="hxg-{g}"><header class="hxg-h" data-rv><span class="hxg-n">{ROMAN[g]}</span>'
+                f'<h2 id="hxg-{g}">{title}</h2><span class="hxg-c">{len(slugs):02d} expertise{"s" if len(slugs) > 1 else ""}</span></header><ol class="hx-l">{rows}</ol></section>')
+    return out + hover_imgs(seen)
+
+
 def expertises_hub():
-    return page_head("Sept expertises, <em>une seule exigence</em>",
+    n = len(exp_items(True))
+    return page_head("Huit expertises, <em>une seule exigence</em>",
                      "Le cabinet de <strong>Me Charles Culioli-Paoli</strong> intervient du premier acte d'enquête à l'exécution de la peine, pour les personnes mises en cause comme pour les victimes, à Paris et en Essonne.",
-                     [("Expertises", "")], label="Expertises") + f"""
-<section class="sec sec--tight"><div class="wrap">{exp_index()}
-  <p class="note" style="margin-top:3rem;max-width:60ch">Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p>
+                     [("Expertises", "")], label="Expertises",
+                     meta=[("Expertises", f"{n:02d} domaines"), ("Territoires", "Paris et Essonne"),
+                           ("Publics", "Personnes mises en cause, victimes, entreprises")]) + f"""
+<section class="sec hub"><div class="wrap">
+  <div class="hub-h"><p class="lab" data-rv>Sommaire</p><p class="hub-k" data-rv>Classées selon l'étape de la procédure<span class="todo">classement à valider</span></p></div>
+  {hub_index()}
+  <aside class="hub-note" data-rv><p class="fiche-h"><span>Mention</span><span>Réf. CCP</span></p><p>Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p></aside>
 </div></section>""" + situations() + cta_band()
 
 
@@ -872,7 +908,7 @@ def notfound_body():
     <li><a class="lk" href="rendez-vous.html">Prendre rendez-vous {ARR}</a></li>
     <li><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></li>
   </ul>
-</div><figure class="nf-g grv-f" aria-hidden="true">{grav_cite()}</figure></section>"""
+</div><svg class="nf-m" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg></section>"""
 
 
 BODIES["404"] = notfound_body
@@ -949,7 +985,7 @@ KW = {"avocat-penaliste-paris": "Paris", "avocat-droit-penal-des-affaires": "Aff
       "avocat-droit-penal-international": "International", "avocat-amenagement-de-peine": "Peine", "avocat-cybercriminalite": "Cyber",
       "avocat-plaidoirie-penale": "Audience", "avocat-garde-a-vue-paris": "Garde à vue", "avocat-penaliste-essonne": "Essonne",
       "avocat-centre-penitentiaire-fleury-merogis": "Fleury", "charles-culioli-paoli-avocat": "Cabinet", "interventions": "Juridictions",
-      "honoraires": "Honoraires", "contact": "Contact", "expertises": "Expertises", "etablissements-penitentiaires": "Détention",
+      "honoraires": "Honoraires", "contact": "Contact", "etablissements-penitentiaires": "Détention",
       "ressources": "Ressources", "guide-amenagement-de-peine": "Guide", "urgence-penale": "Urgence", "rendez-vous": "Rendez-vous"}
 
 
@@ -1542,6 +1578,49 @@ def mentions_fiches(body):
     return body[:a] + sec + body[b:]
 
 
+def jur_lists(atlas):
+    cols = ""
+    for z, (k, t) in (("p", ("75", "Paris")), ("e", ("91", "Essonne"))):
+        m = re.search(r'<div class="atlas-list[^"]*" data-zone="' + z + r'">(.*?)</div>\s*(?=<div class="atlas-list|</div>)', atlas, re.S)
+        if not m:
+            continue
+        blk = m.group(1)
+        ol = re.search(r"<ol>.*?</ol>", blk, re.S).group(0)
+        ol = re.sub(r' data-pin="[^"]*" tabindex="0"', "", ol)
+        lk = re.search(r'<p class="atlas-links">(.*?)</p>', blk, re.S)
+        lk = lk.group(1).replace("btn-line", "lk") if lk else ""
+        ol = ol.replace("<ol>", '<ol class="jl-l">', 1)
+        cols += f'<div class="jl-c" data-rv><h3><span>{k}</span>{t}</h3>{ol}<p class="jl-a">{lk}</p></div>'
+    return f"""<section class="sec jl" aria-labelledby="jl-t"><div class="wrap">
+  <div class="fsec-h"><p class="lab" data-rv>Répertoire</p><h2 id="jl-t" class="h-sec" data-lines>Les lieux <em>d'intervention</em></h2></div>
+  <div class="jl-g">{cols}</div>
+</div></section>"""
+
+
+def maps_everywhere(slug, body):
+    if '<section class="atlas-sec">' in body:
+        i = body.index('<section class="atlas-sec">')
+        j = body.index("</section>", i) + len("</section>")
+        body = body[:i] + jur_lists(body[i:j]) + map3d_f() + body[j:]
+    if '<figure class="ctp-map"' in body:
+        body = re.sub(r'\s*<figure class="ctp-map".*?</figure>', "", body, count=1, flags=re.S)
+        body = body.replace('<section class="ctp"', '<section class="ctp ctp--solo"', 1)
+        k = body.index("</section>", body.index('<section class="ctp')) + len("</section>")
+        body = body[:k] + map3d_f("p") + body[k:]
+    # pages de territoire : la carte quitte l'ouverture (deux blocs foncés) pour le milieu de page
+    m = re.search(r'<section class="map3d map3d--zone".*?</section>\s*(?=<section)', body, re.S)
+    if m and slug in ("avocat-penaliste-paris", "avocat-penaliste-essonne"):
+        blk = m.group(0)
+        body = body[:m.start()] + body[m.end():]
+        mp = re.search(r'</div></section><figure class="mid-ph".*?</figure><section class="doc"><div class="wrap">', body, re.S)
+        if mp:
+            body = body[:mp.start()] + "</div></section>" + blk + '<section class="doc"><div class="wrap">' + body[mp.end():]
+        elif '<section class="doc">' in body:
+            i = body.index('<section class="doc">')
+            body = body[:i] + blk + body[i:]
+    return body
+
+
 def dedupe_ids(body):
     seen = {}
 
@@ -1598,9 +1677,7 @@ def main():
         if nx and '<section class="cta">' in body:
             i = body.index('<section class="cta">')
             body = body[:i] + nx + body[i:]
-        if slug in ("interventions", "avocat-penaliste-paris") and '<section class="doc">' in body:
-            i = body.index('<section class="doc">')
-            body = body[:i] + gravures() + body[i:]
+        body = maps_everywhere(slug, body)
 
         # tableaux défilants : atteignables au clavier et nommés
         body = re.sub(r'<div class="table-wrap([^"]*)">', r'<div class="table-wrap\1" tabindex="0" role="region" aria-label="Tableau">', body)
