@@ -20,7 +20,7 @@ const rig = makeRig(ctx, camera, KEYS, SHAKES);
 const caps = makeSubs(F.VO, F.END);
 const post = makePost(renderer, scene, camera, W, H);
 post.grade.uniforms.amt.value = .12; post.grade.uniforms.warm.value = .04; post.grade.uniforms.lift.value.set(0, 0, 0); post.grade.uniforms.contrast.value = .1; post.grade.uniforms.sat.value = 1.1;
-post.bloom.strength = .12; post.bloom.threshold = 1.1;
+post.bloom.strength = .14; post.bloom.threshold = 1.0;
 
 function applyAt(t, jx, jy) {
   update(t);
@@ -29,7 +29,7 @@ function applyAt(t, jx, jy) {
   sun.target.position.copy(tg); sun.position.copy(tg).addScaledVector(SUNDIR, 4);
   const hs = Math.min(4, Math.max(.35, d * 1.1));
   Object.assign(sun.shadow.camera, { left: -hs, right: hs, top: hs, bottom: -hs, near: .1, far: 10 }); sun.shadow.camera.updateProjectionMatrix();
-  const fp = tg.clone().applyMatrix4(camera.matrixWorldInverse); post.dof.focus = Math.max(.05, -fp.z) * 1.08; post.dof.aper = 3.4; post.dof.maxCoc = 10;   // the focus plane sits a little behind the subject: subject and midground stay sharp, only the far background softens
+  const fp = ((ctx.focus && ctx.focus(t)) || tg).clone().applyMatrix4(camera.matrixWorldInverse); post.dof.focus = Math.max(.05, -fp.z) * 1.08; post.dof.aper = 3.4; post.dof.maxCoc = 10;   // the focus plane sits a little behind the subject: subject and midground stay sharp, only the far background softens
   renderer.toneMappingExposure = 1 + 1.6 * ctx.fx.flash;
 }
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
@@ -46,7 +46,7 @@ function shutterAt(t) {
 }
 post.accum.setSub = (i, n) => applyAt(TC + ((i + .5) / n - .5) * SH / FPS, halton(i + 1, 2) - .5, halton(i + 1, 3) - .5);
 
-window.render = t => { TC = t; SH = shutterAt(t); caps.render(t); post.composer.render(); };
+window.render = t => { TC = t; SH = shutterAt(t); caps.render(t); if (ctx.dom) ctx.dom(t); post.composer.render(); };
 // what the viewer is meant to read: the captions (DOM) plus the in-world text listed in ctx.read, projected to screen boxes
 const proj = new THREE.Vector3();
 window.TEXTS = t => {

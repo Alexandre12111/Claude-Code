@@ -1,5 +1,7 @@
-// Aurea Media, épisode 5 : « Je transforme le site d'un plombier en 30 secondes ». V4 : pièce complète (fenêtre sur rue, étagères, lampe),
-// téléphone premium sur support aluminium, nouveau site soigné, Gaspard présentateur avec synchro labiale.
+// Aurea Media, épisode 5 : « Je transforme le site d'un plombier en 30 secondes ». V5 : accroche en gros plan (le vieux site et la grimace de Gaspard),
+// Gaspard vivant (respiration, regard caméra puis écran, gestes sur les mots clés, marche, synchro labiale sur l'amplitude de la voix),
+// décor vivant (poussière dans le rayon, vapeur du café, horloge, plante, oiseaux), ombres de contact, Marc remodelé,
+// le portable se reconstruit aussi en 3D, puis écran partagé avant / après.
 // Un bureau en chêne devant un mur baigné de lumière de fenêtre. Sur le sous-main : l'ordinateur portable qui affiche le vieux site
 // de Marc (on fait défiler jusqu'au numéro caché tout en bas), puis le téléphone debout sur son support en noyer, qui montre le
 // même site, illisible ; Gaspard reconstruit le site sur le téléphone (bloc métier, photos, bouton), le client appelle Marc.
@@ -16,6 +18,8 @@ import { creerStudio } from '../bibliotheque-3d/studio.js';
 import { creerPiece } from '../bibliotheque-3d/piece.js';
 import { creerCleMolette, creerTuyauCuivre, creerRobinetDeco } from '../bibliotheque-3d/plomberie.js';
 import { makeGaspard, makeMarc } from '../bibliotheque-3d/personnages.js';
+import { creerPoussiere, creerVapeur, creerOiseau, ombreContact } from '../bibliotheque-3d/vivant.js';
+import { LEVRES } from './levres.js';
 import { POSES } from '../mascotte-3d/gaspard3d.js';
 
 export const DUR = VDUR;
@@ -32,7 +36,11 @@ export const T = {
   gasPop: w(4, 1), hdr: w(4, 5) - .05, photos: [w(5, 2), w(5, 3) + .1, w(5, 5)], btn: w(6, 4) - .05, btnSlam: w(6, 6),
   send: w(7, 1), fly: [w(7, 2), w(7, 2) + .7], ring: w(7, 2) + .75, marcJoy: w(7, 8), finale: e(7) + .35,
 };
-T.endCard = T.finale + .55;
+T.walk = [v(2) - 1.05, v(2) + .25];   // Gaspard marche de l'ordinateur au téléphone (pas toutes les 0,14 s)
+T.pas = []; for (let k = 1; T.walk[0] + k * .14 < T.walk[1]; k++) T.pas.push(T.walk[0] + k * .14);
+T.lap0 = T.finale + .3; T.lapParts = [0, 1, 2, 3, 4].map(k => T.lap0 + .2 + k * .17);   // le portable se reconstruit : photo, texte, trois chantiers
+T.split = [T.finale + 1.4, T.finale + 2.95];   // écran partagé avant / après
+T.endCard = T.finale + 2.8;
 T.scroll = [w(1, 2) - .9, w(1, 2) - .05];   // « caché tout en bas » : la page défile jusqu'au pied de page
 
 // ── photos de chantiers (Unsplash, voir CREDITS) ──
@@ -148,8 +156,20 @@ function chrome(c, url, titre) {
   c.strokeStyle = '#888'; c.lineWidth = 2; K.rr(c, 492, 26, 10, 9, 2); c.stroke(); c.beginPath(); c.arc(497, 26, 4, Math.PI, 0); c.stroke();
   K.txt(c, url, 830, 32, { size: 17, wt: 500, font: K.SANS, col: '#444', align: 'center' });
 }
+export const PC_PARTS = [[860, BAR + 128, 590, 430], [80, BAR + 128, 700, 450], [90, BAR + 642, 440, 262], [550, BAR + 642, 440, 262], [1010, BAR + 642, 440, 262]];
+let PC_FULL = null;
 function drawPC(c, st) {
   c.clearRect(0, 0, PCW, PCH);
+  if (st.lw !== undefined && PC_FULL) {
+    // V5 : base du nouveau site qui balaie l'ancien, puis chaque bloc qui a atterri est recopié depuis le rendu complet
+    const yy = PCH * ss(Math.min(1, st.lw));
+    if (yy < PCH) drawPC(c, { ...st, lw: undefined, neu: 0 });
+    c.save(); c.beginPath(); c.rect(0, 0, PCW, yy); c.clip();
+    const [fc, k] = PC_FULL; c.drawImage(fc, 0, 0, fc.width, fc.height, 0, 0, PCW, PCH);
+    PC_PARTS.forEach(([x, y, w2, h2], i) => { if (i < (st.lp || 0)) return; c.fillStyle = '#faf8f4'; c.fillRect(x - 4, y - 4, w2 + 8, h2 + 8); c.save(); c.setLineDash([16, 12]); c.strokeStyle = '#c3c9d1'; c.lineWidth = 4; K.rr(c, x, y, w2, h2, 24); c.stroke(); c.restore(); });
+    c.restore(); if (yy > 0 && yy < PCH) { c.fillStyle = C.accent; c.fillRect(0, yy - 4, PCW, 8); }
+    return;
+  }
   if (!st.neu) {
     chrome(c, 'marc-plomberie.fr', 'Plomberie Marc :: Accueil');
     const k = 3, pw = 304 * k, x = (PCW - pw) / 2, maxS = 560 * k + 30 - (PCH - BAR), y = BAR + 15 - maxS * (st.scroll || 0);
@@ -281,8 +301,21 @@ export function build(ctx) {
   const sup = creerSupportAlu({ inclinaison: 15 }); scaled(sup.groupe, 1.3, .42, -.32);
   const tel = creerTelephone({ ecran: cvT, renderer: R, couleur: 'titane-naturel' }); sup.groupe.add(tel.groupe); sup.pose(tel.groupe);
   // accessoires
-  scaled(creerTasse().groupe, -1.55, -.05, .6); scaled(creerPlante({ hauteur: .42 }).groupe, -2.25, -2.05); scaled(creerCarnet().groupe, 2.25, -1.05, -.35); scaled(creerEcouteurs().groupe, .62, .62, .5);
+  const tasse = scaled(creerTasse().groupe, -1.55, -.05, .6); scaled(creerPlante({ hauteur: .42 }).groupe, -2.25, -2.05); scaled(creerCarnet().groupe, 2.25, -1.05, -.35); scaled(creerEcouteurs().groupe, .62, .62, .5);
   scaled(creerCleMolette().groupe, -1.7, .72, .3); scaled(creerTuyauCuivre().groupe, 3.3, -1.7, .4);
+
+  // V5 : décor vivant (en mètres, dans la pièce) : poussière dans le rayon de soleil, vapeur du café, oiseaux dans la rue
+  const poussiere = creerPoussiere({ depart: [-.02, .5, -.6], arrivee: [.3, .02, .1], r: .32, nombre: 520, taille: .0028, opacite: .7 }); piece.groupe.add(poussiere.groupe);
+  const vapeur = creerVapeur(); vapeur.groupe.position.y = .07; tasse.add(vapeur.groupe);
+  const oiseaux = [creerOiseau(), creerOiseau({ envergure: .26 })]; oiseaux.forEach(o => piece.groupe.add(o.groupe));
+  oiseaux[0].vol(1.15, 4.2, [-1.7, .72, -2.5], [1.3, .98, -2.0], .12); oiseaux[1].vol(1.35, 4.5, [-1.8, .62, -2.6], [1.2, .9, -2.1], .16);
+  oiseaux[0].vol(25.6, 28.6, [1.4, .8, -2.2], [-1.8, 1.0, -2.6], .1);
+  // ombres de contact (unités de scène), posées sur le bureau
+  const ombre = (l, p, o, x, z, ry = 0) => { const m = ombreContact(l, p, o); m.position.set(x, .004, z); m.rotation.z = ry; scene.add(m); return m; };
+  ombre(1.75, 1.25, .5, -.05, -.62, -.04); ombre(.62, .7, .45, 1.3, .42, .32); ombre(.5, .5, .5, -1.55, -.05); ombre(.7, .32, .35, -1.7, .72, -.3); ombre(.9, 1.1, .2, 2.25, -1.05, .35);
+  const ombreGas = ombre(.42, .34, .5, 0, 0), ombreMarc = ombre(.46, .4, .5, 0, 0);
+  // écrans un peu plus lumineux : un léger halo (bloom) autour des blancs
+  [pc, tel].forEach(o => o.affichage.material.color.setScalar(1.04));
 
   const stP = {}, stT = {}; let kP = '', kT = '';
   const majP = s => { const k = JSON.stringify(s); if (k !== kP) { kP = k; drawPC(xP, s); pc.majEcran(); } };
@@ -309,6 +342,32 @@ export function build(ctx) {
   const photos = ZT.photos.map((z, i) => dalle((c, a, b, w2, h2) => photoArt(c, i, 0, 0, w2, h2), z, .003));
   const bouton = dalle(btnArt, ZT.btn, .005, .0028);
 
+  // V5 : le nouveau site du portable, rendu une fois en entier ; ses blocs volent jusqu'à l'écran (repère de l'écran calculé une fois, charnière fixe)
+  PC_FULL = K.canvas(PCW, PCH, 1.4); drawPC(PC_FULL[1], { neu: 1 });
+  const PE = (u, v2) => pc.pointEcran(u, v2), ex = PE(1, .5).sub(PE(0, .5)), ey = PE(.5, 0).sub(PE(.5, 1)), LW = ex.length(), LH = ey.length();
+  ex.normalize(); ey.normalize(); const ez = ex.clone().cross(ey).normalize(), qEcran = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, ey, ez));
+  const blocsPC = PC_PARTS.map(([x, y, w2, h2], i) => {
+    const [c, cx] = K.canvas(w2, h2, 1.4); cx.drawImage(PC_FULL[0], x * 1.4, y * 1.4, w2 * 1.4, h2 * 1.4, 0, 0, w2, h2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const ep = .02, side = new THREE.MeshPhysicalMaterial({ color: '#f3efe6', roughness: .4, clearcoat: .4 });
+    const m = new THREE.Mesh(new RoundedBoxGeometry(w2 / PCW * LW, h2 / PCH * LH, ep, 3, .008), [side, side, side, side, new THREE.MeshBasicMaterial({ map: t }), side]);
+    m.castShadow = true; m.visible = false; scene.add(m);
+    m.userData.base = pc.pointEcran((x + w2 / 2) / PCW, (y + h2 / 2) / PCH, .002).addScaledVector(ez, ep / 2); return m; });
+
+  // V5 : écran partagé avant / après (calque DOM au-dessus de l'image, comme les sous-titres)
+  const split = document.createElement('div'); split.id = 'split';
+  split.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;display:none;background:rgba(18,20,24,.8);pointer-events:none';
+  const colonne = (lbl, coul, x) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;top:330px;left:${x}px;width:470px;display:flex;flex-direction:column;align-items:center;gap:26px`;
+    const p = document.createElement('div'); p.textContent = lbl; p.style.cssText = `font:800 54px IS;color:#fff;background:${coul};padding:10px 34px 12px;border-radius:40px;letter-spacing:.04em`;
+    const f = document.createElement('div'); f.style.cssText = 'width:440px;height:951px;border-radius:64px;background:#1b1c1f;padding:14px;box-sizing:content-box;box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 0 0 3px #8d8f94';
+    const [cv, cx] = K.canvas(TW, TH, 2.6); cv.style.cssText = 'width:440px;height:951px;border-radius:52px;display:block'; f.appendChild(cv); d.append(p, f); split.appendChild(d); return [d, cx]; };
+  const [colA, xA] = colonne('AVANT', C.red, 50), [colB, xB] = colonne('APRÈS', C.green, 560);
+  drawTel(xA, { mq: 0, zoom: 1 }); drawTel(xB, { wipe: 1, hdr: 1, ph: 3, extra: 1, btn: 1 });
+  document.body.appendChild(split);
+  ctx.dom = t => { const [a, b] = T.split, on = t >= a && t < b; split.style.display = on ? 'block' : 'none'; if (!on) return;
+    const pin = eo(seg(t, a, a + .4)), pout = ei(seg(t, b - .35, b)), qa = back(seg(t, a, a + .45), 1.6), qb = back(seg(t, a + .12, a + .57), 1.6);
+    split.style.opacity = Math.min(1, pin * 1.6) * (1 - pout);
+    colA.style.transform = `translate(${(1 - qa) * -620}px, ${-pout * 260}px)`; colB.style.transform = `translate(${(1 - qb) * 620}px, ${-pout * 260}px)`; };
+
   // personnages : Gaspard (11 cm), le présentateur, et Marc (9 cm)
   const SC = .09 / 5.9 * ECH, SCG = .10 / 5.9 * ECH;
   const gas = makeGaspard(SCG), marc = makeMarc(SC), bulle = creerBulleAppel();
@@ -319,18 +378,25 @@ export function build(ctx) {
     presente: { visage: { bouche: 'sourire', regardX: -.6 }, brasG: { main: [-2.4, 3.4, .9] }, mainG: { forme: 'ouverte' } },
     pouce: { visage: { bouche: 'sourire' }, brasD: { main: [2.4, 3.2, .7] }, mainD: { forme: 'pouce' } },
     oups: { visage: { bouche: 'moue', sourcils: 1.1, froncer: .3 }, brasG: { main: [-2.5, 2.5, 1.2] }, brasD: { main: [2.5, 2.5, 1.2] }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' } },
-    epuise: POSES.epuise };
+    epuise: POSES.epuise,
+    beurk: { visage: { bouche: 'moue', sourcils: -.4, froncer: 1, regardX: -.7, regardY: -.1 }, brasG: { main: [-1.5, 3.3, 1.6] }, brasD: { main: [1.5, 3.3, 1.6] }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' }, queueLeve: -.2 },
+    non: { visage: { bouche: 'moue', sourcils: .9, froncer: .4 }, mainD: { forme: 'pointe' } },
+    montre: { visage: { bouche: 'sourire', regardX: -.7 }, brasG: { main: [-2.7, 2.9, 1.1] }, mainG: { forme: 'pointe' }, brasD: { main: [2.0, 1.4, .4] } } };
   const salut = t => ({ visage: { bouche: 'sourire' }, brasD: { main: [2.0 + .4 * Math.sin(t * 11), 4.5, .6], coude: -1 }, mainD: { forme: 'salut' } });
-  // synchro labiale : la mâchoire s'ouvre sur chaque syllabe des mots de la voix off
-  const parole = t => { for (const L of VO) { if (t < L.t0 || t > L.t1 + .05) continue; const ws = L.w || [L.t0]; let k = 0; while (k + 1 < ws.length && ws[k + 1] <= t) k++;
-    const a = ws[k], b = Math.min(k + 1 < ws.length ? ws[k + 1] : L.t1, a + .5), d = t - a; if (d > b - a - .03) return 0; const syl = .16;
-    return (.18 + .62 * Math.sin(Math.PI * (d % syl) / syl) ** 2) * Math.min(1, d / .03); } return 0; };
+  // synchro labiale V5 : l'ouverture de la bouche suit l'amplitude réelle de la voix (levres.js, 60 valeurs par seconde)
+  const parole = t => { const i = t * 60, k = Math.floor(i); if (k < 0 || k + 1 >= LEVRES.length) return 0; return LEVRES[k] + (LEVRES[k + 1] - LEVRES[k]) * (i - k); };
+  // regard : vers la caméra au début de chaque réplique, puis vers l'écran dont il parle
+  const regardCam = t => { let r = 0; for (const L of VO) { const mi = L.t0 + .55 * (L.t1 - L.t0); r = Math.max(r, ss(seg(t, L.t0 - .2, L.t0 + .05)) * (1 - ss(seg(t, mi - .1, mi + .15)))); } return r; };
+  // marche de l'ordinateur au téléphone, en passant derrière le support
+  const chemin = [V(1.0, 0, .08), V(1.5, 0, .02), V(1.88, 0, .34)], longs = [chemin[0].distanceTo(chemin[1]), chemin[1].distanceTo(chemin[2])];
+  const marche = t => { const [a, b] = T.walk; if (t <= a || t >= b) return null; const u = seg(t, a, b), d = (u * .82 + ss(u) * .18) * (longs[0] + longs[1]);
+    const seg0 = d < longs[0], p = seg0 ? chemin[0].clone().lerp(chemin[1], d / longs[0]) : chemin[1].clone().lerp(chemin[2], (d - longs[0]) / longs[1]);
+    const dir = seg0 ? chemin[1].clone().sub(chemin[0]) : chemin[2].clone().sub(chemin[1]), phi = (t - a) / .28 * Math.PI * 2;
+    return { pos: p.add(V(0, .012 * Math.abs(Math.sin(phi)), 0)), yaw: Math.atan2(dir.x, dir.z), phi }; };
   let gpk = '';
   const supW = (x, z) => { sup.groupe.updateMatrixWorld(); const p = V(x, 0, z).applyMatrix4(sup.groupe.matrixWorld); p.y = 0; return p; };
-  const PL = { marc: V(.36, 0, .86), pc: V(1.0, 0, .08), av: V(1.42, 0, 1.0), gas: V(1.88, 0, .34), gasBtn: V(1.74, 0, .5) };
+  const PL = { marc: V(.36, 0, .86), pc: V(1.0, 0, .08), gas: V(1.88, 0, .34), gasBtn: V(1.74, 0, .5) };
   const gasHops = [
-    { t0: v(2) - .55, t1: v(2) - .2, from: PL.pc, to: PL.av, h: .28 },
-    { t0: v(2) - .2, t1: v(2) + .15, from: PL.av, to: PL.gas, h: .2 },
     { t0: T.btnSlam - .38, t1: T.btnSlam, from: PL.gas, to: PL.gasBtn, h: .22 },
     { t0: T.btnSlam + .55, t1: T.btnSlam + .85, from: PL.gasBtn, to: PL.gas, h: .08 },
   ];
@@ -347,8 +413,8 @@ export function build(ctx) {
     m.position.copy(cam.position).addScaledVector(dir, k); m.face(cam); m.scale.setScalar(Math.max(.001, a * frac * hv / m.geometry.parameters.height)); };
   for (const m of [...Q.map(q => q.m), sec3]) { m.material.depthTest = false; m.material.fog = false; m.renderOrder = 10; }
   ctx.after = t => {
-    for (const q of Q) { const on = t >= q.t0 && t < q.t1; q.m.visible = on; if (on) hudAt(q.m, .6, .082, back(seg(t, q.t0, q.t0 + .25), 2) * (1 - seg(t, q.t1 - .15, q.t1))); }
-    { const t0 = w(7, 3), t1 = w(7, 6), on = t >= t0 && t < t1; sec3.visible = on; if (on) hudAt(sec3, .6, .082, back(seg(t, t0, t0 + .25), 2) * (1 - seg(t, t1 - .15, t1))); }
+    for (const q of Q) { const on = t >= q.t0 && t < q.t1; q.m.visible = on; if (on) hudAt(q.m, .8, .07, back(seg(t, q.t0, q.t0 + .25), 2) * (1 - seg(t, q.t1 - .15, q.t1))); }
+    { const t0 = w(7, 3), t1 = w(7, 6), on = t >= t0 && t < t1; sec3.visible = on; if (on) hudAt(sec3, .8, .07, back(seg(t, t0, t0 + .25), 2) * (1 - seg(t, t1 - .15, t1))); }
   };
   const pillBox = m => () => { m.updateMatrixWorld(); const hw = m.w / 2, hh = m.geometry.parameters.height / 2; return [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].map(([x, y]) => V(x, y, 0).applyMatrix4(m.matrixWorld)); };
   ctx.read = Q.map((q, i) => ['q' + i, '', q.t0 + .2, q.t1, pillBox(q.m)]);
@@ -356,21 +422,38 @@ export function build(ctx) {
   // sons (mêmes repères que son.py)
   ev.push({ t: T.num, type: 'mark' }, { t: T.numX, type: 'nope' }, { t: T.zoom, type: 'zoom' }, { t: T.noImg, type: 'nope' }, { t: T.gasPop, type: 'pop', k: 2, big: 1 },
     { t: T.hdr, type: 'rise' }, ...T.photos.map((t, k) => ({ t, type: 'slam', k })), { t: T.btn, type: 'rise' }, { t: T.btnSlam, type: 'press' }, { t: T.fly[0], type: 'fly' },
-    { t: T.ring, type: 'ring' }, { t: T.marcJoy, type: 'jump' }, { t: T.endCard + .25, type: 'titleLand' });
+    { t: T.ring, type: 'ring' }, { t: T.marcJoy, type: 'jump' }, { t: T.endCard + .25, type: 'titleLand' },
+    ...T.pas.map(t => ({ t, type: 'step' })), ...T.lapParts.map(t => ({ t, type: 'slam' })));
 
   // sujets de caméra
   const prG = (p, k) => { const g = gas.root.position; p.x += (g.x - p.x) * k; p.z += (g.z - p.z) * k; return p; };
   Object.assign(ctx.subj, {
+    hook: () => pc.pointEcran(.4, .35).lerp(gas.root.position.clone().add(V(0, .28, 0)), .48), pcNeuf: () => pc.pointEcran(.5, .5).lerp(marc.root.position.clone().add(V(0, .3, 0)), .15),
+    gasMarche: () => gas.root.position.clone().add(V(0, .25, 0)).lerp(tel.pointEcran(.5, .5), .35),
+    btnMacro: () => tel.pointEcran(.5, .86).lerp(gas.root.position.clone().add(V(0, .25, 0)), .25),
     ouverture: () => V(.2, 1.9, -1.6), pcGas: () => prG(pc.pointEcran(.5, .3), .34), pcBas: () => pc.pointEcran(.5, .62),
     tel: () => tel.pointEcran(.5, .3), telGas: () => prG(tel.pointEcran(.5, .32), .42), telImg: () => prG(tel.pointEcran(.5, .4), .3),
     telBtn: () => prG(tel.pointEcran(.55, .5), .3), marc: () => marc.root.position.clone().add(V(.25, .42, -.1)), large: () => V(.55, .95, -.9),
     fin: () => fin.groupe.position.clone().setY(.22), bulle: () => bulle.groupe.position.clone(),
   });
+  // mise au point : bascule de l'écran vers Gaspard pendant l'accroche, puis de Gaspard vers l'écran quand le nouveau site arrive
+  const tete = () => gas.root.position.clone().add(V(0, .32, 0));
+  ctx.focus = t => {
+    if (t < 1.2) return pc.pointEcran(.36, .3).lerp(tete(), ss(seg(t, .42, .72)));
+    if (t > v(4) - .1 && t < T.hdr + .4) return tete().lerp(tel.pointEcran(.5, .3), ss(seg(t, T.hdr - .15, T.hdr + .25)));
+    return null; };
 
   // ── animation ──
   return t => {
     // écrans
-    majP({ neu: t >= T.ring ? 1 : 0, scroll: ss(seg(t, ...T.scroll)), mq: Math.floor(t * 30) * 1.2, num: t >= T.num ? 1 : 0, numX: t >= T.numX ? 1 : 0 });
+    { const lw = seg(t, T.lap0, T.lap0 + .35), base = { scroll: ss(seg(t, ...T.scroll)), mq: Math.floor(t * 30) * 1.2, num: t >= T.num ? 1 : 0, numX: t >= T.numX ? 1 : 0 };
+      majP(t >= T.lap0 ? { ...base, lw, lp: T.lapParts.filter(x => t >= x + .03).length } : base); }
+    // blocs du portable : partent de devant l'écran (vers la caméra), tournoient et se plaquent
+    blocsPC.forEach((m, i) => { const t1 = T.lapParts[i], p = seg(t, t1 - .32, t1), b = m.userData.base; m.visible = t >= t1 - .32 && t < t1 + .04;
+      if (m.visible) { const q = ei(p); m.position.copy(b).addScaledVector(ez, (1 - q) * .9).addScaledVector(ey, (1 - q) * .35 * (i % 2 ? 1 : -.4)).addScaledVector(ex, (1 - q) * (i - 2) * .12);
+        m.quaternion.copy(qEcran).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((1 - q) * .7, (1 - q) * .4 * (i - 2), (1 - q) * .3))); } });
+    // décor vivant
+    poussiere.anime(t); vapeur.anime(t, ctx.camera.position); oiseaux.forEach(o => o.anime(t)); piece.horloge.regler(10, 9, 38 + t); piece.plante.balance(t);
     const zin = eio(seg(t, T.zoom - .1, T.zoom + .6)), zout = eio(seg(t, v(3) - .45, v(3) + .05));
     majT({ mq: Math.floor(t * 30) * 1.2, zoom: 1 + 1.9 * zin * (1 - zout), blur: t >= T.blur && t < v(3) ? 1 : 0, noImg: t >= T.noImg ? 1 : 0,
       wipe: seg(t, v(4) + .05, v(4) + .65), hdr: t >= T.hdr + .5 ? 1 : 0, ph: T.photos.filter(x => t >= x + .05).length, extra: t >= T.photos[2] + .4 ? 1 : 0, btn: t >= T.btn + .45 ? 1 : 0 });
@@ -392,23 +475,38 @@ export function build(ctx) {
       const press = d > 0 && d < .3 ? .35 + .65 * (d / .3) : 1; const z = (.0025 + Math.sin(Math.PI * Math.min(1, p * 1.3)) * .012 * (p < 1 ? 1 : 0)) * press;
       bouton.position.set(b.x, b.y, b.z - .0025 + z); bouton.scale.set(back(seg(t, t0, t0 + .25), 2), back(seg(t, t0, t0 + .25), 2), 1); }
 
-    // Gaspard, présentateur : salue, montre l'ordinateur, saute jusqu'au téléphone, réagit, reconstruit le site, frappe le bouton
-    { const p = pop(t, .15, .45, .12), hp = hops(t, gasHops, PL.pc), sq = squash(t, hp.lands, hp.takeoffs, hp.air) * p.sq, fin2 = t >= T.finale, bb = beatBounce(t, T.finale + .3, DUR, .02);
-      const air = gasHops.some(h => t > h.t0 && t < h.t1);
-      const k = air ? 'saut' : t < v(1) - .15 ? 'salut' : t < w(2, 2) - .05 ? 'presente' : t < v(3) - .1 ? 'oups' : t < T.noImg ? 'presente' : t < v(4) - .05 ? 'epuise'
+    // Gaspard, présentateur V5 : grimace en gros plan, salue, montre l'ordinateur, marche jusqu'au téléphone, réagit sur les mots clés,
+    // reconstruit le site, frappe le bouton puis le montre. Respiration, queue et regard vivants à chaque image.
+    { const hp = hops(t, gasHops, PL.gas), mv = marche(t), avantMarche = t <= T.walk[0], fin2 = t >= T.finale, bb = beatBounce(t, T.finale + .3, DUR, .02);
+      const air = gasHops.some(h => t > h.t0 && t < h.t1), sq = squash(t, hp.lands, hp.takeoffs, hp.air);
+      const k = mv ? 'marche' : air ? 'saut' : t < 1.2 ? 'beurk' : t < v(1) - .15 ? 'salut' : t < w(2, 2) - .05 ? 'presente' : t < v(3) - .1 ? 'oups'
+        : (t > w(3, 3) - .05 && t < w(3, 3) + .75) ? 'non' : t < v(4) - .05 ? (t < T.noImg ? 'presente' : 'epuise')
         : t < T.hdr - .05 ? 'declic' : (t > T.btnSlam - .25 && t < T.btnSlam + .4) ? 'frappe' : (t >= T.btnSlam + .4 && t < T.btnSlam + .55) ? 'joie'
-        : t < T.ring ? 'presente' : t < T.finale ? 'joie' : 'pouce';
-      if (k === 'salut') { gpk = 'salut'; gas.pose(salut(t)); } else if (k !== gpk) { gpk = k; gas.pose(GP[k]); }
-      gas.parle(parole(t) * (air ? .4 : 1));
-      const auTel = t > v(2) - .2, yaw = auTel ? (fin2 ? -.25 : -.42) : -.22;
-      gas.set({ pos: hp.pos.clone().add(V(0, p.y + (fin2 ? bb.y : 0), 0)), e: p.hinge, sq: sq * (fin2 ? bb.sq : 1), yaw, vis: true });
-      gas.blink((t + 1.1) % 2.3 < .12); }
+        : (t >= T.btnSlam + .55 && t < T.btnSlam + 1.6) ? 'montre' : t < T.ring ? 'presente' : t < T.finale ? 'joie' : 'pouce';
+      let base = k === 'salut' ? salut(t) : k === 'marche' ? { visage: { bouche: 'sourire' }, pencheAvant: .1 } : GP[k];
+      base = { ...base, visage: { ...(base.visage || {}) } };
+      if (k === 'marche') { const c = Math.cos(mv.phi), sn = Math.sin(mv.phi);
+        Object.assign(base, { piedG: [-.8, .35 * Math.max(0, sn), -.6 * c], piedD: [.8, .35 * Math.max(0, -sn), .6 * c], brasG: { main: [-2.05, 1.35, .25 + .6 * c] }, brasD: { main: [2.05, 1.35, .25 - .6 * c] } }); }
+      if (k === 'non') base.brasD = { main: [1.75 + .4 * Math.sin(t * 19), 3.9, 1.2] };
+      // vie : respiration, balancement, queue ; regard caméra / écran
+      const rc = k === 'beurk' || k === 'marche' ? 0 : regardCam(t);
+      base.etire = 1 + .02 * Math.sin(t * Math.PI * 2 / 2.4); base.penche = (base.penche || 0) + .025 * Math.sin(t * Math.PI * 2 / 3.3);
+      base.queue = (base.queue || 0) + .25 * Math.sin(t * 2.4); base.queueLeve = (base.queueLeve || 0) + .08 * Math.sin(t * 1.7);
+      if (!['beurk', 'oups', 'non', 'frappe'].includes(k)) { base.visage.regardX = (base.visage.regardX ?? -.55) * (1 - rc); base.visage.regardY = (base.visage.regardY ?? 0) * (1 - rc); }
+      if (k === 'beurk') base.pencheAvant = -.06 - .08 * ss(seg(t, .1, .35));
+      gas.pose(base); gas.parle(parole(t) * (air ? .4 : 1));
+      const pos = mv ? mv.pos : avantMarche ? PL.pc.clone() : hp.pos.clone(), auTel = !avantMarche;
+      let yaw = mv ? mv.yaw : auTel ? (fin2 ? -.25 : -.42) : -.22; if (!mv) yaw *= 1 - .45 * rc; if (k === 'non') yaw += .18 * Math.sin(t * 13);
+      gas.set({ pos: pos.add(V(0, fin2 ? bb.y : 0, 0)), e: 1, sq: (air ? sq : 1) * (fin2 ? bb.sq : 1), yaw, vis: true });
+      gas.blink((t + 1.1) % 2.3 < .12 || (t > 3.0 && t < 3.1));
+      ombreGas.position.set(gas.root.position.x, .004, gas.root.position.z); ombreGas.material.opacity = .5 / (1 + gas.root.position.y * 12); }
 
     // Marc : triste devant son vieux site, décroche quand le client appelle, saute de joie
     { const bb = beatBounce(t, T.marcJoy, DUR, .03), sad = t < T.ring, jump = t >= T.marcJoy && t < T.marcJoy + .5 ? .12 * arc(seg(t, T.marcJoy, T.marcJoy + .5)) : 0;
-      marc.pose(t < T.ring ? { humeur: 'triste', bras: 'bas', tel: false } : t < T.marcJoy ? { humeur: 'content', bras: 'tel', tel: true } : { humeur: 'content', bras: 'haut', tel: false });
+      marc.pose(t < T.ring ? { humeur: 'triste', bras: 'bas', tel: false } : t < T.marcJoy ? { humeur: 'content', bras: 'tel', tel: true } : { humeur: 'joie', bras: 'haut', tel: false, regardX: t > T.lap0 ? -.6 : 0 });
+      marc.anime(t);
       marc.set({ pos: PL.marc.clone().add(V(0, (sad ? 0 : bb.y) + jump, 0)), e: 1, sq: sad ? 1 : bb.sq, yaw: sad ? -.5 : .35, vis: t > w(7, 0) - .5 });
-      marc.blink((t + .4) % 2.1 < .12); }
+      marc.blink((t + .4) % 2.1 < .12); ombreMarc.position.set(marc.root.position.x, .004, marc.root.position.z); ombreMarc.visible = marc.root.visible; }
 
     // bulle d'appel : part du bouton, vole en arc jusqu'à Marc
     { const [a, b] = T.fly, p = seg(t, a, b), from = tel.pointEcran(.5, .93, .01), to = marc.root.position.clone().add(V(.08, .42, .05));

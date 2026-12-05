@@ -162,10 +162,15 @@ export function creerHorloge({ renderer = null, rayon = .12, heure = 10, minute 
   const cadran = new THREE.Mesh(new THREE.CircleGeometry(rayon * .92, 64), new THREE.MeshStandardMaterial({ map: texture(c, renderer), roughness: .6 })); cadran.position.z = .012; g.add(cadran);
   const boitier = new THREE.Mesh(new THREE.TorusGeometry(rayon * .96, rayon * .06, 16, 80), new THREE.MeshPhysicalMaterial({ color: '#b98d5f', roughness: .45, clearcoat: .4 })); boitier.position.z = .014; g.add(boitier);
   const fond = new THREE.Mesh(new THREE.CylinderGeometry(rayon * .95, rayon * .95, .012, 64), new THREE.MeshStandardMaterial({ color: '#efe8da' })); fond.rotation.x = Math.PI / 2; fond.position.z = .006; g.add(fond);
-  const aiguille = (l, w, a, z) => { const m = boite(w, l, .002, new THREE.MeshStandardMaterial({ color: '#141414' })); m.geometry.translate(0, l / 2 - .012, 0); m.rotation.z = -a; m.position.z = z; g.add(m); };
-  aiguille(rayon * .55, .009, (heure % 12 + minute / 60) / 12 * Math.PI * 2, .016); aiguille(rayon * .8, .006, minute / 60 * Math.PI * 2, .018);
+  const aiguille = (l, w, z, col = '#141414', queue = .012) => { const m = boite(w, l, .002, new THREE.MeshStandardMaterial({ color: col })); m.geometry.translate(0, l / 2 - queue, 0); m.position.z = z; g.add(m); return m; };
+  const aH = aiguille(rayon * .55, .009, .016), aM = aiguille(rayon * .8, .006, .018), aS = aiguille(rayon * .86, .0025, .02, '#c0392b', .03);
+  const axe = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, .006, 16), new THREE.MeshStandardMaterial({ color: '#c0392b' })); axe.rotation.x = Math.PI / 2; axe.position.z = .021; g.add(axe);
+  // regler(h, m, s) : la trotteuse avance par petits sauts, comme une vraie horloge à quartz
+  const regler = (hh, mm, sec = 0) => {
+    aS.rotation.z = -(Math.floor(sec) + Math.min(1, (sec % 1) / .12)) / 60 * Math.PI * 2; aM.rotation.z = -(mm + sec / 60) / 60 * Math.PI * 2; aH.rotation.z = -((hh % 12) + (mm + sec / 60) / 60) / 12 * Math.PI * 2; };
+  regler(heure, minute, 0);
   const verre = new THREE.Mesh(new THREE.CircleGeometry(rayon * .92, 64), MAT.reflet(.06)); verre.position.z = .022; g.add(verre);
-  ombres(g); verre.castShadow = false; return { groupe: g };
+  ombres(g); verre.castShadow = false; return { groupe: g, regler };
 }
 
 // ── cadre mural (affiche ou photo) : baguette noire, passe-partout, canevas ──
@@ -192,7 +197,10 @@ export function creerPlanteSol({ hauteur = 1.45, graine = 11 } = {}) {
   for (let i = 0; i < n; i++) { const t = .2 + .8 * i / n, y = .5 + (hauteur - .5) * t, az = i * 2.4 + hasard(i + graine), s = .55 + .5 * hasard(i * 3 + graine);
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.9 + hasard(i + 7) * .5, az, 0, 'YXZ')); f.setMatrixAt(i, m4.compose(new THREE.Vector3(Math.cos(az) * .03, y, Math.sin(az) * .03), q, new THREE.Vector3(s, s, s)));
     f.setColorAt(i, c.set('#3d6334').offsetHSL((hasard(i + 5) - .5) * .03, 0, (hasard(i + 9) - .5) * .1)); }
-  g.add(f); return { groupe: ombres(g) };
+  g.add(f);
+  // balance(t) : les feuilles ondulent doucement (courant d'air de la fenêtre)
+  const balance = t => { f.rotation.y = .025 * Math.sin(t * .9 + graine); f.rotation.z = .012 * Math.sin(t * 1.3 + graine * 2); f.rotation.x = .01 * Math.sin(t * 1.1); };
+  return { groupe: ombres(g), balance };
 }
 
 // ── parquet en chevrons (canevas répété) ──
@@ -258,5 +266,5 @@ export function creerPiece({ renderer = null, murZ = -.62, bureau = [2.2, .85], 
   const ps = creerPlanteSol(); ps.groupe.position.set(1.48, sol, murZ + .3); g.add(ps.groupe);
   // lampe de bureau, côté fenêtre
   const lampe = creerLampeBureau(); lampe.groupe.position.set(-.98, 0, murZ + .2); lampe.groupe.rotation.y = -.5; g.add(lampe.groupe);
-  return { groupe: g, lampe, fenetre: { x: fx, y0: fy0, y1: fy1, l: fl }, murZ, etageres: [e1, e2] };
+  return { groupe: g, lampe, horloge: h, plante: ps, fenetre: { x: fx, y0: fy0, y1: fy1, l: fl }, murZ, etageres: [e1, e2] };
 }

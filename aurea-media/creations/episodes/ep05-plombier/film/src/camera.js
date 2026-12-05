@@ -36,7 +36,7 @@ export function makeRig(ctx, camera, KEYS, SHAKES) {
     // bank into fast lateral moves: roll ∝ the turning rate of the azimuth
     const daz = (orb(t + .05)[1] - orb(t - .05)[1]) / .1;
     camera.rotateZ(n(4) * .01 + clamp(daz * -.04, -.12, .12));
-    camera.setViewOffset(W, H, jx, jy + 230, W, H);   // the subject sits 110 px above centre: the subtitle bar owns the bottom of the frame camera.updateProjectionMatrix();
+    camera.setViewOffset(W, H, jx, jy + 130, W, H);   // the subject sits 110 px above centre: the subtitle bar owns the bottom of the frame camera.updateProjectionMatrix();
     return { tg, d };
   }
   return { apply, target };
