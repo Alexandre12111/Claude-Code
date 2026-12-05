@@ -27,9 +27,9 @@ for f in sorted(glob.glob(os.path.join(src, "*.html"))):
     body = re.sub(r'<script src="assets/site.js" defer></script>', "", body)
     t = __import__("html").unescape(re.search(r"<title>(.*?)</title>", raw).group(1))
     fonts = re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)">', raw)
-    for m in re.findall(r'assets/img/([\w\-.]+\.webp)', body):
+    for m in re.findall(r'assets/img/([\w\-.]+\.(?:webp|svg))', body):
         used.add(m)
-    body = re.sub(r'src="assets/img/([\w\-.]+\.webp)"', r'data-img="\1"', body)
+    body = re.sub(r'src="assets/img/([\w\-.]+\.(?:webp|svg))"', r'data-img="\1"', body)
     body = re.sub(r'url\((?:&quot;|\')?assets/img/([\w\-.]+\.webp)(?:&quot;|\')?\)', lambda m: 'var(--img-' + m.group(1).replace('.', '_') + ')', body)
     pages[slug] = {"title": t, "html": body, "cls": bcls}
 
@@ -93,7 +93,7 @@ doc = f"""<!doctype html>
   Object.keys(DATA).forEach(function (k) {{
     var bin = atob(DATA[k]), arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    URLS[k] = URL.createObjectURL(new Blob([arr], {{ type: "image/webp" }}));
+    URLS[k] = URL.createObjectURL(new Blob([arr], {{ type: /\\.svg$/.test(k) ? "image/svg+xml" : "image/webp" }}));
     document.documentElement.style.setProperty("--img-" + k.replace(/\\./g, "_"), "url(" + URLS[k] + ")");
   }});
   var AD = JSON.parse(document.getElementById("asset-data").textContent); window.__ASSETS = {{}};

@@ -1781,3 +1781,10 @@ a:hover>.arr,button:hover>.arr,a:focus-visible>.arr{transform:translateX(5px)}
 .hxg-c::after{content:none}
 .hxg-c{text-transform:uppercase}
 main[data-slug="expertises"] .ph-fil,main[data-slug="expertises"] .ph-kw{display:none}
+
+/* Parcours : logos officiels des écoles */
+.fr-lg{display:flex;align-items:center;height:54px;margin:1.1rem 0 .4rem}
+.fr-lg img{display:block;width:auto;height:100%;max-width:100%}
+.fr-lg img[src*="sciences-po"],.fr-lg img[data-img*="sciences-po"]{height:24px}
+.fr-lg--none{border-bottom:1px solid var(--line);height:1px;margin-top:calc(1.1rem + 27px);margin-bottom:calc(.4rem + 26px);width:2.6rem}
+@media print{.fr-lg img{filter:none}}

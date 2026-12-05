@@ -410,8 +410,20 @@ FRISE = {
 }
 
 
+FR_LOGO = {"École de droit de Sciences Po": ("logo-sciences-po.svg", "Sciences Po", 359, 56),
+           "Sciences Po Law School": ("logo-sciences-po.svg", "Sciences Po", 359, 56),
+           "Harvard Law School": ("logo-harvard-law-school.svg", "Harvard Law School", 214, 75)}
+
+
+def fr_logo(org):
+    if org not in FR_LOGO:
+        return '<span class="fr-lg fr-lg--none" aria-hidden="true"></span>'
+    f, alt, w, hh = FR_LOGO[org]
+    return f'<span class="fr-lg"><img src="assets/img/{f}" alt="{alt}" width="{w}" height="{hh}" loading="lazy" decoding="async"></span>'
+
+
 def frise(lang="fr"):
-    li = "".join(f'<li class="fr-i"><span class="fr-n">{ROMAN[i]}</span><p class="fr-k">{k}</p><h3>{a}</h3><p class="fr-p"><b>{b}</b>{T}</p><p class="fr-d">{d}</p></li>'
+    li = "".join(f'<li class="fr-i"><span class="fr-n">{ROMAN[i]}</span>{fr_logo(b)}<p class="fr-k">{k}</p><h3>{a}</h3><p class="fr-p"><b>{b}</b>{T}</p><p class="fr-d">{d}</p></li>'
                  for i, (k, a, b, d) in enumerate(FRISE[lang]))
     lab, h2, note = (("Parcours", "Un parcours <em>entre Paris et Harvard</em>", "ordre chronologique à confirmer") if lang == "fr"
                      else ("Background", "A path <em>between Paris and Harvard</em>", "chronological order to be confirmed"))
