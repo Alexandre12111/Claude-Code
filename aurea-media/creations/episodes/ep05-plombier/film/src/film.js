@@ -362,7 +362,7 @@ export function build(ctx) {
   const prG = (p, k) => { const g = gas.root.position; p.x += (g.x - p.x) * k; p.z += (g.z - p.z) * k; return p; };
   Object.assign(ctx.subj, {
     ouverture: () => V(.2, 1.9, -1.6), pcGas: () => prG(pc.pointEcran(.5, .3), .34), pcBas: () => pc.pointEcran(.5, .62),
-    tel: () => tel.pointEcran(.5, .3), telGas: () => prG(tel.pointEcran(.5, .32), .36), telImg: () => prG(tel.pointEcran(.5, .4), .3),
+    tel: () => tel.pointEcran(.5, .3), telGas: () => prG(tel.pointEcran(.5, .32), .42), telImg: () => prG(tel.pointEcran(.5, .4), .3),
     telBtn: () => prG(tel.pointEcran(.55, .5), .3), marc: () => marc.root.position.clone().add(V(.25, .42, -.1)), large: () => V(.55, .95, -.9),
     fin: () => fin.groupe.position.clone().setY(.22), bulle: () => bulle.groupe.position.clone(),
   });
