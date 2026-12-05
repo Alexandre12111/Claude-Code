@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-8%20-32%20128%20112%22%3E%3Crect%20x%3D%22-8%22%20y%3D%22-32%22%20width%3D%22128%22%20height%3D%22112%22%20rx%3D%2218%22%20fill%3D%22%230B0B0B%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F1EDE4%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M31.3%2012.7A16%2016%200%201%200%2031.3%2035.3%22/%3E%3Cpath%20d%3D%22M69.3%2012.7A16%2016%200%201%200%2069.3%2035.3%22/%3E%3Cpath%20d%3D%22M77%2024H90%22%20stroke%3D%22%23C2412B%22/%3E%3Cpath%20d%3D%22M98%2041V7H106A8.5%208.5%200%200%201%20106%2024H98%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
+<script>try{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("veil-in")}catch(e){}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
@@ -119,29 +120,33 @@
   <div class="ld-cur"><i></i><i></i></div>
 </div>
 <a class="skip" href="#contenu">Aller au contenu</a>
-<div class="veil" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"><svg class="lg veil-logo" viewBox="-70 -409.6 1112.9 479.6" aria-hidden="true" focusable="false"><use href="#ccp-L" class="lg-l" width="1112.9" height="558.2" x="-70" y="-409.6"/><use href="#ccp-N" class="lg-n" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg></div>
+<div class="sp" aria-hidden="true"><i></i></div>
+<div class="cur" aria-hidden="true"><i></i></div>
 <div class="mock-flag"><b>Univers F · Institution</b><span class="mf-l"> · maquette comparative, contenus soumis à la validation de Me Culioli-Paoli</span></div>
 <header class="hd">
   <div class="hd-in">
     <a class="hd-logo" href="index.html" aria-label="Charles Culioli-Paoli, avocat pénaliste, accueil"><svg class="lg lg--hd" viewBox="-70 -409.6 1112.9 479.6" aria-hidden="true" focusable="false"><use href="#ccp-L" class="lg-l" width="1112.9" height="558.2" x="-70" y="-409.6"/><use href="#ccp-N" class="lg-n" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg><span class="hd-sep" aria-hidden="true"></span><span class="wm "><span class="wm-n">Culioli<span class="wm-h">-</span>Paoli</span><span class="wm-s">Avocat pénaliste · Paris</span></span></a>
     <nav class="hd-nav" aria-label="Navigation principale"><ul><li><a href="charles-culioli-paoli-avocat.html">Le cabinet</a></li><li><a href="expertises.html" aria-current="page">Expertises</a></li><li><a href="interventions.html">Juridictions</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
     <div class="hd-r">
+      <a class="hd-lang" href="en.html" hreflang="en" lang="en" aria-label="English version">EN</a>
       <button class="hd-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
-      <a class="hd-rdv" href="contact.html">Prendre rendez-vous</a>
+      <a class="hd-rdv" href="rendez-vous.html">Prendre rendez-vous</a>
       <button class="hd-menu" type="button" aria-expanded="false" aria-controls="mnav"><span>Menu</span><b aria-hidden="true"><i></i><i></i></b></button>
     </div>
   </div>
 </header>
 <nav class="mnav" id="mnav" aria-label="Menu" hidden>
-  <ul><li><a href="charles-culioli-paoli-avocat.html"><span>01</span>Le cabinet</a></li><li><a href="expertises.html"><span>02</span>Expertises</a></li><li><a href="interventions.html"><span>03</span>Juridictions</a></li><li><a href="honoraires.html"><span>04</span>Honoraires</a></li><li><a href="contact.html"><span>05</span>Contact</a></li></ul>
-  <p class="mnav-f">264 rue du Faubourg Saint-Honoré, 75008 Paris<span class="todo">à confirmer</span><br><button type="button" class="hd-urg" data-urgence><i></i>Urgence pénale</button></p>
+  <ul><li><a href="charles-culioli-paoli-avocat.html"><span>I</span>Le cabinet</a></li><li><a href="expertises.html"><span>II</span>Expertises</a></li><li><a href="interventions.html"><span>III</span>Juridictions</a></li><li><a href="honoraires.html"><span>IV</span>Honoraires</a></li><li><a href="contact.html"><span>V</span>Contact</a></li></ul>
+  <p class="mnav-f">264 rue du Faubourg Saint-Honoré, 75008 Paris<span class="todo">à confirmer</span><br><button type="button" class="hd-urg" data-urgence><i></i>Urgence pénale</button><a class="hd-lang" href="en.html" hreflang="en" lang="en">English version</a></p>
 </nav>
-<main id="contenu" data-slug="expertises">
-<section class="ph"><div class="wrap">
+<a class="fab-urg" href="urgence-penale.html"><i></i>Urgence</a>
+<main id="contenu" data-slug="expertises" data-lang="fr">
+<section class="ph"><svg class="ph-fil" viewBox="-70 -409.6 1112.9 479.6" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg><div class="wrap">
   <ol class="crumbs" aria-label="Fil d'Ariane"><li><a href="index.html">Accueil</a></li><li aria-current="page">Expertises</li></ol>
   <div class="ph-grid">
     <div class="ph-l"><p class="lab" data-rv>Expertises</p><h1 data-lines>Sept expertises, <em>une seule exigence</em></h1></div>
-    <div class="ph-r"><p class="ph-intro" data-rv>Le cabinet de <strong>Me Charles Culioli-Paoli</strong> intervient du premier acte d'enquête à l'exécution de la peine, pour les personnes mises en cause comme pour les victimes, à Paris et en Essonne.</p><p class="ph-act" data-rv><a class="btn" href="contact.html">Prendre rendez-vous <span class="arr" aria-hidden="true"></span></a><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p></div>
+    <div class="ph-r"><p class="ph-intro" data-rv>Le cabinet de <strong>Me Charles Culioli-Paoli</strong> intervient du premier acte d'enquête à l'exécution de la peine, pour les personnes mises en cause comme pour les victimes, à Paris et en Essonne.</p><p class="ph-act" data-rv><a class="btn" href="rendez-vous.html">Prendre rendez-vous <span class="arr" aria-hidden="true"></span></a><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p></div>
   </div>
 </div></section>
 <section class="sec sec--tight"><div class="wrap"><div class="acc"><details class="acc-i" open>
@@ -202,22 +207,23 @@
   </div></div>
 </details></div>
   <p class="note" style="margin-top:3rem;max-width:60ch">Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p>
-</div></section><section class="cta"><div class="wrap cta-in">
+</div></section><section class="cta"><div class="wrap"><div class="bd" aria-hidden="true"><i></i><span>Charles Culioli-Paoli</span><i></i></div><div class="cta-in">
   <h2 id="parlons-de-votre-dossier" data-lines>Parlons de <em>votre dossier</em></h2>
-  <p class="cta-r"><a class="btn btn--light" href="contact.html">Prendre rendez-vous <span class="arr" aria-hidden="true"></span></a><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p>
-</div></section>
+  <p class="cta-r"><a class="btn btn--light" href="rendez-vous.html">Prendre rendez-vous <span class="arr" aria-hidden="true"></span></a><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></p>
+</div></div></section>
 </main>
 <footer class="ft">
   <div class="wrap">
+    <div class="bd" aria-hidden="true"><i></i><span>Charles Culioli-Paoli</span><i></i></div>
     <div class="ft-top">
       <a class="ft-logo" href="index.html" aria-label="Charles Culioli-Paoli, avocat pénaliste, accueil"><svg class="lg lg--ft" viewBox="-70 -409.6 1112.9 558.2" aria-hidden="true" focusable="false"><use href="#ccp-L" class="lg-l" width="1112.9" height="558.2" x="-70" y="-409.6"/><use href="#ccp-N" class="lg-n" width="1112.9" height="558.2" x="-70" y="-409.6"/><use href="#ccp-T" class="lg-t" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg></a>
       <p class="ft-addr">264 rue du Faubourg Saint-Honoré, 75008 Paris<span class="todo">à confirmer</span><br>Sur rendez-vous, au cabinet ou en visioconférence</p>
     </div>
     <div class="ft-grid">
-      <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Charles Culioli-Paoli</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="ressources.html">Ressources</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Charles Culioli-Paoli</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="rendez-vous.html">Prendre rendez-vous</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h2>Expertises</h2><ul><li><a href="avocat-penaliste-paris.html">Droit pénal général</a></li><li><a href="avocat-droit-penal-des-affaires.html">Droit pénal des affaires</a></li><li><a href="avocat-extradition.html">Extradition</a></li><li><a href="avocat-droit-penal-international.html">Droit pénal international</a></li><li><a href="avocat-amenagement-de-peine.html">Aménagement de peine</a></li><li><a href="avocat-cybercriminalite.html">Cybercriminalité</a></li><li><a href="avocat-plaidoirie-penale.html">Plaidoirie</a></li><li><a href="avocat-garde-a-vue-paris.html">Garde à vue</a></li></ul></div>
       <div><h2>Juridictions</h2><ul><li><a href="avocat-penaliste-paris.html">Paris</a></li><li><a href="avocat-penaliste-essonne.html">Essonne</a></li><li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li></ul></div>
-      <div><h2>Joindre</h2><ul><li>contact@cabinet-exemple.fr<span class="todo">e-mail de démonstration</span></li><li><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></li><li><a href="https://wa.me/33600000000" target="_blank" rel="noopener">WhatsApp</a></li></ul></div>
+      <div><h2>Joindre</h2><ul><li>contact@cabinet-exemple.fr<span class="todo">e-mail de démonstration</span></li><li><a class="ft-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></li><li><a href="https://wa.me/33600000000" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="en.html" hreflang="en" lang="en">English version</a></li></ul></div>
     </div>
     <div class="ft-end"><span>© 2026 Charles Culioli-Paoli, avocat au Barreau de Paris<span class="todo">à confirmer</span>. Informations générales ne constituant pas une consultation juridique.</span>
       <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a></span></div>
@@ -229,7 +235,7 @@
   <h2 id="urg-t">Garde à vue, perquisition, <em>déferrement</em></h2>
   <p>Une personne placée en garde à vue peut demander l'assistance d'un avocat dès le début de la mesure (article 63-3-1 du Code de procédure pénale). Communiquez aux enquêteurs le nom de Me Charles Culioli-Paoli, ou appelez le cabinet.</p>
   <p class="urg-tel"><a href="tel:+33600000000">06 00 00 00 00</a><span class="todo">numéro provisoire</span></p>
-  <p><a class="lk" href="https://wa.me/33600000000" target="_blank" rel="noopener">Écrire sur WhatsApp <span class="arr" aria-hidden="true"></span></a></p>
+  <p class="urg-links"><a class="lk" href="urgence-penale.html">Que faire maintenant <span class="arr" aria-hidden="true"></span></a><a class="lk" href="https://wa.me/33600000000" target="_blank" rel="noopener">Écrire sur WhatsApp <span class="arr" aria-hidden="true"></span></a></p>
 </dialog>
 <script src="assets/site.js" defer></script>
 </body>

@@ -68,63 +68,108 @@ def loader():
 </div>"""
 
 
-# ----------------------------------------------------------------------------- Chrome
-def wordmark(cls=""):
+
+# ----------------------------------------------------------------------------- Chrome (français et anglais)
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+NAV_EN = [("charles-culioli-paoli-avocat", "The firm"), ("expertises", "Practice areas"), ("interventions", "Courts"),
+          ("honoraires", "Fees"), ("contact", "Contact")]
+TX = {
+    "fr": dict(skip="Aller au contenu", home="Charles Culioli-Paoli, avocat pénaliste, accueil", nav="Navigation principale",
+               urg="Urgence pénale", rdv="Prendre rendez-vous", menu="Menu", tagline="Avocat pénaliste · Paris",
+               flag=" · maquette comparative, contenus soumis à la validation de Me Culioli-Paoli",
+               other="en", other_href="en.html", other_label="English version", other_short="EN", fab="Urgence",
+               ft_rdv="Sur rendez-vous, au cabinet ou en visioconférence", ft_cab="Cabinet", ft_exp="Expertises", ft_jur="Juridictions",
+               ft_join="Joindre", legal="Mentions légales", privacy="Confidentialité",
+               copy="Charles Culioli-Paoli, avocat au Barreau de Paris", disclaimer="Informations générales ne constituant pas une consultation juridique.",
+               urg_lab="Urgence pénale", urg_h="Garde à vue, perquisition, <em>déferrement</em>",
+               urg_p="Une personne placée en garde à vue peut demander l'assistance d'un avocat dès le début de la mesure (article 63-3-1 du Code de procédure pénale). Communiquez aux enquêteurs le nom de Me Charles Culioli-Paoli, ou appelez le cabinet.",
+               urg_tmp="numéro provisoire", urg_wa="Écrire sur WhatsApp", urg_more="Que faire maintenant", close="Fermer", ft_note=""),
+    "en": dict(skip="Skip to content", home="Charles Culioli-Paoli, criminal defence lawyer, home", nav="Main navigation",
+               urg="Criminal emergency", rdv="Book an appointment", menu="Menu", tagline="Criminal defence · Paris",
+               flag=" · comparative mock-up, content subject to Charles Culioli-Paoli's approval",
+               other="fr", other_href="index.html", other_label="Version française", other_short="FR", fab="Emergency",
+               ft_rdv="By appointment, at the office or by video call", ft_cab="The firm", ft_exp="Practice areas", ft_jur="Courts",
+               ft_join="Contact", legal="Legal notice", privacy="Privacy",
+               copy="Charles Culioli-Paoli, member of the Paris Bar", disclaimer="General information only, not legal advice.",
+               urg_lab="Criminal emergency", urg_h="Police custody, search, <em>referral</em>",
+               urg_p="A person held in police custody (garde à vue) may ask to be assisted by a lawyer from the very start of the measure (Article 63-3-1 of the French Code of Criminal Procedure). Give the investigators the name of Charles Culioli-Paoli, or call the office.",
+               urg_tmp="provisional number", urg_wa="Message on WhatsApp", urg_more="What to do now (in French)", close="Close",
+               ft_note="The detailed pages of the site are currently in French. An English version of each page can be prepared."),
+}
+
+
+def wordmark(cls="", lang="fr"):
     return (f'<span class="wm {cls}"><span class="wm-n">Culioli<span class="wm-h">-</span>Paoli</span>'
-            f'<span class="wm-s">Avocat pénaliste · Paris</span></span>')
+            f'<span class="wm-s">{TX[lang]["tagline"]}</span></span>')
 
 
-def chrome_top(active):
-    links = "".join(f'<li><a href="{h(s)}"{" aria-current=\"page\"" if s == active else ""}>{l}</a></li>' for s, l in NAV)
-    mlinks = "".join(f'<li><a href="{h(s)}"><span>{i:02d}</span>{l}</a></li>' for i, (s, l) in enumerate(NAV, 1))
+def band(txt="Charles Culioli-Paoli"):
+    """Filet repris de la bande du logo : deux traits, le nom espacé au centre."""
+    return f'<div class="bd" aria-hidden="true"><i></i><span>{txt}</span><i></i></div>'
+
+
+def chrome_top(active, lang="fr"):
+    t = TX[lang]
+    nav = NAV if lang == "fr" else NAV_EN
+    hl = ' hreflang="fr"' if lang == "en" else ""
+    links = "".join(f'<li><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}>{l}</a></li>' for s, l in nav)
+    mlinks = "".join(f'<li><a href="{h(s)}"{hl}><span>{ROMAN[i]}</span>{l}</a></li>' for i, (s, l) in enumerate(nav))
     return f"""{SPRITE}
 {loader()}
-<a class="skip" href="#contenu">Aller au contenu</a>
-<div class="veil" aria-hidden="true"></div>
-<div class="mock-flag"><b>Univers F · Institution</b><span class="mf-l"> · maquette comparative, contenus soumis à la validation de Me Culioli-Paoli</span></div>
+<a class="skip" href="#contenu">{t["skip"]}</a>
+<div class="veil" aria-hidden="true">{logo("veil-logo", tag=False)}</div>
+<div class="sp" aria-hidden="true"><i></i></div>
+<div class="cur" aria-hidden="true"><i></i></div>
+<div class="mock-flag"><b>Univers F · Institution</b><span class="mf-l">{t["flag"]}</span></div>
 <header class="hd">
   <div class="hd-in">
-    <a class="hd-logo" href="index.html" aria-label="Charles Culioli-Paoli, avocat pénaliste, accueil">{logo("lg--hd", tag=False)}<span class="hd-sep" aria-hidden="true"></span>{wordmark()}</a>
-    <nav class="hd-nav" aria-label="Navigation principale"><ul>{links}</ul></nav>
+    <a class="hd-logo" href="{"index.html" if lang == "fr" else "en.html"}" aria-label="{t["home"]}">{logo("lg--hd", tag=False)}<span class="hd-sep" aria-hidden="true"></span>{wordmark(lang=lang)}</a>
+    <nav class="hd-nav" aria-label="{t["nav"]}"><ul>{links}</ul></nav>
     <div class="hd-r">
-      <button class="hd-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>Urgence pénale</button>
-      <a class="hd-rdv" href="contact.html">Prendre rendez-vous</a>
-      <button class="hd-menu" type="button" aria-expanded="false" aria-controls="mnav"><span>Menu</span><b aria-hidden="true"><i></i><i></i></b></button>
+      <a class="hd-lang" href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}" aria-label="{t["other_label"]}">{t["other_short"]}</a>
+      <button class="hd-urg" type="button" data-urgence aria-haspopup="dialog"><i></i>{t["urg"]}</button>
+      <a class="hd-rdv" href="rendez-vous.html"{hl}>{t["rdv"]}</a>
+      <button class="hd-menu" type="button" aria-expanded="false" aria-controls="mnav"><span>{t["menu"]}</span><b aria-hidden="true"><i></i><i></i></b></button>
     </div>
   </div>
 </header>
-<nav class="mnav" id="mnav" aria-label="Menu" hidden>
+<nav class="mnav" id="mnav" aria-label="{t["menu"]}" hidden>
   <ul>{mlinks}</ul>
-  <p class="mnav-f">{SITE["address"]}{T}<br><button type="button" class="hd-urg" data-urgence><i></i>Urgence pénale</button></p>
-</nav>"""
+  <p class="mnav-f">{SITE["address"]}{T}<br><button type="button" class="hd-urg" data-urgence><i></i>{t["urg"]}</button><a class="hd-lang" href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></p>
+</nav>
+<a class="fab-urg" href="urgence-penale.html"{hl}><i></i>{t["fab"]}</a>"""
 
 
-def chrome_bottom():
-    s = SITE
-    exp = "".join(f'<li><a href="{h(x["slug"])}">{x["nav"]}</a></li>' for x in EXPERTISES)
+def chrome_bottom(lang="fr"):
+    s, t = SITE, TX[lang]
+    hl = ' hreflang="fr"' if lang == "en" else ""
+    exp = "".join(f'<li><a href="{h(x["slug"])}"{hl}>{x["nav"] if lang == "fr" else EN_EXP[k][0]}</a></li>' for k, x in enumerate(EXPERTISES))
+    gav = "Garde à vue" if lang == "fr" else "Police custody"
+    note = f'<p class="ft-note">{t["ft_note"]}</p>' if t["ft_note"] else ""
     return f"""<footer class="ft">
   <div class="wrap">
+    {band()}
     <div class="ft-top">
-      <a class="ft-logo" href="index.html" aria-label="Charles Culioli-Paoli, avocat pénaliste, accueil">{logo("lg--ft")}</a>
-      <p class="ft-addr">{s["address"]}{T}<br>Sur rendez-vous, au cabinet ou en visioconférence</p>
-    </div>
+      <a class="ft-logo" href="{"index.html" if lang == "fr" else "en.html"}" aria-label="{t["home"]}">{logo("lg--ft")}</a>
+      <p class="ft-addr">{s["address"]}{T}<br>{t["ft_rdv"]}</p>
+    </div>{note}
     <div class="ft-grid">
-      <div><h2>Cabinet</h2><ul><li><a href="charles-culioli-paoli-avocat.html">Charles Culioli-Paoli</a></li><li><a href="honoraires.html">Honoraires</a></li><li><a href="ressources.html">Ressources</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-      <div><h2>Expertises</h2><ul>{exp}<li><a href="avocat-garde-a-vue-paris.html">Garde à vue</a></li></ul></div>
-      <div><h2>Juridictions</h2><ul><li><a href="avocat-penaliste-paris.html">Paris</a></li><li><a href="avocat-penaliste-essonne.html">Essonne</a></li><li><a href="etablissements-penitentiaires.html">Établissements pénitentiaires</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html">Fleury-Mérogis</a></li></ul></div>
-      <div><h2>Joindre</h2><ul><li>{EMAIL}{EMAIL_T}</li><li><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></li><li><a href="{s["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li></ul></div>
+      <div><h2>{t["ft_cab"]}</h2><ul><li><a href="charles-culioli-paoli-avocat.html"{hl}>Charles Culioli-Paoli</a></li><li><a href="honoraires.html"{hl}>{"Honoraires" if lang == "fr" else "Fees"}</a></li><li><a href="rendez-vous.html"{hl}>{t["rdv"]}</a></li><li><a href="contact.html"{hl}>Contact</a></li></ul></div>
+      <div><h2>{t["ft_exp"]}</h2><ul>{exp}<li><a href="avocat-garde-a-vue-paris.html"{hl}>{gav}</a></li></ul></div>
+      <div><h2>{t["ft_jur"]}</h2><ul><li><a href="avocat-penaliste-paris.html"{hl}>Paris</a></li><li><a href="avocat-penaliste-essonne.html"{hl}>Essonne</a></li><li><a href="etablissements-penitentiaires.html"{hl}>{"Établissements pénitentiaires" if lang == "fr" else "Prisons"}</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html"{hl}>Fleury-Mérogis</a></li></ul></div>
+      <div><h2>{t["ft_join"]}</h2><ul><li>{EMAIL}{EMAIL_T}</li><li><a class="ft-urg" href="urgence-penale.html"{hl}><i></i>{t["urg"]}</a></li><li><a href="{s["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></li></ul></div>
     </div>
-    <div class="ft-end"><span>© {datetime.date.today().year} Charles Culioli-Paoli, avocat au Barreau de Paris{T}. Informations générales ne constituant pas une consultation juridique.</span>
-      <span><a href="mentions-legales.html">Mentions légales</a><a href="mentions-legales.html#donnees">Confidentialité</a></span></div>
+    <div class="ft-end"><span>© {datetime.date.today().year} {t["copy"]}{T}. {t["disclaimer"]}</span>
+      <span><a href="mentions-legales.html"{hl}>{t["legal"]}</a><a href="mentions-legales.html#donnees"{hl}>{t["privacy"]}</a></span></div>
   </div>
 </footer>
 <dialog class="urg-dlg" id="urgence" aria-labelledby="urg-t">
-  <button class="urg-x" type="button" data-urg-close aria-label="Fermer"><i></i><i></i></button>
-  <p class="lab">Urgence pénale{T}</p>
-  <h2 id="urg-t">Garde à vue, perquisition, <em>déferrement</em></h2>
-  <p>Une personne placée en garde à vue peut demander l'assistance d'un avocat dès le début de la mesure (article 63-3-1 du Code de procédure pénale). Communiquez aux enquêteurs le nom de Me Charles Culioli-Paoli, ou appelez le cabinet.</p>
-  <p class="urg-tel"><a href="tel:{s["tel"]}">{s["tel_display"]}</a><span class="todo">numéro provisoire</span></p>
-  <p><a class="lk" href="{s["whatsapp"]}" target="_blank" rel="noopener">Écrire sur WhatsApp {ARR}</a></p>
+  <button class="urg-x" type="button" data-urg-close aria-label="{t["close"]}"><i></i><i></i></button>
+  <p class="lab">{t["urg_lab"]}{T}</p>
+  <h2 id="urg-t">{t["urg_h"]}</h2>
+  <p>{t["urg_p"]}</p>
+  <p class="urg-tel"><a href="tel:{s["tel"]}">{s["tel_display"]}</a><span class="todo">{t["urg_tmp"]}</span></p>
+  <p class="urg-links"><a class="lk" href="urgence-penale.html"{hl}>{t["urg_more"]} {ARR}</a><a class="lk" href="{s["whatsapp"]}" target="_blank" rel="noopener">{t["urg_wa"]} {ARR}</a></p>
 </dialog>"""
 
 
@@ -132,11 +177,15 @@ def chrome_bottom():
 def page_head(title_html, intro, crumbs_items, img=None, meta=None, actions=True, label=None):
     m = ""
     if meta:
-        m = '<dl class="ph-meta" data-rv>' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in meta) + "</dl>"
-    act = ('<p class="ph-act" data-rv><a class="btn" href="contact.html">Prendre rendez-vous ' + ARR + '</a>'
+        m = '<dl class="ph-meta">' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in meta) + "</dl>"
+        num = re.search(r"(\d+)", label or "")
+        kind = "Fiche d'expertise" if (label or "").startswith("Expertise") else "Fiche"
+        ref = f"Réf. CCP · {num.group(1)}" if num else "Réf. CCP"
+        m = f'<div class="fiche-d" data-rv><p class="fiche-h"><span>{kind}</span><span>{ref}</span></p>{m}</div>'
+    act = ('<p class="ph-act" data-rv><a class="btn" href="rendez-vous.html">Prendre rendez-vous ' + ARR + '</a>'
            '<button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p>') if actions else ""
     lab = f'<p class="lab" data-rv>{label}</p>' if label else ""
-    return f"""<section class="ph"><div class="wrap">
+    return f"""<section class="ph"><svg class="ph-fil" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg><div class="wrap">
   {B.crumbs(crumbs_items)}
   <div class="ph-grid">
     <div class="ph-l">{lab}<h1 data-lines>{title_html}</h1></div>
@@ -146,14 +195,14 @@ def page_head(title_html, intro, crumbs_items, img=None, meta=None, actions=True
 
 
 def cta_band(title="Parlons de <em>votre dossier</em>"):
-    return f"""<section class="cta"><div class="wrap cta-in">
+    return f"""<section class="cta"><div class="wrap">{band()}<div class="cta-in">
   <h2 data-lines>{title}</h2>
-  <p class="cta-r"><a class="btn btn--light" href="contact.html">Prendre rendez-vous {ARR}</a><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p>
-</div></section>"""
+  <p class="cta-r"><a class="btn btn--light" href="rendez-vous.html">Prendre rendez-vous {ARR}</a><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></p>
+</div></div></section>"""
 
 
 def method_list():
-    li = "".join(f'<li data-rv><span class="n">{i:02d}</span><b>{a}</b><span>{b}</span></li>' for i, (a, b) in enumerate(METHOD, 1))
+    li = "".join(f'<li data-rv><span class="n">{ROMAN[i - 1]}</span><b>{a}</b><span>{b}</span></li>' for i, (a, b) in enumerate(METHOD, 1))
     return f'<ol class="method">{li}</ol>'
 
 
@@ -216,8 +265,28 @@ B.map3d_section = map3d_f
 B.wheel_section = wheel_section
 
 
+
 # ----------------------------------------------------------------------------- Accueil
-def home_form():
+def home_form(lang="fr"):
+    if lang == "en":
+        prof = "".join(f'<label class="chip"><input type="radio" name="profil" value="{v}"><span>{v}</span></label>'
+                       for v in ("Person under investigation", "Victim", "Relative of the person concerned", "Company or executive"))
+        dom = "".join(f'<label class="chip"><input type="radio" name="domaine" value="{n}"><span>{n}</span></label>' for n, *_ in EN_EXP) + \
+            '<label class="chip"><input type="radio" name="domaine" value="Not sure"><span>Not sure</span></label>'
+        return f"""<form id="contact-form" class="form hf" novalidate data-err="Please complete the required fields and accept the privacy policy.">
+      <fieldset><legend>You are</legend><div class="chips">{prof}</div></fieldset>
+      <fieldset><legend>Area concerned</legend><div class="chips">{dom}</div></fieldset>
+      <div class="hf-grid">
+        <div class="field"><label for="nom">Full name</label><input id="nom" name="nom" autocomplete="name" required></div>
+        <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="tel">Phone</label><input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      </div>
+      <div class="field"><label for="message">Your situation, in a few lines</label><textarea id="message" name="message" rows="4" required aria-describedby="msg-help"></textarea><span class="help" id="msg-help">Type of proceedings, court, any deadline. Please do not attach documents.</span></div>
+      <label class="check"><input type="checkbox" id="rgpd" name="rgpd"> <span>I agree that my data may be used by the firm to contact me. It is never shared with third parties. <a href="mentions-legales.html#donnees" hreflang="fr">Privacy policy</a></span></label>
+      <span class="err" id="rgpd-err" aria-live="polite"></span>
+      <button class="btn btn--light hf-send" type="submit">Send the request {ARR}</button>
+    </form>
+    <div class="form-success" id="form-success" tabindex="-1" hidden><p class="lab">Mock-up</p><h3>Request ready to be sent</h3><p>No data is transmitted in this mock-up. On the live site, the firm will confirm receipt by email.</p></div>"""
     prof = "".join(f'<label class="chip"><input type="radio" name="profil" value="{v}"><span>{v}</span></label>'
                    for v in ("Personne mise en cause", "Victime", "Proche d'une personne concernée", "Entreprise ou dirigeant"))
     return f"""<form id="contact-form" class="form hf" novalidate>
@@ -236,18 +305,55 @@ def home_form():
     <div class="form-success" id="form-success" tabindex="-1" hidden><p class="lab">Maquette</p><h3>Demande prête à être envoyée</h3><p>Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirmera la réception par email.</p></div>"""
 
 
+def filigree(cls="fil"):
+    return f'<svg class="{cls}" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>'
+
+
+def quote(txt, who, note):
+    return f"""<section class="qt" aria-label="Citation"><div class="wrap qt-in">
+  <span class="qt-m" aria-hidden="true">“</span>
+  <figure class="qt-f"><blockquote data-lines>{txt}</blockquote><figcaption data-rv><b>{who}</b>{note}</figcaption></figure>
+</div></section>"""
+
+
+def bio_dialog(lang="fr"):
+    parc = "".join(f'<li><b>{a}</b><span>{b}{T}</span></li>' for a, b in (PARCOURS if lang == "fr" else PARCOURS_EN))
+    if lang == "en":
+        p1 = f"A graduate of Sciences Po Law School and holder of an LL.M. from Harvard Law School{T}, Charles Culioli-Paoli trained in criminal defence at the firms Fedida &amp; Associés and Schapira Associés, after working at the Paris public prosecutor's office{T}."
+        p2 = f"He was sworn in in 2025{T} and practises independently, in general criminal law, white-collar crime, extradition and international mutual assistance, sentence adjustment and cybercrime."
+        lab, more, close, alt = "Background", "Full page (in French)", "Close", "Portrait of Charles Culioli-Paoli"
+    else:
+        p1 = f"Diplômé de l'École de droit de Sciences Po et titulaire d'un LL.M. de la Harvard Law School{T}, Charles Culioli-Paoli s'est formé à la défense pénale au sein des cabinets Fedida &amp; Associés et Schapira Associés, après une expérience au parquet de Paris{T}."
+        p2 = f"Il a prêté serment en 2025{T} et exerce à titre individuel. Il intervient en droit pénal général, en droit pénal des affaires, en matière d'extradition et d'entraide pénale internationale, en aménagement de peine et en cybercriminalité."
+        lab, more, close, alt = "Parcours", "Lire la page complète", "Fermer", "Portrait de Charles Culioli-Paoli"
+    return f"""<dialog class="bio" id="bio" aria-labelledby="bio-t">
+  <button class="urg-x" type="button" data-bio-close aria-label="{close}"><i></i><i></i></button>
+  <div class="bio-grid">
+    <figure class="bio-pic"><img src="assets/img/charles-portrait.webp" alt="{alt}" width="900" height="1200" loading="lazy" decoding="async"></figure>
+    <div class="bio-txt">
+      <p class="lab">{lab}</p>
+      <h2 id="bio-t">Charles <em>Culioli-Paoli</em></h2>
+      <p class="bio-lead">{p1}</p>
+      <p>{p2}</p>
+      <ol class="av-list">{parc}</ol>
+      <p><a class="lk" href="charles-culioli-paoli-avocat.html"{' hreflang="fr"' if lang == "en" else ""}>{more} {ARR}</a></p>
+    </div>
+  </div>
+</dialog>"""
+
+
 def home_body():
-    pil = "".join(f'<li data-rv><span class="pi-n">{k:02d}</span><h3>{a}</h3><p>{b}</p></li>' for k, (a, b) in enumerate(PILLARS, 1))
+    pil = "".join(f'<li data-rv><span class="pi-n">{ROMAN[k]}</span><h3>{a}</h3><p>{b}</p></li>' for k, (a, b) in enumerate(PILLARS))
     parc = "".join(f'<li><b>{a}</b><span>{b}{T}</span></li>' for a, b in PARCOURS)
-    meth = "".join(f'<li data-rv><span class="mt-n">{i:02d}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(METHOD, 1))
+    meth = "".join(f'<li data-rv><span class="mt-n">{ROMAN[i]}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(METHOD))
     return f"""
 <section class="hb" aria-labelledby="hb-t">
-  <figure class="hb-img"><img src="assets/img/charles-tribunal.webp" alt="" width="1600" height="1000" fetchpriority="high"></figure>
+  <figure class="hb-img"><img src="assets/img/charles-tribunal.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>
   <div class="hb-in wrap">
     <p class="hb-k" data-hb>Charles Culioli-Paoli · Avocat au Barreau de Paris{T}</p>
     <h1 id="hb-t" class="hb-h1" data-hb>Avocat pénaliste<br><em>à Paris</em></h1>
     <p class="hb-lede" data-hb>Défense pénale des personnes et des entreprises, de l'enquête à l'exécution de la peine, devant les juridictions de Paris et de l'Essonne.</p>
-    <p class="hb-act" data-hb><a class="btn btn--light" href="contact.html">Prendre rendez-vous {ARR}</a><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button></p>
+    <p class="hb-act" data-hb><a class="btn btn--light" href="rendez-vous.html">Prendre rendez-vous {ARR}</a><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></p>
   </div>
   <ul class="hb-bar wrap" data-hb>
     <li><span class="k">Barreau</span>Paris{T}</li>
@@ -256,7 +362,7 @@ def home_body():
   </ul>
 </section>
 
-<section class="sec mf" aria-labelledby="mf-t"><div class="wrap">
+<section class="sec mf" aria-labelledby="mf-t">{filigree()}<div class="wrap">
   <p class="lab" data-rv>Le cabinet</p>
   <h2 id="mf-t" class="mf-h" data-lines>Un cabinet de défense pénale à vos côtés, <em>de la première audition jusqu'au délibéré.</em></h2>
   <ol class="mf-list">{pil}</ol>
@@ -273,7 +379,7 @@ def home_body():
 </div></section>
 
 <section class="sec av" aria-labelledby="av-t"><div class="wrap av-grid">
-  <figure class="av-pic" data-par><img src="assets/img/charles-salle-pas-perdus.webp" alt="Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy"></figure>
+  <figure class="av-pic" data-par><img src="assets/img/charles-salle-pas-perdus.webp" alt="Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy" decoding="async"></figure>
   <div class="av-txt">
     <p class="lab" data-rv>L'avocat</p>
     <h2 id="av-t" class="h-sec" data-lines>Charles <em>Culioli-Paoli</em></h2>
@@ -284,6 +390,8 @@ def home_body():
   </div>
 </div></section>
 
+{quote("La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la personne défendue.", "Charles Culioli-Paoli", '<span class="todo">formulation à valider</span>')}
+
 <section class="sec mt" aria-labelledby="mt-t"><div class="wrap">
   <div class="mt-h"><p class="lab" data-rv>Méthode</p><h2 id="mt-t" class="h-sec" data-lines>Quatre temps, <em>un seul interlocuteur</em></h2></div>
   <ol class="mt-list">{meth}</ol>
@@ -291,37 +399,150 @@ def home_body():
 
 {map3d_f()}
 
-<section class="ct" id="rencontrer" aria-labelledby="ct-t"><div class="wrap ct-grid">
+<section class="ct" id="rencontrer" aria-labelledby="ct-t"><div class="wrap">{band()}<div class="ct-grid">
   <div class="ct-l">
     <p class="lab" data-rv>Contact</p>
     <h2 id="ct-t" class="h-sec" data-lines>Nous <em>rencontrer</em></h2>
     <dl class="ct-dl" data-rv>
       <div><dt>Adresse</dt><dd>{SITE["address"]}{T}</dd></div>
-      <div><dt>Rendez-vous</dt><dd>Au cabinet ou en visioconférence</dd></div>
+      <div><dt>Rendez-vous</dt><dd><a class="ct-a" href="rendez-vous.html">Au cabinet, en visioconférence ou par téléphone {ARR}</a></dd></div>
       <div><dt>Email</dt><dd>{EMAIL}{EMAIL_T}</dd></div>
-      <div><dt>Urgence</dt><dd><button class="hd-urg" type="button" data-urgence><i></i>Garde à vue, déferrement</button></dd></div>
+      <div><dt>Urgence</dt><dd><a class="hd-urg" href="urgence-penale.html"><i></i>Garde à vue, déferrement</a></dd></div>
     </dl>
   </div>
   <div class="ct-form" data-rv>
     <p class="lab">Écrire au cabinet</p>
     {home_form()}
   </div>
+</div></div></section>
+
+{bio_dialog()}"""
+
+
+# ----------------------------------------------------------------------------- Version anglaise de l'accueil
+EN_EXP = [
+    ("General criminal law", "The core of the firm's practice: defending people under investigation and supporting victims, from the first investigative step to the judgment.",
+     ["Police custody and voluntary interviews", "Preliminary investigation and judicial inquiry", "Immediate trial and pre-trial detention", "Complaints, civil party claims, compensation"],
+     "Criminal court, investigating judge, liberty and custody judge"),
+    ("White-collar crime", "Defending executives, managers and companies targeted by an economic or financial investigation, with the discretion these cases require.",
+     ["Misuse of company assets and breach of trust", "Money laundering and tax fraud", "Corruption, favouritism, unlawful taking of interest", "Searches and interviews on company premises"],
+     "National financial prosecutor's office, financial divisions, criminal court"),
+    ("Extradition", "Assisting people arrested in France under a European arrest warrant or an extradition request from a non-EU state.",
+     ["Appearance before the public prosecutor general and first hearing", "Consent to or opposition to surrender", "Defence before the investigation chamber", "Judicial supervision or house arrest"],
+     "Investigation chamber of the court of appeal, Conseil d'État for the extradition decree"),
+    ("International criminal law", "Criminal proceedings that cross borders, handled together with foreign colleagues and, where needed, in English or Spanish.",
+     ["Interpol red notices and requests to the CCF", "Mutual legal assistance and European investigation orders", "Defence of foreign nationals prosecuted in France", "Coordination with a lawyer abroad"],
+     "French courts, Commission for the Control of Interpol's Files"),
+    ("Sentence adjustment", "The defence continues after conviction: obtaining an adjustment suited to the convicted person's personal and professional situation.",
+     ["Home detention under electronic monitoring", "Day release and outside placement", "Parole and leave of absence", "Appeals before the sentence enforcement chamber"],
+     "Sentence enforcement judge and court, sentence enforcement chamber"),
+    ("Cybercrime", "Criminal law applied to the digital world, for companies and individuals who are victims as well as for people under investigation.",
+     ["Hacking and attacks on information systems", "Ransomware and CEO fraud", "Online fraud and identity theft", "Cyberharassment and distribution of images"],
+     "Paris public prosecutor's office, specialised investigation units, criminal court"),
+    ("Advocacy at trial", "A hearing is prepared long in advance: a full reading of the case file, preparation of witnesses and examination, then the closing speech.",
+     ["Criminal court and immediate trial", "Departmental criminal court", "Assize court, at first instance and on appeal", "Defence of the accused and of civil parties"],
+     "Criminal court, departmental criminal court, assize court"),
+]
+PARCOURS_EN = [("Paris Bar", "Sworn in in 2025"), ("Fedida &amp; Associés, Schapira Associés", "Criminal defence firms, Paris"),
+               ("Paris public prosecutor's office", "Prosecution service"), ("LL.M., Harvard Law School", "Cambridge, Massachusetts"),
+               ("Master of Laws, Sciences Po Law School", "Paris")]
+PILLARS_EN = [("Independent", "One lawyer, one firm. Every case is handled personally, from the first hour to the final decision."),
+              ("Available", f"Police custody, search, referral to the prosecutor: an on-call service is organised for criminal emergencies{T}."),
+              ("Demanding", "A full reading of the case file, scrutiny of every procedural step, meticulous preparation for the hearing."),
+              ("Discreet", "Professional secrecy covers every exchange. Meetings take place at the office or by video call.")]
+METHOD_EN = [("Listen", "A first confidential conversation to understand the situation, the deadlines and your expectations."),
+             ("Read", "A complete reading of the proceedings and a review of the lawfulness of each step."),
+             ("Decide", "The options are set out clearly. The strategy is decided with you."),
+             ("Defend", "Presence at interviews and hearings, information at every stage, follow-up until the decision.")]
+
+
+def accordion_en():
+    out = ""
+    for k, ((s, *_), (n, intro, pts, juri)) in enumerate(zip(exp_items(), EN_EXP), 1):
+        li = "".join(f"<li>{x}</li>" for x in pts)
+        out += f"""<details class="acc-i"{" open" if k == 1 else ""}>
+  <summary><span class="acc-n">{k:02d}</span><h3 class="acc-t">{n}</h3>{PLUS}</summary>
+  <div class="acc-b"><div class="acc-in">
+    <p class="acc-intro">{intro}</p><ul class="acc-pts">{li}</ul>
+    <p class="acc-j"><span>Courts</span>{juri}</p>
+    <a class="lk" href="{h(s)}" hreflang="fr">Read more (in French) {ARR}</a>
+  </div></div>
+</details>"""
+    return f'<div class="acc">{out}</div>'
+
+
+def home_en():
+    pil = "".join(f'<li data-rv><span class="pi-n">{ROMAN[k]}</span><h3>{a}</h3><p>{b}</p></li>' for k, (a, b) in enumerate(PILLARS_EN))
+    parc = "".join(f'<li><b>{a}</b><span>{b}{T}</span></li>' for a, b in PARCOURS_EN)
+    meth = "".join(f'<li data-rv><span class="mt-n">{ROMAN[i]}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(METHOD_EN))
+    return f"""
+<section class="hb" aria-labelledby="hb-t">
+  <figure class="hb-img"><img src="assets/img/charles-tribunal.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>
+  <div class="hb-in wrap">
+    <p class="hb-k" data-hb>Charles Culioli-Paoli · Member of the Paris Bar{T}</p>
+    <h1 id="hb-t" class="hb-h1" data-hb>Criminal defence<br><em>lawyer in Paris</em></h1>
+    <p class="hb-lede" data-hb>Criminal defence for individuals and companies, from the investigation to the enforcement of the sentence, before the courts of Paris and the Essonne.</p>
+    <p class="hb-act" data-hb><a class="btn btn--light" href="rendez-vous.html" hreflang="fr">Book an appointment {ARR}</a><button class="hd-urg" type="button" data-urgence><i></i>Criminal emergency</button></p>
+  </div>
+  <ul class="hb-bar wrap" data-hb>
+    <li><span class="k">Bar</span>Paris{T}</li>
+    <li><span class="k">Areas</span>Paris and the Essonne</li>
+    <li><span class="k">Languages</span>French, English, Spanish, Arabic, Corsican{T}</li>
+  </ul>
+</section>
+
+<section class="sec mf" aria-labelledby="mf-t">{filigree()}<div class="wrap">
+  <p class="lab" data-rv>The firm</p>
+  <h2 id="mf-t" class="mf-h" data-lines>A criminal defence firm by your side, <em>from the first interview to the verdict.</em></h2>
+  <ol class="mf-list">{pil}</ol>
 </div></section>
 
-<dialog class="bio" id="bio" aria-labelledby="bio-t">
-  <button class="urg-x" type="button" data-bio-close aria-label="Fermer"><i></i><i></i></button>
-  <div class="bio-grid">
-    <figure class="bio-pic"><img src="assets/img/charles-portrait.webp" alt="Portrait de Charles Culioli-Paoli" width="900" height="1200" loading="lazy"></figure>
-    <div class="bio-txt">
-      <p class="lab">Parcours</p>
-      <h2 id="bio-t">Charles <em>Culioli-Paoli</em></h2>
-      <p>Diplômé de l'École de droit de Sciences Po et titulaire d'un LL.M. de la Harvard Law School{T}, Charles Culioli-Paoli s'est formé à la défense pénale au sein des cabinets Fedida &amp; Associés et Schapira Associés, après une expérience au parquet de Paris{T}.</p>
-      <p>Il a prêté serment en 2025{T} et exerce à titre individuel. Il intervient en droit pénal général, en droit pénal des affaires, en matière d'extradition et d'entraide pénale internationale, en aménagement de peine et en cybercriminalité.</p>
-      <ol class="av-list">{parc}</ol>
-      <p><a class="lk" href="charles-culioli-paoli-avocat.html">Lire la page complète {ARR}</a></p>
-    </div>
+<section class="sec exp" aria-labelledby="exp-t"><div class="wrap split">
+  <div class="split-l">
+    <p class="lab" data-rv>Practice areas</p>
+    <h2 id="exp-t" class="h-sec" data-lines>Practice areas <em>and expertise</em></h2>
+    <p class="split-txt" data-rv>People under investigation, victims, executives: the firm acts at every stage of French criminal proceedings, in French, English or Spanish.</p>
   </div>
-</dialog>"""
+  <div class="split-r" data-rv>{accordion_en()}</div>
+</div></section>
+
+<section class="sec av" aria-labelledby="av-t"><div class="wrap av-grid">
+  <figure class="av-pic" data-par><img src="assets/img/charles-salle-pas-perdus.webp" alt="Charles Culioli-Paoli in his gown in the main hall of the Paris court" width="1600" height="1200" loading="lazy" decoding="async"></figure>
+  <div class="av-txt">
+    <p class="lab" data-rv>The lawyer</p>
+    <h2 id="av-t" class="h-sec" data-lines>Charles <em>Culioli-Paoli</em></h2>
+    <p class="av-role" data-rv>Member of the Paris Bar{T}</p>
+    <p class="av-lede" data-rv>An independent criminal defence lawyer, he assists people under investigation and victims, from the investigation to the enforcement of the sentence, and handles every case personally.</p>
+    <ol class="av-list" data-rv>{parc}</ol>
+    <p class="av-act" data-rv><button class="btn" type="button" data-bio>His background {PLUS}</button></p>
+  </div>
+</div></section>
+
+{quote("Criminal defence means knowing the case file better than anyone, being present when everything is decided, and telling the client the truth.", "Charles Culioli-Paoli", '<span class="todo">wording to be approved</span>')}
+
+<section class="sec mt" aria-labelledby="mt-t"><div class="wrap">
+  <div class="mt-h"><p class="lab" data-rv>Method</p><h2 id="mt-t" class="h-sec" data-lines>Four stages, <em>one point of contact</em></h2></div>
+  <ol class="mt-list">{meth}</ol>
+</div></section>
+
+<section class="ct" id="contact-en" aria-labelledby="ct-t"><div class="wrap">{band()}<div class="ct-grid">
+  <div class="ct-l">
+    <p class="lab" data-rv>Contact</p>
+    <h2 id="ct-t" class="h-sec" data-lines>Meet <em>the firm</em></h2>
+    <dl class="ct-dl" data-rv>
+      <div><dt>Address</dt><dd>{SITE["address"]}{T}</dd></div>
+      <div><dt>Meetings</dt><dd>At the office, by video call or by phone</dd></div>
+      <div><dt>Email</dt><dd>{EMAIL}{EMAIL_T}</dd></div>
+      <div><dt>Emergency</dt><dd><button class="hd-urg" type="button" data-urgence><i></i>Police custody, referral</button></dd></div>
+    </dl>
+  </div>
+  <div class="ct-form" data-rv>
+    <p class="lab">Write to the firm</p>
+    {home_form("en")}
+  </div>
+</div></div></section>
+
+{bio_dialog("en")}"""
 
 
 def expertises_hub():
@@ -338,27 +559,188 @@ BODIES["index"] = home_body
 BODIES["expertises"] = expertises_hub
 
 
+# ----------------------------------------------------------------------------- Page Urgence pénale
+UG_TABS = [
+    ("gav", "Garde à vue", "Un proche vient d'être placé en garde à vue", [
+        ("Droits notifiés dès le début", "La personne est informée de ses droits : garder le silence, être assistée d'un avocat, être examinée par un médecin, faire prévenir un proche.", "Art. 63-1 CPP"),
+        ("Prévenir un proche", "Elle peut faire prévenir un proche et son employeur. Les enquêteurs disposent d'un délai pour le faire.", "Art. 63-2 CPP"),
+        ("L'avocat dès la première heure", "Elle peut demander l'assistance d'un avocat dès le début de la mesure. Un proche peut aussi désigner l'avocat : la personne confirme ensuite ce choix.", "Art. 63-3-1 CPP"),
+        ("Ce que vous pouvez faire", "Appelez le cabinet en indiquant le nom de la personne, le service d'enquête et l'heure du placement si vous la connaissez.", ""),
+    ]),
+    ("perq", "Perquisition", "Une perquisition a lieu ou vient d'avoir lieu", [
+        ("Rester calme et observer", "Ne vous opposez pas physiquement aux enquêteurs. Notez l'heure d'arrivée, le service et le nom de l'officier si possible.", ""),
+        ("Les objets saisis", "Demandez à relire le procès-verbal et vérifiez l'inventaire des objets et documents saisis avant de signer.", ""),
+        ("Le secret professionnel", "Certains lieux et documents bénéficient de protections particulières. L'avocat vérifiera la régularité des opérations.", "Formulation à valider"),
+        ("Ce que vous pouvez faire", "Appelez le cabinet dès la fin des opérations, ou pendant si une personne est placée en garde à vue.", ""),
+    ]),
+    ("def", "Déferrement", "Une personne est présentée au tribunal à l'issue de la garde à vue", [
+        ("Présentation au magistrat", "À l'issue de la garde à vue, la personne peut être conduite devant le procureur de la République puis, le cas échéant, devant un juge.", ""),
+        ("Comparution immédiate", "La personne peut demander un délai pour préparer sa défense. L'audience est alors renvoyée à une date ultérieure.", "Art. 397-1 CPP"),
+        ("Préparer les garanties", "Justificatifs de domicile, d'emploi, de formation, de situation familiale : ces pièces comptent pour éviter une détention.", ""),
+        ("Ce que vous pouvez faire", "Rassemblez ces documents et appelez le cabinet pour les transmettre à l'avocat avant l'audience.", ""),
+    ]),
+    ("conv", "Convocation", "Vous avez reçu une convocation de police ou de gendarmerie", [
+        ("Audition libre", "Vous pouvez être entendu librement. Vous pouvez quitter les lieux à tout moment et être assisté d'un avocat.", "Art. 61-1 CPP"),
+        ("Ne pas y aller seul", "Préparer l'audition avec un avocat permet de connaître le cadre de la procédure et vos droits.", ""),
+        ("Conserver la convocation", "Gardez le document : il indique le service, la date et parfois la qualification des faits.", ""),
+        ("Ce que vous pouvez faire", "Prenez rendez-vous avant la date indiquée, au cabinet, en visioconférence ou par téléphone.", ""),
+    ]),
+]
+
+
+def urgence_body():
+    s = SITE
+    tabs = "".join(f'<button class="ug-tab" type="button" role="tab" id="ugt-{k}" aria-controls="ugp-{k}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=\"-1\""}><span>{ROMAN[i]}</span>{n}</button>'
+                   for i, (k, n, *_) in enumerate(UG_TABS))
+    panels = ""
+    for i, (k, n, sub, steps) in enumerate(UG_TABS):
+        li = "".join(f'<li><span class="ug-n">{ROMAN[j]}</span><div><h3>{a}</h3><p>{b}</p>{f"<span class=\"ref\">{r}</span>" if r else ""}</div></li>' for j, (a, b, r) in enumerate(steps))
+        panels += f'<div class="ug-p" role="tabpanel" id="ugp-{k}" aria-labelledby="ugt-{k}"{"" if i == 0 else " data-hidden"}><h2 class="ug-ph">{n} <em>{sub}</em></h2><ol class="ug-steps">{li}</ol></div>'
+    return f"""<section class="ug-hero" aria-labelledby="ug-t"><svg class="ph-fil" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg><div class="wrap">
+  {B.crumbs([("Urgence pénale", "")])}
+  <div class="ug-grid">
+    <div>
+      <p class="lab" data-rv><i class="ug-dot" aria-hidden="true"></i>Permanence pénale{T}</p>
+      <h1 id="ug-t" data-lines>Urgence pénale : garde à vue, <em>perquisition, déferrement</em></h1>
+      <p class="ug-lede" data-rv>Une personne placée en garde à vue peut demander l'assistance d'un avocat dès le début de la mesure. Un proche peut désigner Me Charles Culioli-Paoli : il suffit de communiquer son nom aux enquêteurs, ou d'appeler le cabinet.</p>
+    </div>
+    <div class="ug-call" data-rv>
+      <p class="ug-k">Appeler le cabinet</p>
+      <a class="ug-tel" href="tel:{s["tel"]}">{s["tel_display"]}</a>
+      <p class="ug-tmp"><span class="todo">numéro provisoire</span><span class="todo">horaires de permanence à confirmer</span></p>
+      <p class="ug-alt"><a class="btn btn--light" href="tel:{s["tel"]}">Appeler maintenant {ARR}</a><a class="lk" href="{s["whatsapp"]}" target="_blank" rel="noopener">Écrire sur WhatsApp {ARR}</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec ug" aria-labelledby="ug-s"><div class="wrap">
+  <div class="ug-head"><p class="lab" data-rv>Que faire maintenant</p><h2 id="ug-s" class="h-sec" data-lines>Quatre situations, <em>les bons réflexes</em></h2></div>
+  <div class="ug-tabs" role="tablist" aria-label="Situations d'urgence">{tabs}</div>
+  <div class="ug-panels">{panels}</div>
+  <p class="note ug-note">Repères généraux issus du Code de procédure pénale, sans valeur de consultation. Formulation à valider par le cabinet. Les textes sont consultables sur <a href="https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006071154/" target="_blank" rel="noopener">Légifrance</a>.</p>
+</div></section>
+{hours_simple()}
+{cta_band("Pas d'urgence immédiate ? <em>Prenons rendez-vous</em>")}"""
+
+
+# ----------------------------------------------------------------------------- Page Rendez-vous
+BK_OBJ = ["Premier rendez-vous", "Convocation reçue", "Proche détenu ou poursuivi", "Dossier en cours", "Entreprise ou dirigeant", "Autre demande"]
+BK_FMT = [("cabinet", "Au cabinet", f"Paris 8e{T}", "Rencontre en personne, dans un cadre confidentiel."),
+          ("visio", "Visioconférence", "Lien sécurisé", "Depuis chez vous, en France ou à l'étranger."),
+          ("tel", "Téléphone", "Le cabinet vous appelle", "Pour un premier échange rapide.")]
+
+
+def rdv_body():
+    obj = "".join(f'<label class="chip"><input type="radio" name="objet" value="{v}"{" required" if i == 0 else ""}><span>{v}</span></label>' for i, v in enumerate(BK_OBJ))
+    fmt = "".join(f'<label class="bk-card"><input type="radio" name="format" value="{k}"{" required" if i == 0 else ""}><span class="bk-c-n">{ROMAN[i]}</span><b>{a}</b><span class="bk-c-s">{s}</span><span class="bk-c-d">{d}</span></label>' for i, (k, a, s, d) in enumerate(BK_FMT))
+    steps = ["Objet", "Format", "Date", "Coordonnées", "Récapitulatif"]
+    prog = "".join(f'<li{" aria-current=\"step\"" if i == 0 else ""}><span>{ROMAN[i]}</span>{n}</li>' for i, n in enumerate(steps))
+    nav = lambda i: (f'<div class="bk-nav">' + (f'<button class="btn btn--ghost" type="button" data-bk-prev>Retour</button>' if i else "<span></span>")
+                     + (f'<button class="btn" type="button" data-bk-next>Continuer {ARR}</button>' if i < 4 else f'<button class="btn" type="submit">Confirmer la demande {ARR}</button>') + "</div>")
+    return page_head("Prendre rendez-vous <em>avec le cabinet</em>",
+                     "Choisissez l'objet, le format et un créneau : <strong>Me Charles Culioli-Paoli</strong> confirme personnellement chaque rendez-vous. Pour une garde à vue en cours, utilisez la ligne d'urgence.",
+                     [("Prendre rendez-vous", "")], actions=False, label="Rendez-vous") + f"""
+<section class="sec sec--tight bk-sec"><div class="wrap bk-grid">
+  <form class="bk" id="bk" novalidate data-err="Merci de compléter cette étape pour continuer.">
+    <ol class="bk-prog" aria-label="Étapes">{prog}</ol>
+    <p class="bk-live sr-only" aria-live="polite"></p>
+
+    <fieldset class="bk-s" data-step="0"><legend class="bk-h"><span>I</span>Quel est l'objet du rendez-vous ?</legend>
+      <div class="chips">{obj}</div>
+      <p class="bk-urg"><i class="ug-dot" aria-hidden="true"></i>Garde à vue ou déferrement en cours ? <a href="urgence-penale.html">N'attendez pas un rendez-vous {ARR}</a></p>
+      <span class="err" aria-live="polite"></span>{nav(0)}</fieldset>
+
+    <fieldset class="bk-s" data-step="1"><legend class="bk-h"><span>II</span>Sous quel format ?</legend>
+      <div class="bk-cards">{fmt}</div>
+      <span class="err" aria-live="polite"></span>{nav(1)}</fieldset>
+
+    <fieldset class="bk-s" data-step="2"><legend class="bk-h"><span>III</span>Quel créneau vous convient ?</legend>
+      <p class="bk-demo"><span class="todo">créneaux de démonstration</span> Les disponibilités réelles seront reliées à l'agenda du cabinet.</p>
+      <div class="bk-days" role="radiogroup" aria-label="Jour"></div>
+      <div class="bk-slots" role="radiogroup" aria-label="Heure"></div>
+      <noscript><div class="field"><label for="bk-date-nj">Date et heure souhaitées</label><input id="bk-date-nj" name="souhait"></div></noscript>
+      <span class="err" aria-live="polite"></span>{nav(2)}</fieldset>
+
+    <fieldset class="bk-s" data-step="3"><legend class="bk-h"><span>IV</span>Vos coordonnées</legend>
+      <div class="hf-grid">
+        <div class="field"><label for="bk-nom">Nom et prénom</label><input id="bk-nom" name="nom" autocomplete="name" required></div>
+        <div class="field"><label for="bk-email">Adresse email</label><input id="bk-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="bk-tel">Téléphone</label><input id="bk-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      </div>
+      <div class="field"><label for="bk-msg">En quelques mots (facultatif)</label><textarea id="bk-msg" name="message" rows="3" aria-describedby="bk-help"></textarea><span class="help" id="bk-help">Nature de la procédure, juridiction, échéance. Ne joignez aucune pièce.</span></div>
+      <label class="check"><input type="checkbox" name="rgpd" required> <span>J'accepte que mes données soient utilisées pour organiser ce rendez-vous. Elles ne sont jamais transmises à des tiers. <a href="mentions-legales.html#donnees">Politique de confidentialité</a></span></label>
+      <span class="err" aria-live="polite"></span>{nav(3)}</fieldset>
+
+    <fieldset class="bk-s" data-step="4"><legend class="bk-h"><span>V</span>Récapitulatif</legend>
+      <dl class="bk-sum"><div><dt>Objet</dt><dd data-sum="objet">À préciser</dd></div><div><dt>Format</dt><dd data-sum="format">À préciser</dd></div>
+        <div><dt>Créneau</dt><dd data-sum="slot">À préciser</dd></div><div><dt>Coordonnées</dt><dd data-sum="who">À préciser</dd></div></dl>
+      <p class="note">Le rendez-vous est confirmé par le cabinet, par email, dans les meilleurs délais. Les honoraires font l'objet d'une convention écrite présentée avant toute intervention.</p>
+      {nav(4)}</fieldset>
+  </form>
+  <div class="bk-done" id="bk-done" tabindex="-1" hidden>
+    <svg class="bk-seal" viewBox="{VB_MONO}" aria-hidden="true"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
+    <p class="lab">Maquette</p><h2>Demande de rendez-vous <em>enregistrée</em></h2>
+    <p class="bk-done-r"></p>
+    <p>Dans la maquette, aucune donnée n'est transmise. Sur le site final, le cabinet confirme le créneau par email et envoie, pour une visioconférence, un lien sécurisé.</p>
+    <p><a class="lk" href="index.html">Retour à l'accueil {ARR}</a></p>
+  </div>
+  <aside class="bk-side" aria-label="Informations pratiques">
+    <div class="fiche-d"><p class="fiche-h"><span>Informations pratiques</span><span>Cabinet</span></p>
+    <dl class="ph-meta"><div><dt>Adresse</dt><dd>{SITE["address"]}{T}</dd></div><div><dt>Durée</dt><dd>Environ une heure{T}</dd></div>
+      <div><dt>Langues</dt><dd>Français, anglais, espagnol{T}</dd></div><div><dt>Honoraires</dt><dd><a href="honoraires.html">Convention écrite préalable</a></dd></div></dl></div>
+    <div class="bk-side-u"><p class="lab">Urgence</p><p>Une garde à vue ne peut pas attendre un rendez-vous.</p><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></div>
+  </aside>
+</div></section>"""
+
+
+NEW_PAGES = [
+    dict(slug="urgence-penale", nav="Urgence pénale", schema_label="WebPage", kw="urgence avocat pénaliste Paris",
+         title="Urgence pénale à Paris : garde à vue | Culioli-Paoli",
+         desc="Garde à vue, perquisition, déferrement à Paris ou en Essonne : les bons réflexes et la ligne d'urgence de Me Charles Culioli-Paoli, avocat pénaliste.",
+         h1_plain="Urgence pénale : garde à vue, perquisition, déferrement"),
+    dict(slug="rendez-vous", nav="Prendre rendez-vous", schema_label="WebPage", kw="rendez-vous avocat pénaliste Paris",
+         title="Rendez-vous avocat pénaliste à Paris | Culioli-Paoli",
+         desc="Prenez rendez-vous avec Me Charles Culioli-Paoli, avocat pénaliste à Paris : au cabinet, en visioconférence ou par téléphone, en quelques étapes.",
+         h1_plain="Prendre rendez-vous avec le cabinet"),
+    dict(slug="en", nav="English", schema_label="LegalService", kw="criminal defence lawyer Paris", lang="en",
+         title="Criminal defence lawyer in Paris | Charles Culioli-Paoli",
+         desc="Charles Culioli-Paoli, criminal defence lawyer in Paris: police custody, investigations, white-collar crime, extradition. Assistance in English.",
+         h1_plain="Criminal defence lawyer in Paris"),
+]
+BODIES["urgence-penale"] = urgence_body
+BODIES["rendez-vous"] = rdv_body
+BODIES["en"] = home_en
+
+
 # ----------------------------------------------------------------------------- Rendu
 def render(p, body):
+    lang = p.get("lang", "fr")
     robots = "noindex, nofollow" if p.get("noindex") else "index, follow, max-image-preview:large"
     og = SITE["url"] + "/assets/img/" + IMG.get(p["slug"], "charles-tribunal.webp")
     active = {"guide-amenagement-de-peine": "", "etablissements-penitentiaires": "interventions", "avocat-penaliste-essonne": "interventions",
               "avocat-centre-penitentiaire-fleury-merogis": "interventions"}.get(p["slug"], p["slug"] if p["slug"] in dict(NAV) else ("expertises" if p.get("group") in ("expertise", "procedure") else ""))
+    alt = ""
+    if p["slug"] in ("index", "en"):
+        alt = (f'<link rel="alternate" hreflang="fr" href="{L.prod("index")}">\n'
+               f'<link rel="alternate" hreflang="en" href="{SITE["url"]}/en/">\n'
+               f'<link rel="alternate" hreflang="x-default" href="{L.prod("index")}">\n')
+    canon = SITE["url"] + "/en/" if p["slug"] == "en" else L.prod(p["slug"])
+    jl = B.jsonld(dict(p, nav=p.get("nav", ""), crumbs=p.get("crumbs", [])))
     return f"""<!doctype html>
-<html lang="fr">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(p["title"])}</title>
 <meta name="description" content="{E(p["desc"])}">
 <meta name="robots" content="{robots}">
-<link rel="canonical" href="{L.prod(p["slug"])}">
-<meta property="og:type" content="{"article" if p.get("schema") == "Article" else "website"}">
-<meta property="og:locale" content="fr_FR">
+<link rel="canonical" href="{canon}">
+{alt}<meta property="og:type" content="{"article" if p.get("schema") == "Article" else "website"}">
+<meta property="og:locale" content="{"en_GB" if lang == "en" else "fr_FR"}">
 <meta property="og:site_name" content="Charles Culioli-Paoli, avocat">
 <meta property="og:title" content="{E(p["title"])}">
 <meta property="og:description" content="{E(p["desc"])}">
-<meta property="og:url" content="{L.prod(p["slug"])}">
+<meta property="og:url" content="{canon}">
 <meta property="og:image" content="{og}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E1520">
@@ -367,29 +749,37 @@ def render(p, body):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&display=swap">
 <link rel="icon" href="{B.FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
+<script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("veil-in")}}catch(e){{}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <script type="application/ld+json">
-{B.jsonld(p)}
+{jl}
 </script>
 </head>
 <body class="pg-{p["slug"]}">
-{chrome_top(active)}
-<main id="contenu" data-slug="{p["slug"]}">
+{chrome_top(active, lang)}
+<main id="contenu" data-slug="{p["slug"]}" data-lang="{lang}">
 {L.local_links(body)}
 </main>
-{chrome_bottom()}
+{chrome_bottom(lang)}
 <script src="assets/site.js" defer></script>
 </body>
 </html>
 """
 
 
+def dropcap(body):
+    """Lettrine sur le premier paragraphe de prose des pages intérieures."""
+    if '<p class="lede-l">' in body:
+        return body.replace('<p class="lede-l">', '<p class="lede-l dc">', 1)
+    return re.sub(r'(<div class="prose[^"]*"[^>]*>\s*(?:<h2[^>]*>.*?</h2>\s*)?)<p>', r'\1<p class="dc">', body, count=1, flags=re.S)
+
+
 def main():
     n = 0
-    for p in B.PAGES:
+    for p in list(B.PAGES) + NEW_PAGES:
         slug = p["slug"]
         if slug in BODIES:
             body = BODIES[slug]()
@@ -399,8 +789,13 @@ def main():
             continue
         body = re.sub(r'<figure class="ph-(?:band|img)".*?</figure>', "", body, flags=re.S)
         body = B.anchors(body)
+        body = re.sub(r'href="(?:/contact/|contact\.html)"([^>]*)>(\s*)Prendre rendez-vous', r'href="rendez-vous.html"\1>\2Prendre rendez-vous', body)
+        if slug not in ("index", "en"):
+            body = dropcap(body)
         open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(render(p, body))
         n += 1
+    for p in NEW_PAGES:
+        print(p["slug"], len(p["title"]), len(p["desc"]))
     print(n, "pages écrites")
 
 
