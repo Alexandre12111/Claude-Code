@@ -14,9 +14,9 @@ export const KEYS = [
   // 1. « son numéro ? » : l'ordinateur et son vieux site en entier, puis on s'approche du pied de page
   [v(1) - .1, 'pcGas', 5.1, .1, .2, 38],
   [T.scroll[1] + .1, 'pcBas', 2.9, .04, .2, 36],
-  [v(2) - 1.1, 'pcBas', 2.8, .02, .2, 36, null, R],
+  [v(2) - 1.35, 'pcBas', 2.8, .02, .2, 36, null, R],
   // 1 bis. Gaspard marche jusqu'au téléphone : on le suit
-  [v(2) - .55, 'gasMarche', 3.2, .05, .16, 38],
+  [v(2) - .8, 'gasMarche', 3.3, .02, .17, 38],
   [v(2) - .05, 'gasMarche', 3.0, -.12, .15, 38],
   // 2. sur téléphone : arc vers le support ; poussée sur « Illisible »
   [v(2) + .35, 'telGas', 2.45, -.3, .14, 38],

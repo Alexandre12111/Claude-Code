@@ -36,7 +36,7 @@ export const T = {
   gasPop: w(4, 1), hdr: w(4, 5) - .05, photos: [w(5, 2), w(5, 3) + .1, w(5, 5)], btn: w(6, 4) - .05, btnSlam: w(6, 6),
   send: w(7, 1), fly: [w(7, 2), w(7, 2) + .7], ring: w(7, 2) + .75, marcJoy: w(7, 8), finale: e(7) + .35,
 };
-T.walk = [v(2) - 1.05, v(2) + .25];   // Gaspard marche de l'ordinateur au téléphone (pas toutes les 0,14 s)
+T.walk = [v(2) - 1.3, v(2) + .3];   // Gaspard marche de l'ordinateur au téléphone (pas toutes les 0,14 s)
 T.pas = []; for (let k = 1; T.walk[0] + k * .14 < T.walk[1]; k++) T.pas.push(T.walk[0] + k * .14);
 T.lap0 = T.finale + .3; T.lapParts = [0, 1, 2, 3, 4].map(k => T.lap0 + .2 + k * .17);   // le portable se reconstruit : photo, texte, trois chantiers
 T.split = [T.finale + 1.4, T.finale + 2.95];   // écran partagé avant / après
@@ -387,8 +387,8 @@ export function build(ctx) {
   const parole = t => { const i = t * 60, k = Math.floor(i); if (k < 0 || k + 1 >= LEVRES.length) return 0; return LEVRES[k] + (LEVRES[k + 1] - LEVRES[k]) * (i - k); };
   // regard : vers la caméra au début de chaque réplique, puis vers l'écran dont il parle
   const regardCam = t => { let r = 0; for (const L of VO) { const mi = L.t0 + .55 * (L.t1 - L.t0); r = Math.max(r, ss(seg(t, L.t0 - .2, L.t0 + .05)) * (1 - ss(seg(t, mi - .1, mi + .15)))); } return r; };
-  // marche de l'ordinateur au téléphone, en passant derrière le support
-  const chemin = [V(1.0, 0, .08), V(1.5, 0, .02), V(1.88, 0, .34)], longs = [chemin[0].distanceTo(chemin[1]), chemin[1].distanceTo(chemin[2])];
+  // marche de l'ordinateur au téléphone, en passant devant le support
+  const chemin = [V(1.0, 0, .08), V(1.38, 0, .8), V(1.88, 0, .34)], longs = [chemin[0].distanceTo(chemin[1]), chemin[1].distanceTo(chemin[2])];
   const marche = t => { const [a, b] = T.walk; if (t <= a || t >= b) return null; const u = seg(t, a, b), d = (u * .82 + ss(u) * .18) * (longs[0] + longs[1]);
     const seg0 = d < longs[0], p = seg0 ? chemin[0].clone().lerp(chemin[1], d / longs[0]) : chemin[1].clone().lerp(chemin[2], (d - longs[0]) / longs[1]);
     const dir = seg0 ? chemin[1].clone().sub(chemin[0]) : chemin[2].clone().sub(chemin[1]), phi = (t - a) / .28 * Math.PI * 2;

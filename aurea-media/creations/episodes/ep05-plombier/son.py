@@ -146,7 +146,9 @@ v = lambda i: P(f"l{i:02d}"); e = lambda i: F(f"l{i:02d}")
 T = dict(marcPop=.35, num=w(1, 2) - .1, numX=w(1, 6), blur=w(2, 2) - .1, zoom=w(2, 4), noImg=w(3, 3), gasPop=w(4, 1), hdr=w(4, 5) - .05,
          photos=[w(5, 2), w(5, 3) + .1, w(5, 5)], btn=w(6, 4) - .05, btnSlam=w(6, 6), send=w(7, 1), fly0=w(7, 2), ring=w(7, 2) + .75,
          marcJoy=w(7, 8), finale=e(7) + .35)
-T["endCard"] = T["finale"] + .55
+T["endCard"] = T["finale"] + 2.8
+T["walk"] = [v(2) - 1.3, v(2) + .3]; T["pas"] = [T["walk"][0] + k * .14 for k in range(1, 40) if T["walk"][0] + k * .14 < T["walk"][1]]
+T["lap0"] = T["finale"] + .3; T["lapParts"] = [T["lap0"] + .2 + k * .17 for k in range(5)]; T["split"] = [T["finale"] + 1.4, T["finale"] + 2.95]
 QT = [w(1, 0) - .1, w(2, 0) - .1, w(2, 2) - .05, w(3, 0) - .1, w(3, 3), w(4, 3) - .1, w(5, 0) - .1, w(6, 0) - .1, w(7, 0) - .1]
 
 # ================= MUSIQUE =================
@@ -170,6 +172,11 @@ while x0 < nouveau:
         if x0 + k * B / 2 < nouveau: ajoute(tic(.25 if k % 2 else .35), x0 + k * B / 2, pan=.3, mus=True)
     x0 += 4 * B; m += 1
 ajoute(whoosh(.5, 300, 4000, .5), nouveau - .35)                       # « Alors on recommence » : le fouet de caméra
+# V5 : la musique monte : roulement de caisse qui accélère et souffle ascendant sur la seconde qui précède, puis impact et crash
+for k in range(14):
+    tk = nouveau - 1.2 + 1.2 * (1 - (1 - k / 14) ** 1.6); ajoute(caisse(.12 + .25 * k / 14), tk, pan=-.1, mus=True)
+ajoute(whoosh(1.2, 200, 6000, .35), nouveau - 1.2, mus=True)
+ajoute(impact(.7), nouveau, mus=True); ajoute(bp(bruit(1.2), 6000, .6) * np.exp(-X(1.2) * 3) * .35, nouveau, mus=True)
 # B. nouveau site (do majeur) : le groove se construit, une couche par bloc
 fin_mus = T["endCard"] + 4.5
 accB = [[60, 64, 67], [57, 60, 64], [53, 57, 60, 65], [55, 59, 62, 67]]
@@ -216,7 +223,17 @@ def erreur(g=1.):
 def notif(g=1.): return carillon([88, 93], .35 * g)
 
 # ================= BRUITAGES (repères de film.js) =================
-ajoute(whoosh(.6, 4000, 400, .45), .0); ajoute(impact(.5), .45)                  # la caméra tombe sur le bureau
+# V5 : accroche — le vieux site en gros plan, Gaspard grimace (buzz d'erreur et trombone), puis coupe sèche sur la pièce
+ajoute(erreur(.7), .02); ajoute(scratch(.35), .08); ajoute(trombone_triste(.3)[:int(.9 * SR)], .25)
+ajoute(whoosh(.3, 3500, 600, .5), 1.05); ajoute(impact(.45), 1.2)
+# pas de Gaspard (petits pas feutrés, alternés gauche / droite)
+def pas_son(g=1.):
+    x = X(.07); return (bp(bruit(.07), 1800, 1.4) * env(len(x), .002, .03) * 1.4 + np.sin(2 * np.pi * 260 * x) * np.exp(-x * 70) * .5) * g
+for k, t in enumerate(T["pas"]): ajoute(pas_son(.35 + .05 * (k % 2)), t, pan=.2 if k % 2 else .3)
+# le portable se reconstruit : un souffle par bloc puis un clic net à l'atterrissage
+for k, t in enumerate(T["lapParts"]): ajoute(whoosh(.25, 2600, 700, .22), t - .25); ajoute(clic(.6), t, pan=-.25 + .12 * k); ajoute(bloc(.35, 900 + 120 * k), t)
+# écran partagé avant / après
+ajoute(whoosh(.45, 500, 3000, .4), T["split"][0]); ajoute(impact(.3), T["split"][0] + .4); ajoute(whoosh(.4, 3000, 500, .35), T["split"][1] - .35)
 ajoute(pop(700, .35), T["marcPop"], pan=-.2)
 ajoute(tampon_son(.6), T["num"]); ajoute(erreur(.55), T["numX"])                # le numéro entouré, puis barré
 ajoute(whoosh(.35, 600, 2400, .35), T["zoom"]); ajoute(erreur(.45), T["noImg"])
@@ -225,7 +242,12 @@ ajoute(whoosh(.35, 300, 1800, .4), T["hdr"]); ajoute(impact(.5), T["hdr"] + .35)
 for k, t in enumerate(T["photos"]): ajoute(whoosh(.25, 2500, 600, .3), t - .25); ajoute(splat(.45), t, pan=-.2 + .2 * k)
 ajoute(whoosh(.35, 300, 1800, .4), T["btn"]); ajoute(tampon_son(1.), T["btnSlam"])
 ajoute(pop(1200, .45), T["send"]); ajoute(whoosh(.7, 500, 3500, .5), T["fly0"])
-ajoute(sonnerie(1.2, .8), T["ring"], pan=.2); ajoute(boing(300, .45, .45), T["marcJoy"])
+def sonnerie_tel(g=1.):
+    s = np.zeros(int(1.5 * SR)); seq = [(76, 0), (81, .12), (83, .24), (88, .36), (83, .6), (81, .72), (83, .84), (88, .96)]
+    for n, d in seq:
+        p = marimba(n, .5); i = int(d * SR); s[i:i + len(p)] += p[:len(s) - i]
+    vb = vibreur(1.2, .25); s[:len(vb)] += vb; return s * g
+ajoute(sonnerie_tel(.9), T["ring"], pan=.2); ajoute(boing(300, .45, .45), T["marcJoy"])
 ajoute(whoosh(.5, 3500, 500, .4), T["endCard"] - .1); ajoute(impact(.6), T["endCard"] + .25)
 for i, t in enumerate(QT): ajoute(pop(1050 + 40 * i, .3), t, pan=.15)       # chaque question qui apparaît
 
