@@ -199,6 +199,7 @@ export function creerPlanteSol({ hauteur = 1.45, graine = 11 } = {}) {
 export function creerParquet({ renderer = null, taille = 10 } = {}) {
   const P = 1024, [c, x] = canevas(P, P), lame = [P / 2, P / 8];
   const tons = [[176, 132, 92], [166, 122, 84], [186, 142, 100], [158, 116, 80]];
+  x.fillStyle = 'rgb(172,128,88)'; x.fillRect(0, 0, P, P);   // fond bois : pas de trou entre les lames
   for (let r = -2; r < 10; r++) for (let k = -2; k < 10; k++) {
     const t = tons[Math.floor(hasard(r * 13 + k * 7) * 4)], gauche = (r + k) % 2 === 0;
     x.save(); x.translate(k * lame[1] * 2 + (gauche ? 0 : lame[1]), r * lame[1] * 2 + k * lame[1] * 0); x.rotate(gauche ? Math.PI / 4 : -Math.PI / 4);

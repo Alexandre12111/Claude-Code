@@ -412,8 +412,8 @@ export function build(ctx) {
 
     // bulle d'appel : part du bouton, vole en arc jusqu'à Marc
     { const [a, b] = T.fly, p = seg(t, a, b), from = tel.pointEcran(.5, .93, .01), to = marc.root.position.clone().add(V(.08, .42, .05));
-      const pos = from.clone().lerp(to, ss(p)); pos.y += .5 * arc(p); const s = back(seg(t, T.send, T.send + .3), 2.2) * (1 - seg(t, T.ring + .1, T.ring + .35));
-      bulle.groupe.visible = t >= T.send && s > .01; bulle.groupe.position.copy(t < a ? from : pos); bulle.groupe.scale.setScalar(ECH * .5 * Math.max(.01, s));
+      const pos = from.clone().lerp(to, ss(p)); pos.y += .55 * arc(p); pos.z -= .45 * arc(p); /* arc vers le fond : la bulle ne frôle pas la caméra */ const s = back(seg(t, T.send, T.send + .3), 2.2) * (1 - seg(t, T.ring + .1, T.ring + .35));
+      bulle.groupe.visible = t >= T.send && s > .01; bulle.groupe.position.copy(t < a ? from : pos); bulle.groupe.scale.setScalar(ECH * .42 * Math.max(.01, s));
       bulle.groupe.rotation.set(0, -.2 + Math.sin(t * 9) * .08 * (t > b ? 1 : 0), Math.sin(t * 22) * .12 * (t > b - .1 ? 1 : 0)); }
   };
 }
