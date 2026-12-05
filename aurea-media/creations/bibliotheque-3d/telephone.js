@@ -8,20 +8,21 @@
 //   tel.pointEcran(u, v, decal)           // point du monde sur l'écran (u, v de 0 à 1 depuis le coin haut gauche), décalé vers l'avant
 //   tel.normaleEcran()                    // direction « hors de l'écran » dans le monde
 import * as THREE from 'three';
-import { bloc, plaque, MAT, texture } from './commun.js';
+import { bloc, plaque, MAT, texture, voileBrillant } from './commun.js';
 
 export const COULEURS_TEL = {
   'titane-naturel': { cadre: '#bfb4a3', dos: '#cfc8bb' }, 'titane-noir': { cadre: '#3d3d3f', dos: '#2f3033' },
   'titane-blanc': { cadre: '#dcdad5', dos: '#ecebe7' }, 'titane-desert': { cadre: '#c8a98a', dos: '#d6c0a7' },
 };
-export const DIM_TEL = { l: .0715, h: .1496, e: .00825, rayon: .0118, bord: .0013 };
+export const DIM_TEL = { l: .0715, h: .1496, e: .00825, rayon: .0118, bord: .0011 };
 
 export function creerTelephone({ ecran = null, couleur = 'titane-naturel', renderer = null } = {}) {
   const { l, h, e, rayon, bord } = DIM_TEL, coul = COULEURS_TEL[couleur] || COULEURS_TEL['titane-naturel'];
   const groupe = new THREE.Group(); groupe.name = 'telephone';
-  const metal = MAT.titane(coul.cadre);
+  const metal = MAT.titane(coul.cadre); metal.roughness = .22; metal.envMapIntensity = 2.6; metal.anisotropy = .5;
   // corps : tranche en titane arrondie
-  const corps = new THREE.Mesh(bloc(l, h, e, rayon, e * .42, 10, 40), metal); corps.castShadow = corps.receiveShadow = true; groupe.add(corps);
+  // tranches plates et arête polie, comme les smartphones haut de gamme actuels
+  const corps = new THREE.Mesh(bloc(l, h, e, rayon, e * .14, 6, 56), metal); corps.castShadow = corps.receiveShadow = true; groupe.add(corps);
   // verre avant noir (toute la face) puis écran incrusté
   const zAv = e / 2 + .00005;
   const vitre = new THREE.Mesh(plaque(l - .0016, h - .0016, rayon - .0008), MAT.verreNoir()); vitre.position.z = zAv; groupe.add(vitre);
@@ -32,7 +33,12 @@ export function creerTelephone({ ecran = null, couleur = 'titane-naturel', rende
   // Dynamic Island
   const ile = new THREE.Mesh(plaque(.0126, .0037, .00185), new THREE.MeshPhysicalMaterial({ color: '#010102', roughness: .15, clearcoat: 1 }));
   ile.position.set(0, h / 2 - .0008 - bord - .0062, zAv + .00022); groupe.add(ile);
-  const reflet = new THREE.Mesh(plaque(l - .0016, h - .0016, rayon - .0008), MAT.reflet(.08)); reflet.position.z = zAv + .0003; reflet.renderOrder = 2; groupe.add(reflet);
+  const reflet = new THREE.Mesh(plaque(l - .0016, h - .0016, rayon - .0008), MAT.reflet(.05)); reflet.position.z = zAv + .0003; reflet.renderOrder = 2; groupe.add(reflet);
+  const voile = voileBrillant(l - .0016, h - .0016, rayon - .0008, { force: .22, renderer }); voile.position.z = zAv + .00034; groupe.add(voile);
+  // lignes d'antenne : fines bandes sombres qui coupent le cadre en titane
+  const antenne = new THREE.MeshStandardMaterial({ color: '#3a3836', roughness: .6 });
+  for (const sy of [-1, 1]) { for (const sx of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(.0006, .0012, e * .8), antenne); a.position.set(sx * (l / 2 - .0001), sy * (h / 2 - .021), 0); groupe.add(a); }
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(.0012, .0006, e * .8), antenne); b2.position.set(.019, sy * (h / 2 - .0001), 0); groupe.add(b2); }
   // dos en verre dépoli
   const dos = new THREE.Mesh(plaque(l - .0016, h - .0016, rayon - .0008), MAT.verreDepoli(coul.dos)); dos.position.z = -zAv; dos.rotation.y = Math.PI; groupe.add(dos);
   // bloc photo : plateau en verre, trois objectifs (bague titane + lentille sombre), flash, LiDAR
@@ -57,7 +63,7 @@ export function creerTelephone({ ecran = null, couleur = 'titane-naturel', rende
   return {
     groupe, affichage, tex, dims: { l, h, e, lE, hE },
     majEcran: () => { if (tex) tex.needsUpdate = true; },
-    pointEcran: (u, v, decal = 0) => { groupe.updateMatrixWorld(); return V.set((u - .5) * lE, (.5 - v) * hE, zAv + .00015 + decal).applyMatrix4(groupe.matrixWorld).clone(); },
-    normaleEcran: () => new THREE.Vector3(0, 0, 1).transformDirection(groupe.matrixWorld),
+    pointEcran: (u, v, decal = 0) => { groupe.updateWorldMatrix(true, false); return V.set((u - .5) * lE, (.5 - v) * hE, zAv + .00015 + decal).applyMatrix4(groupe.matrixWorld).clone(); },
+    normaleEcran: () => { groupe.updateWorldMatrix(true, false); return new THREE.Vector3(0, 0, 1).transformDirection(groupe.matrixWorld); },
   };
 }

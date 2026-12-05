@@ -107,3 +107,20 @@ export function creerChevalet({ canevasFace, largeur = .2, hauteur = .07, render
   mk(face, 1); mk(carton, -1);
   return { groupe: ombres(g), face };
 }
+
+// support en aluminium sablé (type magnétique) : socle fin, bras incliné, petite lèvre caoutchouc qui retient le téléphone
+export function creerSupportAlu({ inclinaison = 16, couleur = '#c9cbcf' } = {}) {
+  const g = new THREE.Group(); g.name = 'support-alu'; const alu = MAT.alu(couleur, .38), caou = MAT.plastique('#1b1b1c', .85), a = THREE.MathUtils.degToRad(inclinaison);
+  const socle = new THREE.Mesh(new RoundedBoxGeometry(.088, .008, .092, 4, .0035), alu); socle.position.set(0, .004, .004); g.add(socle);
+  const patin = new THREE.Mesh(new RoundedBoxGeometry(.084, .0012, .088, 2, .0005), caou); patin.position.set(0, .0006, .004); g.add(patin);
+  const bras = new THREE.Group(); bras.position.set(0, .008, -.028); bras.rotation.x = -a; g.add(bras);
+  const plaqueB = new THREE.Mesh(new RoundedBoxGeometry(.058, .118, .005, 4, .002), alu); plaqueB.position.set(0, .059, 0); bras.add(plaqueB);
+  const charniere = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, .06, 24), alu); charniere.rotation.z = Math.PI / 2; charniere.position.set(0, .001, 0); bras.add(charniere);
+  const levre = new THREE.Mesh(new RoundedBoxGeometry(.074, .012, .013, 3, .004), alu); levre.position.set(0, .006, .0085); bras.add(levre);
+  const gomme = new THREE.Mesh(new RoundedBoxGeometry(.07, .0016, .011, 2, .0007), caou); gomme.position.set(0, .0122, .0085); bras.add(gomme);
+  const pastille = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .002, 48), caou); pastille.rotation.x = Math.PI / 2; pastille.position.set(0, .07, .0032); bras.add(pastille);
+  // téléphone : bas sur la lèvre, dos contre la pastille
+  const pose = (tel, h = .1496, e = .00825) => { const Y = .013 + h / 2, Z = .0043 + e / 2, c = Math.cos(a), s = Math.sin(a);
+    tel.rotation.set(-a, 0, 0); tel.position.set(0, bras.position.y + Y * c + Z * s, bras.position.z - Y * s + Z * c); };
+  return { groupe: ombres(g), pose };
+}

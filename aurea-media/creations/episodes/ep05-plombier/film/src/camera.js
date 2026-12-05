@@ -31,7 +31,7 @@ export function makeRig(ctx, camera, KEYS, SHAKES) {
     pos.add(V(n(1), n(2), n(3)).multiplyScalar(d * .006));   // a breath of drift, not a handheld wobble
     let sh = 0; for (const [ts, a, dk] of SHAKES) { const dt = t - ts; if (dt > 0 && dt < 1) sh += a * Math.exp(-dt * dk); }
     if (sh) { pos.add(V(Math.sin(t * 91), Math.sin(t * 77 + 1), Math.sin(t * 83 + 2)).multiplyScalar(sh)); tg.add(V(Math.sin(t * 67), Math.sin(t * 73), 0).multiplyScalar(sh * .5)); }
-    ctx.world.scene.fog.density = .075 / Math.max(1, d * .9);
+    if (ctx.world.scene.fog) ctx.world.scene.fog.density = .075 / Math.max(1, d * .9);
     camera.position.copy(pos); camera.fov = fov; camera.up.set(0, 1, 0); camera.lookAt(tg);
     // bank into fast lateral moves: roll ∝ the turning rate of the azimuth
     const daz = (orb(t + .05)[1] - orb(t - .05)[1]) / .1;

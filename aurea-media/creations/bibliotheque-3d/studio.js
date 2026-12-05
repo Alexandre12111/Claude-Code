@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { plaque, MAT, texture, bois, cuir, enduit, canevas, hasard } from './commun.js';
 
-export function creerStudio({ renderer = null, largeur = 2.2, profondeur = .85, murZ = -.62, sousMain = [.9, .42], sousMainZ = .02 } = {}) {
+export function creerStudio({ renderer = null, largeur = 2.2, profondeur = .85, murZ = -.62, sousMain = [.9, .42], sousMainZ = .02, mur = true } = {}) {   // mur : false quand la pièce (piece.js) fournit le mur
   const g = new THREE.Group(); g.name = 'studio';
   // plateau en chêne : 4 planches visibles, vernis satiné
   const tb = texture(bois(2048, 'chene'), renderer); tb.wrapS = tb.wrapT = THREE.RepeatWrapping; tb.repeat.set(largeur / 1.1, profondeur / .2);
@@ -20,7 +20,7 @@ export function creerStudio({ renderer = null, largeur = 2.2, profondeur = .85, 
   sm.position.set(0, .0015, sousMainZ); sm.receiveShadow = true; g.add(sm);
   // mur en enduit et plinthe
   const te = texture(enduit(1024, [228, 221, 210]), renderer); te.wrapS = te.wrapT = THREE.RepeatWrapping; te.repeat.set(3, 2);
-  const mur = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshStandardMaterial({ map: te, roughness: .95 })); mur.position.set(0, .7, murZ - .002); mur.receiveShadow = true; g.add(mur);
+  const opts_mur = mur; const murM = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshStandardMaterial({ map: te, roughness: .95 })); murM.position.set(0, .7, murZ - .002); murM.receiveShadow = true; if (opts_mur) g.add(murM);
   // ombre et lumière de fenêtre : motif de store à lames avec quelques feuilles, bords adoucis
   const [c, x] = canevas(1024, 1024);
   x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 1024);

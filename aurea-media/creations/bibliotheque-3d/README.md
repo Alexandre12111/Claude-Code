@@ -22,9 +22,11 @@ ln -s ../../../mascotte-3d film/mascotte-3d
 | `commun.js` | Formes (`rrShape`, `plaque`, `bloc`), matériaux `MAT` (alu, titane, verre noir, verre dépoli, plastique, céramique, écran, reflet), textures procédurales (`bois`, `cuir`, `enduit`), `canevas`, `texture`, `hasard`, `contourCartoon` |
 | `telephone.js` | `creerTelephone({ ecran, couleur, renderer })` : smartphone 6,3 pouces, cadre titane, Dynamic Island, bloc photo, boutons. Couleurs : `titane-naturel`, `titane-noir`, `titane-blanc`, `titane-desert` |
 | `portable.js` | `creerPortable({ ecran, couleur, ouverture, renderer })` : portable 14 pouces, clavier complet, pavé tactile, charnière, encoche, logo Aurea au dos. `ouvrir(deg)` de 0 à 135 |
-| `accessoires.js` | `creerSupport` (support en noyer, `pose(tel)`), `creerTasse`, `creerPlante`, `creerCarnet`, `creerEcouteurs`, `creerBulleAppel`, `creerChevalet({ canevasFace })` |
-| `studio.js` | `creerStudio({ renderer })` : bureau en chêne, sous-main en cuir, mur en enduit, motif de fenêtre (gobo). `eclairageStudio(scene, { gobo, echelle, cible })` : lumière de fenêtre projetée, remplissage, contre-jour |
-| `personnages.js` | `makeGaspard(scale)`, `makeMarc(scale)` (API `pose`, `blink`, `set`), `makeBell` |
+| `accessoires.js` | `creerSupport` (support en noyer, `pose(tel)`), `creerSupportAlu` (support en aluminium, même API), `creerTasse`, `creerPlante`, `creerCarnet`, `creerEcouteurs`, `creerBulleAppel`, `creerChevalet({ canevasFace })` |
+| `studio.js` | `creerStudio({ renderer, mur })` (`mur: false` quand `piece.js` fournit le mur) : bureau en chêne, sous-main en cuir, mur en enduit, motif de fenêtre (gobo). `eclairageStudio(scene, { gobo, echelle, cible })` : lumière de fenêtre projetée, remplissage, contre-jour |
+| `piece.js` | `creerPiece({ renderer })` : la pièce entière autour du bureau (mur percé d'une fenêtre à petits bois, vue sur une rue d'immeubles en pierre, appui en chêne, étagères garnies, horloge, affiche encadrée, lampe articulée, pieds du bureau, parquet en chevrons, grande plante). Chaque élément est aussi exporté seul : `creerFenetre`, `creerVueRue`, `creerEtagere`, `creerLivres`, `creerPileLivres`, `creerLampeBureau`, `creerHorloge`, `creerCadre`, `creerPlanteSol`, `creerParquet`, `affichePlomberie` |
+| `plomberie.js` | Objets du métier : `creerCleMolette`, `creerTuyauCuivre`, `creerRobinetDeco` |
+| `personnages.js` | `makeGaspard(scale)`, `makeMarc(scale)` (API `pose`, `blink`, `set` ; Gaspard a aussi `parle(ouverture)` pour la synchro labiale), `makeBell` |
 
 ## Écrans
 
@@ -45,3 +47,5 @@ tel.groupe.scale.setScalar(ECH); scene.add(tel.groupe);
 
 * Garde la caméra avec un plan proche (`near`) d'au moins 0,04 : les couches de l'écran sont séparées de quelques dixièmes de millimètre et scintillent sinon.
 * En format vertical, un portable entier tient à environ 4 unités de distance (fov 38).
+* Avec `creerPiece`, coupe le brouillard de la scène (`scene.fog = null`) et éclaire avec une SpotLight placée dehors, derrière la fenêtre : les montants dessinent leurs ombres sur le bureau.
+* `voileBrillant` (commun.js) pose un reflet de verre diagonal sur un écran ; le téléphone et le portable l'utilisent déjà.

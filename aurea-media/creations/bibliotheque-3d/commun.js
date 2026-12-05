@@ -81,3 +81,14 @@ export function contourCartoon(couleur, ep) {
   m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${ep.toFixed(5)};`); };
   return m;
 }
+
+// voile brillant d'un verre d'écran : reflet diagonal doux (bande de studio), en mélange additif. À poser juste devant l'écran.
+export function voileBrillant(w, h, r, { force = .5, renderer = null, angle = .55 } = {}) {
+  const [c, x] = canevas(512, 1024); x.save(); x.translate(256, 512); x.rotate(angle); x.translate(-256, -512);
+  const g = x.createLinearGradient(0, -200, 0, 1224);
+  g.addColorStop(0, 'rgba(255,255,255,.0)'); g.addColorStop(.16, 'rgba(255,255,255,.55)'); g.addColorStop(.26, 'rgba(255,255,255,.12)'); g.addColorStop(.33, 'rgba(255,255,255,0)');
+  g.addColorStop(.68, 'rgba(255,255,255,0)'); g.addColorStop(.74, 'rgba(255,255,255,.16)'); g.addColorStop(.78, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(-600, -600, 1712, 2224); x.restore();
+  const m = new THREE.Mesh(plaque(w, h, r), new THREE.MeshBasicMaterial({ map: texture(c, renderer), transparent: true, opacity: force, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  m.renderOrder = 3; m.name = 'voile-brillant'; return m;
+}

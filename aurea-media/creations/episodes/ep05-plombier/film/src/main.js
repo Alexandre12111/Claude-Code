@@ -29,7 +29,7 @@ function applyAt(t, jx, jy) {
   sun.target.position.copy(tg); sun.position.copy(tg).addScaledVector(SUNDIR, 4);
   const hs = Math.min(4, Math.max(.35, d * 1.1));
   Object.assign(sun.shadow.camera, { left: -hs, right: hs, top: hs, bottom: -hs, near: .1, far: 10 }); sun.shadow.camera.updateProjectionMatrix();
-  const fp = tg.clone().applyMatrix4(camera.matrixWorldInverse); post.dof.focus = Math.max(.05, -fp.z) * 1.25; post.dof.aper = 2.0; post.dof.maxCoc = 5;   // the focus plane sits a little behind the subject: subject and midground stay sharp, only the far background softens
+  const fp = tg.clone().applyMatrix4(camera.matrixWorldInverse); post.dof.focus = Math.max(.05, -fp.z) * 1.08; post.dof.aper = 3.4; post.dof.maxCoc = 10;   // the focus plane sits a little behind the subject: subject and midground stay sharp, only the far background softens
   renderer.toneMappingExposure = 1 + 1.6 * ctx.fx.flash;
 }
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };

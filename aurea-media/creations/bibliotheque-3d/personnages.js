@@ -27,10 +27,11 @@ function wrap(inner, scale) {
 export function makeGaspard(scale = .021) {
   const G = creerGaspard(THREE, { epaisseurContour: .03 });
   const M = wrap(G.racine, scale);
-  let pose = {}, cl = false;
-  const apply = () => G.poser({ ...pose, visage: { ...(pose.visage || {}), cligne: cl ? 1 : 0 } });
+  let pose = {}, cl = false, bouche = 0;
+  const apply = () => G.poser({ ...pose, visage: { ...(pose.visage || {}), cligne: cl ? 1 : 0, ...(bouche > .04 ? { bouche: 'ouvert', ouverture: bouche } : {}) } });
   M.pose = p => { pose = p; apply(); };
   M.blink = on => { if (on !== cl) { cl = on; apply(); } };
+  M.parle = o => { o = Math.round(Math.max(0, o) * 20) / 20; if (o !== bouche) { bouche = o; apply(); } };   // ouverture de la bouche (0 à 1) pour la synchro labiale
   M.G = G; apply();
   return M;
 }

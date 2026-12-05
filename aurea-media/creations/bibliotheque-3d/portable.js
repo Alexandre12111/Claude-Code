@@ -7,7 +7,7 @@
 //   pc.majEcran(); pc.pointEcran(u, v, decal); pc.normaleEcran()
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { bloc, plaque, MAT, texture, canevas } from './commun.js';
+import { bloc, plaque, MAT, texture, canevas, voileBrillant } from './commun.js';
 
 export const DIM_PC = { l: .3126, p: .2212, base: .0105, capot: .0048, rayon: .0115, ecranL: .3022, ecranH: .1963 };
 
@@ -57,6 +57,7 @@ export function creerPortable({ ecran = null, couleur = '#b8bbc0', ouverture = 1
   const affichage = new THREE.Mesh(plaque(ecranL, ecranH, .0095, ecranL, ecranH, 40), tex ? MAT.ecran(tex) : new THREE.MeshBasicMaterial({ color: '#000' })); affichage.position.set(0, yE, zF + .0002); pivot.add(affichage);
   const encoche = new THREE.Mesh(plaque(.0315, .0062, .0019), new THREE.MeshBasicMaterial({ color: '#020203' })); encoche.position.set(0, yE + ecranH / 2 - .0031 + .0019, zF + .00028); pivot.add(encoche);
   const reflet = new THREE.Mesh(plaque(l - .003, hC - .002, rayon - .0015), MAT.reflet(.07)); reflet.position.set(0, hC / 2, zF + .0004); reflet.renderOrder = 2; pivot.add(reflet);
+  const voile = voileBrillant(l - .003, hC - .002, rayon - .0015, { force: .14, renderer, angle: .9 }); voile.position.set(0, hC / 2, zF + .00046); pivot.add(voile);
   // logo au dos du capot : le monogramme d'Aurea en aluminium poli
   { const s = new THREE.Shape(); s.moveTo(0, .016); s.lineTo(.0135, -.012); s.lineTo(.0055, -.012); s.lineTo(0, -.0005); s.lineTo(-.0055, -.012); s.lineTo(-.0135, -.012); s.closePath();
     const logo = new THREE.Mesh(new THREE.ShapeGeometry(s), MAT.alu('#e8e9ec', .12)); logo.position.set(0, hC / 2, -capot - .00005); logo.rotation.y = Math.PI; pivot.add(logo); }
@@ -67,7 +68,7 @@ export function creerPortable({ ecran = null, couleur = '#b8bbc0', ouverture = 1
   return {
     groupe, affichage, tex, pivot, dims: { l, p, base, ecranL, ecranH },
     ouvrir, majEcran: () => { if (tex) tex.needsUpdate = true; },
-    pointEcran: (u, v, decal = 0) => { groupe.updateMatrixWorld(); return V.set((u - .5) * ecranL, yE + (.5 - v) * ecranH, zF + decal).applyMatrix4(pivot.matrixWorld).clone(); },
+    pointEcran: (u, v, decal = 0) => { groupe.updateWorldMatrix(true, true); return V.set((u - .5) * ecranL, yE + (.5 - v) * ecranH, zF + decal).applyMatrix4(pivot.matrixWorld).clone(); },
     normaleEcran: () => new THREE.Vector3(0, 0, 1).transformDirection(pivot.matrixWorld),
   };
 }

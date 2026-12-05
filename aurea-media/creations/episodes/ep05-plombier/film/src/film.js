@@ -1,4 +1,5 @@
-// Aurea Media, épisode 5 : « Je transforme le site d'un plombier en 30 secondes ». V3 : décor de studio, objets de la bibliothèque 3D.
+// Aurea Media, épisode 5 : « Je transforme le site d'un plombier en 30 secondes ». V4 : pièce complète (fenêtre sur rue, étagères, lampe),
+// téléphone premium sur support aluminium, nouveau site soigné, Gaspard présentateur avec synchro labiale.
 // Un bureau en chêne devant un mur baigné de lumière de fenêtre. Sur le sous-main : l'ordinateur portable qui affiche le vieux site
 // de Marc (on fait défiler jusqu'au numéro caché tout en bas), puis le téléphone debout sur son support en noyer, qui montre le
 // même site, illisible ; Gaspard reconstruit le site sur le téléphone (bloc métier, photos, bouton), le client appelle Marc.
@@ -10,8 +11,10 @@ import { clamp, lerp, seg, ss, eo, ei, eio, back, hash, V, arc, pop, beatBounce,
 import { VO, DUR as VDUR } from './vo.js';
 import { creerTelephone } from '../bibliotheque-3d/telephone.js';
 import { creerPortable } from '../bibliotheque-3d/portable.js';
-import { creerSupport, creerTasse, creerPlante, creerCarnet, creerEcouteurs, creerBulleAppel, creerChevalet } from '../bibliotheque-3d/accessoires.js';
-import { creerStudio, eclairageStudio } from '../bibliotheque-3d/studio.js';
+import { creerSupport, creerSupportAlu, creerTasse, creerPlante, creerCarnet, creerEcouteurs, creerBulleAppel, creerChevalet } from '../bibliotheque-3d/accessoires.js';
+import { creerStudio } from '../bibliotheque-3d/studio.js';
+import { creerPiece } from '../bibliotheque-3d/piece.js';
+import { creerCleMolette, creerTuyauCuivre, creerRobinetDeco } from '../bibliotheque-3d/plomberie.js';
 import { makeGaspard, makeMarc } from '../bibliotheque-3d/personnages.js';
 import { POSES } from '../mascotte-3d/gaspard3d.js';
 
@@ -114,6 +117,27 @@ function drawOldPage(c, st) {
 }
 
 
+
+// ── pictogrammes dessinés (combiné : icône « call » de Material Design, licence Apache 2.0) ──
+const COMBINE = new Path2D('M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z');
+function icone(c, nom, x, y, s, col) {
+  c.save(); c.translate(x, y); c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (nom === 'tel') { c.scale(s / 24, s / 24); c.translate(-12, -12); c.fill(COMBINE); }
+  else if (nom === 'goutte') { const k = s / 22; c.scale(k, k); c.beginPath(); c.moveTo(0, -10); c.bezierCurveTo(4, -4, 8, 0, 8, 4); c.arc(0, 4, 8, 0, Math.PI); c.bezierCurveTo(-8, 0, -4, -4, 0, -10); c.fill(); }
+  else if (nom === 'flamme') { const k = s / 22; c.scale(k, k); c.beginPath(); c.moveTo(0, -11); c.bezierCurveTo(7, -4, 9, 2, 6, 7); c.bezierCurveTo(4, 10, -4, 10, -6, 7); c.bezierCurveTo(-9, 2, -6, -2, -3, -4); c.bezierCurveTo(-3, 0, -1, 1, 0, 1); c.bezierCurveTo(2, -3, 1, -7, 0, -11); c.fill(); }
+  else if (nom === 'cle') { const k = s / 22; c.scale(k, k); c.rotate(-.78); c.lineWidth = 3.6; c.beginPath(); c.moveTo(0, -2); c.lineTo(0, 11); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(0, -6, 5, Math.PI * .35, Math.PI * 2.65); c.stroke(); }
+  else if (nom === 'bain') { const k = s / 22; c.scale(k, k); c.beginPath(); c.roundRect(-10, -1, 20, 8, 3); c.fill(); c.fillRect(-7, 6, 2.5, 4); c.fillRect(4.5, 6, 2.5, 4); c.lineWidth = 2.4; c.beginPath(); c.moveTo(-7, -1); c.lineTo(-7, -8); c.quadraticCurveTo(-7, -11, -4, -10); c.stroke(); }
+  c.restore();
+}
+const OR = c => { const g = c.createLinearGradient(0, 0, 0, 1); return g; };
+function pilule(c, x, y, w2, h2, haut = '#f3b94e', bas = '#d68f1f') { const g = c.createLinearGradient(0, y, 0, y + h2); g.addColorStop(0, haut); g.addColorStop(1, bas); c.fillStyle = g; K.rr(c, x, y, w2, h2, h2 / 2); c.fill();
+  const hl = c.createLinearGradient(0, y, 0, y + h2 * .5); hl.addColorStop(0, 'rgba(255,255,255,.35)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = hl; K.rr(c, x + 2, y + 2, w2 - 4, h2 * .5, h2 / 2 - 2); c.fill(); }
+function logoM(c, x, y, t) { const g = c.createLinearGradient(x, y, x + t, y + t); g.addColorStop(0, '#f4c15c'); g.addColorStop(1, '#d08a1c'); c.fillStyle = g; K.rr(c, x, y, t, t, t * .28); c.fill(); K.txt(c, 'M', x + t / 2, y + t / 2 + 1, { size: t * .6, wt: 800, font: K.SANS, col: '#fff', align: 'center' }); }
+function googleG(c, x, y, r) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = '#e3e5e8'; c.lineWidth = 1.2; c.stroke(); K.txt(c, 'G', x, y + 1, { size: r * 1.3, wt: 800, font: K.SANS, col: '#4285F4', align: 'center' }); }
+const ETIQ = ['Salle de bain', 'Chaudière', "Fuite d'eau"];
+function photoArt(c, i, x, y, w2, h2, r = 14, taille = 11) { cover(c, IMG[i], x, y, w2, h2, r); const g = c.createLinearGradient(0, y + h2 * .55, 0, y + h2); g.addColorStop(0, 'rgba(10,12,16,0)'); g.addColorStop(1, 'rgba(10,12,16,.7)');
+  c.fillStyle = g; K.rr(c, x, y, w2, h2, r); c.fill(); K.txt(c, ETIQ[i], x + taille * .8, y + h2 - taille * 1.1, { size: taille, wt: 700, font: K.SANS, col: '#fff' }); }
+
 // ── écran de l'ordinateur (1540 × 1000) : navigateur, vieux site centré à 912 px avec défilement, puis nouveau site ──
 const PCW = 1540, PCH = 1000, BAR = 64;
 function chrome(c, url, titre) {
@@ -138,28 +162,37 @@ function drawPC(c, st) {
     return;
   }
   chrome(c, 'marc-plomberie.fr', 'Marc Plomberie · Plombier à Clamart');
-  c.fillStyle = '#fbfaf7'; c.fillRect(0, BAR, PCW, PCH - BAR);
+  c.fillStyle = '#faf8f4'; c.fillRect(0, BAR, PCW, PCH - BAR);
   // navigation
-  c.fillStyle = C.accent; K.rr(c, 90, BAR + 30, 44, 44, 12); c.fill(); K.txt(c, 'M', 112, BAR + 53, { size: 28, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
-  K.txt(c, 'Marc Plomberie', 150, BAR + 52, { size: 26, wt: 800, font: K.SANS });
-  ['Services', 'Chantiers', 'Avis', 'Contact'].forEach((m, i) => K.txt(c, m, 820 + i * 130, BAR + 52, { size: 19, wt: 600, font: K.SANS, col: '#3a3f47' }));
-  c.fillStyle = C.ink; K.rr(c, 1340, BAR + 28, 120, 48, 24); c.fill(); K.txt(c, 'Appeler', 1400, BAR + 52, { size: 18, wt: 700, font: K.SANS, col: '#fff', align: 'center' });
-  // héros : texte à gauche, photo à droite
-  K.txt(c, 'PLOMBIER À CLAMART', 90, BAR + 170, { size: 18, wt: 700, font: K.MONO, col: C.accent, ls: 3 });
-  K.txt(c, 'Une fuite ? J\'arrive', 88, BAR + 240, { size: 64, wt: 800, font: K.SANS });
-  K.txt(c, 'en 30 minutes.', 88, BAR + 314, { size: 64, wt: 800, font: K.SANS });
-  K.txt(c, 'Dépannage 7j/7 · Devis gratuit · 25 ans d\'expérience', 90, BAR + 380, { size: 22, wt: 500, font: K.SANS, col: '#5b616b' });
-  c.fillStyle = C.accent; K.rr(c, 90, BAR + 420, 330, 72, 36); c.fill(); K.txt(c, 'Appeler Marc', 255, BAR + 457, { size: 26, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
-  K.txt(c, '★★★★★  4,9 · 48 avis Google', 450, BAR + 457, { size: 21, wt: 700, font: K.SANS, col: C.accent });
-  cover(c, IMG[3], 860, BAR + 120, 590, 400, 26);
+  logoM(c, 90, BAR + 26, 48);
+  K.txt(c, 'Marc Plomberie', 152, BAR + 42, { size: 25, wt: 800, font: K.SANS, col: '#16181c' });
+  K.txt(c, 'Plombier chauffagiste · Clamart', 152, BAR + 66, { size: 15, wt: 600, font: K.SANS, col: '#8a8f98' });
+  ['Services', 'Chantiers', 'Avis', 'Contact'].forEach((m, i) => K.txt(c, m, 760 + i * 125, BAR + 52, { size: 18, wt: 600, font: K.SANS, col: '#3a3f47' }));
+  c.fillStyle = '#16181c'; K.rr(c, 1282, BAR + 28, 178, 50, 25); c.fill(); icone(c, 'tel', 1314, BAR + 53, 20, '#fff'); K.txt(c, 'Appeler', 1338, BAR + 53, { size: 18, wt: 700, font: K.SANS, col: '#fff' });
+  c.fillStyle = '#ece7dd'; c.fillRect(0, BAR + 100, PCW, 1.5);
+  // héros : texte à gauche
+  c.fillStyle = '#fff'; K.rr(c, 90, BAR + 140, 262, 40, 20); c.fill(); c.strokeStyle = '#e6e0d4'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = '#22c55e'; c.beginPath(); c.arc(112, BAR + 160, 6, 0, 7); c.fill(); K.txt(c, 'Disponible 7j/7 à Clamart', 126, BAR + 161, { size: 16, wt: 700, font: K.SANS, col: '#1c1f24' });
+  K.txt(c, 'Une fuite ?', 86, BAR + 240, { size: 66, wt: 800, font: K.SANS, col: '#16181c' });
+  const w1 = K.txt(c, "J'arrive en ", 86, BAR + 314, { size: 66, wt: 800, font: K.SANS, col: '#16181c' }); K.txt(c, '30 min.', 86 + w1, BAR + 314, { size: 66, wt: 800, font: K.SANS, col: '#d6921f' });
+  K.txt(c, "Dépannage 7j/7 · Devis gratuit · 25 ans d'expérience", 90, BAR + 380, { size: 21, wt: 500, font: K.SANS, col: '#5b616b' });
+  pilule(c, 90, BAR + 418, 300, 70); c.fillStyle = '#fff'; c.beginPath(); c.arc(126, BAR + 453, 22, 0, 7); c.fill(); icone(c, 'tel', 126, BAR + 453, 24, '#d6921f');
+  K.txt(c, 'Appeler Marc', 162, BAR + 454, { size: 25, wt: 800, font: K.SANS, col: '#fff' });
+  c.strokeStyle = '#16181c'; c.lineWidth = 2.5; K.rr(c, 410, BAR + 419, 220, 68, 34); c.stroke(); K.txt(c, 'Devis gratuit', 520, BAR + 454, { size: 21, wt: 700, font: K.SANS, col: '#16181c', align: 'center' });
+  googleG(c, 104, BAR + 540, 15); K.txt(c, '4,9', 128, BAR + 541, { size: 22, wt: 800, font: K.SANS, col: '#16181c' });
+  K.txt(c, '★★★★★', 170, BAR + 540, { size: 20, wt: 700, font: K.SANS, col: '#f2b33d' }); K.txt(c, '48 avis Google', 290, BAR + 541, { size: 17, wt: 600, font: K.SANS, col: '#8a8f98' });
+  // photo du héros et carte d'avis posée dessus
+  cover(c, IMG[3], 860, BAR + 128, 590, 430, 28);
+  c.fillStyle = 'rgba(0,0,0,.12)'; K.rr(c, 884, BAR + 478, 262, 64, 18); c.fill(); c.fillStyle = '#fff'; K.rr(c, 880, BAR + 472, 262, 64, 18); c.fill();
+  K.txt(c, '★ 4,9', 900, BAR + 494, { size: 20, wt: 800, font: K.SANS, col: '#d6921f' }); K.txt(c, 'Clients ravis à Clamart', 900, BAR + 518, { size: 15, wt: 600, font: K.SANS, col: '#5b616b' });
   // chantiers
-  K.txt(c, 'NOS DERNIERS CHANTIERS', 90, BAR + 590, { size: 16, wt: 700, font: K.MONO, col: '#8a8f98', ls: 3 });
-  for (let i = 0; i < 3; i++) cover(c, IMG[i], 90 + i * 460, BAR + 620, 440, 290, 20);
+  K.txt(c, 'NOS DERNIERS CHANTIERS', 90, BAR + 616, { size: 15, wt: 700, font: K.MONO, col: '#8a8f98', ls: 3 }); K.txt(c, 'Voir tout →', 1450, BAR + 616, { size: 17, wt: 700, font: K.SANS, col: '#d6921f', align: 'right' });
+  for (let i = 0; i < 3; i++) photoArt(c, i, 90 + i * 460, BAR + 642, 440, 262, 20, 19);
 }
 
 // ── écran du téléphone (340 × 735) : vieux site d'ordinateur réduit (illisible), puis le nouveau site mobile ──
 const TW = 340, TH = 735;
-export const ZT = { hero: [12, 96, 316, 210], photos: [[12, 386, 100, 140], [120, 386, 100, 140], [228, 386, 100, 140]], btn: [12, 652, 316, 62] };
+export const ZT = { hero: [12, 94, 316, 232], photos: [[12, 396, 100, 118], [120, 396, 100, 118], [228, 396, 100, 118]], btn: [12, 646, 316, 64] };
 function statut(c, sombre = false) {
   const k = sombre ? '#fff' : '#111';
   K.txt(c, '9:41', 40, 26, { size: 16, wt: 700, font: K.SANS, col: k });
@@ -168,15 +201,20 @@ function statut(c, sombre = false) {
 }
 const dash = (c, x, y, w2, h2, r = 14) => { c.save(); c.setLineDash([9, 7]); c.strokeStyle = '#c3c9d1'; c.lineWidth = 2.5; K.rr(c, x, y, w2, h2, r); c.stroke(); c.restore(); };
 function heroArt(c, x, y, w2, h2) {
-  cover(c, IMG[3], x, y, w2, h2, 18);
-  const g = c.createLinearGradient(0, y + h2 * .35, 0, y + h2); g.addColorStop(0, 'rgba(20,24,30,0)'); g.addColorStop(1, 'rgba(20,24,30,.82)'); c.fillStyle = g; K.rr(c, x, y, w2, h2, 18); c.fill();
-  K.txt(c, 'PLOMBIER', x + 18, y + h2 - 62, { size: 38, wt: 800, font: K.SANS, col: '#fff' });
-  K.txt(c, 'Dépannage 7j/7 · Clamart', x + 18, y + h2 - 26, { size: 18, wt: 700, font: K.SANS, col: '#f4e3b5' });
+  cover(c, IMG[3], x, y, w2, h2, 22);
+  const g = c.createLinearGradient(0, y + h2 * .3, 0, y + h2); g.addColorStop(0, 'rgba(14,18,24,0)'); g.addColorStop(1, 'rgba(14,18,24,.9)'); c.fillStyle = g; K.rr(c, x, y, w2, h2, 22); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.94)'; K.rr(c, x + 12, y + 12, 134, 26, 13); c.fill(); c.fillStyle = '#22c55e'; c.beginPath(); c.arc(x + 26, y + 25, 4.5, 0, 7); c.fill();
+  K.txt(c, 'Disponible 7j/7', x + 36, y + 25.5, { size: 12, wt: 700, font: K.SANS, col: '#1c1f24' });
+  K.txt(c, 'Plombier', x + 16, y + h2 - 86, { size: 34, wt: 800, font: K.SANS, col: '#fff' });
+  K.txt(c, 'à Clamart', x + 16, y + h2 - 50, { size: 34, wt: 800, font: K.SANS, col: '#f5c46a' });
+  K.txt(c, 'Intervention en 30 min · Devis gratuit', x + 16, y + h2 - 19, { size: 12.5, wt: 600, font: K.SANS, col: 'rgba(255,255,255,.86)' });
 }
 function btnArt(c, x, y, w2, h2) {
-  c.fillStyle = C.accent; K.rr(c, x, y, w2, h2, h2 / 2); c.fill();
-  c.save(); c.translate(x + 66, y + h2 / 2); c.fillStyle = '#fff'; c.rotate(-.6); K.rr(c, -5, -12, 10, 24, 5); c.fill(); c.restore();
-  K.txt(c, 'Appeler Marc', x + w2 / 2 + 22, y + h2 / 2 + 1, { size: 25, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
+  pilule(c, x, y, w2, h2);
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x + h2 / 2, y + h2 / 2, h2 / 2 - 8, 0, 7); c.fill(); icone(c, 'tel', x + h2 / 2, y + h2 / 2, 22, '#d6921f');
+  K.txt(c, 'Appeler Marc', x + h2 + 6, y + h2 / 2 - 9, { size: 21, wt: 800, font: K.SANS, col: '#fff' });
+  K.txt(c, 'Réponse en 2 minutes', x + h2 + 6, y + h2 / 2 + 13, { size: 11.5, wt: 600, font: K.SANS, col: 'rgba(255,255,255,.9)' });
+  K.txt(c, '›', x + w2 - 24, y + h2 / 2 - 2, { size: 34, wt: 600, font: K.SANS, col: '#fff', align: 'center' });
 }
 function drawTel(c, st) {
   c.clearRect(0, 0, TW, TH);
@@ -191,20 +229,23 @@ function drawTel(c, st) {
     statut(c);
   };
   const neuf = () => {
-    c.fillStyle = '#fbfaf7'; c.fillRect(0, 0, TW, TH); statut(c);
-    c.fillStyle = C.accent; K.rr(c, 12, 50, 32, 32, 9); c.fill(); K.txt(c, 'M', 28, 67, { size: 20, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
-    K.txt(c, 'Marc Plomberie', 54, 66, { size: 19, wt: 800, font: K.SANS });
-    for (let i = 0; i < 3; i++) { c.fillStyle = C.ink; K.rr(c, 300, 58 + i * 7, 26, 3, 1.5); c.fill(); }
+    c.fillStyle = '#faf8f4'; c.fillRect(0, 0, TW, TH); statut(c);
+    logoM(c, 14, 48, 36);
+    K.txt(c, 'Marc Plomberie', 58, 59, { size: 17, wt: 800, font: K.SANS, col: '#16181c' }); K.txt(c, 'Plombier · Clamart', 58, 77, { size: 11.5, wt: 600, font: K.SANS, col: '#8a8f98' });
+    c.fillStyle = '#16181c'; c.beginPath(); c.arc(306, 66, 17, 0, 7); c.fill(); icone(c, 'tel', 306, 66, 15, '#fff');
     const [hx, hy, hw, hh] = ZT.hero;
-    if (st.hdr) { heroArt(c, hx, hy, hw, hh); K.txt(c, '★★★★★  4,9 · 48 avis Google', 14, 330, { size: 16, wt: 700, font: K.SANS, col: C.accent }); }
-    else dash(c, hx, hy, hw, hh + 40, 18);
-    if (st.ph) { K.txt(c, 'NOS CHANTIERS', 14, 368, { size: 13, wt: 700, font: K.MONO, col: '#8a8f98', ls: 2 }); }
-    ZT.photos.forEach(([x, y, w2, h2], i) => { if (st.ph > i) cover(c, IMG[i], x, y, w2, h2, 14); else dash(c, x, y, w2, h2); });
-    if (st.extra) { ['Fuite d\'eau', 'Chaudière', 'Débouchage', 'Salle de bain'].forEach((m, i) => { const x = 12 + (i % 2) * 162, y = 544 + Math.floor(i / 2) * 42;
-      c.fillStyle = '#efe9dc'; K.rr(c, x, y, 154, 34, 17); c.fill(); K.txt(c, m, x + 77, y + 18, { size: 15, wt: 700, font: K.SANS, col: '#3a3f47', align: 'center' }); }); }
-    else dash(c, 12, 544, 316, 76);
-    if (st.btn) btnArt(c, ...ZT.btn); else dash(c, ...ZT.btn, 31);
-    c.fillStyle = C.ink; K.rr(c, 120, 724, 100, 5, 2.5); c.fill();
+    if (st.hdr) { heroArt(c, hx, hy, hw, hh); googleG(c, 24, 348, 10); K.txt(c, '4,9', 40, 349, { size: 16, wt: 800, font: K.SANS, col: '#16181c' });
+      K.txt(c, '★★★★★', 70, 348, { size: 14, wt: 700, font: K.SANS, col: '#f2b33d' }); K.txt(c, '48 avis Google', 150, 349, { size: 12, wt: 600, font: K.SANS, col: '#8a8f98' }); }
+    else dash(c, hx, hy, hw, hh + 34, 22);
+    if (st.ph) { K.txt(c, 'NOS CHANTIERS', 14, 380, { size: 11, wt: 700, font: K.MONO, col: '#8a8f98', ls: 2 }); K.txt(c, 'Voir tout →', 326, 380, { size: 12, wt: 700, font: K.SANS, col: '#d6921f', align: 'right' }); }
+    ZT.photos.forEach(([x, y, w2, h2], i) => { if (st.ph > i) photoArt(c, i, x, y, w2, h2); else dash(c, x, y, w2, h2); });
+    if (st.extra) { [['goutte', 'Fuite d\'eau'], ['flamme', 'Chaudière'], ['cle', 'Débouchage'], ['bain', 'Salle de bain']].forEach(([ic, m], i) => { const x = 12 + (i % 2) * 162, y = 528 + Math.floor(i / 2) * 52;
+      c.fillStyle = '#fff'; K.rr(c, x, y, 154, 44, 14); c.fill(); c.strokeStyle = '#ebe5d9'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = '#fbf0d9'; c.beginPath(); c.arc(x + 22, y + 22, 14, 0, 7); c.fill(); icone(c, ic, x + 22, y + 22, 15, '#d6921f');
+      K.txt(c, m, x + 42, y + 23, { size: 13, wt: 700, font: K.SANS, col: '#2a2e35' }); }); }
+    else dash(c, 12, 528, 316, 96);
+    if (st.btn) btnArt(c, ...ZT.btn); else dash(c, ...ZT.btn, 32);
+    c.fillStyle = '#16181c'; K.rr(c, 120, 723, 100, 5, 2.5); c.fill();
   };
   if (st.wipe == null || st.wipe <= 0) return vieux();
   if (st.wipe >= 1) return neuf();
@@ -220,19 +261,28 @@ export function build(ctx) {
   ctx.fx = { flash: 0 };
   const scaled = (g, x, z, ry = 0) => { g.scale.setScalar(ECH); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); return g; };
 
-  // décor de studio et lumière de fenêtre
-  const st = creerStudio({ renderer: R, sousMainZ: .02 }); scaled(st.groupe, 0, 0);
-  const L = eclairageStudio(scene, { gobo: st.gobo, echelle: ECH, cible: V(-.3, .9, -2.2) }); L.fenetre.intensity = 9; L.contre.intensity = .7; L.amb.intensity = .5;
+  // décor : bureau en chêne dans une vraie pièce (fenêtre sur rue, étagères, horloge, lampe, plante, parquet)
+  const st = creerStudio({ renderer: R, sousMainZ: .02, mur: false }); scaled(st.groupe, 0, 0);
+  const piece = creerPiece({ renderer: R }); scaled(piece.groupe, 0, 0);
+  { const r = creerRobinetDeco(); r.groupe.position.set(.44, .55, -.52); r.groupe.rotation.y = -.5; piece.groupe.add(r.groupe); }
+  scene.fog = null;
+  // lumière : soleil couchant par la fenêtre (les montants dessinent leurs ombres sur le bureau), ciel doux, lampe chaude
+  const amb = new THREE.HemisphereLight('#fff1dc', '#5a4632', .55); scene.add(amb);
+  const soleil = new THREE.SpotLight('#ffcf98', 7.5, 0, .34, .45, 0); soleil.position.set(-1.0 * ECH, 2.1 * ECH, -3.4 * ECH); soleil.target.position.set(.25 * ECH, 0, .05 * ECH);
+  soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.00005; soleil.shadow.normalBias = .01; soleil.shadow.camera.near = 1 * ECH; soleil.shadow.camera.far = 6 * ECH; scene.add(soleil, soleil.target);
+  piece.groupe.updateMatrixWorld(); const lampeP = piece.lampe.ampoule.getWorldPosition(V());
+  const lampe = new THREE.PointLight('#ffc27a', 2.4, 6, 2); lampe.position.copy(lampeP); scene.add(lampe);
 
   // ordinateur portable
   const [cvP, xP] = K.canvas(PCW, PCH, 1.4);
   const pc = creerPortable({ ecran: cvP, renderer: R, ouverture: 114 }); scaled(pc.groupe, -.05, -.66, .04);
-  // téléphone debout sur son support en noyer
+  // téléphone sur son support en aluminium
   const [cvT, xT] = K.canvas(TW, TH, 3.2);
-  const sup = creerSupport({ renderer: R, inclinaison: 13 }); scaled(sup.groupe, 1.3, .42, -.32);
+  const sup = creerSupportAlu({ inclinaison: 15 }); scaled(sup.groupe, 1.3, .42, -.32);
   const tel = creerTelephone({ ecran: cvT, renderer: R, couleur: 'titane-naturel' }); sup.groupe.add(tel.groupe); sup.pose(tel.groupe);
   // accessoires
   scaled(creerTasse().groupe, -1.55, -.05, .6); scaled(creerPlante({ hauteur: .42 }).groupe, -2.25, -2.05); scaled(creerCarnet().groupe, 2.25, -1.05, -.35); scaled(creerEcouteurs().groupe, .62, .62, .5);
+  scaled(creerCleMolette().groupe, -1.7, .72, .3); scaled(creerTuyauCuivre().groupe, 3.3, -1.7, .4);
 
   const stP = {}, stT = {}; let kP = '', kT = '';
   const majP = s => { const k = JSON.stringify(s); if (k !== kP) { kP = k; drawPC(xP, s); pc.majEcran(); } };
@@ -241,9 +291,9 @@ export function build(ctx) {
   // chevalet-titre devant l'ordinateur, carte de fin qui tombe devant le téléphone
   const face = (lignes, w2, h2) => { const [c, x] = K.canvas(w2, h2, 2); x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, w2, h2); K.grain(x, w2, h2, 9, 3000); x.fillStyle = C.accent; x.fillRect(0, h2 - 10, w2, 10); lignes(x); return c; };
   const titre = creerChevalet({ renderer: R, largeur: .2, hauteur: .068, canevasFace: face(x => { K.txt(x, 'LE SITE DE MARC', 300, 92, { size: 74, wt: 800, font: K.SANS, align: 'center' }); K.txt(x, 'PLOMBIER · 30 SECONDES', 300, 172, { size: 32, wt: 600, col: C.accent, ls: 6, align: 'center' }); }, 600, 220) });
-  scaled(titre.groupe, -.15, .55, .05);
+  scaled(titre.groupe, -.15, .55, .05); titre.groupe.visible = false;   // V4 : le titre passe par les questions à l'écran
   const fin = creerChevalet({ renderer: R, largeur: .2, hauteur: .1, inclinaison: .2, canevasFace: face(x => { K.txt(x, 'Tu veux le même ?', 300, 92, { size: 58, wt: 800, font: K.SANS, align: 'center' });
-    K.txt(x, 'Écris', 196, 190, { size: 46, wt: 700, font: K.SANS, col: '#6b717a', align: 'center' }); x.fillStyle = C.accent; K.rr(x, 250, 156, 170, 68, 16); x.fill(); K.txt(x, 'SITE', 335, 191, { size: 48, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
+    K.txt(x, 'Écris', 205, 190, { size: 46, wt: 700, font: K.SANS, col: '#6b717a', align: 'center' }); x.fillStyle = C.accent; K.rr(x, 278, 156, 170, 68, 16); x.fill(); K.txt(x, 'SITE', 363, 191, { size: 48, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
     K.txt(x, 'en commentaire', 300, 262, { size: 34, wt: 700, font: K.SANS, col: '#6b717a', align: 'center' }); }, 600, 300) });
   scaled(fin.groupe, .55, 1.12, -.12); const FIN0 = fin.groupe.position.clone();
 
@@ -256,26 +306,33 @@ export function build(ctx) {
     const m = new THREE.Mesh(new RoundedBoxGeometry(lw, lh, ep, 3, Math.min(r, ep * .45)), [side, side, side, side, new THREE.MeshBasicMaterial({ map: t }), side]);
     m.castShadow = true; m.userData.base = V(lx, ly, zAv + ep / 2); m.visible = false; tel.groupe.add(m); return m; };
   const hero = dalle(heroArt, ZT.hero, .004);
-  const photos = ZT.photos.map((z, i) => dalle((c, a, b, w2, h2) => cover(c, IMG[i], 0, 0, w2, h2, 14), z, .003));
+  const photos = ZT.photos.map((z, i) => dalle((c, a, b, w2, h2) => photoArt(c, i, 0, 0, w2, h2), z, .003));
   const bouton = dalle(btnArt, ZT.btn, .005, .0028);
 
-  // personnages : figurines de 9 cm
-  const SC = .09 / 5.9 * ECH;
-  const gas = makeGaspard(SC), marc = makeMarc(SC), bulle = creerBulleAppel();
+  // personnages : Gaspard (11 cm), le présentateur, et Marc (9 cm)
+  const SC = .09 / 5.9 * ECH, SCG = .10 / 5.9 * ECH;
+  const gas = makeGaspard(SCG), marc = makeMarc(SC), bulle = creerBulleAppel();
   scene.add(gas.root, marc.root); bulle.groupe.scale.setScalar(ECH * .5); bulle.groupe.visible = false; scene.add(bulle.groupe);
   const GP = { content: POSES.content, declic: POSES.declic, joie: POSES.joie,
     saut: { visage: { bouche: 'rire', sourcils: .8 }, brasG: { main: [-2.0, 3.6, .5], coude: -1 }, brasD: { main: [2.0, 3.6, .5], coude: -1 }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' }, queueLeve: .4 },
     frappe: { visage: { bouche: 'rire', sourcils: 1 }, brasG: { main: [-2.2, 4.6, .4], coude: -1 }, brasD: { main: [-.4, 3.2, 2.2] }, mainD: { forme: 'ouverte' }, mainG: { forme: 'poing' }, pencheAvant: .1 },
     presente: { visage: { bouche: 'sourire', regardX: -.6 }, brasG: { main: [-2.4, 3.4, .9] }, mainG: { forme: 'ouverte' } },
-    pouce: { visage: { bouche: 'sourire' }, brasD: { main: [2.4, 3.2, .7] }, mainD: { forme: 'pouce' } } };
+    pouce: { visage: { bouche: 'sourire' }, brasD: { main: [2.4, 3.2, .7] }, mainD: { forme: 'pouce' } },
+    oups: { visage: { bouche: 'moue', sourcils: 1.1, froncer: .3 }, brasG: { main: [-2.5, 2.5, 1.2] }, brasD: { main: [2.5, 2.5, 1.2] }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' } },
+    epuise: POSES.epuise };
+  const salut = t => ({ visage: { bouche: 'sourire' }, brasD: { main: [2.0 + .4 * Math.sin(t * 11), 4.5, .6], coude: -1 }, mainD: { forme: 'salut' } });
+  // synchro labiale : la mâchoire s'ouvre sur chaque syllabe des mots de la voix off
+  const parole = t => { for (const L of VO) { if (t < L.t0 || t > L.t1 + .05) continue; const ws = L.w || [L.t0]; let k = 0; while (k + 1 < ws.length && ws[k + 1] <= t) k++;
+    const a = ws[k], b = Math.min(k + 1 < ws.length ? ws[k + 1] : L.t1, a + .5), d = t - a; if (d > b - a - .03) return 0; const syl = .16;
+    return (.18 + .62 * Math.sin(Math.PI * (d % syl) / syl) ** 2) * Math.min(1, d / .03); } return 0; };
   let gpk = '';
   const supW = (x, z) => { sup.groupe.updateMatrixWorld(); const p = V(x, 0, z).applyMatrix4(sup.groupe.matrixWorld); p.y = 0; return p; };
-  const PL = { marc: V(.36, 0, .86), gasIn: supW(.12, .05), gas: supW(.118, .02), gasBtn: supW(.088, .03) };
+  const PL = { marc: V(.36, 0, .86), pc: V(1.0, 0, .08), av: V(1.42, 0, 1.0), gas: V(1.88, 0, .34), gasBtn: V(1.74, 0, .5) };
   const gasHops = [
-    { t0: T.hdr + .55, t1: T.hdr + .85, from: PL.gas, to: supW(.125, -.01), h: .1 },
-    { t0: T.photos[2] + .3, t1: T.photos[2] + .6, from: supW(.125, -.01), to: PL.gas, h: .1 },
-    { t0: T.btnSlam - .38, t1: T.btnSlam, from: PL.gas, to: PL.gasBtn, h: .2 },
-    { t0: T.btnSlam + .5, t1: T.btnSlam + .8, from: PL.gasBtn, to: PL.gas, h: .08 },
+    { t0: v(2) - .55, t1: v(2) - .2, from: PL.pc, to: PL.av, h: .28 },
+    { t0: v(2) - .2, t1: v(2) + .15, from: PL.av, to: PL.gas, h: .2 },
+    { t0: T.btnSlam - .38, t1: T.btnSlam, from: PL.gas, to: PL.gasBtn, h: .22 },
+    { t0: T.btnSlam + .55, t1: T.btnSlam + .85, from: PL.gasBtn, to: PL.gas, h: .08 },
   ];
 
   // questions à l'écran (pastilles posées devant l'objectif)
@@ -302,10 +359,11 @@ export function build(ctx) {
     { t: T.ring, type: 'ring' }, { t: T.marcJoy, type: 'jump' }, { t: T.endCard + .25, type: 'titleLand' });
 
   // sujets de caméra
+  const prG = (p, k) => { const g = gas.root.position; p.x += (g.x - p.x) * k; p.z += (g.z - p.z) * k; return p; };
   Object.assign(ctx.subj, {
-    large0: () => V(.15, .38, -.35), pc: () => pc.pointEcran(.5, .25), pcBas: () => pc.pointEcran(.5, .62), tel: () => tel.pointEcran(.5, .28),
-    telImg: () => tel.pointEcran(.5, .42), telGas: () => tel.pointEcran(.5, .5).lerp(gas.root.position.clone().setY(.2), .55),
-    telBtn: () => tel.pointEcran(.62, .5), marc: () => marc.root.position.clone().add(V(.25, .42, -.1)), large: () => V(.4, .42, -.25),
+    ouverture: () => V(.2, 1.9, -1.6), pcGas: () => prG(pc.pointEcran(.5, .3), .34), pcBas: () => pc.pointEcran(.5, .62),
+    tel: () => tel.pointEcran(.5, .3), telGas: () => prG(tel.pointEcran(.5, .32), .36), telImg: () => prG(tel.pointEcran(.5, .4), .3),
+    telBtn: () => prG(tel.pointEcran(.55, .5), .3), marc: () => marc.root.position.clone().add(V(.25, .42, -.1)), large: () => V(.55, .95, -.9),
     fin: () => fin.groupe.position.clone().setY(.22), bulle: () => bulle.groupe.position.clone(),
   });
 
@@ -318,7 +376,7 @@ export function build(ctx) {
       wipe: seg(t, v(4) + .05, v(4) + .65), hdr: t >= T.hdr + .5 ? 1 : 0, ph: T.photos.filter(x => t >= x + .05).length, extra: t >= T.photos[2] + .4 ? 1 : 0, btn: t >= T.btn + .45 ? 1 : 0 });
 
     // chevalet-titre : se couche vers l'arrière quand on recommence
-    { const p = ss(seg(t, v(4) - .1, v(4) + .4)); titre.groupe.rotation.x = -p * 1.45; titre.groupe.visible = p < .999; }
+    { titre.groupe.visible = false; }
     // carte de fin : tombe et rebondit
     { const td = T.endCard, land = td + .3, p = seg(t, td, land), d = t - land; fin.groupe.visible = t >= td;
       fin.groupe.position.copy(FIN0); fin.groupe.position.y = (1 - ei(p)) * .9 + (d > 0 && d < .35 ? .015 * Math.sin(Math.PI * d / .35) * (1 - d / .35) : 0); }
@@ -334,14 +392,17 @@ export function build(ctx) {
       const press = d > 0 && d < .3 ? .35 + .65 * (d / .3) : 1; const z = (.0025 + Math.sin(Math.PI * Math.min(1, p * 1.3)) * .012 * (p < 1 ? 1 : 0)) * press;
       bouton.position.set(b.x, b.y, b.z - .0025 + z); bouton.scale.set(back(seg(t, t0, t0 + .25), 2), back(seg(t, t0, t0 + .25), 2), 1); }
 
-    // Gaspard : surgit derrière le support, saute, présente, frappe le bouton
-    { const p = pop(t, T.gasPop, .5, .12), hp = hops(t, gasHops, PL.gas), sq = squash(t, hp.lands, hp.takeoffs, hp.air) * p.sq, fin2 = t >= T.finale, bb = beatBounce(t, T.finale + .3, DUR, .02);
+    // Gaspard, présentateur : salue, montre l'ordinateur, saute jusqu'au téléphone, réagit, reconstruit le site, frappe le bouton
+    { const p = pop(t, .15, .45, .12), hp = hops(t, gasHops, PL.pc), sq = squash(t, hp.lands, hp.takeoffs, hp.air) * p.sq, fin2 = t >= T.finale, bb = beatBounce(t, T.finale + .3, DUR, .02);
       const air = gasHops.some(h => t > h.t0 && t < h.t1);
-      const k = fin2 ? 'pouce' : (t > T.btnSlam - .25 && t < T.btnSlam + .4) ? 'frappe' : (t >= T.btnSlam + .4 && t < T.btnSlam + .5) ? 'joie' : air ? 'saut' : t < T.hdr + .3 ? 'declic' : 'presente';
-      if (k !== gpk) { gpk = k; gas.pose(GP[k]); }
-      const pos = t < T.gasPop + .5 ? PL.gasIn.clone().lerp(PL.gas, ss(seg(t, T.gasPop, T.gasPop + .5))) : hp.pos;
-      gas.set({ pos: pos.clone().add(V(0, p.y + (fin2 ? bb.y : 0), 0)), e: p.hinge, sq: sq * (fin2 ? bb.sq : 1), yaw: -.55, vis: t >= T.gasPop });
-      gas.blink((t + 1.1) % 1.9 < .12); }
+      const k = air ? 'saut' : t < v(1) - .15 ? 'salut' : t < w(2, 2) - .05 ? 'presente' : t < v(3) - .1 ? 'oups' : t < T.noImg ? 'presente' : t < v(4) - .05 ? 'epuise'
+        : t < T.hdr - .05 ? 'declic' : (t > T.btnSlam - .25 && t < T.btnSlam + .4) ? 'frappe' : (t >= T.btnSlam + .4 && t < T.btnSlam + .55) ? 'joie'
+        : t < T.ring ? 'presente' : t < T.finale ? 'joie' : 'pouce';
+      if (k === 'salut') { gpk = 'salut'; gas.pose(salut(t)); } else if (k !== gpk) { gpk = k; gas.pose(GP[k]); }
+      gas.parle(parole(t) * (air ? .4 : 1));
+      const auTel = t > v(2) - .2, yaw = auTel ? (fin2 ? -.25 : -.42) : -.22;
+      gas.set({ pos: hp.pos.clone().add(V(0, p.y + (fin2 ? bb.y : 0), 0)), e: p.hinge, sq: sq * (fin2 ? bb.sq : 1), yaw, vis: true });
+      gas.blink((t + 1.1) % 2.3 < .12); }
 
     // Marc : triste devant son vieux site, décroche quand le client appelle, saute de joie
     { const bb = beatBounce(t, T.marcJoy, DUR, .03), sad = t < T.ring, jump = t >= T.marcJoy && t < T.marcJoy + .5 ? .12 * arc(seg(t, T.marcJoy, T.marcJoy + .5)) : 0;
