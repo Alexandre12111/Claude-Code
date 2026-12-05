@@ -202,290 +202,254 @@
     off.push(function () { cancelAnimationFrame(id); io.disconnect(); });
   };
 
-  /* ---------- Péristyle puis salle d'audience : la caméra franchit la porte au fil du défilement ---------- */
+  /* ---------- Salle des pas perdus puis salle d'audience ----------
+     Matériaux photographiques CC0 (Poly Haven : pierre, damier, lambris, caissons, parquet, cuir, noyer),
+     éclairage d'ambiance tiré d'un HDRI de hall ancien, lustre et buste en marbre CC0 (Poly Haven). */
   var smooth = function (a, b, v) { var t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   var keyed = function (P, V, p) {
     if (p <= P[0]) return V[0];
     for (var i = 1; i < P.length; i++) if (p <= P[i]) { var t = (p - P[i - 1]) / (P[i] - P[i - 1]); t = t * t * (3 - 2 * t); return V[i - 1] + (V[i] - V[i - 1]) * t; }
     return V[V.length - 1];
   };
-  /* textures dessinées : bois, lambris, parquet, caissons, médaillon */
-  var cvs = function (w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-  var texOf = function (c, rx, ry, r) {
-    var t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx || 1, ry || 1);
-    if (r) t.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy()); return t;
-  };
-  var woodFill = function (x, w, h, base, lines) {
-    x.fillStyle = base; x.fillRect(0, 0, w, h);
-    for (var i = 0; i < lines; i++) {
-      var yy = Math.random() * h; x.strokeStyle = "rgba(" + (Math.random() < 0.5 ? "40,24,10" : "255,230,190") + "," + (0.02 + Math.random() * 0.035) + ")";
-      x.lineWidth = 1 + Math.random() * 2; x.beginPath(); x.moveTo(0, yy);
-      for (var xx = 0; xx <= w; xx += 40) x.lineTo(xx, yy + Math.sin(xx * 0.004 + i) * 1.2);
-      x.stroke();
-    }
-  };
-  var panelCanvas = function (base, n) {
-    var c = cvs(1024, 512), x = c.getContext("2d"); woodFill(x, 1024, 512, base, 120);
-    var pw = 1024 / n;
-    for (var i = 0; i < n; i++) {
-      var px = i * pw + 26, py = 40, ww = pw - 52, hh = 512 - 80;
-      x.strokeStyle = "rgba(30,18,6,.45)"; x.lineWidth = 5; x.strokeRect(px, py, ww, hh);
-      x.strokeStyle = "rgba(255,232,196,.22)"; x.lineWidth = 3; x.strokeRect(px + 7, py + 7, ww - 14, hh - 14);
-      x.fillStyle = "rgba(30,18,6,.06)"; x.fillRect(px + 18, py + 18, ww - 36, hh - 36);
-    }
-    x.fillStyle = "rgba(30,18,6,.35)"; x.fillRect(0, 0, 1024, 6); x.fillRect(0, 506, 1024, 6);
-    return c;
-  };
+  var asset = function (p) { return (window.__ASSETS && window.__ASSETS[p]) || ("assets/" + p); };
 
-  function courtroom(scene, r, wz) {
-    var ROOM = new T3.Group(), k; scene.add(ROOM);
-    var Z0 = wz - 0.4, LEN = 27, Z1 = Z0 - LEN, W = 8, RH = 8.6, zc = Z0 - LEN / 2;
-    var M = function (o) { return new T3.MeshStandardMaterial(o); };
-    var oakC = cvs(512, 512); woodFill(oakC.getContext("2d"), 512, 512, "#A07C55", 160);
-    var oak = M({ map: texOf(oakC, 1, 1, r), roughness: 0.5, metalness: 0 });
-    var dark = M({ color: lin("#5E4430"), roughness: 0.6 });
-    var leather = M({ color: lin("#6A2419"), roughness: 0.62 });
-    var plaster = M({ color: lin("#EFE8DC"), roughness: 0.95 });
-    var robe = M({ color: lin("#1F1D1A"), roughness: 0.85 });
-    var head = M({ color: lin("#E2D9CB"), roughness: 0.9 });
-    var white = M({ color: lin("#F7F3EA"), roughness: 0.8 });
-    var brass = M({ color: lin("#B38C52"), roughness: 0.32, metalness: 0.85 });
-    var box = function (w, h, d, m, x, y, z, cast, recv) {
-      var o = new T3.Mesh(new T3.BoxGeometry(w, h, d), m); o.position.set(x, y, z);
-      o.castShadow = cast !== false; o.receiveShadow = recv !== false; ROOM.add(o); return o;
-    };
-    var panelMat = function (len, base, n) { var t = texOf(panelCanvas(base, n || 4), len / 3.2, 1, r); return M({ map: t, roughness: 0.55 }); };
-
-    /* sol en parquet, tapis rouge dans l'allée */
-    var pc = cvs(1024, 1024), px = pc.getContext("2d");
-    for (var i = 0; i < 16; i++) for (var j = 0; j < 4; j++) {
-      var tone = 120 + Math.random() * 28;
-      px.fillStyle = "rgb(" + (tone + 34 | 0) + "," + (tone | 0) + "," + (tone - 38 | 0) + ")";
-      var off = (i % 2) * 128; px.fillRect(j * 256 + off - 256, i * 64, 256, 64); px.fillRect(j * 256 + off, i * 64, 256, 64);
-    }
-    px.strokeStyle = "rgba(40,24,10,.35)"; px.lineWidth = 2;
-    for (i = 0; i <= 16; i++) { px.beginPath(); px.moveTo(0, i * 64); px.lineTo(1024, i * 64); px.stroke(); }
-    for (i = 0; i < 16; i++) for (j = 0; j <= 4; j++) { var xo = j * 256 + (i % 2) * 128; px.beginPath(); px.moveTo(xo, i * 64); px.lineTo(xo, i * 64 + 64); px.stroke(); }
-    grain(px, 1024, 1024, 12);
-    var floor = new T3.Mesh(new T3.PlaneGeometry(2 * W, LEN), M({ map: texOf(pc, 2 * W / 4, LEN / 4, r), roughness: 0.42 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.012, zc); floor.receiveShadow = true; ROOM.add(floor);
-    var carpet = new T3.Mesh(new T3.PlaneGeometry(1.7, 12.2), M({ color: lin("#6A2419"), roughness: 1 }));
-    carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.02, Z0 - 6.1); carpet.receiveShadow = true; ROOM.add(carpet);
-
-    /* murs : lambris bas, enduit clair, corniche */
-    [-1, 1].forEach(function (s) {
-      box(0.4, RH, LEN, plaster, s * (W + 0.2), RH / 2, zc);
-      box(0.12, 2.7, LEN, panelMat(LEN, "#9C7A52", 4), s * (W - 0.06), 1.35, zc, false);
-      box(0.3, 0.22, LEN, dark, s * (W - 0.1), 2.78, zc, false);
-      box(0.5, 0.4, LEN, plaster, s * (W - 0.2), RH - 0.2, zc, false);
-      /* hautes fenêtres : vitrage lumineux et meneaux */
-      for (var k = 0; k < 4; k++) {
-        var wz2 = Z0 - 4.4 - k * 6.1;
-        var g = new T3.Mesh(new T3.PlaneGeometry(2.2, 3.4), new T3.MeshBasicMaterial({ color: lin("#FFF9EE") }));
-        g.position.set(s * (W - 0.01), 5.6, wz2); g.rotation.y = -s * Math.PI / 2; ROOM.add(g);
-        box(0.08, 3.6, 0.14, dark, s * (W - 0.04), 5.6, wz2, false);
-        box(0.08, 0.1, 2.3, dark, s * (W - 0.04), 5.9, wz2, false);
-        box(0.3, 0.14, 2.6, plaster, s * (W - 0.12), 3.84, wz2, false);
-      }
-    });
-    /* lambris du mur d'entrée, côté salle */
-    [-1, 1].forEach(function (s) { box(6.6, 2.7, 0.12, panelMat(6.6, "#9C7A52", 2), s * 4.7, 1.35, Z0 - 0.06, false); });
-    /* mur du fond : grand lambris sombre, panneau central et médaillon */
-    box(2 * W, RH, 0.4, plaster, 0, RH / 2, Z1 - 0.2);
-    box(2 * W, 4.6, 0.14, panelMat(2 * W, "#80603E", 5), 0, 2.3, Z1 + 0.07, false);
-    box(5.4, 6.4, 0.2, panelMat(5.4, "#715234", 2), 0, 3.6, Z1 + 0.16, false);
-    box(5.8, 0.36, 0.5, dark, 0, 6.95, Z1 + 0.25, false);
-    [-3.4, 3.4, -6.4, 6.4].forEach(function (xx) { box(0.6, RH - 0.4, 0.3, plaster, xx, (RH - 0.4) / 2, Z1 + 0.15, false); });
-    var mc = cvs(512, 512), mx = mc.getContext("2d");
-    var mg = mx.createRadialGradient(220, 200, 40, 256, 256, 256); mg.addColorStop(0, "#E9CF9C"); mg.addColorStop(1, "#9C7740");
-    mx.fillStyle = mg; mx.beginPath(); mx.arc(256, 256, 252, 0, Math.PI * 2); mx.fill();
-    mx.strokeStyle = "rgba(50,32,10,.8)"; mx.lineWidth = 7; mx.beginPath(); mx.arc(256, 256, 226, 0, Math.PI * 2); mx.stroke();
-    mx.lineWidth = 9; mx.beginPath(); mx.moveTo(256, 120); mx.lineTo(256, 400); mx.moveTo(136, 168); mx.lineTo(376, 168); mx.moveTo(196, 404); mx.lineTo(316, 404); mx.stroke();
-    mx.lineWidth = 4;
-    [136, 376].forEach(function (cx0) {
-      mx.beginPath(); mx.moveTo(cx0, 168); mx.lineTo(cx0 - 44, 286); mx.moveTo(cx0, 168); mx.lineTo(cx0 + 44, 286); mx.stroke();
-      mx.beginPath(); mx.arc(cx0, 280, 50, 0.1, Math.PI - 0.1); mx.stroke();
-    });
-    mx.beginPath(); mx.arc(256, 116, 12, 0, Math.PI * 2); mx.fillStyle = "rgba(50,32,10,.85)"; mx.fill();
-    var med = new T3.Mesh(new T3.CylinderGeometry(1.05, 1.05, 0.08, 96), [brass, M({ map: texOf(mc), roughness: 0.38, metalness: 0.75 }), brass]);
-    med.rotation.x = Math.PI / 2; med.position.set(0, 5.0, Z1 + 0.32); ROOM.add(med);
-
-    /* plafond à caissons, qui garde la salle dans la pénombre */
-    var cc = cvs(512, 512), cx2 = cc.getContext("2d"); cx2.fillStyle = "#EEE7DB"; cx2.fillRect(0, 0, 512, 512);
-    cx2.fillStyle = "rgba(90,75,55,.10)"; cx2.fillRect(40, 40, 432, 432);
-    cx2.strokeStyle = "rgba(90,75,55,.35)"; cx2.lineWidth = 4; cx2.strokeRect(40, 40, 432, 432); cx2.strokeRect(70, 70, 372, 372);
-    var ceil = new T3.Mesh(new T3.BoxGeometry(2 * W + 0.8, 0.3, LEN + 0.4), M({ map: texOf(cc, 2 * W / 2.6, LEN / 2.6), roughness: 0.95 }));
-    ceil.position.set(0, RH + 0.15, zc); ceil.castShadow = true; ceil.receiveShadow = true; ROOM.add(ceil);
-    for (k = 0; k < 8; k++) box(2 * W, 0.34, 0.3, plaster, 0, RH - 0.17, Z0 - 1.6 - k * 3.4, false);
-
-    /* lustres en globe */
-    var lamps = [];
-    [Z0 - 5.5, Z0 - 12.5, Z0 - 19.5].forEach(function (lz) {
-      var gl = new T3.Mesh(new T3.SphereGeometry(0.34, 32, 16), new T3.MeshBasicMaterial({ color: lin("#FFF2DA") }));
-      gl.position.set(0, 6.3, lz); ROOM.add(gl);
-      var cab = new T3.Mesh(new T3.CylinderGeometry(0.012, 0.012, RH - 6.6, 6), dark); cab.position.set(0, 6.6 + (RH - 6.6) / 2, lz); ROOM.add(cab);
-      var ring = new T3.Mesh(new T3.TorusGeometry(0.36, 0.02, 8, 48), brass); ring.rotation.x = Math.PI / 2; ring.position.set(0, 6.55, lz); ROOM.add(ring);
-      var pl = new T3.PointLight(lin("#FFE2BA"), 0.42, 16, 2); pl.position.set(0, 6.1, lz); ROOM.add(pl); lamps.push(pl);
-    });
-    /* lumière rasante d'une fenêtre : ombres portées du mobilier */
-    var spot = new T3.SpotLight(lin("#FFF0DA"), 0.75, 40, 0.95, 0.85, 1.2);
-    spot.position.set(6.6, 8.1, Z0 - 9); spot.target.position.set(-3, 0, Z0 - 15);
-    spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0006; spot.shadow.camera.near = 1; spot.shadow.camera.far = 40;
-    ROOM.add(spot); ROOM.add(spot.target);
-
-    /* ombres de contact */
-    var bc = cvs(128, 128), bx = bc.getContext("2d"), bg = bx.createRadialGradient(64, 64, 10, 64, 64, 64);
-    bg.addColorStop(0, "rgba(30,20,10,.55)"); bg.addColorStop(1, "rgba(30,20,10,0)"); bx.fillStyle = bg; bx.fillRect(0, 0, 128, 128);
-    var blobM = new T3.MeshBasicMaterial({ map: new T3.CanvasTexture(bc), transparent: true, depthWrite: false });
-    var blob = function (w, d, x, z, y) { var b = new T3.Mesh(new T3.PlaneGeometry(w, d), blobM); b.rotation.x = -Math.PI / 2; b.position.set(x, (y || 0) + 0.03, z); ROOM.add(b); };
-
-    /* estrade, tribune et sièges du tribunal */
-    var ez = Z1 + 2.6;
-    box(13.4, 0.9, 5.2, oak, 0, 0.45, ez);
-    box(13.4, 0.45, 0.6, dark, 0, 0.225, ez + 2.9);
-    blob(14.5, 1.6, 0, ez + 3.1);
-    var trib = box(10.8, 1.08, 0.9, panelMat(10.8, "#8E6A44", 6), 0, 0.9 + 0.54, ez + 1.7);
-    box(11.2, 0.09, 1.2, dark, 0, 0.9 + 1.12, ez + 1.62);
-    box(10.8, 0.12, 0.2, brass, 0, 0.9 + 0.12, ez + 2.18, false);
-    var figure = function (x, y, z, tall) {
-      var g = new T3.Group(); g.position.set(x, y, z); ROOM.add(g);
-      var body = new T3.Mesh(new T3.LatheGeometry([new T3.Vector2(0.001, 0), new T3.Vector2(0.38, 0), new T3.Vector2(0.36, 0.45), new T3.Vector2(0.3, 0.78), new T3.Vector2(0.24, 0.86), new T3.Vector2(0.1, 0.92), new T3.Vector2(0.001, 0.93)], 40), robe);
-      body.castShadow = true; g.add(body);
-      var hd = new T3.Mesh(new T3.SphereGeometry(0.15, 32, 16), head); hd.position.y = 1.1; hd.scale.y = 1.15; hd.castShadow = true; g.add(hd);
-      var nk = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.07, 0.14, 16), head); nk.position.y = 0.96; g.add(nk);
-      var jab = new T3.Mesh(new T3.BoxGeometry(0.12, 0.2, 0.02), white); jab.position.set(0, 0.78, 0.29); jab.rotation.x = -0.25; g.add(jab);
-      g.scale.setScalar(tall ? 1.3 : 1.24);
-      return g;
-    };
-    [-2.7, 0, 2.7].forEach(function (xx) {
-      var hgt = xx === 0 ? 2.7 : 2.3, cz = ez - 0.2;
-      box(0.9, 0.12, 0.8, dark, xx, 0.9 + 0.55, cz);
-      box(0.98, hgt, 0.16, leather, xx, 0.9 + 0.55 + hgt / 2, cz - 0.42);
-      box(1.08, 0.12, 0.22, dark, xx, 0.9 + 0.55 + hgt + 0.06, cz - 0.42);
-      box(0.08, 0.6, 0.7, dark, xx - 0.48, 0.9 + 0.85, cz);
-      box(0.08, 0.6, 0.7, dark, xx + 0.48, 0.9 + 0.85, cz);
-      figure(xx, 0.9 + 0.62, cz + 0.1, xx === 0);
-    });
-    /* ministère public à gauche, greffe à droite */
-    [[-1, "parquet"], [1, "greffe"]].forEach(function (d) {
-      var s = d[0], xx = s * 5.6, zz = Z1 + 8.6;
-      box(3.6, 0.42, 2.6, oak, xx, 0.21, zz);
-      blob(4.2, 3.2, xx, zz);
-      box(3.2, 1.1, 0.6, panelMat(3.2, "#7A5634", 2), xx, 0.42 + 0.55, zz + 0.6);
-      box(3.4, 0.07, 0.9, dark, xx, 0.42 + 1.13, zz + 0.55);
-      box(0.8, 1.5, 0.12, leather, xx, 0.42 + 1.2, zz - 0.75);
-      figure(xx, 0.42 + 0.5, zz - 0.35);
-    });
-    /* la barre : pupitre face au tribunal */
-    var bz = Z1 + 12.4;
-    box(2.3, 1.05, 0.08, panelMat(2.3, "#7A5634", 1), 0, 0.55, bz);
-    box(2.5, 0.08, 0.42, dark, 0, 1.12, bz + 0.1);
-    box(0.1, 1.1, 0.1, dark, -1.15, 0.55, bz + 0.12); box(0.1, 1.1, 0.1, dark, 1.15, 0.55, bz + 0.12);
-    blob(3, 1.4, 0, bz + 0.2);
-    /* tables des avocats */
-    [-1, 1].forEach(function (s) {
-      var xx = s * 4.4, zz = bz + 1.2;
-      box(3.4, 0.08, 1.1, oak, xx, 0.78, zz);
-      box(3.3, 0.7, 0.06, dark, xx, 0.4, zz - 0.5);
-      blob(4, 1.8, xx, zz);
-      [-0.9, 0.9].forEach(function (o) { box(0.5, 0.06, 0.5, dark, xx + o, 0.48, zz + 0.75); box(0.5, 0.7, 0.06, leather, xx + o, 0.85, zz + 1.0); });
-    });
-    /* balustrade entre le public et la cour */
-    var balZ = Z0 - 10.4, balG = new T3.CylinderGeometry(0.045, 0.06, 0.82, 12), balN = 0, inst;
-    var posts = [];
-    [-1, 1].forEach(function (s) { for (var xb = 1.1; xb < W - 0.2; xb += 0.32) posts.push(s * xb); });
-    inst = new T3.InstancedMesh(balG, dark, posts.length);
-    var dm = new T3.Object3D();
-    posts.forEach(function (xb, n) { dm.position.set(xb, 0.45, balZ); dm.updateMatrix(); inst.setMatrixAt(n, dm.matrix); });
-    inst.castShadow = true; ROOM.add(inst);
-    [-1, 1].forEach(function (s) { box(W - 0.9, 0.1, 0.18, oak, s * (W + 1.1) / 2, 0.9, balZ); box(W - 0.9, 0.06, 0.14, dark, s * (W + 1.1) / 2, 0.06, balZ); });
-    /* bancs du public */
-    for (k = 0; k < 4; k++) {
-      var rz = Z0 - 2.4 - k * 1.85;
-      [-1, 1].forEach(function (s) {
-        var xx = s * 4.4;
-        box(5.6, 0.07, 0.48, oak, xx, 0.46, rz);
-        box(5.6, 0.62, 0.06, oak, xx, 0.84, rz + 0.27);
-        box(0.08, 0.95, 0.6, dark, xx - 2.82, 0.48, rz + 0.04); box(0.08, 0.95, 0.6, dark, xx + 2.82, 0.48, rz + 0.04);
-        blob(6, 1, xx, rz + 0.1);
-      });
-    }
-    return { lamps: lamps, Z0: Z0, Z1: Z1 };
-  }
-
-  function peristyle(sec) {
-    var host = $(".hx-gl", sec);
+  function palais(sec) {
+    var host = $(".hx-gl", sec), dead = false;
+    off.push(function () { dead = true; });
     var r = makeRenderer(host, false);
-    var scene = new T3.Scene(), BG = lin("#ECE6DB");
-    scene.background = BG; scene.fog = new T3.Fog(BG, 16, 74);
-    var cam = new T3.PerspectiveCamera(30, 1, 0.1, 200);
+    r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = 0.95;
+    var scene = new T3.Scene(), FOG = lin("#BDB7AE");
+    scene.background = FOG; scene.fog = new T3.Fog(FOG, 26, 96);
+    var cam = new T3.PerspectiveCamera(32, 1, 0.1, 220);
     var tour = motion;
     if (tour) sec.classList.add("is-tour");
+    if (T3.Cache) T3.Cache.enabled = true;
+    var TL = new T3.TextureLoader(), maxA = Math.min(8, r.capabilities.getMaxAnisotropy());
+    var tx = function (name, rx, ry, color) {
+      var t = TL.load(asset("tex/" + name + ".webp"));
+      t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = maxA;
+      if (color) t.encoding = T3.sRGBEncoding;
+      return t;
+    };
+    var pbr = function (base, unit, o) {
+      o = o || {};
+      var m = new T3.MeshStandardMaterial({ map: tx(base + "-c", 1, 1, true), normalMap: tx(base + "-n", 1, 1), roughness: o.rough == null ? 0.75 : o.rough, metalness: 0, envMapIntensity: o.env == null ? 0.7 : o.env });
+      if (o.color) m.color = lin(o.color);
+      if (o.r) m.roughnessMap = tx(base + "-r", 1, 1);
+      if (o.ns) m.normalScale.set(o.ns, o.ns);
+      m.userData.u = unit;
+      return m;
+    };
+    /* coordonnées de texture en mètres : chaque matériau garde son échelle réelle */
+    var boxUV = function (g, w, h, d, u) {
+      var uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+      for (var i = 0; i < uv.count; i++) { var f = dims[Math.floor(i / 4)] || [1, 1]; uv.setXY(i, uv.getX(i) * f[0] / u, uv.getY(i) * f[1] / u); }
+      return g;
+    };
+    var planeUV = function (g, w, h, u) { var uv = g.attributes.uv; for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / u, uv.getY(i) * h / u); return g; };
+    /* ambiance : HDRI d'un hall ancien, pour des reflets crédibles */
+    var pm = new T3.PMREMGenerator(r);
+    TL.load(asset("tex/env-hall.webp"), function (t) {
+      if (dead) return;
+      t.encoding = T3.sRGBEncoding; t.mapping = T3.EquirectangularReflectionMapping;
+      scene.environment = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose();
+    });
 
-    var stone = new T3.MeshStandardMaterial({ color: lin("#F3EFE7"), roughness: 0.9, metalness: 0 });
-    var stone2 = new T3.MeshStandardMaterial({ color: lin("#EEE9E0"), roughness: 0.93 });
+    var add = function (g, m, x, y, z, cast) { var o = new T3.Mesh(g, m); o.position.set(x, y, z); o.castShadow = cast !== false; o.receiveShadow = true; scene.add(o); return o; };
+    var box = function (w, h, d, m, x, y, z, cast) { var g = new T3.BoxGeometry(w, h, d); if (m.userData && m.userData.u) boxUV(g, w, h, d, m.userData.u); return add(g, m, x, y, z, cast); };
+    var glow = function (c) { var m = new T3.MeshBasicMaterial({ color: lin(c) }); m.toneMapped = false; return m; };
 
-    /* sol : dalles de pierre */
-    var cv = document.createElement("canvas"); cv.width = cv.height = 1024;
-    var x = cv.getContext("2d");
-    x.fillStyle = "#EFEAE1"; x.fillRect(0, 0, 1024, 1024);
-    for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { x.fillStyle = "rgba(120,105,85," + (0.015 + Math.random() * 0.03) + ")"; x.fillRect(i * 256, j * 256, 256, 256); }
-    grain(x, 1024, 1024, 10);
-    x.strokeStyle = "rgba(90,78,62,.16)"; x.lineWidth = 2;
-    for (var k = 0; k <= 4; k++) { x.beginPath(); x.moveTo(k * 256, 0); x.lineTo(k * 256, 1024); x.stroke(); x.beginPath(); x.moveTo(0, k * 256); x.lineTo(1024, k * 256); x.stroke(); }
-    var ftex = new T3.CanvasTexture(cv); ftex.encoding = T3.sRGBEncoding; ftex.wrapS = ftex.wrapT = T3.RepeatWrapping;
-    ftex.repeat.set(60 / 6.4, 140 / 6.4); ftex.anisotropy = r.capabilities.getMaxAnisotropy();
-    var floor = new T3.Mesh(new T3.PlaneGeometry(60, 140), new T3.MeshStandardMaterial({ map: ftex, roughness: 0.82, color: 0xffffff }));
-    floor.rotation.x = -Math.PI / 2; floor.position.z = -40; floor.receiveShadow = true; scene.add(floor);
+    /* ============ salle des pas perdus ============ */
+    var SP = 3.2, N = 16, X = 3.1, OW = 7.6, H = 6.4, R = 0.36;
+    var z0 = 6, zEnd = z0 - (N - 1) * SP, wz = zEnd - 5.7, hallLen = z0 + 10 - wz, hz = (z0 + 10 + wz) / 2;
+    var colTop = 0.3 + 0.18 + H + 0.2 + 0.24, spring = colTop + 0.96;
+    var floorM = pbr("damier", 2.4, { rough: 0.32, r: true, env: 1.0, color: "#E4DED6" });
+    var floor = new T3.Mesh(planeUV(new T3.PlaneGeometry(2 * OW, hallLen), 2 * OW, hallLen, 2.4), floorM);
+    floor.rotation.x = -Math.PI / 2; floor.position.z = hz; floor.receiveShadow = true; scene.add(floor);
+    var stoneCol = pbr("enduit", 1.2, { rough: 0.8, color: "#FFFFFF", ns: 0.7 });
+    var stoneB = pbr("pierre", 2.6, { rough: 0.8, color: "#F4F2EE" });
+    var wallM = pbr("pierre", 2.6, { rough: 0.82, color: "#F4F2EE" });
+    var vaultM = pbr("enduit", 2, { rough: 0.95, color: "#FFFFFF" });
 
-    /* fût cannelé */
-    var H = 6.4, R = 0.34;
-    var shaftG = new T3.CylinderGeometry(R * 0.94, R, H, 96, 1, false);
-    var pa = shaftG.attributes.position;
+    /* colonnes cannelées */
+    var shaftG = new T3.CylinderGeometry(R * 0.94, R, H, 96, 1, false), pa = shaftG.attributes.position;
     for (var v = 0; v < pa.count; v++) {
       var px = pa.getX(v), pz = pa.getZ(v), a = Math.atan2(pz, px), rr = Math.sqrt(px * px + pz * pz);
       var f = 1 - 0.05 * Math.pow(Math.abs(Math.cos(a * 10)), 0.6);
       pa.setX(v, Math.cos(a) * rr * f); pa.setZ(v, Math.sin(a) * rr * f);
     }
-    shaftG.computeVertexNormals();
-    var baseG = new T3.BoxGeometry(1.0, 0.3, 1.0), torG = new T3.CylinderGeometry(R * 1.25, R * 1.3, 0.18, 64), capG = new T3.BoxGeometry(1.0, 0.24, 1.0), echG = new T3.CylinderGeometry(R * 1.35, R * 0.98, 0.2, 64);
-    var SP = 3.2, N = 16, X = 3.1, top = 0.3 + 0.18 + H + 0.2 + 0.24;
-    var add = function (g, m, px, py, pz) { var o = new T3.Mesh(g, m); o.position.set(px, py, pz); o.castShadow = true; o.receiveShadow = true; scene.add(o); return o; };
+    shaftG.computeVertexNormals(); planeUV(shaftG, 2 * Math.PI * R, H, 1.2);
+    var baseG = new T3.BoxGeometry(1.05, 0.3, 1.05), torG = new T3.CylinderGeometry(R * 1.25, R * 1.3, 0.18, 64), capG = new T3.BoxGeometry(1.05, 0.24, 1.05), echG = new T3.CylinderGeometry(R * 1.35, R * 0.98, 0.2, 64);
     for (var c = 0; c < N; c++) {
-      var z = 6 - c * SP;
+      var z = z0 - c * SP;
       [-X, X].forEach(function (cx) {
-        add(baseG, stone2, cx, 0.15, z); add(torG, stone, cx, 0.39, z);
-        add(shaftG, stone, cx, 0.48 + H / 2, z);
-        add(echG, stone, cx, 0.48 + H + 0.1, z); add(capG, stone2, cx, 0.48 + H + 0.32, z);
+        add(baseG, stoneB, cx, 0.15, z); add(torG, stoneCol, cx, 0.39, z);
+        add(shaftG, stoneCol, cx, 0.48 + H / 2, z);
+        add(echG, stoneCol, cx, 0.48 + H + 0.1, z); add(capG, stoneB, cx, 0.48 + H + 0.32, z);
       });
-      add(new T3.BoxGeometry(2 * X, 0.42, 0.36), stone2, 0, top + 0.6, z);
+      /* arc doubleau de la voûte */
+      var rib = add(new T3.TorusGeometry(X, 0.16, 10, 48, Math.PI), stoneB, 0, spring, z, false);
+      rib.scale.z = 1.6;
     }
-    var len = N * SP + 2, zc = 6 - (N - 1) * SP / 2;
-    [-X, X].forEach(function (cx) { add(new T3.BoxGeometry(1.1, 0.8, len), stone2, cx, top + 0.4 + 0.04, zc); add(new T3.BoxGeometry(1.3, 0.16, len), stone, cx, top + 0.88, zc); });
-    /* façade du palais : mur, encadrement et porte à deux vantaux */
-    var wz = 6 - N * SP - 2.5, wall = new T3.MeshStandardMaterial({ color: lin("#EDE7DD"), roughness: 0.95 });
-    add(new T3.BoxGeometry(14, 12, 0.8), wall, -8.2, 6, wz); add(new T3.BoxGeometry(14, 12, 0.8), wall, 8.2, 6, wz);
-    add(new T3.BoxGeometry(2.4, 5.6, 0.8), wall, 0, 9.2, wz);
-    var frame = new T3.MeshStandardMaterial({ color: lin("#E3DBCD"), roughness: 0.9 });
-    add(new T3.BoxGeometry(0.36, 6.7, 1.0), frame, -1.38, 3.35, wz); add(new T3.BoxGeometry(0.36, 6.7, 1.0), frame, 1.38, 3.35, wz);
-    add(new T3.BoxGeometry(3.4, 0.5, 1.1), frame, 0, 6.85, wz); add(new T3.BoxGeometry(3.9, 0.16, 1.25), frame, 0, 7.18, wz);
-    var doorC = panelCanvas("#6B4A2C", 1), doorT = new T3.CanvasTexture(doorC); doorT.encoding = T3.sRGBEncoding; doorT.rotation = Math.PI / 2; doorT.center.set(0.5, 0.5);
-    var doorM = new T3.MeshStandardMaterial({ map: doorT, roughness: 0.55 });
+    [-X, X].forEach(function (cx) { box(1.1, 0.96, hallLen, stoneB, cx, colTop + 0.48, hz); });
+    /* voûte en berceau sur la nef */
+    var vault = new T3.Mesh(planeUV(new T3.CylinderGeometry(X + 0.5, X + 0.5, hallLen, 64, 1, true, Math.PI / 2, Math.PI), Math.PI * (X + 0.5), hallLen, 2), vaultM);
+    vault.material.side = T3.DoubleSide; vault.rotation.x = Math.PI / 2; vault.position.set(0, spring, hz); vault.castShadow = true; vault.receiveShadow = true; scene.add(vault);
+    /* bas-côtés : plafond plat, murs percés de hautes fenêtres */
+    [-1, 1].forEach(function (s) {
+      box(OW - X, 0.3, hallLen, vaultM, s * (X + OW) / 2, spring + 0.15, hz);
+      for (var b = -3; b < N + 1; b++) {
+        var zc = z0 + SP / 2 - b * SP - SP;
+        if (zc < wz + 1) continue;
+        box(0.7, 2.4, SP, wallM, s * (OW + 0.35), 1.2, zc);
+        box(0.7, spring - 7.2, SP, wallM, s * (OW + 0.35), 7.2 + (spring - 7.2) / 2, zc);
+        box(0.7, 4.8, SP - 1.9, wallM, s * (OW + 0.35), 4.8, zc - SP / 2 + (SP - 1.9) / 2);
+        var gl = new T3.Mesh(new T3.PlaneGeometry(1.9, 4.8), glow("#FFF4E2")); gl.position.set(s * (OW + 0.6), 4.8, zc + (SP - 1.9) / 2 - SP / 2 + 1.9 / 2 + (SP - 1.9) / 2 - (SP - 1.9) / 2); gl.rotation.y = -s * Math.PI / 2; scene.add(gl);
+        box(0.12, 4.8, 0.08, stoneB, s * (OW + 0.2), 4.8, gl.position.z, false);
+        box(0.12, 0.08, 1.9, stoneB, s * (OW + 0.2), 5.6, gl.position.z, false);
+      }
+    });
+    /* façade de la salle d'audience : mur, encadrement, porte à deux vantaux */
+    box(OW + 1 - 1.5, spring + 3, 0.8, wallM, -(1.5 + (OW + 1 - 1.5) / 2), (spring + 3) / 2, wz);
+    box(OW + 1 - 1.5, spring + 3, 0.8, wallM, (1.5 + (OW + 1 - 1.5) / 2), (spring + 3) / 2, wz);
+    box(3, spring + 3 - 6.4, 0.8, wallM, 0, 6.4 + (spring + 3 - 6.4) / 2, wz);
+    box(0.4, 6.8, 1.05, stoneB, -1.45, 3.4, wz); box(0.4, 6.8, 1.05, stoneB, 1.45, 3.4, wz);
+    box(3.6, 0.55, 1.15, stoneB, 0, 6.95, wz); box(4.2, 0.18, 1.3, stoneB, 0, 7.31, wz);
+    var doorM = pbr("lambris", 2.6, { rough: 0.5, r: true, env: 0.8, color: "#C4B3A2" });
     var leaves = [-1, 1].map(function (s) {
-      var piv = new T3.Group(); piv.position.set(s * 1.2, 0, wz - 0.42); scene.add(piv);
-      var lf = new T3.Mesh(new T3.BoxGeometry(1.2, 6.4, 0.12), doorM); lf.position.set(-s * 0.6, 3.2, 0); lf.castShadow = true; piv.add(lf);
-      var kn = new T3.Mesh(new T3.SphereGeometry(0.05, 16, 8), new T3.MeshStandardMaterial({ color: lin("#B38C52"), metalness: 0.85, roughness: 0.3 }));
-      kn.position.set(-s * 1.08, 3.1, 0.1); piv.add(kn);
+      var piv = new T3.Group(); piv.position.set(s * 1.25, 0, wz - 0.42); scene.add(piv);
+      var lf = new T3.Mesh(new T3.BoxGeometry(1.25, 6.4, 0.12), doorM); lf.position.set(-s * 0.625, 3.2, 0); lf.castShadow = true; lf.receiveShadow = true; piv.add(lf);
+      var kn = new T3.Mesh(new T3.SphereGeometry(0.05, 16, 8), new T3.MeshStandardMaterial({ color: lin("#B38C52"), metalness: 0.9, roughness: 0.3 }));
+      kn.position.set(-s * 1.12, 3.1, 0.1); piv.add(kn);
       return { piv: piv, s: s };
     });
-    var room = courtroom(scene, r, wz);
 
-    /* lumière */
-    scene.add(new T3.HemisphereLight(lin("#FFFFFF"), lin("#D9D0C0"), 0.78));
-    var sun = new T3.DirectionalLight(lin("#FFF6EA"), 0.62);
-    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
-    var sc = sun.shadow.camera; sc.left = -16; sc.right = 16; sc.top = 30; sc.bottom = -30; sc.near = 1; sc.far = 140;
+    /* lumière du jour : soleil rasant à travers les fenêtres de droite */
+    scene.add(new T3.HemisphereLight(lin("#F3F2EE"), lin("#6F6A62"), 0.5));
+    var sun = new T3.DirectionalLight(lin("#FFF4E4"), 2.4);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04;
+    var sc = sun.shadow.camera; sc.left = -24; sc.right = 24; sc.top = 24; sc.bottom = -24; sc.near = 1; sc.far = 120;
     scene.add(sun); scene.add(sun.target);
+    var hallFill = new T3.PointLight(lin("#FFF1E0"), 0.4, 30, 2); scene.add(hallFill);
+
+    /* ============ salle d'audience ============ */
+    var Z0 = wz - 0.4, LEN = 26, Z1 = Z0 - LEN, W = 8, RH = 8.4, zc2 = Z0 - LEN / 2;
+    var lambM = pbr("lambris", 3.2, { rough: 0.55, r: true, env: 0.8, color: "#D8CABC" }), lamb = function () { return lambM; };
+    var noyer = pbr("noyer", 1.4, { rough: 0.42, env: 0.9, color: "#8A6C58" });
+    var noyerL = noyer;
+    var cuir = pbr("cuir", 0.8, { rough: 0.5, env: 0.7, color: "#B85A4C" });
+    var plaster = pbr("enduit", 2, { rough: 0.95, color: "#FFFFFF" });
+    var brass = new T3.MeshStandardMaterial({ color: lin("#B89150"), roughness: 0.3, metalness: 0.9, envMapIntensity: 1.2 });
+    var paper = new T3.MeshStandardMaterial({ color: lin("#EDE6D8"), roughness: 0.9 });
+    var parquet = new T3.Mesh(planeUV(new T3.PlaneGeometry(2 * W, LEN), 2 * W, LEN, 1.8), pbr("parquet", 1.8, { rough: 0.45, r: true, env: 0.9, color: "#D8C9B8" }));
+    parquet.rotation.x = -Math.PI / 2; parquet.position.set(0, 0.01, zc2); parquet.receiveShadow = true; scene.add(parquet);
+    var velvet = new T3.MeshStandardMaterial({ color: lin("#5C1712"), roughness: 1, envMapIntensity: 0.25 });
+    var carpet = new T3.Mesh(new T3.PlaneGeometry(1.8, 12), velvet); carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.02, Z0 - 6); carpet.receiveShadow = true; scene.add(carpet);
+    var lamps = [];
+    [-1, 1].forEach(function (s) {
+      box(0.4, RH, LEN, plaster, s * (W + 0.2), RH / 2, zc2);
+      box(0.14, 3.4, LEN, lamb(LEN, 3.4), s * (W - 0.07), 1.7, zc2, false);
+      box(0.32, 0.2, LEN, noyerL, s * (W - 0.12), 3.48, zc2, false);
+      box(0.6, 0.5, LEN, plaster, s * (W - 0.2), RH - 0.25, zc2, false);
+      for (var k = 0; k < 4; k++) {
+        var wz2 = Z0 - 4.2 - k * 6;
+        var g = new T3.Mesh(new T3.PlaneGeometry(2.1, 3.3), glow("#FFF6E6")); g.position.set(s * (W - 0.01), 5.7, wz2); g.rotation.y = -s * Math.PI / 2; scene.add(g);
+        box(0.1, 3.5, 0.12, noyerL, s * (W - 0.05), 5.7, wz2, false);
+        box(0.1, 0.1, 2.2, noyerL, s * (W - 0.05), 6.2, wz2, false);
+        box(0.36, 0.14, 2.5, plaster, s * (W - 0.15), 3.95, wz2, false);
+      }
+    });
+    [-1, 1].forEach(function (s) { box(6.4, 3.4, 0.14, lamb(6.4, 3.4), s * 4.8, 1.7, Z0 - 0.07, false); });
+    box(2 * W, RH, 0.4, plaster, 0, RH / 2, Z1 - 0.2);
+    box(2 * W, 5.2, 0.16, lamb(2 * W, 5.2), 0, 2.6, Z1 + 0.08, false);
+    box(5.6, 6.6, 0.24, lamb(5.6, 6.6), 0, 3.3, Z1 + 0.2, false);
+    box(6.0, 0.4, 0.55, noyerL, 0, 6.8, Z1 + 0.3, false);
+    var ceil = box(2 * W + 0.8, 0.3, LEN + 0.4, pbr("caissons", 3.6, { rough: 0.55, env: 0.9, ns: 0.8, color: "#E0CDBD" }), 0, RH + 0.15, zc2);
+    /* lumière intérieure : fenêtres et lustres */
+    var spot = new T3.SpotLight(lin("#FFEBD0"), 1.6, 42, 0.95, 0.8, 1.2);
+    spot.position.set(7, 8, Z0 - 8); spot.target.position.set(-3, 0, Z0 - 15);
+    spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0006; spot.shadow.camera.near = 1; spot.shadow.camera.far = 42;
+    scene.add(spot); scene.add(spot.target);
+    var lampZ = [Z0 - 5.5, Z0 - 12.5, Z0 - 19.5];
+    lampZ.forEach(function (lz) { var pl = new T3.PointLight(lin("#FFDDB0"), 0.8, 15, 2); pl.position.set(0, 5.6, lz); scene.add(pl); lamps.push(pl); });
+
+    /* estrade et tribune */
+    var ez = Z1 + 2.6;
+    box(13.4, 0.9, 5.2, noyerL, 0, 0.45, ez);
+    box(13.4, 0.45, 0.6, noyerL, 0, 0.225, ez + 2.9);
+    box(10.8, 1.1, 0.12, lamb(10.8, 1.1), 0, 0.9 + 0.55, ez + 2.1);
+    box(10.6, 1.0, 0.9, noyerL, 0, 0.9 + 0.5, ez + 1.6);
+    box(11.2, 0.08, 1.25, noyerL, 0, 0.9 + 1.12, ez + 1.6);
+    box(10.8, 0.05, 0.05, brass, 0, 0.9 + 1.17, ez + 2.2, false);
+    [-2.7, 0, 2.7].forEach(function (xx) {
+      var hgt = xx === 0 ? 2.5 : 2.1, cz = ez - 0.1;
+      box(0.95, 0.14, 0.85, cuir, xx, 0.9 + 0.55, cz);
+      box(1.0, hgt, 0.18, cuir, xx, 0.9 + 0.62 + hgt / 2, cz - 0.45);
+      box(1.12, 0.12, 0.26, noyer, xx, 0.9 + 0.62 + hgt + 0.06, cz - 0.45);
+      box(0.08, 0.65, 0.75, noyer, xx - 0.5, 0.9 + 0.86, cz); box(0.08, 0.65, 0.75, noyer, xx + 0.5, 0.9 + 0.86, cz);
+      /* dossiers posés sur la tribune */
+      box(0.42, 0.06, 0.3, paper, xx + 0.15, 0.9 + 1.19, ez + 1.4, false);
+      box(0.4, 0.04, 0.29, paper, xx + 0.17, 0.9 + 1.24, ez + 1.42, false);
+    });
+    /* ministère public, greffe */
+    [-1, 1].forEach(function (s) {
+      var xx = s * 5.6, zz = Z1 + 8.6;
+      box(3.6, 0.42, 2.6, noyerL, xx, 0.21, zz);
+      box(3.2, 1.1, 0.12, lamb(3.2, 1.1), xx, 0.42 + 0.55, zz + 0.65);
+      box(3.4, 0.07, 0.95, noyer, xx, 0.42 + 1.13, zz + 0.5);
+      box(0.85, 0.12, 0.75, cuir, xx, 0.42 + 0.5, zz - 0.45);
+      box(0.9, 1.5, 0.14, cuir, xx, 0.42 + 1.25, zz - 0.85);
+      box(0.5, 0.05, 0.36, paper, xx - 0.6, 0.42 + 1.19, zz + 0.4, false);
+    });
+    /* la barre */
+    var bz = Z1 + 12.4;
+    box(2.3, 1.05, 0.1, lamb(2.3, 1.05), 0, 0.55, bz);
+    box(2.5, 0.08, 0.45, noyer, 0, 1.12, bz + 0.1);
+    box(0.1, 1.1, 0.1, noyer, -1.15, 0.55, bz + 0.12); box(0.1, 1.1, 0.1, noyer, 1.15, 0.55, bz + 0.12);
+    /* tables des avocats */
+    [-1, 1].forEach(function (s) {
+      var xx = s * 4.4, zz = bz + 1.2;
+      box(3.4, 0.08, 1.1, noyer, xx, 0.78, zz);
+      box(3.3, 0.7, 0.08, lamb(3.3, 0.7), xx, 0.4, zz - 0.5);
+      box(0.55, 0.05, 0.4, paper, xx + 0.6, 0.84, zz + 0.05, false);
+      [-0.9, 0.9].forEach(function (o) { box(0.52, 0.08, 0.5, cuir, xx + o, 0.48, zz + 0.75); box(0.52, 0.72, 0.08, cuir, xx + o, 0.86, zz + 1.0); });
+    });
+    /* balustrade */
+    var balZ = Z0 - 10.4, posts = [];
+    [-1, 1].forEach(function (s) { for (var xb = 1.1; xb < W - 0.2; xb += 0.3) posts.push(s * xb); });
+    var balG = new T3.LatheGeometry([new T3.Vector2(0.001, 0), new T3.Vector2(0.06, 0), new T3.Vector2(0.06, 0.08), new T3.Vector2(0.035, 0.18), new T3.Vector2(0.075, 0.42), new T3.Vector2(0.035, 0.66), new T3.Vector2(0.05, 0.74), new T3.Vector2(0.05, 0.82), new T3.Vector2(0.001, 0.82)], 16);
+    var inst = new T3.InstancedMesh(balG, noyer, posts.length), dm = new T3.Object3D();
+    posts.forEach(function (xb, n) { dm.position.set(xb, 0.06, balZ); dm.updateMatrix(); inst.setMatrixAt(n, dm.matrix); });
+    inst.castShadow = true; scene.add(inst);
+    [-1, 1].forEach(function (s) { box(W - 0.9, 0.1, 0.2, noyer, s * (W + 1.1) / 2, 0.93, balZ); box(W - 0.9, 0.06, 0.16, noyer, s * (W + 1.1) / 2, 0.03, balZ); });
+    /* bancs du public */
+    for (var k2 = 0; k2 < 4; k2++) {
+      var rz = Z0 - 2.4 - k2 * 1.85;
+      [-1, 1].forEach(function (s) {
+        var xx = s * 4.4;
+        box(5.6, 0.07, 0.48, noyerL, xx, 0.46, rz);
+        box(5.6, 0.62, 0.07, noyerL, xx, 0.84, rz + 0.27);
+        box(0.09, 0.95, 0.62, noyer, xx - 2.82, 0.48, rz + 0.04); box(0.09, 0.95, 0.62, noyer, xx + 2.82, 0.48, rz + 0.04);
+      });
+    }
+
+    /* modèles CC0 : lustres et buste en marbre */
+    var GLB = T3.GLTFLoader ? new T3.GLTFLoader() : null;
+    var model = function (p, fn) { if (!GLB) return; GLB.load(asset("models/" + p), function (g) { if (!dead) fn(g.scene); }, undefined, function () {}); };
+    model("lustre.glb", function (o) {
+      o.traverse(function (m) { if (m.isMesh) { m.castShadow = false; if (m.material) m.material.envMapIntensity = 1.1; } });
+      var bb = new T3.Box3().setFromObject(o), sz = bb.getSize(new T3.Vector3()), sk = 2.3 / Math.max(sz.x, sz.z);
+      lampZ.forEach(function (lz, n) {
+        var c2 = n ? o.clone() : o; c2.scale.setScalar(sk);
+        c2.position.set(0, RH - (bb.max.y * sk), lz); scene.add(c2);
+      });
+    });
+    model("buste.glb", function (o) {
+      o.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      var bb = new T3.Box3().setFromObject(o), sz = bb.getSize(new T3.Vector3()), sk = 1.25 / sz.y;
+      o.scale.setScalar(sk); o.position.set(0, 7.0 - bb.min.y * sk, Z1 + 0.55); scene.add(o);
+    });
+    box(1.4, 0.2, 0.7, noyer, 0, 6.9, Z1 + 0.55, false);
 
     var narrow = false;
     var resize = function () {
@@ -494,53 +458,50 @@
     };
     resize(); on(window, "resize", resize);
 
-    /* cartels des expertises : accrochés aux colonnes, ils apparaissent à gauche et à droite */
+    /* cartels des expertises : accrochés aux colonnes, à gauche et à droite */
     var cards = $$(".hx-card", sec).map(function (el, n) {
       var s = parseFloat(el.getAttribute("data-side")) || 1;
-      return { el: el, s: s, a: new T3.Vector3(s * 2.55, 2.9, -4 - n * 6.2), o: -1 };
+      return { el: el, s: s, a: new T3.Vector3(s * 2.55, 2.9, -2 - n * 5.4), o: -1 };
     });
     var end = $(".hx-end", sec), endLk = end && $("a", end), prog = $(".hx-prog b", sec), progW = $(".hx-prog", sec);
 
     var S = { p: 0, intro: 0 }, mx = 0, my = 0, cx = 0, cy = 0;
     if (fine) on(window, "pointermove", function (e) { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; });
     if (motion) {
-      G.to(S, { intro: 1, duration: 3.2, ease: "power2.out" });
-      ST.create({ trigger: sec, start: "top top", end: "bottom bottom", scrub: 0.9, onUpdate: function (s) { S.p = s.progress; } });
+      G.to(S, { intro: 1, duration: 2.6, ease: "power2.out" });
+      ST.create({ trigger: sec, start: "top top", end: "bottom bottom", scrub: 0.7, onUpdate: function (s) { S.p = s.progress; } });
     } else S.intro = 1;
     sec.classList.add("is-gl");
-    var look = new T3.Vector3(), ahead = new T3.Vector3(), bench = new T3.Vector3(0, 2.6, room.Z1 + 1), pv = new T3.Vector3();
-    var PZ = [0, 0.55, 0.68, 0.93, 1], VZ = [14, -42, -50.5, -59.6, -59.6];
+    var look = new T3.Vector3(), ahead = new T3.Vector3(), bench = new T3.Vector3(0, 2.7, Z1 + 1), pv = new T3.Vector3();
+    var PZ = [0, 0.52, 0.66, 0.93, 1], VZ = [16, zEnd - 1, Z0 - 2.5, Z0 - 11.4, Z0 - 11.4];
+    var sunDir = new T3.Vector3(0.62, 0.62, 0.48).normalize();
     var draw = function (t) {
       var p = tour ? S.p : 0;
       cx += (mx - cx) * 0.035; cy += (my - cy) * 0.035;
       var inside = smooth(0.6, 0.9, p), par = 1 - inside * 0.7;
-      var z = keyed(PZ, VZ, p) + (1 - S.intro) * 6;
+      var z = keyed(PZ, VZ, p) + (1 - S.intro) * 5;
       cam.position.set(cx * 0.7 * par, 1.65 + cy * -0.2 * par + inside * 0.12, z);
-      ahead.set(cx * 0.4, 2.4, z - 30);
+      ahead.set(cx * 0.4, 2.6, z - 30);
       look.copy(ahead).lerp(bench, inside); look.x += cx * 0.5 * inside; cam.lookAt(look);
-      var fov = (narrow ? 44 : 30) + inside * (narrow ? 14 : 10);
+      var fov = (narrow ? 46 : 32) + inside * (narrow ? 12 : 9);
       if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
-      /* les vantaux s'ouvrent à l'approche */
-      var op = smooth(0.44, 0.6, p), ang = (6 + op * 78) * Math.PI / 180;
+      var op = smooth(0.42, 0.58, p), ang = (4 + op * 80) * Math.PI / 180;
       leaves.forEach(function (l) { l.piv.rotation.y = l.s < 0 ? ang : -ang; });
-      /* le soleil glisse lentement : les ombres des colonnes balaient les dalles */
-      var zs = Math.max(z, -46), az = 0.95 + Math.sin(t * 0.045) * 0.22 + p * 0.25, el = 0.62;
-      sun.position.set(Math.cos(az) * 40 * Math.cos(el), Math.sin(el) * 40, zs - 12 - Math.sin(az) * 30);
-      sun.target.position.set(0, 0, zs - 12);
-      room.lamps.forEach(function (l, n) { l.intensity = 0.42 + Math.sin(t * 0.9 + n) * 0.015; });
+      var zs = Math.max(z - 10, wz + 4), sw = Math.sin(t * 0.05) * 0.06;
+      sun.target.position.set(0, 0, zs); sun.position.set(sunDir.x * 50, sunDir.y * 50, zs + (sunDir.z + sw) * 50);
+      hallFill.position.set(0, 5, z - 8); hallFill.intensity = 0.5 * (1 - inside);
+      lamps.forEach(function (l, n) { l.intensity = 0.9 + Math.sin(t * 0.9 + n) * 0.02; });
       r.render(scene, cam);
 
-      /* cartels */
       var w = host.clientWidth, h = host.clientHeight, gut = w < 700 ? 16 : Math.max(24, w * 0.05);
       cards.forEach(function (c) {
-        var nw = w < 700, dz = z - c.a.z, o = tour ? (nw ? smooth(15, 12, dz) * smooth(4.2, 6.6, dz) : smooth(17, 13, dz) * smooth(3.2, 6.4, dz)) : 0;
-        if (Math.abs(o - c.o) < 0.002 && o === 0) return;
+        var nw = w < 700, dz = z - c.a.z, o = tour ? (nw ? smooth(14, 11, dz) * smooth(4, 6.2, dz) : smooth(16, 12.5, dz) * smooth(3.2, 6, dz)) : 0;
+        if (o === 0 && c.o === 0) return;
         c.o = o;
-        if (o <= 0.001) { c.el.style.opacity = 0; c.el.style.visibility = "hidden"; return; }
+        if (o <= 0.001) { c.el.style.opacity = 0; c.el.style.visibility = "hidden"; c.el.classList.remove("is-on"); return; }
         pv.copy(c.a).project(cam);
         var sx = (pv.x + 1) / 2 * w, sy = (1 - pv.y) / 2 * h, cw = c.el.offsetWidth, ch = c.el.offsetHeight;
-        var lx = c.s < 0 ? sx - cw - 18 : sx + 18;
-        lx = clamp(lx, gut, w - cw - gut);
+        var lx = clamp(c.s < 0 ? sx - cw - 18 : sx + 18, gut, w - cw - gut);
         var ly = nw ? (c.s < 0 ? h * 0.17 : h * 0.47) : clamp(sy - ch / 2, h * 0.2, h * 0.66 - ch);
         c.el.style.visibility = "visible"; c.el.style.opacity = o.toFixed(3);
         c.el.style.transform = "translate3d(" + lx.toFixed(1) + "px," + (ly + (1 - o) * 14).toFixed(1) + "px,0)";
@@ -550,12 +511,15 @@
       if (prog) { prog.style.transform = "scaleX(" + p.toFixed(4) + ")"; progW.style.opacity = (smooth(0.02, 0.06, p) * (1 - smooth(0.95, 1, p))).toFixed(3); }
     };
     loop(sec, draw);
-    off.push(function () { r.dispose(); r.forceContextLoss && r.forceContextLoss(); });
+    off.push(function () {
+      scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(function (m) { ["map", "normalMap", "roughnessMap"].forEach(function (k) { if (m[k]) m[k].dispose(); }); m.dispose(); }); });
+      if (scene.environment) scene.environment.dispose();
+      r.dispose(); r.forceContextLoss && r.forceContextLoss();
+    });
 
-    /* textes : arrivée puis sortie douce au défilement */
     if (motion) {
       G.to($$("[data-hx]", sec), { opacity: 1, duration: 1.6, stagger: 0.12, ease: "power2.out", delay: 0.6 });
-      G.to($(".hx-copy", sec), { opacity: 0, y: -30, ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: "7% top", scrub: true } });
+      G.to($(".hx-copy", sec), { opacity: 0, y: -30, ease: "none", scrollTrigger: { trigger: sec, start: "top top", end: "8% top", scrub: true } });
     }
   }
 
@@ -1053,9 +1017,9 @@
   }
   })();
 
-  var hx = $(".hx"); if (hx && glOK) { try { peristyle(hx); } catch (e) { console.error(e); hx.classList.remove("is-gl", "is-tour"); } }
+  var hx = $(".hx"); if (hx && glOK) { try { palais(hx); } catch (e) { console.error(e); hx.classList.remove("is-gl", "is-tour"); } }
   if (hx && !glOK && motion) G.to($$("[data-hx]", hx), { opacity: 1, duration: 1.4, stagger: 0.1, delay: 0.3 });
-  var pq = $(".plq"); if (pq && glOK) { try { plaque(pq); } catch (e) { console.error(e); pq.classList.remove("is-gl"); } }
+  var pq = $(".plq"); if (pq && glOK && $(".plq-gl", pq)) { try { plaque(pq); } catch (e) { console.error(e); pq.classList.remove("is-gl"); } }
 
   /* ---------- Publications : filtres ---------- */
   var grid = $(".blog-grid");

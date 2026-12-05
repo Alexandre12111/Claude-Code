@@ -232,7 +232,7 @@ def home_body():
   <figure class="who-pic" data-who><img src="assets/img/charles-salle-pas-perdus.webp" alt="Me Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy"><figcaption>Tribunal judiciaire de Paris</figcaption></figure>
   <div class="who-txt">
     <p class="lab" data-rv><span class="lab-n">I</span>Le cabinet</p>
-    <h2 id="who-t" data-lines>Me Charles <em>Culioli-Paoli</em></h2>
+    <h2 id="who-t" data-lines>Charles <em>Culioli-Paoli</em></h2>
     <p class="who-lede" data-rv>Avocat pénaliste indépendant, il assiste les personnes mises en cause et les victimes, de l'enquête à l'exécution de la peine, et suit personnellement chaque dossier.</p>
     <ol class="who-list">{parc}</ol>
     <p class="who-lang" data-rv><span>Langues</span>Français, anglais, espagnol, arabe, corse{T}</p>
@@ -247,8 +247,6 @@ def home_body():
     <p class="lab" data-rv><span class="lab-n">III</span>Nous rencontrer</p>
     <h2 id="plq-t" data-lines>{SITE["address"].replace(", ", ",<br>")}</h2>
     <p data-rv class="note">Adresse à confirmer. Rendez-vous au cabinet ou en visioconférence.</p>
-    <div class="plq-stage"><div class="plq-gl" aria-hidden="true"></div>
-      <div class="plq-flat" aria-hidden="true"><span>Charles Culioli-Paoli</span><small>Avocat à la Cour</small></div></div>
     <p class="plq-act" data-rv><button class="hd-urg" type="button" data-urgence><i></i>Urgence pénale</button><a class="lk" href="{SITE["whatsapp"]}" target="_blank" rel="noopener">WhatsApp {ARR}</a></p>
   </div>
   <div class="plq-form" data-rv>
@@ -305,6 +303,7 @@ def render(p, body):
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
 <script type="application/ld+json">
 {B.jsonld(p)}
 </script>

@@ -46,6 +46,14 @@ font_links = "".join(f'<link rel="stylesheet" href="{u}">' for u in dict.fromkey
     u for f in glob.glob(os.path.join(src, "*.html"))
     for u in re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)">', open(f, encoding="utf-8").read())))
 
+assets = {}
+for sub, mime in (("tex", "image/webp"), ("models", "model/gltf-binary")):
+    d = os.path.join(src, "assets", sub)
+    if os.path.isdir(d):
+        for name in sorted(os.listdir(d)):
+            with open(os.path.join(d, name), "rb") as fh:
+                assets[sub + "/" + name] = [mime, base64.b64encode(fh.read()).decode()]
+
 templates = "".join(f'<template id="tpl-{s}">{p["html"]}</template>' for s, p in pages.items())
 titles = json.dumps({s: p["title"] for s, p in pages.items()}, ensure_ascii=False)
 bclasses = json.dumps({s: p["cls"] for s, p in pages.items()})
@@ -68,6 +76,7 @@ doc = f"""<!doctype html>
 <div id="app"></div>
 {templates}
 <script id="img-data" type="application/json">{json.dumps(imgs)}</script>
+<script id="asset-data" type="application/json">{json.dumps(assets)}</script>
 <script>
 (function () {{
   var TITLES = {titles}, BCLS = {bclasses};
@@ -77,6 +86,12 @@ doc = f"""<!doctype html>
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     URLS[k] = URL.createObjectURL(new Blob([arr], {{ type: "image/webp" }}));
     document.documentElement.style.setProperty("--img-" + k.replace(/\\./g, "_"), "url(" + URLS[k] + ")");
+  }});
+  var AD = JSON.parse(document.getElementById("asset-data").textContent); window.__ASSETS = {{}};
+  Object.keys(AD).forEach(function (k) {{
+    var bin = atob(AD[k][1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    window.__ASSETS[k] = URL.createObjectURL(new Blob([arr], {{ type: AD[k][0] }}));
   }});
   function siteJs() {{
 {js}
