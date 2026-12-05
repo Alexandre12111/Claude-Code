@@ -29,6 +29,7 @@ for f in sorted(glob.glob(os.path.join(src, "*.html"))):
     fonts = re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)">', raw)
     for m in re.findall(r'assets/img/([\w\-.]+\.(?:webp|svg))', body):
         used.add(m)
+    body = re.sub(r'\s(?:srcset|sizes)="[^"]*"', "", body)
     body = re.sub(r'src="assets/img/([\w\-.]+\.(?:webp|svg))"', r'data-img="\1"', body)
     body = re.sub(r'url\((?:&quot;|\')?assets/img/([\w\-.]+\.webp)(?:&quot;|\')?\)', lambda m: 'var(--img-' + m.group(1).replace('.', '_') + ')', body)
     pages[slug] = {"title": t, "html": body, "cls": bcls}

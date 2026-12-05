@@ -26,7 +26,7 @@ ARR = '<span class="arr" aria-hidden="true"></span>'
 PLUS = '<span class="pl" aria-hidden="true"><i></i><i></i></span>'
 
 NAV = [("charles-culioli-paoli-avocat", "Le cabinet"), ("expertises", "Expertises"), ("interventions", "Juridictions"),
-       ("honoraires", "Honoraires"), ("contact", "Contact")]
+       ("honoraires", "Honoraires"), ("bibliotheque", "Bibliothèque"), ("contact", "Contact")]
 
 PARCOURS = [("Barreau de Paris", "Prestation de serment en 2025"),
             ("Fedida &amp; Associés, Schapira Associés", "Cabinets de défense pénale, Paris"),
@@ -103,7 +103,7 @@ TX = {
                urg_lab="Criminal emergency", urg_h="Police custody, search, <em>referral</em>",
                urg_p="A person held in police custody (garde à vue) may ask to be assisted by a lawyer from the very start of the measure (Article 63-3-1 of the French Code of Criminal Procedure). Give the investigators the name of Charles Culioli-Paoli, or call the office.",
                urg_tmp="provisional number", urg_wa="Message on WhatsApp", urg_more="What to do now (in French)", close="Close",
-               ft_note="The detailed pages of the site are currently in French. An English version of each page can be prepared."),
+               ft_note="Practice areas and fees are available in English. Other detailed pages are currently in French."),
 }
 
 
@@ -131,7 +131,7 @@ def chrome_top(active, lang="fr"):
 <div class="veil" aria-hidden="true">{logo("veil-logo", tag=False)}</div>
 <div class="sp" aria-hidden="true"><i></i></div>
 <div class="cur" aria-hidden="true"><i></i></div>
-<div class="mock-flag"><button class="mf-b" type="button" aria-expanded="false"><b>Univers F<span class="mf-x"> · Institution</span></b></button><span class="mf-l">{t["flag"]}</span></div>
+<aside class="mock-flag" aria-label="Avertissement de maquette"><button class="mf-b" type="button" aria-expanded="false"><b>Univers F<span class="mf-x"> · Institution</span></b></button><span class="mf-l">{t["flag"]}</span></aside>
 <header class="hd">
   <div class="hd-in">
     <a class="hd-logo" href="{"index.html" if lang == "fr" else "en.html"}" aria-label="{t["home"]}">{logo("lg--hd", tag=False)}<span class="hd-sep" aria-hidden="true"></span>{wordmark(lang=lang)}</a>
@@ -201,7 +201,7 @@ def chrome_bottom(lang="fr"):
       <div class="ft-card"><p class="fiche-h"><span>{"Cabinet" if lang == "fr" else "Office"}</span><span>Réf. CCP</span></p><p class="ft-addr">{s["address"]}{T}</p><p class="ft-rdv">{t["ft_rdv"]}</p><p class="ft-hr"><span>{"Horaires" if lang == "fr" else "Hours"}</span>{"Du lundi au vendredi" if lang == "fr" else "Monday to Friday"}{T}</p></div>
     </div>{note}
     <div class="ft-grid">
-      <div><h2>{t["ft_cab"]}</h2><ul><li><a href="charles-culioli-paoli-avocat.html"{hl}>Charles Culioli-Paoli</a></li><li><a href="honoraires.html"{hl}>{"Honoraires" if lang == "fr" else "Fees"}</a></li><li><a href="rendez-vous.html"{hl}>{t["rdv"]}</a></li><li><a href="contact.html"{hl}>Contact</a></li></ul></div>
+      <div><h2>{t["ft_cab"]}</h2><ul><li><a href="charles-culioli-paoli-avocat.html"{hl}>Charles Culioli-Paoli</a></li><li><a href="honoraires.html"{hl}>{"Honoraires" if lang == "fr" else "Fees"}</a></li>{'<li><a href="bibliotheque.html">Bibliothèque</a></li><li><a href="references.html">Références</a></li>' if lang == "fr" else ""}<li><a href="rendez-vous.html"{hl}>{t["rdv"]}</a></li><li><a href="contact.html"{hl}>Contact</a></li></ul></div>
       <div><h2>{t["ft_exp"]}</h2><ul>{exp}<li><a href="avocat-garde-a-vue-paris.html"{hl}>{gav}</a></li></ul></div>
       <div><h2>{t["ft_jur"]}</h2><ul><li><a href="avocat-penaliste-paris.html"{hl}>Paris</a></li><li><a href="avocat-penaliste-essonne.html"{hl}>Essonne</a></li><li><a href="etablissements-penitentiaires.html"{hl}>{"Établissements pénitentiaires" if lang == "fr" else "Prisons"}</a></li><li><a href="avocat-centre-penitentiaire-fleury-merogis.html"{hl}>Fleury-Mérogis</a></li></ul></div>
       <div><h2>{t["ft_join"]}</h2><ul><li>{EMAIL}{EMAIL_T}</li><li><a class="ft-urg" href="urgence-penale.html"{hl}><i></i>{t["urg"]}</a></li><li><a href="{s["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></li></ul></div>
@@ -504,12 +504,6 @@ def home_body():
     return f"""
 <section class="hb" aria-labelledby="hb-t">
   <figure class="hb-img"><img src="assets/img/charles-tribunal.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>
-  <div class="hb-cover" aria-hidden="true"><div class="hb-flap"><div class="hb-flap-f">
-    <p class="cv-k"><span>Dossier</span><span>Réf. CCP</span></p>
-    <svg class="cv-m" viewBox="{VB_MONO}"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
-    <p class="cv-n">Charles Culioli-Paoli</p><p class="cv-s">Avocat pénaliste · Paris · Essonne</p>
-    <p class="cv-h"><i></i>Ouvrir le dossier</p>
-  </div><div class="hb-flap-b"></div></div></div>
   <div class="hb-lamp" aria-hidden="true"></div>
   <div class="hb-in wrap">
     <p class="hb-k" data-hb>Charles Culioli-Paoli · Avocat au Barreau de Paris{T}</p>
@@ -622,7 +616,7 @@ def accordion_en(imgs=True):
   <div class="acc-b"><div class="acc-in">
     <p class="acc-intro">{intro}</p><ul class="acc-pts">{li}</ul>
     <p class="acc-j"><span>Courts</span>{juri}</p>
-    <a class="lk" href="{h(s)}" hreflang="fr">Read more (in French) {ARR}</a>
+    <a class="lk" href="{h(s)}">Read more {ARR}</a>
   </div></div>
 </details>"""
     return f'<div class="acc">{out}</div>' + (hover_imgs([s for s, *_ in exp_items()]) if imgs else "")
@@ -635,12 +629,6 @@ def home_en():
     return f"""
 <section class="hb" aria-labelledby="hb-t">
   <figure class="hb-img"><img src="assets/img/charles-tribunal.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>
-  <div class="hb-cover" aria-hidden="true"><div class="hb-flap"><div class="hb-flap-f">
-    <p class="cv-k"><span>Case file</span><span>Réf. CCP</span></p>
-    <svg class="cv-m" viewBox="{VB_MONO}"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
-    <p class="cv-n">Charles Culioli-Paoli</p><p class="cv-s">Criminal defence lawyer · Paris</p>
-    <p class="cv-h"><i></i>Open the file</p>
-  </div><div class="hb-flap-b"></div></div></div>
   <div class="hb-lamp" aria-hidden="true"></div>
   <div class="hb-in wrap">
     <p class="hb-k" data-hb>Charles Culioli-Paoli · Member of the Paris Bar{T}</p>
@@ -657,7 +645,7 @@ def home_en():
 
 
 
-<section class="sec exp" aria-labelledby="exp-t"><div class="wrap split">
+<section class="sec exp" id="practice-areas" aria-labelledby="exp-t"><div class="wrap split">
   <div class="split-l">
     <p class="lab" data-rv>Practice areas</p>
     <h2 id="exp-t" class="h-sec" data-lines>Practice areas <em>and expertise</em></h2>
@@ -747,7 +735,7 @@ def expertises_hub():
 <section class="sec hub"><div class="wrap">
   <div class="hub-h"><p class="lab" data-rv>Sommaire</p><p class="hub-k" data-rv>Classées selon l'étape de la procédure<span class="todo">classement à valider</span></p></div>
   {hub_index()}
-  <aside class="hub-note" data-rv><p class="fiche-h"><span>Mention</span><span>Réf. CCP</span></p><p>Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p></aside>
+  <div class="hub-note" role="note" data-rv><p class="fiche-h"><span>Mention</span><span>Réf. CCP</span></p><p>Les domaines présentés sont des domaines d'activité dominante. Ils ne constituent pas des mentions de spécialisation délivrées par le Conseil national des barreaux.</p></div>
 </div></section>""" + situations() + cta_band()
 
 
@@ -974,7 +962,7 @@ def render(p, body):
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+{'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>' if 'class="map3d' in body else ""}
 <script type="application/ld+json">
 {jl}
 </script>
@@ -1365,7 +1353,7 @@ def brief_body():
 <section class="doc"><div class="wrap">
 <section class="chap"><span class="chap-num">I.</span><div class="chap-head"><span class="label">Intention</span><h2 id="intention" data-split>Une série, <em>pas des images</em></h2></div><div class="chap-body prose">
 <p class="lede-l">Une trentaine d'images cohérentes, prises en une demi-journée, qui racontent un avocat présent, précis et discret.</p>
-<p>Lumière naturelle, de préférence le matin, contraste doux. Couleurs neutres et chaudes, sans filtre : le site applique lui-même le traitement bichrome marine et papier. Prévoir de l'espace libre dans le cadre pour accueillir les titres.</p>
+<p>Lumière naturelle, de préférence le matin, contraste doux. Couleurs neutres et chaudes, sans filtre : le site applique lui-même un noir et blanc chaud et un grain léger. Prévoir de l'espace libre dans le cadre pour accueillir les titres.</p>
 </div></section>
 <section class="chap chap--wide"><span class="chap-num">II.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Liste des plans</span><h2 id="liste-des-plans" data-split>Neuf plans <em>et leur emplacement</em></h2></div>
 <div class="chap-body"><div class="table-wrap rep"><table><thead><tr><th scope="col">Plan</th><th scope="col">Emplacement</th><th scope="col">Format</th><th scope="col">Indications</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
@@ -1376,15 +1364,26 @@ def brief_body():
 <li>Prises de vue dans les juridictions et port de la robe hors audience : autorisations et usages à vérifier auprès des juridictions et du barreau.</li></ul>
 </div></section>
 <section class="chap"><span class="chap-num">IV.</span><div class="chap-head"><span class="label">Illustration</span><h2 id="illustration" data-split>Gravures <em>au trait</em></h2></div><div class="chap-body prose">
-<p>Quatre dessins à l'encre, trait unique et hachures, sans couleur : le tribunal de Paris, le palais de la Cité, le tribunal d'Évry-Courcouronnes et la façade du cabinet. Les évocations de la page Juridictions donnent le registre attendu.</p>
+<p>Huit dessins au trait fin, un par expertise, dans l'esprit des illustrations dorées de la maquette : horloge, balance, colonne, clé, trajectoire, globe, façade, cadenas. Ils sont à redessiner par un illustrateur pour devenir propres au cabinet.</p>
 <p>Livraison en fichiers vectoriels (SVG), pour le site, les courriers et les cartes de visite.</p>
 </div></section>
 <section class="chap"><span class="chap-num">V.</span><div class="chap-head"><span class="label">Livrables</span><h2 id="livrables" data-split>Formats <em>et droits</em></h2></div><div class="chap-body"><dl class="kv">
 <div><dt>Photographies</dt><dd>25 à 30 images retouchées, 3 000 px minimum côté long, sRGB, fichiers bruts conservés</dd></div>
-<div><dt>Illustrations</dt><dd>4 dessins vectoriels, déclinaisons trait seul</dd></div>
+<div><dt>Illustrations</dt><dd>8 dessins vectoriels au trait, un par expertise</dd></div>
 <div><dt>Droits</dt><dd>Site, réseaux, impression : étendue et durée à négocier<span class="todo">à confirmer</span></dd></div>
 <div><dt>Calendrier</dt><dd>Une demi-journée de prise de vue<span class="todo">à confirmer</span></dd></div>
 </dl></div></section>
+<section class="chap chap--wide"><span class="chap-num">VI.</span><div class="chap-head" style="grid-column:3/13"><span class="label">À fournir</span><h2 id="contenus-a-fournir" data-split>Les contenus <em>attendus du cabinet</em></h2></div>
+<div class="chap-body"><div class="table-wrap rep"><table><thead><tr><th scope="col">Contenu</th><th scope="col">Où il apparaît</th><th scope="col">Détail</th></tr></thead><tbody>
+<tr><th scope="row">Photographies</th><td>Tout le site</td><td>La série décrite ci-dessus, en priorité le portrait d'ouverture et le portrait éditorial.</td></tr>
+<tr><th scope="row">Huit citations</th><td>Pages expertise</td><td>Une ou deux phrases de Me Culioli-Paoli par expertise, sur sa conviction ou sa façon de travailler.</td></tr>
+<tr><th scope="row">Références</th><td>Page Références</td><td>Quelques dossiers anonymisés : juridiction, enjeu, issue, année, avec l'accord des clients concernés.</td></tr>
+<tr><th scope="row">Articles</th><td>Bibliothèque</td><td>Rédaction ou relecture des sujets « à paraître », et relecture du glossaire.</td></tr>
+<tr><th scope="row">Informations pratiques</th><td>Pied de page, Contact</td><td>Adresse définitive, horaires, téléphone, numéro d'urgence.</td></tr>
+<tr><th scope="row">Honoraires</th><td>Page Honoraires</td><td>Montants ou fourchettes, si le cabinet souhaite les publier, et acceptation de l'aide juridictionnelle.</td></tr>
+<tr><th scope="row">Parcours</th><td>Page Le cabinet</td><td>Dates et intitulés exacts des diplômes et des expériences, autorisation d'usage des logos des écoles.</td></tr>
+<tr><th scope="row">Signature</th><td>Page Le cabinet</td><td>Signature manuscrite numérisée, pour remplacer la signature provisoire.</td></tr>
+</tbody></table></div></div></section>
 </div></section>"""
 
 
@@ -1603,7 +1602,7 @@ def guide_revue(body):
 
 
 def ressources_une(body):
-    return body.replace('<div class="mag-feat">', '<div class="mag-feat"><p class="mag-k">À la une</p>', 1)
+    return body.replace('<div class="mag-feat">', '<h2 class="sr-only">Publications du cabinet</h2><div class="mag-feat"><p class="mag-k">À la une</p>', 1)
 
 
 def contact_fiche(body):
@@ -1686,6 +1685,338 @@ def dedupe_ids(body):
     return re.sub(r' id="([^"]+)"', f, body)
 
 
+# ----------------------------------------------------------------------------- Ronde 19 : bibliothèque, références, anglais, citations
+def _strip(x):
+    return re.sub("<[^>]+>", "", x)
+
+
+# Bibliothèque : publications existantes, programme éditorial, glossaire, textes de référence
+BIB_THEMES = [("procedure", "Procédure pénale"), ("victimes", "Victimes"), ("peines", "Exécution des peines"),
+              ("international", "International"), ("affaires", "Pénal des affaires"), ("cyber", "Cybercriminalité"), ("audience", "Audience")]
+BIB_PUB = [
+    ("guide", "peines", "Aménagement de peine : conditions, procédure et délais",
+     "Bracelet électronique, semi-liberté, libération conditionnelle : ce que prévoit le Code de procédure pénale, qui décide et comment préparer une demande solide.",
+     "guide-amenagement-de-peine", "6 min", "notes-carnet.webp"),
+    ("article", "procedure", "Garde à vue : vos droits et le rôle de l'avocat",
+     "Durée, entretien confidentiel, droit au silence : l'essentiel à connaître dans les premières heures.",
+     "avocat-garde-a-vue-paris", "4 min", "paris-pont-alexandre-iii.webp"),
+    ("article", "international", "Mandat d'arrêt européen : les premières heures",
+     "Arrestation, présentation au parquet général, consentement à la remise : comment se défendre.",
+     "avocat-extradition", "5 min", "extradition-avion.webp"),
+    ("fiche", "procedure", "Urgence pénale : les bons réflexes",
+     "Garde à vue, perquisition, déferrement : les gestes utiles dans les premières heures et la ligne du cabinet.",
+     "urgence-penale", "3 min", None),
+]
+BIB_PLAN = [
+    ("article", "procedure", "Audition libre : vos droits face aux enquêteurs", "Ce qui distingue l'audition libre de la garde à vue, et pourquoi venir accompagné.", "avocat-garde-a-vue-paris"),
+    ("fiche", "procedure", "Perquisition : ce que les enquêteurs peuvent faire", "Les règles de présence, d'horaires et de saisie, et la conduite à tenir.", "urgence-penale"),
+    ("fiche", "procedure", "Convocation au commissariat : que faire avant de s'y rendre", "Comprendre le statut de la convocation et préparer l'audition.", "avocat-garde-a-vue-paris"),
+    ("article", "procedure", "Comparution immédiate : se préparer en quelques heures", "Le déroulement de la procédure et les choix à faire à l'audience.", "avocat-penaliste-paris"),
+    ("article", "procedure", "Détention provisoire et demande de mise en liberté", "Les conditions de la détention provisoire et les recours possibles.", "avocat-penaliste-paris"),
+    ("guide", "procedure", "L'information judiciaire, étape par étape", "Mise en examen, témoin assisté, actes, clôture : la vie d'un dossier d'instruction.", "avocat-penaliste-paris"),
+    ("article", "procedure", "Le contrôle judiciaire : obligations et recours", "Ce que le juge peut imposer et comment en demander l'aménagement.", "avocat-penaliste-paris"),
+    ("guide", "victimes", "Porter plainte et se constituer partie civile", "Les voies possibles pour une victime, de la plainte simple à la constitution de partie civile.", "avocat-penaliste-paris"),
+    ("fiche", "victimes", "Victime d'une infraction : être indemnisé", "Les demandes devant le tribunal et devant la commission d'indemnisation des victimes.", "avocat-penaliste-paris"),
+    ("fiche", "peines", "La détention à domicile sous surveillance électronique", "Conditions, obligations et déroulement de la mesure.", "avocat-amenagement-de-peine"),
+    ("article", "peines", "Libération conditionnelle : conditions et procédure", "Qui peut la demander, à quel moment et devant quelle juridiction.", "avocat-amenagement-de-peine"),
+    ("fiche", "peines", "Le juge de l'application des peines", "Son rôle, sa saisine et le déroulement du débat contradictoire.", "avocat-amenagement-de-peine"),
+    ("guide", "international", "Extradition hors Union européenne : la procédure en France", "De l'arrestation au décret d'extradition, les étapes et les recours.", "avocat-extradition"),
+    ("article", "international", "Notice rouge d'Interpol : comprendre et contester", "Ce qu'est une notice rouge et le rôle de la Commission de contrôle des fichiers.", "avocat-droit-penal-international"),
+    ("fiche", "international", "L'entraide pénale internationale", "Commissions rogatoires, décisions d'enquête européennes : les principes.", "avocat-droit-penal-international"),
+    ("article", "affaires", "Abus de biens sociaux : définition et prescription", "Les éléments de l'infraction et le point de départ du délai de prescription.", "avocat-droit-penal-des-affaires"),
+    ("guide", "affaires", "Perquisition en entreprise : les bons réflexes", "Préparer les équipes, protéger les documents couverts par le secret.", "avocat-droit-penal-des-affaires"),
+    ("article", "affaires", "La convention judiciaire d'intérêt public", "Le fonctionnement de la CJIP pour les personnes morales.", "avocat-droit-penal-des-affaires"),
+    ("article", "cyber", "Escroquerie en ligne : porter plainte efficacement", "Conserver les preuves, choisir le bon interlocuteur, suivre la plainte.", "avocat-cybercriminalite"),
+    ("fiche", "cyber", "Accès frauduleux à un système informatique", "Ce que prévoit le Code pénal et comment réagir.", "avocat-cybercriminalite"),
+    ("article", "audience", "L'audience correctionnelle : déroulement", "De l'appel des causes au délibéré, ce qui se passe dans la salle.", "avocat-plaidoirie-penale"),
+    ("article", "audience", "La cour criminelle départementale", "Composition, compétence et déroulement des débats.", "avocat-plaidoirie-penale"),
+]
+GLOSS = [
+    ("Aménagement de peine", "Modalité d'exécution d'une peine d'emprisonnement hors de la détention ordinaire : détention à domicile sous surveillance électronique, semi-liberté, placement à l'extérieur ou libération conditionnelle."),
+    ("Audition libre", "Audition d'une personne soupçonnée sans mesure de contrainte : elle peut quitter les lieux à tout moment et bénéficie notamment du droit de se taire."),
+    ("Chambre de l'instruction", "Formation de la cour d'appel qui contrôle les actes de l'information judiciaire et statue notamment sur les mandats d'arrêt européens et les demandes d'extradition."),
+    ("Comparution immédiate", "Procédure de jugement rapide devant le tribunal correctionnel, à l'issue d'une garde à vue et d'un déferrement, pour certains délits."),
+    ("Contrôle judiciaire", "Mesure qui laisse la personne en liberté en la soumettant à des obligations : se présenter à un service, ne pas rencontrer certaines personnes, verser un cautionnement."),
+    ("Déferrement", "Conduite d'une personne, à l'issue de sa garde à vue, devant un magistrat du parquet ou un juge."),
+    ("Détention provisoire", "Incarcération d'une personne avant son jugement, ordonnée par le juge des libertés et de la détention à titre exceptionnel."),
+    ("Garde à vue", "Mesure de contrainte décidée par un officier de police judiciaire, sous le contrôle du procureur, à l'égard d'une personne soupçonnée d'un crime ou d'un délit puni d'emprisonnement. Elle dure en principe 24 heures, renouvelable une fois."),
+    ("Information judiciaire", "Enquête conduite par un juge d'instruction, obligatoire pour les crimes et facultative pour la plupart des délits."),
+    ("Juge de l'application des peines", "Magistrat chargé de fixer les principales modalités d'exécution des peines privatives de liberté."),
+    ("Juge des libertés et de la détention", "Magistrat qui statue notamment sur la détention provisoire et autorise certains actes d'enquête."),
+    ("Mandat d'arrêt européen", "Décision judiciaire émise par un État membre de l'Union européenne en vue de l'arrestation et de la remise d'une personne, pour des poursuites ou l'exécution d'une peine."),
+    ("Mise en examen", "Statut donné par le juge d'instruction à une personne contre laquelle existent des indices graves ou concordants de participation à une infraction."),
+    ("Partie civile", "Victime qui demande réparation de son préjudice dans le cadre du procès pénal."),
+    ("Prescription de l'action publique", "Délai au-delà duquel des poursuites ne peuvent plus être engagées : en principe six ans pour les délits et vingt ans pour les crimes."),
+    ("Témoin assisté", "Statut intermédiaire entre le témoin et la personne mise en examen, qui donne accès au dossier et à l'assistance d'un avocat."),
+]
+TEXTS = [
+    ("Code de procédure pénale", "Légifrance", "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006071154/"),
+    ("Code pénal", "Légifrance", "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006070719/"),
+    ("Décision-cadre relative au mandat d'arrêt européen", "EUR-Lex", "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32002F0584"),
+    ("Convention européenne des droits de l'homme", "Conseil de l'Europe", "https://www.echr.coe.int/fr/european-convention-on-human-rights"),
+    ("Aide juridictionnelle et démarches", "Service-public.fr", "https://www.service-public.fr/"),
+    ("Annuaires et informations sur la justice", "Justice.fr", "https://www.justice.fr/"),
+]
+FMT = {"article": "Article", "guide": "Guide", "fiche": "Fiche pratique"}
+
+
+def bibliotheque_body():
+    themes = dict(BIB_THEMES)
+    n_all = len(BIB_PUB) + len(BIB_PLAN)
+    une = ""
+    for i, (f, t, ti, d, sl, mn, im) in enumerate(BIB_PUB):
+        pic = (f'<figure class="bib-ph"><img src="assets/img/{im}" alt="" width="1200" height="800" loading="lazy" decoding="async"></figure>' if im else
+               f'<figure class="bib-ph bib-ph--m">{ill("avocat-garde-a-vue-paris", "bib-ill")}</figure>')
+        une += (f'<li class="bib-f" data-rv data-f="{f}" data-c="{t}" data-k="{_strip(ti)} {d} {themes[t]} {FMT[f]}"><a href="{h(sl)}">{pic}'
+                f'<p class="bib-m"><span>{FMT[f]}</span><span>{themes[t]}</span><span>{mn}</span></p><h3>{ti}</h3><p class="bib-d">{d}</p>'
+                f'<span class="bib-go">Lire {ARR}</span></a></li>')
+    rows = ""
+    for k, (f, t, ti, d, sl) in enumerate(BIB_PLAN, 1):
+        rows += (f'<li class="bib-r" data-f="{f}" data-c="{t}" data-k="{_strip(ti)} {d} {themes[t]} {FMT[f]}"><a href="{h(sl)}">'
+                 f'<span class="bib-n">{k:02d}</span><span class="bib-t"><b>{ti}</b><span>{d}</span></span>'
+                 f'<span class="bib-x"><span>{FMT[f]}</span><span>{themes[t]}</span></span><span class="bib-s">À paraître</span></a></li>')
+    fchips = '<button type="button" data-bf="all" aria-pressed="true">Tous les formats</button>' + "".join(
+        f'<button type="button" data-bf="{k}" aria-pressed="false">{v}s</button>' if k != "fiche" else f'<button type="button" data-bf="{k}" aria-pressed="false">Fiches pratiques</button>' for k, v in FMT.items())
+    tchips = '<button type="button" data-bc="all" aria-pressed="true">Tous les thèmes</button>' + "".join(
+        f'<button type="button" data-bc="{k}" aria-pressed="false">{v}</button>' for k, v in BIB_THEMES)
+    letters = sorted({g[0][0] for g in GLOSS})
+    gl = ""
+    for L in letters:
+        dd = "".join(f'<div class="gl-i" id="gl-{re.sub("[^a-z]", "", _strip(t).lower()[:24])}"><dt>{t}</dt><dd>{d}</dd></div>' for t, d in GLOSS if t[0] == L)
+        gl += f'<div class="gl-g"><p class="gl-l" aria-hidden="true">{L}</p><dl>{dd}</dl></div>'
+    tx = "".join(f'<li data-rv><a href="{u}" target="_blank" rel="noopener"><b>{a}</b><span>{b}</span>{ARR}</a></li>' for a, b, u in TEXTS)
+    return page_head("Bibliothèque <em>de droit pénal</em>",
+                     "Articles, guides et fiches pratiques rédigés par le cabinet de <strong>Me Charles Culioli-Paoli</strong> pour comprendre une procédure pénale, connaître ses droits et préparer sa défense.",
+                     [("Bibliothèque", "")], actions=False, label="Bibliothèque",
+                     meta=[("Contenus", f"{n_all:02d} titres, dont {len(BIB_PUB):02d} publiés"), ("Formats", "Articles, guides, fiches pratiques, glossaire"),
+                           ("Thèmes", "Procédure, victimes, peines, international, affaires, cyber")]) + f"""
+<section class="sec bib" aria-labelledby="bib-t"><div class="wrap">
+  <div class="bib-bar" role="search">
+    <div class="bib-q"><label for="bib-q">Rechercher dans la bibliothèque</label><input id="bib-q" type="search" placeholder="garde à vue, extradition, prescription…" autocomplete="off"></div>
+    <div class="bib-chips" role="group" aria-label="Formats">{fchips}</div>
+    <div class="bib-chips" role="group" aria-label="Thèmes">{tchips}</div>
+    <p class="bib-c" aria-live="polite"><b>{n_all}</b> titres</p>
+  </div>
+  <div class="fsec-h"><p class="lab" data-rv>Publié</p><h2 id="bib-t" class="h-sec" data-lines>À lire <em>maintenant</em></h2></div>
+  <ol class="bib-une">{une}</ol>
+  <div class="fsec-h bib-h2"><p class="lab" data-rv>Programme éditorial</p><h2 id="bib-p" class="h-sec">À paraître<span class="todo">sujets proposés, rédaction à faire</span></h2></div>
+  <ol class="bib-l">{rows}</ol>
+  <p class="bib-0" hidden>Aucun titre ne correspond à cette recherche. <a class="lk" href="contact.html">Poser la question au cabinet</a></p>
+</div></section>
+<section class="sec gl" aria-labelledby="gl-t"><div class="wrap">
+  <div class="fsec-h"><p class="lab" data-rv>Glossaire</p><h2 id="gl-t" class="h-sec" data-lines>Les mots <em>de la procédure</em></h2>
+  <p class="gl-note">Définitions générales, données à titre d'information.<span class="todo">à relire par le cabinet</span></p></div>
+  <nav class="gl-nav" aria-label="Lettres du glossaire">{"".join(f'<a href="#gl-{re.sub("[^a-z]", "", _strip(t).lower()[:24])}">{L}</a>' for L in letters for t, _ in [next(g for g in GLOSS if g[0][0] == L)])}</nav>
+  <div class="gl-w">{gl}</div>
+</div></section>
+<section class="sec tx" aria-labelledby="tx-t"><div class="wrap">
+  <div class="fsec-h"><p class="lab" data-rv>Sources officielles</p><h2 id="tx-t" class="h-sec" data-lines>Textes <em>de référence</em></h2></div>
+  <ul class="tx-l">{tx}</ul>
+</div></section>""" + cta_band("Une question <em>sur votre situation</em> ?")
+
+
+# Références : gabarit à remplir, non indexé tant que le cabinet ne l'a pas validé
+def references_body():
+    cards = ""
+    for k, (sl, n, intro, pts, juri) in enumerate(exp_items(), 1):
+        cards += (f'<li class="rf-c" data-rv><p class="fiche-h"><span>Dossier · {ROMAN[k - 1]}</span><span>Réf. CCP</span></p>'
+                  f'<p class="rf-k">{n}</p><h3>Intitulé du dossier<span class="todo">à fournir</span></h3>'
+                  f'<dl class="rf-kv"><div><dt>Juridiction</dt><dd>{_strip(juri).split(",")[0]}<span class="todo">à préciser</span></dd></div>'
+                  f'<div><dt>Enjeu</dt><dd>À fournir</dd></div><div><dt>Issue</dt><dd>À fournir</dd></div><div><dt>Année</dt><dd>À fournir</dd></div></dl>'
+                  f'<a class="lk" href="{h(sl)}">L\'expertise {ARR}</a></li>')
+    return page_head("Références <em>et dossiers</em>",
+                     "Une sélection de dossiers traités par <strong>Me Charles Culioli-Paoli</strong>, présentés de façon anonyme. Cette page est un gabarit : chaque fiche sera remplie et validée par le cabinet.",
+                     [("Références", "")], actions=False, label="Références") + f"""
+<section class="sec rf" aria-labelledby="rf-t"><div class="wrap">
+  <div class="fsec-h"><p class="lab" data-rv>Sélection</p><h2 id="rf-t" class="h-sec" data-lines>Des dossiers, <em>pas des promesses</em></h2></div>
+  <ol class="rf-l">{cards}</ol>
+  <div class="hub-note" role="note" data-rv><p class="fiche-h"><span>Déontologie</span><span>Réf. CCP</span></p><p>Toute mention d'un dossier suppose l'accord du client concerné et le respect du secret professionnel. Les résultats passés ne préjugent pas de l'issue d'une autre affaire.</p></div>
+</div></section>""" + cta_band()
+
+
+# Citations : un emplacement par expertise, à fournir
+def cite_slot():
+    return ('<section class="xq" aria-label="Citation"><div class="wrap xq-in"><span class="xq-m" aria-hidden="true">“</span>'
+            '<blockquote><p>Une phrase de Me Culioli-Paoli sur cette expertise : sa conviction, sa façon de travailler.</p></blockquote>'
+            '<p class="xq-w"><b>Charles Culioli-Paoli</b><span class="todo">citation à fournir</span></p></div></section>')
+
+
+# Anglais : pages d'expertise et honoraires
+EN_SLUG = {"avocat-penaliste-paris": ("en-criminal-defence", "Criminal defence lawyer in Paris for individuals", "General criminal law"),
+           "avocat-droit-penal-des-affaires": ("en-white-collar-crime", "White-collar crime lawyer in Paris", "White-collar crime"),
+           "avocat-extradition": ("en-extradition", "Extradition and European arrest warrant lawyer", "Extradition"),
+           "avocat-droit-penal-international": ("en-international-criminal-law", "International criminal lawyer in Paris", "International criminal law"),
+           "avocat-amenagement-de-peine": ("en-sentence-adjustment", "Sentence adjustment lawyer in Paris", "Sentence adjustment"),
+           "avocat-cybercriminalite": ("en-cybercrime", "Cybercrime lawyer in Paris", "Cybercrime"),
+           "avocat-plaidoirie-penale": ("en-trial-advocacy", "Criminal trial advocacy in Paris", "Advocacy at trial")}
+
+
+def en_crumbs(items):
+    li = '<li><a href="en.html">Home</a></li>' + "".join((f'<li><a href="{s.split("#")[0]}.html{"#" + s.split("#")[1] if "#" in s else ""}">{l}</a></li>' if s else f'<li aria-current="page">{l}</li>') for l, s in items)
+    return f'<ol class="crumbs" aria-label="Breadcrumb">{li}</ol>'
+
+
+def en_cta():
+    return f"""<section class="cta"><div class="wrap"><div class="cta-in">
+  <h2 data-lines>Let's discuss <em>your case</em></h2>
+  <p class="cta-r"><a class="btn btn--light" href="rendez-vous.html" hreflang="fr">Book an appointment {ARR}</a><a class="hd-urg" href="urgence-penale.html" hreflang="fr"><i></i>Criminal emergency</a></p>
+</div></div></section>"""
+
+
+def en_expertise_body(fr_slug):
+    k = [s for s, *_ in exp_items()].index(fr_slug)
+    n, intro, pts, juri = EN_EXP[k]
+    _, h1, short = EN_SLUG[fr_slug]
+    bg = (f'<figure class="ph-bg" aria-hidden="true" data-par><img src="assets/img/{IMG[fr_slug]}" alt="" width="1600" height="1000" fetchpriority="high" decoding="async"></figure>' if fr_slug in IMG else "")
+    kp = "".join(f'<li class="kp-i" data-rv><span class="kp-n">{i:02d}</span><p>{t}</p></li>' for i, t in enumerate(pts, 1))
+    meth = "".join(f'<li data-rv><span class="n">{ROMAN[i]}</span><b>{a}</b><span>{b}</span></li>' for i, (a, b) in enumerate(METHOD_EN))
+    return f"""<section class="ph ph--photo">{bg}{ill(fr_slug)}<div class="wrap">
+  {en_crumbs([("Practice areas", "en#practice-areas"), (short, "")])}
+  <div class="ph-grid">
+    <div class="ph-l"><p class="lab" data-rv>Practice area {k + 1:02d}</p><h1 data-lines>{h1}</h1></div>
+    <div class="ph-r"><p class="ph-intro" data-rv>{intro}</p><p class="ph-act" data-rv><a class="btn" href="rendez-vous.html" hreflang="fr">Book an appointment {ARR}</a><button class="hd-urg" type="button" data-urgence><i></i>Criminal emergency</button></p></div>
+  </div><div class="fiche-d" data-rv><p class="fiche-h"><span>Practice area</span><span>Réf. CCP · {k + 1:02d}</span></p><dl class="ph-meta"><div><dt>Courts</dt><dd>{juri}</dd></div><div><dt>Languages</dt><dd>French, English, Spanish</dd></div><div><dt>Area</dt><dd>Paris and the Essonne</dd></div></dl></div>
+</div></section>
+<section class="kp" aria-labelledby="kp-t"><div class="wrap"><div class="kp-h"><p class="lab" id="kp-t">Key points</p><a class="lk" href="#approach">The approach</a></div><ol class="kp-l kp-l--{len(pts)}">{kp}</ol></div></section>
+<section class="doc"><div class="wrap">
+<section class="chap chap--wide" id="approach"><span class="chap-num">I.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Approach</span><h2 data-split>How the firm <em>works</em></h2></div>
+<div class="chap-body"><ol class="method">{meth}</ol></div></section>
+<section class="chap" id="english"><span class="chap-num">II.</span><div class="chap-head"><span class="label">Languages</span><h2 data-split>Working <em>in English</em></h2></div>
+<div class="chap-body prose"><p class="lede-l">Meetings, written updates and exchanges with foreign counsel can take place in English or Spanish{T}.</p>
+<p>Proceedings before the French courts are conducted in French. Hearings and documents are explained to you at every stage, and an interpreter is appointed by the court where required.</p>
+<p><a class="lk" href="{h(fr_slug)}" data-keepfr hreflang="fr">Full page in French {ARR}</a></p></div></section>
+</div></section>""" + en_cta()
+
+
+EN_HON_STEPS = [("First conversation", "Fees are presented during the first conversation. They reflect the complexity of the case, the time required, the urgency and the work involved."),
+                ("Written agreement", "The agreement sets out the amount or the method of calculation of the fees before any work begins, as required by Article 10 of the French Law of 31 December 1971."),
+                ("Follow-up", "Where the agreement is based on time spent, a detailed statement of the work carried out is provided.")]
+EN_CONV = [("Fixed fee", "Suited to clearly defined work.", [("Examples", "Assistance in police custody, criminal court hearing, sentence adjustment application"), ("Amount", f"Set in the agreement, before any work{T}")]),
+           ("Time spent", "Suited to cases whose length is hard to predict.", [("Examples", "Judicial investigation, white-collar crime"), ("Hourly rate", f"Stated in the agreement{T}"), ("Follow-up", "Detailed statement of work provided")]),
+           ("Success fee", "May be added to a fixed fee where the agreement provides for it.", [("Principle", "Always in addition to a fixed fee"), ("Limit", "The law prohibits fees based solely on the outcome")])]
+
+
+def en_fees_body():
+    st = "".join(f'<li class="hs-i" data-rv><span class="hs-n">{k:02d}</span><h3>{a}</h3><p>{b}</p></li>' for k, (a, b) in enumerate(EN_HON_STEPS, 1))
+    cards = ""
+    for i, (t, d, kv) in enumerate(EN_CONV):
+        dl = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in kv)
+        cards += f'<li class="cvn-c" data-rv><p class="cvn-h"><span>Agreement · {ROMAN[i]}</span><span>Réf. CCP · HON</span></p><h3>{t}</h3><p class="cvn-d">{d}</p><dl class="cvn-kv">{dl}</dl></li>'
+    return f"""<section class="ph"><div class="wrap">
+  {en_crumbs([("Fees", "")])}
+  <div class="ph-grid">
+    <div class="ph-l"><p class="lab" data-rv>Fees</p><h1 data-lines>Lawyer's fees, <em>agreed in writing</em></h1></div>
+    <div class="ph-r"><p class="ph-intro" data-rv>French law requires a written fee agreement between lawyer and client. It sets out the amount or the method of calculation of the fees before any work begins.</p></div>
+  </div><div class="fiche-d fiche-d--min" data-rv><p class="fiche-h"><span>Fees</span><span>Réf. CCP</span></p></div>
+</div></section>
+<section class="doc"><div class="wrap">
+<section class="chap chap--wide" id="steps"><span class="chap-num">I.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Process</span><h2 data-split>From the first conversation <em>to follow-up</em></h2></div>
+  <div class="chap-body"><ol class="hs" aria-label="Three steps">{st}</ol></div></section>
+<section class="chap chap--wide" id="agreements"><span class="chap-num">II.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Agreements</span><h2 data-split>Three types <em>of agreement</em></h2></div>
+  <div class="chap-body"><ol class="cvn">{cards}</ol>
+  <p class="small muted cvn-note">Depending on their income, a person may be eligible for legal aid (aide juridictionnelle){T}. Reference: Article 10 of French Law no. 71-1130 of 31 December 1971. No amount is shown until the firm has approved it.</p></div></section>
+</div></section>""" + en_cta()
+
+
+for _fr, (_en, _h1, _short) in EN_SLUG.items():
+    BODIES[_en] = (lambda s: (lambda: en_expertise_body(s)))(_fr)
+BODIES["en-fees"] = en_fees_body
+BODIES["bibliotheque"] = bibliotheque_body
+BODIES["references"] = references_body
+_EN_META = {
+    "en-criminal-defence": ("Criminal defence lawyer in Paris | Charles Culioli-Paoli", "Charles Culioli-Paoli defends people under investigation and victims in Paris and the Essonne, from police custody to trial. Assistance in English available."),
+    "en-white-collar-crime": ("White-collar crime lawyer in Paris | Culioli-Paoli", "Defence of executives and companies in economic and financial criminal investigations in Paris: searches, interviews, trial. Assistance in English."),
+    "en-extradition": ("Extradition and European arrest warrant lawyer | CCP", "Arrested in France on a European arrest warrant or an extradition request? Charles Culioli-Paoli acts before the investigation chamber, in English."),
+    "en-international-criminal-law": ("International criminal lawyer in Paris | Culioli-Paoli", "Cross-border criminal cases, Interpol red notices, mutual legal assistance: Charles Culioli-Paoli works with foreign counsel, in English or Spanish."),
+    "en-sentence-adjustment": ("Sentence adjustment lawyer in Paris | Culioli-Paoli", "Electronic monitoring, day release, parole: Charles Culioli-Paoli assists convicted people before the sentence enforcement judge in Paris and Essonne."),
+    "en-cybercrime": ("Cybercrime lawyer in Paris | Charles Culioli-Paoli", "Hacking, ransomware, online fraud, cyberharassment: criminal defence and victim support in Paris for companies and individuals, with assistance in English."),
+    "en-trial-advocacy": ("Criminal trial advocacy in Paris | Charles Culioli-Paoli", "Criminal court, departmental criminal court, assize court: Charles Culioli-Paoli prepares and pleads criminal trials in Paris and the Essonne."),
+    "en-fees": ("Criminal defence lawyer's fees in Paris | Culioli-Paoli", "How fees work with Charles Culioli-Paoli, criminal defence lawyer in Paris: a written agreement before any work, fixed fee or time spent, legal aid."),
+}
+for _fr, (_en, _h1, _short) in EN_SLUG.items():
+    NEW_PAGES.append(dict(slug=_en, nav=_short, schema_label="LegalService", kw=_h1.lower(), lang="en",
+                          title=_EN_META[_en][0], desc=_EN_META[_en][1], h1_plain=_h1, group="expertise_en"))
+NEW_PAGES.append(dict(slug="en-fees", nav="Fees", schema_label="WebPage", kw="criminal defence lawyer fees Paris", lang="en",
+                      title=_EN_META["en-fees"][0], desc=_EN_META["en-fees"][1], h1_plain="Lawyer's fees, agreed in writing"))
+NEW_PAGES.append(dict(slug="bibliotheque", nav="Bibliothèque", schema_label="CollectionPage", kw="bibliothèque droit pénal",
+                      title="Bibliothèque de droit pénal : articles et guides | CCP",
+                      desc="Articles, guides et fiches pratiques de Me Charles Culioli-Paoli, avocat pénaliste à Paris : garde à vue, instruction, peines, extradition, glossaire.",
+                      h1_plain="Bibliothèque de droit pénal"))
+NEW_PAGES.append(dict(slug="references", nav="Références", schema_label="WebPage", kw="références avocat pénaliste", noindex=True,
+                      title="Références et dossiers du cabinet : gabarit | Culioli-Paoli",
+                      desc="Gabarit des références du cabinet Culioli-Paoli : dossiers présentés de façon anonyme, avec l'accord des clients et dans le respect du secret professionnel.",
+                      h1_plain="Références et dossiers"))
+EN_MAP = {fr: en for fr, (en, _, _) in EN_SLUG.items()}
+EN_MAP["honoraires"] = "en-fees"
+
+
+def en_links(html):
+    for fr, en in EN_MAP.items():
+        html = re.sub(r'href="' + fr + r'\.html(#[^"]*)?"(?! data-keepfr)(?: hreflang="fr")?', lambda m: 'href="' + en + '.html' + (m.group(1) or "") + '"', html)
+    return html
+
+
+def short_intro(body):
+    """Pages expertise : une phrase en ouverture, la suite au début du document."""
+    m = re.search(r'<p class="ph-intro" data-rv>(.*?)</p>', body, re.S)
+    if not m:
+        return body
+    txt = m.group(1)
+    cut = re.search(r"[.?!](?: )?\s", txt)
+    if not cut or cut.end() > len(txt) - 20:
+        return body
+    first, rest = txt[:cut.end()].strip(), txt[cut.end():].strip()
+    body = body[:m.start(1)] + first + body[m.end(1):]
+    i = body.find('<section class="doc"><div class="wrap">')
+    if i < 0:
+        return body
+    j = i + len('<section class="doc"><div class="wrap">')
+    return body[:j] + f'<p class="ph-more" data-rv>{rest}</p>' + body[j:]
+
+
+def place_cite(body):
+    blk = cite_slot()
+    if '<figure class="mid-ph"' in body:
+        i = body.index('<figure class="mid-ph"')
+        return body[:i] + blk + body[i:]
+    a = '<section class="chap chap--wide" id="methode">'
+    if a in body:
+        return body.replace(a, '</div></section>' + blk + '<section class="doc"><div class="wrap">' + a, 1)
+    return body
+
+
+_SRC = {}
+
+
+def srcset(html):
+    """Images : une version de 800 px pour les petits écrans, générée une seule fois."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return html
+
+    def one(m):
+        name = m.group(1)
+        if name not in _SRC:
+            src = os.path.join(HERE, "assets/img", name)
+            dst_dir = os.path.join(HERE, "assets/img/w800")
+            dst = os.path.join(dst_dir, name)
+            w = Image.open(src).size[0]
+            if w > 1000:
+                os.makedirs(dst_dir, exist_ok=True)
+                if not os.path.exists(dst):
+                    im = Image.open(src)
+                    im.resize((800, round(im.size[1] * 800 / w)), Image.LANCZOS).save(dst, "WEBP", quality=78)
+                _SRC[name] = w
+            else:
+                _SRC[name] = 0
+        w = _SRC[name]
+        if not w:
+            return m.group(0)
+        return m.group(0) + f' srcset="assets/img/w800/{name} 800w, assets/img/{name} {w}w" sizes="100vw"'
+    return re.sub(r'src="assets/img/([\w\-]+\.webp)"', one, html)
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
@@ -1710,6 +2041,8 @@ def main():
         if family(slug) == "exp":
             body = exp_rhythm(slug, body)
             body = key_points(slug, body)
+            body = short_intro(body)
+            body = place_cite(body)
         if slug == "charles-culioli-paoli-avocat":
             body = cab_portrait(body)
         if slug in REPERES:
@@ -1734,10 +2067,22 @@ def main():
             i = body.index('<section class="cta">')
             body = body[:i] + nx + body[i:]
         body = maps_everywhere(slug, body)
+        if slug not in ("index", "en"):
+            body = re.sub(r'(<h2\b[^>]*?) data-(?:lines|split)', r'\1', body)
+        if slug == "ressources" and '<section class="cta">' in body:
+            i = body.index('<section class="cta">')
+            body = body[:i] + ('<section class="sec bib-link"><div class="wrap"><p class="lab">Bibliothèque</p><p class="bib-link-t">Articles, guides, fiches pratiques et glossaire : '
+                               f'<a class="lk" href="bibliotheque.html">toute la bibliothèque du cabinet {ARR}</a></p></div></section>') + body[i:]
 
         # tableaux défilants : atteignables au clavier et nommés
-        body = re.sub(r'<div class="table-wrap([^"]*)">', r'<div class="table-wrap\1" tabindex="0" role="region" aria-label="Tableau">', body)
-        open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(typo(render(p, body).replace('<main id="contenu"', f'<main id="contenu" data-fam="{family(slug)}"', 1), p.get("lang", "fr")))
+        _tn = iter(range(1, 99))
+        body = re.sub(r'<div class="table-wrap([^"]*)">', lambda m: f'<div class="table-wrap{m.group(1)}" tabindex="0" role="region" aria-label="Tableau {next(_tn)}">', body)
+        body = re.sub(r'<div class="fiche">((?:\s*<div><dt>.*?</dd></div>)+)\s*</div>', r'<dl class="fiche">\1</dl>', body, flags=re.S)
+        html = typo(render(p, body).replace('<main id="contenu"', f'<main id="contenu" data-fam="{family(slug)}"', 1), p.get("lang", "fr"))
+        if p.get("lang") == "en":
+            html = en_links(html).replace('href="expertises.html"', 'href="en.html#practice-areas"')
+        html = srcset(html)
+        open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(html)
         n += 1
     og = []
     for p in list(B.PAGES) + NEW_PAGES:

@@ -1272,3 +1272,34 @@
   });
   new MutationObserver(label).observe(document.body, { childList: true, subtree: false });
 })();
+
+/* bibliothèque : recherche, formats et thèmes */
+(function () {
+  var init = function () {
+    var q = document.getElementById("bib-q");
+    if (!q || q.__bib) return;
+    q.__bib = true;
+    var items = Array.prototype.slice.call(document.querySelectorAll(".bib-f,.bib-r"));
+    var cnt = document.querySelector(".bib-c b"), none = document.querySelector(".bib-0"), fmt = "all", cat = "all";
+    var norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
+    var apply = function () {
+      var t = norm(q.value.trim()), n = 0;
+      items.forEach(function (it) {
+        var ok = (fmt === "all" || it.getAttribute("data-f") === fmt) && (cat === "all" || it.getAttribute("data-c") === cat) && (!t || norm(it.getAttribute("data-k")).indexOf(t) > -1);
+        it.classList.toggle("is-out", !ok); if (ok) n++;
+      });
+      if (cnt) cnt.textContent = n;
+      if (none) none.hidden = n > 0;
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    };
+    q.addEventListener("input", apply);
+    var chips = function (attr, set) {
+      var bs = Array.prototype.slice.call(document.querySelectorAll("[" + attr + "]"));
+      bs.forEach(function (b) { b.addEventListener("click", function () { bs.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); set(b.getAttribute(attr)); apply(); }); });
+    };
+    chips("data-bf", function (v) { fmt = v; });
+    chips("data-bc", function (v) { cat = v; });
+  };
+  init();
+  new MutationObserver(init).observe(document.body, { childList: true, subtree: true });
+})();
