@@ -53,7 +53,7 @@
     if (!mb || !mn) return;
     mb.setAttribute("aria-expanded", open ? "true" : "false");
     root.classList.toggle("menu-open", open);
-    if (open) { mn.hidden = false; if (lenis) lenis.stop(); if (motion) G.fromTo($$("li, .mnav-f", mn), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.05, ease: EZ }); }
+    if (open) { mn.hidden = false; if (lenis) lenis.stop(); if (motion) G.fromTo($$(".mnav-k, li, .mnav-f, .mnav-cta", mn), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.05, ease: EZ }); }
     else { mn.hidden = true; if (lenis) lenis.start(); }
   };
   on(mb, "click", function () { setMenu(mb.getAttribute("aria-expanded") !== "true"); });
@@ -672,7 +672,10 @@
       .to(svg, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power3.inOut" }, 0.2)
       .to(nm, { opacity: 1, scaleX: 1, duration: 1.1, ease: "power3.out" }, 0.9)
       .to(tg, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.25)
-      .to(cnt, { v: 100, duration: 2.1, ease: "power2.inOut", onUpdate: function () { num.textContent = Math.round(cnt.v); bar.style.transform = "scaleX(" + (cnt.v / 100) + ")"; } }, 0);
+      .to(cnt, { v: 100, duration: 2.1, ease: "power2.inOut", onUpdate: function () { num.textContent = Math.round(cnt.v); bar.style.transform = "scaleX(" + (cnt.v / 100) + ")"; } }, 0)
+      .to($(".ld-c", ld), { opacity: 0, y: -8, duration: 0.4, ease: "power2.in" }, 2.15)
+      .fromTo($(".ld-p", ld), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 2.3)
+      .to({}, { duration: 0.45 });
     G.set(svg, { clipPath: "inset(0% 100% 0% 0%)" });
     var minTime = new Promise(function (r) { tl.eventCallback("onComplete", r); });
     /* la séquence ne démarre qu'une fois la page prête, pour ne pas sauter d'images pendant le décodage */
@@ -777,6 +780,53 @@
   /* article : progression de lecture */
   var rp = $(".read-progress i");
   if (rp && motion) G.to(rp, { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".article", start: "top 20%", end: "bottom bottom", scrub: true } });
+
+  /* ---------- Procédure en sept étapes : l'étape active s'allume ---------- */
+  var prI = $$(".pr-i");
+  if (prI.length) {
+    var ROMAN_N = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+    var prCur = $(".pr-cur"), prBar = $(".pr-bar i"), prA = -1;
+    var prSet = function (i) {
+      if (i === prA) return; prA = i;
+      prI.forEach(function (li, k) { li.classList.toggle("is-on", k === i); });
+      if (prBar) prBar.style.transform = "scaleX(" + ((i + 1) / prI.length) + ")";
+      if (prCur) {
+        prCur.textContent = ROMAN_N[i];
+        if (motion) G.fromTo(prCur, { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: EZ });
+      }
+    };
+    prSet(0);
+    if (motion) prI.forEach(function (li, i) {
+      ST.create({ trigger: li, start: "top 60%", end: "bottom 60%", onToggle: function (s) { if (s.isActive) prSet(i); } });
+    });
+  }
+
+  /* ---------- Frise du parcours : défilement horizontal épinglé (ordinateur) ---------- */
+  var fr = $(".fr"), frList = $(".fr-list"), frLine = $(".fr-line i");
+  if (fr && frList && motion && window.matchMedia("(min-width: 900px)").matches) {
+    var frDist = function () { return Math.max(0, frList.scrollWidth - window.innerWidth); };
+    G.to(frList, {
+      x: function () { return -frDist(); }, ease: "none",
+      scrollTrigger: { trigger: fr, start: "top top", end: function () { return "+=" + frDist(); }, pin: true, scrub: 0.8, invalidateOnRefresh: true,
+        onUpdate: function (s) { if (frLine) frLine.style.transform = "scaleX(" + s.progress + ")"; } }
+    });
+  } else if (frLine) frLine.style.transform = "none";
+
+  /* ---------- Citation : les mots s'éclairent au défilement ---------- */
+  var qw = $$(".qt .w");
+  if (qw.length && motion) {
+    G.fromTo(qw, { opacity: 0.14 }, { opacity: 1, ease: "none", stagger: 0.12,
+      scrollTrigger: { trigger: ".qt", start: "top 70%", end: "center 45%", scrub: true } });
+  }
+
+  /* ---------- Pages intérieures : mot-clé qui glisse, bande photo révélée ---------- */
+  var kw = $(".ph-kw");
+  if (kw && motion) G.fromTo(kw, { xPercent: 0 }, { xPercent: -12, ease: "none", scrollTrigger: { trigger: kw.parentNode, start: "top top", end: "bottom top", scrub: true } });
+  var phph = $(".ph-ph-in");
+  if (phph && motion) {
+    G.fromTo(phph, { clipPath: "inset(10% 9% 10% 9%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: phph, start: "top 95%", end: "center 55%", scrub: true } });
+    G.fromTo($("img", phph), { yPercent: -6, scale: 1.18 }, { yPercent: 6, scale: 1.02, ease: "none", scrollTrigger: { trigger: phph, start: "top bottom", end: "bottom top", scrub: true } });
+  }
 
   /* ---------- Urgence pénale : onglets accessibles ---------- */
   var ugt = $$(".ug-tab");

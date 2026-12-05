@@ -48,7 +48,7 @@ SPRITE = (f'<svg class="sprite" width="0" height="0" aria-hidden="true" focusabl
           f'<symbol id="ccp-L" viewBox="{VB_FULL}"><path mask="url(#ccp-m)" d="{_LP["letters"]}"/></symbol>'
           f'<symbol id="ccp-N" viewBox="{VB_FULL}"><path d="{_LP["name"]}"/></symbol>'
           f'<symbol id="ccp-T" viewBox="{VB_FULL}"><g transform="{_LP["tag_tr"]}">' + "".join(f'<path d="{d}"/>' for d in _LP["tag"]) + '</g></symbol>'
-          f'</defs></svg>')
+          f'<symbol id="i-cab" viewBox="0 0 32 32"><path d="M4 12 16 5l12 7M6 12h20M8 14.5v9M13 14.5v9M19 14.5v9M24 14.5v9M5 26h22M4 28.5h24"/></symbol><symbol id="i-visio" viewBox="0 0 32 32"><path d="M4 8.5h17v13H4zM21 13.5l6.5-3.5v10l-6.5-3.5M9 26h7M12.5 21.5V26"/></symbol><symbol id="i-tel" viewBox="0 0 32 32"><path d="M10 4.5h3.5l2 6-2.8 2a14 14 0 0 0 7.8 7.8l2-2.8 6 2V23a3 3 0 0 1-3 3C14.5 26 6 17.5 6 7.5a3 3 0 0 1 3-3z"/></symbol><symbol id="i-gav" viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 1 0 24 12 12 0 1 1 0-24M16 9v7l5 3"/></symbol><symbol id="i-perq" viewBox="0 0 32 32"><path d="M13.5 5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 1 1 0-17M19.8 19.8 27.5 27.5"/></symbol><symbol id="i-def" viewBox="0 0 32 32"><path d="M16 5v21.5M10 27h12M6 9.5h20M6 9.5 3 17h6zM26 9.5 23 17h6zM3 17a3 3 0 0 0 6 0M23 17a3 3 0 0 0 6 0"/></symbol><symbol id="i-conv" viewBox="0 0 32 32"><path d="M4 8h24v16H4zM4 8.5l12 9 12-9"/></symbol><symbol id="i-pin" viewBox="0 0 32 32"><path d="M16 28s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15zM16 10a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></symbol><symbol id="i-cal" viewBox="0 0 32 32"><path d="M5 8h22v19H5zM5 13h22M11 5v6M21 5v6"/></symbol></defs></svg>')
 
 
 def logo(cls="", tag=True, label=None):
@@ -61,9 +61,13 @@ def logo(cls="", tag=True, label=None):
             f'<use href="#ccp-N" class="lg-n" width="1112.9" height="558.2" x="-70" y="-409.6"/>{t}</svg>')
 
 
+def icon(name, cls="ic"):
+    return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#i-{name}"/></svg>'
+
+
 def loader():
     return f"""<div class="ld" aria-hidden="true">
-  <div class="ld-in">{logo("ld-logo")}<p class="ld-c"><span class="ld-n">0</span><i><b></b></i><span>Paris · Essonne</span></p></div>
+  <div class="ld-in">{logo("ld-logo")}<p class="ld-c"><span class="ld-n">0</span><i><b></b></i><span>Paris · Essonne</span></p><p class="ld-p">De la première heure <em>au délibéré</em></p></div>
   <div class="ld-cur"><i></i><i></i></div>
 </div>"""
 
@@ -112,8 +116,8 @@ def chrome_top(active, lang="fr"):
     t = TX[lang]
     nav = NAV if lang == "fr" else NAV_EN
     hl = ' hreflang="fr"' if lang == "en" else ""
-    links = "".join(f'<li><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}>{l}</a></li>' for s, l in nav)
-    mlinks = "".join(f'<li><a href="{h(s)}"{hl}><span>{ROMAN[i]}</span>{l}</a></li>' for i, (s, l) in enumerate(nav))
+    links = "".join(f'<li><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}><span class="rl"><span>{l}</span><span aria-hidden="true">{l}</span></span></a></li>' for s, l in nav)
+    mlinks = "".join(f'<li><a href="{h(s)}"{hl}{" aria-current=\"page\"" if s == active else ""}><span>{ROMAN[i]}</span><b>{l}</b>{ARR}</a></li>' for i, (s, l) in enumerate(nav))
     return f"""{SPRITE}
 {loader()}
 <a class="skip" href="#contenu">{t["skip"]}</a>
@@ -134,8 +138,11 @@ def chrome_top(active, lang="fr"):
   </div>
 </header>
 <nav class="mnav" id="mnav" aria-label="{t["menu"]}" hidden>
+  <svg class="mnav-fil" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
+  <p class="mnav-k">{t["tagline"]}</p>
   <ul>{mlinks}</ul>
-  <p class="mnav-f">{SITE["address"]}{T}<br><button type="button" class="hd-urg" data-urgence><i></i>{t["urg"]}</button><a class="hd-lang" href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></p>
+  <p class="mnav-f">{SITE["address"]}{T}<a class="hd-lang" href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></p>
+  <div class="mnav-cta"><a class="btn btn--light" href="rendez-vous.html"{hl}>{"Rendez-vous" if lang == "fr" else "Appointment"} {ARR}</a><a class="mnav-urg" href="urgence-penale.html"{hl}><i></i>{t["urg"]}</a></div>
 </nav>
 <a class="fab-urg" href="urgence-penale.html"{hl}><i></i>{t["fab"]}</a>"""
 
@@ -310,9 +317,10 @@ def filigree(cls="fil"):
 
 
 def quote(txt, who, note):
+    words = " ".join(f'<span class="w">{w}</span>' for w in txt.split())
     return f"""<section class="qt" aria-label="Citation"><div class="wrap qt-in">
   <span class="qt-m" aria-hidden="true">“</span>
-  <figure class="qt-f"><blockquote data-lines>{txt}</blockquote><figcaption data-rv><b>{who}</b>{note}</figcaption></figure>
+  <figure class="qt-f"><blockquote>{words}</blockquote><figcaption data-rv><b>{who}</b>{note}</figcaption></figure>
 </div></section>"""
 
 
@@ -340,6 +348,64 @@ def bio_dialog(lang="fr"):
     </div>
   </div>
 </dialog>"""
+
+
+FRISE = {
+    "fr": [("Paris", "Master en droit", "École de droit de Sciences Po", "Formation juridique fondamentale, à Paris."),
+           ("Cambridge, Massachusetts", "LL.M.", "Harvard Law School", "Master of Laws, ouverture au droit comparé et à la pratique anglo-saxonne."),
+           ("Paris", "Ministère public", "Parquet de Paris", "Expérience au sein du parquet, du côté de l'accusation."),
+           ("Paris", "Défense pénale", "Fedida &amp; Associés, Schapira Associés", "Formation au sein de cabinets de défense pénale."),
+           ("Paris", "Prestation de serment", "Barreau de Paris", "Serment prêté en 2025, exercice à titre individuel.")],
+    "en": [("Paris", "Master of Laws", "Sciences Po Law School", "Core legal training, in Paris."),
+           ("Cambridge, Massachusetts", "LL.M.", "Harvard Law School", "Master of Laws, comparative law and common law practice."),
+           ("Paris", "Prosecution service", "Paris public prosecutor's office", "Experience on the side of the prosecution."),
+           ("Paris", "Criminal defence", "Fedida &amp; Associés, Schapira Associés", "Trained within criminal defence firms."),
+           ("Paris", "Sworn in", "Paris Bar", "Sworn in in 2025, independent practice.")],
+}
+
+
+def frise(lang="fr"):
+    li = "".join(f'<li class="fr-i"><span class="fr-n">{ROMAN[i]}</span><p class="fr-k">{k}</p><h3>{a}</h3><p class="fr-p"><b>{b}</b>{T}</p><p class="fr-d">{d}</p></li>'
+                 for i, (k, a, b, d) in enumerate(FRISE[lang]))
+    lab, h2, note = (("Parcours", "Un parcours <em>entre Paris et Harvard</em>", "ordre chronologique à confirmer") if lang == "fr"
+                     else ("Background", "A path <em>between Paris and Harvard</em>", "chronological order to be confirmed"))
+    return f"""<section class="fr" aria-labelledby="fr-t"><div class="fr-pin">
+  <div class="wrap fr-head"><div><p class="lab" data-rv>{lab}</p><h2 id="fr-t" class="h-sec" data-lines>{h2}</h2></div><p class="fr-note"><span class="todo">{note}</span></p></div>
+  <div class="fr-track"><div class="fr-line" aria-hidden="true"><i></i></div><ol class="fr-list">{li}</ol></div>
+</div></section>"""
+
+
+PROC = [
+    ("Enquête", "Enquête préliminaire ou de flagrance, menée par la police ou la gendarmerie sous l'autorité du procureur de la République.",
+     "Conseil dès la convocation, préparation et assistance des auditions libres.", "gav"),
+    ("Garde à vue", "Mesure de vingt-quatre heures, renouvelable une fois dans le régime de droit commun, pendant laquelle la personne est entendue par les enquêteurs.",
+     "Entretien confidentiel, présence aux auditions, observations écrites.", "gav"),
+    ("Décision du parquet", "À l'issue de l'enquête, le procureur décide : classement, alternative aux poursuites, convocation, comparution immédiate ou ouverture d'une information.",
+     "Défense lors du déferrement, demande de délai en comparution immédiate.", "def"),
+    ("Instruction", "Le juge d'instruction conduit l'information judiciaire : mise en examen ou statut de témoin assisté, contrôle judiciaire ou détention provisoire.",
+     "Accès au dossier, demandes d'actes, requêtes en nullité, demandes de mise en liberté.", "perq"),
+    ("Jugement", "Audience devant le tribunal correctionnel, la cour criminelle départementale ou la cour d'assises.",
+     "Lecture intégrale du dossier, préparation de l'audience, plaidoirie.", "def"),
+    ("Appel", "La décision peut être contestée devant la cour d'appel, dans des délais courts : dix jours en principe en matière correctionnelle.",
+     "Analyse de la décision, conseil sur l'opportunité de l'appel, défense devant la cour.", "conv"),
+    ("Exécution de la peine", "Le juge de l'application des peines peut aménager la peine : détention à domicile sous surveillance électronique, semi-liberté, libération conditionnelle.",
+     "Demandes d'aménagement, audiences devant le juge de l'application des peines.", "cal"),
+]
+
+
+def procedure():
+    li = "".join(f'<li class="pr-i"><span class="pr-n">{ROMAN[i]}</span><div><h3>{a}</h3><p>{d}</p><p class="pr-role"><span>Le cabinet</span>{r}</p></div></li>'
+                 for i, (a, d, r, _) in enumerate(PROC))
+    return f"""<section class="sec pr" aria-labelledby="pr-t"><div class="wrap pr-grid">
+  <div class="pr-aside">
+    <p class="lab" data-rv>Procédure pénale</p>
+    <h2 id="pr-t" class="h-sec" data-lines>La procédure <em>en sept étapes</em></h2>
+    <p class="pr-txt" data-rv>De l'enquête à l'exécution de la peine, le cabinet intervient à chaque étape. Repères généraux, formulation à valider par le cabinet.</p>
+    <div class="pr-big" aria-hidden="true"><span class="pr-cur">I</span><span class="pr-of">/ VII</span></div>
+    <div class="pr-bar" aria-hidden="true"><i></i></div>
+  </div>
+  <ol class="pr-list">{li}</ol>
+</div></section>"""
 
 
 def home_body():
@@ -378,6 +444,8 @@ def home_body():
   <div class="split-r" data-rv>{accordion(True)}</div>
 </div></section>
 
+{procedure()}
+
 <section class="sec av" aria-labelledby="av-t"><div class="wrap av-grid">
   <figure class="av-pic" data-par><img src="assets/img/charles-salle-pas-perdus.webp" alt="Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy" decoding="async"></figure>
   <div class="av-txt">
@@ -385,12 +453,13 @@ def home_body():
     <h2 id="av-t" class="h-sec" data-lines>Charles <em>Culioli-Paoli</em></h2>
     <p class="av-role" data-rv>Avocat au Barreau de Paris{T}</p>
     <p class="av-lede" data-rv>Avocat pénaliste indépendant, il assiste les personnes mises en cause et les victimes, de l'enquête à l'exécution de la peine, et suit personnellement chaque dossier.</p>
-    <ol class="av-list" data-rv>{parc}</ol>
     <p class="av-act" data-rv><button class="btn" type="button" data-bio>Voir son parcours {PLUS}</button><a class="lk" href="charles-culioli-paoli-avocat.html">Page du cabinet {ARR}</a></p>
   </div>
 </div></section>
 
 {quote("La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la personne défendue.", "Charles Culioli-Paoli", '<span class="todo">formulation à valider</span>')}
+
+{frise()}
 
 <section class="sec mt" aria-labelledby="mt-t"><div class="wrap">
   <div class="mt-h"><p class="lab" data-rv>Méthode</p><h2 id="mt-t" class="h-sec" data-lines>Quatre temps, <em>un seul interlocuteur</em></h2></div>
@@ -404,10 +473,10 @@ def home_body():
     <p class="lab" data-rv>Contact</p>
     <h2 id="ct-t" class="h-sec" data-lines>Nous <em>rencontrer</em></h2>
     <dl class="ct-dl" data-rv>
-      <div><dt>Adresse</dt><dd>{SITE["address"]}{T}</dd></div>
-      <div><dt>Rendez-vous</dt><dd><a class="ct-a" href="rendez-vous.html">Au cabinet, en visioconférence ou par téléphone {ARR}</a></dd></div>
-      <div><dt>Email</dt><dd>{EMAIL}{EMAIL_T}</dd></div>
-      <div><dt>Urgence</dt><dd><a class="hd-urg" href="urgence-penale.html"><i></i>Garde à vue, déferrement</a></dd></div>
+      <div><dt>{icon("pin")}Adresse</dt><dd>{SITE["address"]}{T}</dd></div>
+      <div><dt>{icon("cal")}Rendez-vous</dt><dd><a class="ct-a" href="rendez-vous.html">Au cabinet, en visioconférence ou par téléphone {ARR}</a></dd></div>
+      <div><dt>{icon("conv")}Email</dt><dd>{EMAIL}{EMAIL_T}</dd></div>
+      <div><dt>{icon("gav")}Urgence</dt><dd><a class="hd-urg" href="urgence-penale.html"><i></i>Garde à vue, déferrement</a></dd></div>
     </dl>
   </div>
   <div class="ct-form" data-rv>
@@ -513,12 +582,13 @@ def home_en():
     <h2 id="av-t" class="h-sec" data-lines>Charles <em>Culioli-Paoli</em></h2>
     <p class="av-role" data-rv>Member of the Paris Bar{T}</p>
     <p class="av-lede" data-rv>An independent criminal defence lawyer, he assists people under investigation and victims, from the investigation to the enforcement of the sentence, and handles every case personally.</p>
-    <ol class="av-list" data-rv>{parc}</ol>
     <p class="av-act" data-rv><button class="btn" type="button" data-bio>His background {PLUS}</button></p>
   </div>
 </div></section>
 
 {quote("Criminal defence means knowing the case file better than anyone, being present when everything is decided, and telling the client the truth.", "Charles Culioli-Paoli", '<span class="todo">wording to be approved</span>')}
+
+{frise("en")}
 
 <section class="sec mt" aria-labelledby="mt-t"><div class="wrap">
   <div class="mt-h"><p class="lab" data-rv>Method</p><h2 id="mt-t" class="h-sec" data-lines>Four stages, <em>one point of contact</em></h2></div>
@@ -590,7 +660,7 @@ UG_TABS = [
 
 def urgence_body():
     s = SITE
-    tabs = "".join(f'<button class="ug-tab" type="button" role="tab" id="ugt-{k}" aria-controls="ugp-{k}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=\"-1\""}><span>{ROMAN[i]}</span>{n}</button>'
+    tabs = "".join(f'<button class="ug-tab" type="button" role="tab" id="ugt-{k}" aria-controls="ugp-{k}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=\"-1\""}>{icon(k)}<span>{ROMAN[i]}</span>{n}</button>'
                    for i, (k, n, *_) in enumerate(UG_TABS))
     panels = ""
     for i, (k, n, sub, steps) in enumerate(UG_TABS):
@@ -605,7 +675,7 @@ def urgence_body():
       <p class="ug-lede" data-rv>Une personne placée en garde à vue peut demander l'assistance d'un avocat dès le début de la mesure. Un proche peut désigner Me Charles Culioli-Paoli : il suffit de communiquer son nom aux enquêteurs, ou d'appeler le cabinet.</p>
     </div>
     <div class="ug-call" data-rv>
-      <p class="ug-k">Appeler le cabinet</p>
+      <p class="ug-k">{icon("tel")}Appeler le cabinet</p>
       <a class="ug-tel" href="tel:{s["tel"]}">{s["tel_display"]}</a>
       <p class="ug-tmp"><span class="todo">numéro provisoire</span><span class="todo">horaires de permanence à confirmer</span></p>
       <p class="ug-alt"><a class="btn btn--light" href="tel:{s["tel"]}">Appeler maintenant {ARR}</a><a class="lk" href="{s["whatsapp"]}" target="_blank" rel="noopener">Écrire sur WhatsApp {ARR}</a></p>
@@ -625,14 +695,14 @@ def urgence_body():
 
 # ----------------------------------------------------------------------------- Page Rendez-vous
 BK_OBJ = ["Premier rendez-vous", "Convocation reçue", "Proche détenu ou poursuivi", "Dossier en cours", "Entreprise ou dirigeant", "Autre demande"]
-BK_FMT = [("cabinet", "Au cabinet", f"Paris 8e{T}", "Rencontre en personne, dans un cadre confidentiel."),
+BK_FMT = [("cab", "Au cabinet", f"Paris 8e{T}", "Rencontre en personne, dans un cadre confidentiel."),
           ("visio", "Visioconférence", "Lien sécurisé", "Depuis chez vous, en France ou à l'étranger."),
           ("tel", "Téléphone", "Le cabinet vous appelle", "Pour un premier échange rapide.")]
 
 
 def rdv_body():
     obj = "".join(f'<label class="chip"><input type="radio" name="objet" value="{v}"{" required" if i == 0 else ""}><span>{v}</span></label>' for i, v in enumerate(BK_OBJ))
-    fmt = "".join(f'<label class="bk-card"><input type="radio" name="format" value="{k}"{" required" if i == 0 else ""}><span class="bk-c-n">{ROMAN[i]}</span><b>{a}</b><span class="bk-c-s">{s}</span><span class="bk-c-d">{d}</span></label>' for i, (k, a, s, d) in enumerate(BK_FMT))
+    fmt = "".join(f'<label class="bk-card"><input type="radio" name="format" value="{k}"{" required" if i == 0 else ""}><span class="bk-c-n">{ROMAN[i]}</span>{icon(k, "ic bk-ic")}<b>{a}</b><span class="bk-c-s">{s}</span><span class="bk-c-d">{d}</span></label>' for i, (k, a, s, d) in enumerate(BK_FMT))
     steps = ["Objet", "Format", "Date", "Coordonnées", "Récapitulatif"]
     prog = "".join(f'<li{" aria-current=\"step\"" if i == 0 else ""}><span>{ROMAN[i]}</span>{n}</li>' for i, n in enumerate(steps))
     nav = lambda i: (f'<div class="bk-nav">' + (f'<button class="btn btn--ghost" type="button" data-bk-prev>Retour</button>' if i else "<span></span>")
@@ -746,7 +816,7 @@ def render(p, body):
 <meta name="theme-color" content="#0E1520">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&display=swap">
 <link rel="icon" href="{B.FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("veil-in")}}catch(e){{}}</script>
@@ -777,6 +847,29 @@ def dropcap(body):
     return re.sub(r'(<div class="prose[^"]*"[^>]*>\s*(?:<h2[^>]*>.*?</h2>\s*)?)<p>', r'\1<p class="dc">', body, count=1, flags=re.S)
 
 
+KW = {"avocat-penaliste-paris": "Paris", "avocat-droit-penal-des-affaires": "Affaires", "avocat-extradition": "Extradition",
+      "avocat-droit-penal-international": "International", "avocat-amenagement-de-peine": "Peine", "avocat-cybercriminalite": "Cyber",
+      "avocat-plaidoirie-penale": "Audience", "avocat-garde-a-vue-paris": "Garde à vue", "avocat-penaliste-essonne": "Essonne",
+      "avocat-centre-penitentiaire-fleury-merogis": "Fleury", "charles-culioli-paoli-avocat": "Cabinet", "interventions": "Juridictions",
+      "honoraires": "Honoraires", "contact": "Contact", "expertises": "Expertises", "etablissements-penitentiaires": "Détention",
+      "ressources": "Ressources", "guide-amenagement-de-peine": "Guide", "urgence-penale": "Urgence", "rendez-vous": "Rendez-vous"}
+
+
+def inner_dress(slug, body):
+    """Ouverture propre à chaque page : mot-clé en filigrane, puis bande photographique révélée au défilement."""
+    kw = KW.get(slug)
+    if kw:
+        span = f'<span class="ph-kw" aria-hidden="true">{kw}</span>'
+        body = re.sub(r'(<section class="(?:ph|ug-hero)"[^>]*>)<svg class="ph-fil".*?</svg>', r"\1" + span, body, count=1, flags=re.S)
+    img = IMG.get(slug)
+    if img and '<section class="ph">' in body:
+        i = body.index('<section class="ph">')
+        j = body.index("</section>", i) + len("</section>")
+        fig = (f'<figure class="ph-ph"><div class="ph-ph-in"><img src="assets/img/{img}" alt="" width="1600" height="1000" loading="lazy" decoding="async"></div></figure>')
+        body = body[:j] + fig + body[j:]
+    return body
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
@@ -792,6 +885,7 @@ def main():
         body = re.sub(r'href="(?:/contact/|contact\.html)"([^>]*)>(\s*)Prendre rendez-vous', r'href="rendez-vous.html"\1>\2Prendre rendez-vous', body)
         if slug not in ("index", "en"):
             body = dropcap(body)
+            body = inner_dress(slug, body)
         open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(render(p, body))
         n += 1
     for p in NEW_PAGES:
