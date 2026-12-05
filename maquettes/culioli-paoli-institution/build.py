@@ -518,7 +518,7 @@ def home_body():
   <div class="split-r" data-rv>{accordion(True, imgs=False)}{exp_cards(imgs=False)}</div>
 </div></section>
 
-<figure class="mid-ph intl" data-par><img src="assets/img/paris-toits.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><figcaption class="intl-c" aria-hidden="true"><span>Paris</span><i></i><span>Essonne</span></figcaption></figure>
+{map3d_f()}
 
 {procedure()}
 
@@ -538,8 +538,6 @@ def home_body():
 
 {frise()}
 
-
-{map3d_f()}
 
 <section class="ct" id="rencontrer" aria-labelledby="ct-t"><div class="wrap">{band()}<div class="ct-grid">
   <div class="ct-l">
@@ -651,7 +649,6 @@ def home_en():
   <div class="split-r" data-rv>{accordion_en(False)}{exp_cards("en", False)}</div>
 </div></section>
 
-<figure class="mid-ph intl" data-par><img src="assets/img/paris-toits.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><figcaption class="intl-c" aria-hidden="true"><span>Paris</span><i></i><span>Essonne</span></figcaption></figure>
 
 {procedure("en")}
 
