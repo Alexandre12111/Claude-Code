@@ -1535,3 +1535,6 @@ main[data-fam=exp] .pts li::before{font:italic 400 1.5rem/1 var(--display);lette
 /* lieux : le département dans sa propre bande, sous la fiche */
 .ph--lieu{padding-bottom:clamp(9rem,20vw,18rem)}
 .ph--lieu .ph-dep{left:calc(var(--gut) - .05em);right:auto;bottom:-.2em;font-size:clamp(9rem,22vw,22rem)}
+/* accueil : cartes d'expertise sans photographie (mobile) */
+.exc--txt .exc-ph{display:none}
+.exc--txt .exc-i a{aspect-ratio:auto;min-height:17rem;padding-top:3.6rem;border-top:1px solid var(--brass-l);background:linear-gradient(180deg,#141d2b,var(--navy))}

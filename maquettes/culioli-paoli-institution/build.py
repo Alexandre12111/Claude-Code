@@ -236,7 +236,7 @@ def exp_items(gav=False):
     return items
 
 
-def accordion(gav=False, tag="h3", open_first=True):
+def accordion(gav=False, tag="h3", open_first=True, imgs=True):
     """Expertises en accordéon : titre, puis résumé, points clés et lien vers la page."""
     out = ""
     for k, (s, n, intro, pts, juri) in enumerate(exp_items(gav), 1):
@@ -250,7 +250,7 @@ def accordion(gav=False, tag="h3", open_first=True):
     <a class="lk" href="{h(s)}">Voir l'expertise {ARR}</a>
   </div></div>
 </details>"""
-    return f'<div class="acc">{out}</div>' + hover_imgs([s for s, *_ in exp_items(gav)])
+    return f'<div class="acc">{out}</div>' + (hover_imgs([s for s, *_ in exp_items(gav)]) if imgs else "")
 
 
 def hover_imgs(slugs):
@@ -473,8 +473,6 @@ def home_body():
 </section>
 
 
-{situations()}
-
 <section class="sec exp" id="expertises-accueil" aria-labelledby="exp-t"><div class="wrap split">
   <div class="split-l">
     <p class="lab" data-rv>Expertises</p>
@@ -482,7 +480,7 @@ def home_body():
     <p class="split-txt" data-rv>Personnes mises en cause, victimes, dirigeants : le cabinet intervient à chaque étape de la procédure pénale.</p>
     <p data-rv><a class="lk" href="expertises.html">Toutes les expertises {ARR}</a></p>
   </div>
-  <div class="split-r" data-rv>{accordion(True)}{exp_cards()}</div>
+  <div class="split-r" data-rv>{accordion(True, imgs=False)}{exp_cards(imgs=False)}</div>
 </div></section>
 
 {procedure()}
@@ -563,7 +561,7 @@ METHOD_EN = [("Listen", "A first confidential conversation to understand the sit
              ("Defend", "Presence at interviews and hearings, information at every stage, follow-up until the decision.")]
 
 
-def accordion_en():
+def accordion_en(imgs=True):
     out = ""
     for k, ((s, *_), (n, intro, pts, juri)) in enumerate(zip(exp_items(), EN_EXP), 1):
         li = "".join(f"<li>{x}</li>" for x in pts)
@@ -575,7 +573,7 @@ def accordion_en():
     <a class="lk" href="{h(s)}" hreflang="fr">Read more (in French) {ARR}</a>
   </div></div>
 </details>"""
-    return f'<div class="acc">{out}</div>' + hover_imgs([s for s, *_ in exp_items()])
+    return f'<div class="acc">{out}</div>' + (hover_imgs([s for s, *_ in exp_items()]) if imgs else "")
 
 
 def home_en():
@@ -606,7 +604,6 @@ def home_en():
 </section>
 
 
-{situations("en")}
 
 <section class="sec exp" aria-labelledby="exp-t"><div class="wrap split">
   <div class="split-l">
@@ -614,7 +611,7 @@ def home_en():
     <h2 id="exp-t" class="h-sec" data-lines>Practice areas <em>and expertise</em></h2>
     <p class="split-txt" data-rv>People under investigation, victims, executives: the firm acts at every stage of French criminal proceedings, in French, English or Spanish.</p>
   </div>
-  <div class="split-r" data-rv>{accordion_en()}{exp_cards("en")}</div>
+  <div class="split-r" data-rv>{accordion_en(False)}{exp_cards("en", False)}</div>
 </div></section>
 
 {procedure("en")}
@@ -944,7 +941,7 @@ def signature(lang="fr", small=False):
 </figure>"""
 
 
-def exp_cards(lang="fr"):
+def exp_cards(lang="fr", imgs=True):
     """Mobile : les expertises en grandes cartes photographiques à faire glisser (l'accordéon reste sur ordinateur)."""
     items = exp_items(True)
     go = "Voir l'expertise" if lang == "fr" else "Read more"
@@ -955,11 +952,11 @@ def exp_cards(lang="fr"):
             n, intro = (EN_EXP[k - 1][0], EN_EXP[k - 1][1]) if k - 1 < len(EN_EXP) else ("Police custody", "The rights of a person in police custody and the lawyer's role from the first hour.")
         txt = re.sub("<[^>]+>", "", intro)
         txt = txt.split(". ")[0].rstrip(".") + "."
-        im = f'<img src="assets/img/{IMG[sl]}" alt="" width="600" height="750" loading="lazy" decoding="async">' if sl in IMG else ""
+        im = f'<img src="assets/img/{IMG[sl]}" alt="" width="600" height="750" loading="lazy" decoding="async">' if (imgs and sl in IMG) else ""
         out += (f'<li class="exc-i"><a href="{h(sl)}"{hl}><span class="exc-ph">{im}</span><span class="exc-n">{k:02d}</span>'
                 f'<span class="exc-t">{n}</span><span class="exc-p">{txt}</span><span class="exc-go">{go} {ARR}</span></a></li>')
     lab = "Expertises" if lang == "fr" else "Practice areas"
-    return f"""<div class="exc"><ol class="exc-l" aria-label="{lab}" tabindex="0">{out}</ol>
+    return f"""<div class="exc{"" if imgs else " exc--txt"}"><ol class="exc-l" aria-label="{lab}" tabindex="0">{out}</ol>
 <p class="exc-c" aria-hidden="true"><b>01</b><span>/ {len(items):02d}</span><i><em></em></i></p></div>"""
 
 
