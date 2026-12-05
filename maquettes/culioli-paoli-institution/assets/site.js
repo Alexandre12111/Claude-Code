@@ -329,13 +329,13 @@
     scene.environment = studioEnv(S.r);
 
     /* lumière : un soleil rasant au nord-ouest, ombres douces */
-    scene.add(new T3.HemisphereLight(0xfffaf2, 0x8f8574, 0.62));
+    scene.add(new T3.HemisphereLight(0xfffaf2, 0x4a5568, 0.7));
     var sun = new T3.DirectionalLight(0xfff0de, 1.3); sun.position.set(-70, 150, 55); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
     var sc = sun.shadow.camera; sc.left = -85; sc.right = 85; sc.top = 85; sc.bottom = -85; sc.near = 30; sc.far = 420;
     scene.add(sun);
     var fill = new T3.DirectionalLight(0xffe2d4, 0.32); fill.position.set(90, 45, -80); scene.add(fill);
-    var ground = new T3.Mesh(new T3.PlaneGeometry(900, 900), new T3.ShadowMaterial({ opacity: 0.12 }));
+    var ground = new T3.Mesh(new T3.PlaneGeometry(900, 900), new T3.ShadowMaterial({ opacity: 0.3 }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -3.4; ground.receiveShadow = true; scene.add(ground);
 
     /* le socle : un plateau tourné, cadran gravé et tranche lettrée */
@@ -344,22 +344,22 @@
     var sideCv = document.createElement("canvas"); sideCv.width = 4096; sideCv.height = 64;
     var sideTex = canvasTex(sideCv); sideTex.wrapS = T3.RepeatWrapping;
     var paintSide = function (txt) {
-      var c = sideCv.getContext("2d"); c.fillStyle = "#0E1520"; c.fillRect(0, 0, 4096, 64);
-      c.fillStyle = "#8d8a83"; c.font = "500 25px Manrope, Arial, sans-serif"; c.textBaseline = "middle";
+      var c = sideCv.getContext("2d"); c.fillStyle = "#17222F"; c.fillRect(0, 0, 4096, 64);
+      c.fillStyle = "#C9A86A"; c.font = "500 25px Manrope, Arial, sans-serif"; c.textBaseline = "middle";
       var s = (txt + "     ").toUpperCase(), x = 10;
       while (x < 4080) for (var i = 0; i < s.length && x < 4080; i++) { c.fillText(s[i], x, 34); x += c.measureText(s[i]).width + 7; }
       sideTex.needsUpdate = true;
     };
     var SIDE = { p: "Paris · 75 · Vingt arrondissements", e: "Essonne · 91 · Communes du département" };
     paintSide(SIDE[(opts && opts.zone) || "p"]);
-    var topM = new T3.MeshStandardMaterial({ color: 0x0e1520, roughness: 0.5, metalness: 0.2, envMapIntensity: 0.3 });
+    var topM = new T3.MeshStandardMaterial({ color: 0x020509, roughness: 0.75, metalness: 0.1, envMapIntensity: 0.08 });
     var plinth = new T3.Mesh(new T3.CylinderGeometry(RAD, RAD + 1.4, PH, 160, 1),
       [new T3.MeshStandardMaterial({ map: sideTex, roughness: 0.5, metalness: 0.2, envMapIntensity: 0.6 }), topM, topM]);
     plinth.position.y = -PH / 2; plinth.receiveShadow = true; plinth.castShadow = true; table.add(plinth);
     var inkLine = function (o) { return new T3.MeshBasicMaterial({ color: PAL.paper, transparent: true, opacity: o, depthWrite: false }); };
     var ring1 = new T3.Mesh(new T3.RingGeometry(RAD - 3.3, RAD - 3.05, 192), inkLine(0.28)); ring1.rotation.x = -Math.PI / 2; ring1.position.y = 0.03; table.add(ring1);
     var ring2 = new T3.Mesh(new T3.RingGeometry(RAD - 0.9, RAD - 0.75, 192), inkLine(0.18)); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.03; table.add(ring2);
-    var tickG = new T3.BoxGeometry(0.2, 0.06, 1), tickM = new T3.MeshStandardMaterial({ color: 0xc9c1b2, roughness: 0.5, metalness: 0.3 });
+    var tickG = new T3.BoxGeometry(0.2, 0.06, 1), tickM = new T3.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.4, metalness: 0.55 });
     var ticks = new T3.InstancedMesh(tickG, tickM, 144), dm = new T3.Object3D();
     for (var ti = 0; ti < 144; ti++) {
       var a = ti / 144 * Math.PI * 2, big = ti % 12 === 0, len = big ? 2.2 : 1.1, rr = RAD - 3.3 + 0.2 + len / 2;
@@ -381,8 +381,9 @@
     var beamGeo = new T3.CylinderGeometry(1.1, 1.6, 1, 40, 1, true);
     var labelTex = function (txt, main) {
       var c = document.createElement("canvas"); c.width = 256; c.height = 128; var x = c.getContext("2d");
-      x.fillStyle = main ? "#8A6A2E" : "#0E1520";
+      x.fillStyle = main ? "#A9843F" : "#0E1520";
       x.beginPath(); if (x.roundRect) x.roundRect(20, 22, 216, 84, 42); else x.rect(20, 22, 216, 84); x.fill();
+      if (!main) { x.lineWidth = 5; x.strokeStyle = "rgba(201,168,106,.85)"; x.stroke(); }
       x.fillStyle = "#f1ede4"; x.font = "600 54px Manrope, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, 128, 66);
       return canvasTex(c);
     };
