@@ -2490,6 +2490,14 @@
   }
   root.classList.remove("curtain-in");
 
+  /* en-tête : état « défilé » (fond papier au-delà de l'ouverture) */
+  (function () {
+    var f = function () { root.classList.toggle("is-scrolled", (window.scrollY || 0) > 60); };
+    if (window.__dScrollOff) window.__dScrollOff();
+    window.addEventListener("scroll", f, { passive: true }); f();
+    window.__dScrollOff = function () { window.removeEventListener("scroll", f); };
+  })();
+
   window.__siteDestroy = function () {
     off.forEach(function (f) { try { f(); } catch (e) {} });
     off = [];

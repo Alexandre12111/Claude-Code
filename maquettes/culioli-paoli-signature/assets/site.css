@@ -1114,3 +1114,29 @@ body::before{background:var(--cream)}
 :is(.dark,.hero,.ph,.site-footer,.menu,.wheel-sec) .btn-fill{background:var(--ink);color:#F1EDE4;border-color:var(--ink)}
 :is(.dark,.hero,.ph,.site-footer,.menu,.wheel-sec) .btn-fill:hover{background:var(--cinabre);border-color:var(--cinabre);color:#fff}
 @media (max-width:900px){.hero .hero-portrait img{opacity:.5}}
+
+/* ===== Finitions : audit responsive avant envoi (lisibilité des micro-textes, zones tactiles, en-tête lisible) ===== */
+.todo{font-size:10.5px}
+.crumbs{font-size:11.5px}
+.label,.ph-meta dt,.kv dt,.cats button,.foot-legal{font-size:11px}
+.btn-round{font-size:11.5px}
+.head-search kbd{font-size:10.5px}
+.urg{min-height:44px}
+.cats button,.map3d-tabs button,.atlas-tabs button,.wheel-index button{min-height:44px}
+.check input{width:20px;height:20px;flex:none}
+@media (max-width:900px){
+  .crumbs a{display:inline-block;padding-block:.75rem}
+  .foot-legal a,.foot-top{display:inline-block;padding-block:.7rem}
+  .site-footer ul a{display:inline-block;padding-block:.45rem}
+  .wheel-item a{min-height:44px;align-items:center}
+}
+/* en-tête : au-delà de l'ouverture, un fond papier remplace le mode différence pour que le nom ne se superpose plus au contenu */
+.site-header{transition:background-color .5s var(--ease),color .5s var(--ease),box-shadow .5s var(--ease)}
+html.is-scrolled .site-header{mix-blend-mode:normal;color:var(--ink);background:rgba(241,237,228,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+html.is-scrolled .site-header .head-link::after{background:var(--ink)}
+html.menu-open .site-header,html.urg-open .site-header{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hero-bottom .btn-round{font-size:11px}
+.head-link.head-search{min-width:44px;min-height:44px;justify-content:center}
+.head-link.head-urg{min-height:44px}
+.cats button{min-width:44px}
+th{font-size:11px}

@@ -609,3 +609,23 @@ dialog.urg-dlg::backdrop{background:rgba(14,21,32,.7)}
 
 html.js [data-hb]{opacity:0;transform:translateY(24px)}
 @media (prefers-reduced-motion:reduce){html.js [data-hb]{opacity:1;transform:none}.hd-urg i{animation:none}}
+
+/* ===== Finitions : audit responsive avant envoi (lisibilité des micro-textes, zones tactiles) ===== */
+.todo{font-size:10.5px}
+.crumbs{font-size:11.5px}
+.lab,.label,.ph-meta dt,.kv dt,.ct-dl dt,.hb-bar .k,.ft h2,.field label,.hf legend,.map3d-hint,.wm-s,figcaption{font-size:11px}
+.lk,.btn-line,.btn,.hd-urg,.urg,.hd-rdv,.hf-send,.hb-k{font-size:11.5px}
+.hd-urg,.urg,.lk,.btn-line,.map3d-tabs button,.atlas-tabs button,.cats button{min-height:44px}
+.check input{width:20px;height:20px;flex:none}
+.ft-end>span:last-child{display:flex;gap:1.6rem}
+@media (max-width:900px){
+  .crumbs a{display:inline-block;padding-block:.75rem}
+  .ft ul a{display:inline-block;padding-block:.45rem}
+  .ft ul{gap:.1rem}
+  .ft-end a{display:inline-block;padding-block:.7rem}
+  .toc a{display:inline-block;padding-block:.6rem}
+}
+.cats button{min-width:44px}
+thead th{font-size:11px}
+.acc-n{font-size:11.5px}
+.acc-j span,.hd-menu span{font-size:11px}

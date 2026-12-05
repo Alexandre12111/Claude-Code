@@ -629,3 +629,21 @@ dialog.urgence::backdrop{background:rgba(8,14,26,.6)}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal.pre,.stagger.pre>*{opacity:1;transform:none}
 }
+
+/* ===== Finitions : audit responsive avant envoi (lisibilité des micro-textes, zones tactiles) ===== */
+.todo{font-size:11px;letter-spacing:.06em}
+.pill{font-size:max(.72rem,11.5px)}
+.brand-sub{font-size:max(.7rem,11px)}
+.check input{width:20px;height:20px}
+.filters button{min-height:44px}
+.urg-link{min-height:44px}
+.site-footer .btn--sm,.btn--sm{min-height:44px}
+@media (max-width:900px){
+  .link{min-height:44px}
+  .crumbs a{display:inline-block;padding-block:.75rem}
+  .site-footer ul a{display:inline-block;padding-block:.6rem}
+  .site-footer ul li+li{margin-top:0}
+  .foot-legal a{display:inline-block;padding-block:.7rem}
+  aside.toc ol a{display:inline-block;min-height:44px;padding-block:.65rem}
+  .terr-links,.hero-actions{row-gap:.25rem}
+}
