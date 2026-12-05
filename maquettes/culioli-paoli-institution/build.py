@@ -51,6 +51,11 @@ SPRITE = (f'<svg class="sprite" width="0" height="0" aria-hidden="true" focusabl
           f'<symbol id="i-cab" viewBox="0 0 32 32"><path d="M4 12 16 5l12 7M6 12h20M8 14.5v9M13 14.5v9M19 14.5v9M24 14.5v9M5 26h22M4 28.5h24"/></symbol><symbol id="i-visio" viewBox="0 0 32 32"><path d="M4 8.5h17v13H4zM21 13.5l6.5-3.5v10l-6.5-3.5M9 26h7M12.5 21.5V26"/></symbol><symbol id="i-tel" viewBox="0 0 32 32"><path d="M10 4.5h3.5l2 6-2.8 2a14 14 0 0 0 7.8 7.8l2-2.8 6 2V23a3 3 0 0 1-3 3C14.5 26 6 17.5 6 7.5a3 3 0 0 1 3-3z"/></symbol><symbol id="i-gav" viewBox="0 0 32 32"><path d="M16 4a12 12 0 1 1 0 24 12 12 0 1 1 0-24M16 9v7l5 3"/></symbol><symbol id="i-perq" viewBox="0 0 32 32"><path d="M13.5 5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 1 1 0-17M19.8 19.8 27.5 27.5"/></symbol><symbol id="i-def" viewBox="0 0 32 32"><path d="M16 5v21.5M10 27h12M6 9.5h20M6 9.5 3 17h6zM26 9.5 23 17h6zM3 17a3 3 0 0 0 6 0M23 17a3 3 0 0 0 6 0"/></symbol><symbol id="i-conv" viewBox="0 0 32 32"><path d="M4 8h24v16H4zM4 8.5l12 9 12-9"/></symbol><symbol id="i-pin" viewBox="0 0 32 32"><path d="M16 28s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15zM16 10a3 3 0 1 1 0 6 3 3 0 1 1 0-6"/></symbol><symbol id="i-cal" viewBox="0 0 32 32"><path d="M5 8h22v19H5zM5 13h22M11 5v6M21 5v6"/></symbol><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".047 .42 .96"/><feFuncG type="table" tableValues=".074 .40 .92"/><feFuncB type="table" tableValues=".118 .36 .84"/></feComponentTransfer></filter></defs></svg>')
 
 
+FAVICON = ("data:image/svg+xml," + __import__("urllib.parse", fromlist=["quote"]).quote(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-170 -609.6 1312.9 879.6"><rect x="-170" y="-609.6" width="1312.9" height="879.6" rx="150" fill="#0E1520"/>'
+    f'<path fill="#C9A86A" d="{_LP["letters"]}"/></svg>'))
+
+
 def logo(cls="", tag=True, label=None):
     """Logo complet (lettres, nom en bande, mention) par empilement des symboles."""
     vb = VB_FULL if tag else VB_MONO
@@ -126,7 +131,7 @@ def chrome_top(active, lang="fr"):
 <div class="veil" aria-hidden="true">{logo("veil-logo", tag=False)}</div>
 <div class="sp" aria-hidden="true"><i></i></div>
 <div class="cur" aria-hidden="true"><i></i></div>
-<div class="mock-flag"><b>Univers F · Institution</b><span class="mf-l">{t["flag"]}</span></div>
+<div class="mock-flag"><button class="mf-b" type="button" aria-expanded="false"><b>Univers F<span class="mf-x"> · Institution</span></b></button><span class="mf-l">{t["flag"]}</span></div>
 <header class="hd">
   <div class="hd-in">
     <a class="hd-logo" href="{"index.html" if lang == "fr" else "en.html"}" aria-label="{t["home"]}">{logo("lg--hd", tag=False)}<span class="hd-sep" aria-hidden="true"></span>{wordmark(lang=lang)}</a>
@@ -963,7 +968,7 @@ def render(p, body):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
-<link rel="icon" href="{B.FAVICON}">
+<link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("veil-in")}}catch(e){{}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
@@ -1068,9 +1073,22 @@ def conventions():
   <h3>{t}</h3><p class="cvn-d">{d}</p><dl class="cvn-kv">{dl}</dl>
   <p class="cvn-f" aria-hidden="true"><span>Lu et approuvé</span><i></i></p>
 </li>"""
-    return f"""<section class="chap chap--wide"><span class="chap-num">II.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Conventions</span><h2 id="trois-modes-de-convention" data-split>Trois modes <em>de convention</em></h2></div>
+    return hon_steps() + f"""<section class="chap chap--wide"><span class="chap-num">III.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Conventions</span><h2 id="trois-modes-de-convention" data-split>Trois modes <em>de convention</em></h2></div>
   <div class="chap-body"><ol class="cvn">{cards}</ol>
   <p class="small muted cvn-note">Chaque mission fait l'objet d'une convention d'honoraires écrite (article 10 de la loi n° 71-1130 du 31 décembre 1971). Aucun montant n'est affiché tant que le cabinet ne l'a pas validé.</p></div></section>"""
+
+
+HON_STEPS = [
+    ("Premier échange", "Les honoraires sont présentés lors du premier échange. Ils tiennent compte de la complexité du dossier, du temps à consacrer, de l'urgence et des diligences nécessaires."),
+    ("Convention écrite", "La convention précise le montant ou le mode de calcul des honoraires avant toute intervention, comme l'impose l'article 10 de la loi du 31 décembre 1971."),
+    ("Suivi", "Lorsque la convention retient le temps passé, un relevé détaillé des diligences est communiqué."),
+]
+
+
+def hon_steps():
+    li = "".join(f'<li class="hs-i" data-rv><span class="hs-n">{k:02d}</span><h3>{a}</h3><p>{b}</p></li>' for k, (a, b) in enumerate(HON_STEPS, 1))
+    return f"""<section class="chap chap--wide" id="deroule"><span class="chap-num">II.</span><div class="chap-head" style="grid-column:3/13"><span class="label">Déroulé</span><h2 id="du-premier-echange-au-suivi" data-split>Du premier échange <em>au suivi</em></h2></div>
+  <div class="chap-body"><ol class="hs" aria-label="Trois étapes">{li}</ol></div></section>"""
 
 
 def sign_honoraires(body):
@@ -1495,6 +1513,18 @@ def ph_family(slug, body):
     return body
 
 
+def key_points(slug, body):
+    it = {x[0]: x for x in exp_items(True)}.get(slug)
+    pts = [re.sub("<[^>]+>", "", x if isinstance(x, str) else x[0]) for x in (it[3] if it else [])][:4]
+    if len(pts) < 3 or '<section class="doc">' not in body:
+        return body
+    li = "".join(f'<li class="kp-i" data-rv><span class="kp-n">{k:02d}</span><p>{t}</p></li>' for k, t in enumerate(pts, 1))
+    sec = (f'<section class="kp" aria-labelledby="kp-t"><div class="wrap"><div class="kp-h"><p class="lab" id="kp-t">Points clés</p>'
+           f'<a class="lk" href="#situations">Le détail</a></div><ol class="kp-l kp-l--{len(pts)}">{li}</ol></div></section>')
+    i = body.index('<section class="doc">')
+    return body[:i] + sec + body[i:]
+
+
 def exp_rhythm(slug, body):
     """Expertises : chapitres-listes en fiches, photographie à mi-parcours, moins de bandes teintées."""
     def fi(m):
@@ -1517,13 +1547,15 @@ def cab_portrait(body):
     a = body.index('<div class="chap"><span class="chap-num">II.</span>')
     b = body.index('<div class="chap', a + 10)
     fr = frise().replace('<p class="fr-note">', '<p class="fr-note"><span class="fr-x">Également inscrit au barreau de New York selon sa fiche professionnelle</span>', 1)
-    body = body[:a] + "</div></section>" + fr + '<section class="doc"><div class="wrap">' + body[b:]
+    ph = ('<figure class="mid-ph mid-ph--cap" data-par><img src="assets/img/charles-salle-pas-perdus.webp" alt="Charles Culioli-Paoli en robe dans la salle des pas perdus du tribunal judiciaire de Paris" width="1600" height="1200" loading="lazy" decoding="async">'
+          '<figcaption><span>Tribunal judiciaire de Paris</span><span>Salle des pas perdus</span></figcaption></figure>')
+    body = body[:a] + "</div></section>" + ph + fr + '<section class="doc"><div class="wrap">' + body[b:]
     a = body.index('<div class="chap"><span class="chap-num">IV.</span>')
     b = body.index('<div class="chap"><span class="chap-num">V.</span>')
     kv = re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", body[a:b])
     q = quote("La défense pénale demande de connaître le dossier mieux que quiconque, d'être présent quand tout se décide, et de dire la vérité à la personne défendue.",
               "Charles Culioli-Paoli", '<span class="todo">formulation à valider</span>')
-    body = (body[:a] + "</div></section>" + q + fiche_section("Vision", "Ce que la défense <em>exige</em>", "ce-que-la-defense-exige", kv, "Engagement")
+    body = (body[:a] + "</div></section>" + q + fiche_section("Vision", "Ce que la défense <em>exige</em>", "ce-que-la-defense-exige", kv, "Engagement", "stone")
             + '<section class="doc"><div class="wrap">' + body[b:])
     n = iter(ROMAN)
     return re.sub(r'(<div class="chap(?: chap--wide)?"><span class="chap-num">)[IVX]+\.', lambda m: m.group(1) + next(n) + ".", body)
@@ -1666,6 +1698,7 @@ def main():
         body = ph_family(slug, body)
         if family(slug) == "exp":
             body = exp_rhythm(slug, body)
+            body = key_points(slug, body)
         if slug == "charles-culioli-paoli-avocat":
             body = cab_portrait(body)
         if slug in REPERES:

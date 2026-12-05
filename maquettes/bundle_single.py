@@ -42,6 +42,8 @@ cdn_scripts = "".join(f'<script src="{u}"></script>' for u in dict.fromkeys(
     u for f in sorted(glob.glob(os.path.join(src, "*.html")))
     for u in re.findall(r'<script src="(https://[^"]+)"', open(f, encoding="utf-8").read().split("<body")[0])))
 
+_fv = re.search(r'<link rel="icon" href="([^"]+)">', open(os.path.join(src, "index.html"), encoding="utf-8").read()) if os.path.exists(os.path.join(src, "index.html")) else None
+fav_link = f'<link rel="icon" href="{_fv.group(1)}">' if _fv else ""
 font_links = "".join(f'<link rel="stylesheet" href="{u}">' for u in dict.fromkeys(
     u for f in glob.glob(os.path.join(src, "*.html"))
     for u in re.findall(r'<link rel="stylesheet" href="(https://fonts[^"]+)">', open(f, encoding="utf-8").read())))
@@ -77,6 +79,7 @@ doc = f"""<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {font_links}
+{fav_link}
 <style>{css}</style>
 {cdn_scripts}
 </head>

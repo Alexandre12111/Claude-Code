@@ -1182,3 +1182,14 @@
     root.classList.remove("menu-open", "is-leaving");
   };
 })();
+
+/* bandeau maquette : pastille repliable sur mobile */
+(function () {
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".mf-b");
+    if (!b) return;
+    var f = b.parentNode, on = !f.classList.contains("is-open");
+    f.classList.toggle("is-open", on);
+    b.setAttribute("aria-expanded", on ? "true" : "false");
+  });
+})();
