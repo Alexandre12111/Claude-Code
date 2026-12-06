@@ -2018,6 +2018,62 @@ def _teaser(body, n=125):
     return s
 
 
+XP_HEAD = {
+    "avocat-centre-penitentiaire-fleury-merogis": ("L’accompagnement", "Défendre une personne détenue <em>à Fleury‑Mérogis</em>"),
+    "avocat-penaliste-essonne": ("L’accompagnement", "Votre défense <em>en Essonne</em>"),
+}
+XP_KEEP = {"villes"}
+
+
+def flowify(html):
+    """Méthodes, étapes empilées et étapes horizontales : une seule frise marine dont le trait se dessine au défilement."""
+    def item(n, t, p):
+        return f'<li class="fl-i" data-rv><span class="fl-n">{n}</span><b>{t}</b><p>{p}</p></li>'
+
+    def wrap(lis, n):
+        return f'<ol class="fl" style="--n:{n}">{"".join(lis)}</ol>'
+
+    def method(m):
+        lis = [item(a, t, p) for a, t, p in re.findall(r'<li[^>]*><span class="n">(.*?)</span><b>(.*?)</b><span>(.*?)</span></li>', m.group(1), re.S)]
+        return wrap(lis, len(lis)) if lis else m.group(0)
+
+    def stk(m):
+        lis = [item(_roman(int(a)), t, p) for a, t, p in re.findall(r'<span class="stk-n"[^>]*>(\d+)</span><h3>(.*?)</h3><p>(.*?)</p>', m.group(1), re.S)]
+        return wrap(lis, len(lis)) if lis else m.group(0)
+
+    def hs(m):
+        lis = [item(_roman(int(a)), t, p) for a, t, p in re.findall(r'<span class="hs-n">(\d+)</span><h3>(.*?)</h3><p>(.*?)</p>', m.group(1), re.S)]
+        return wrap(lis, len(lis)) if lis else m.group(0)
+
+    html = re.sub(r'<ol class="method">(.*?)</ol>', method, html, flags=re.S)
+    html = re.sub(r'<ol class="stk">(.*?)</ol>', stk, html, flags=re.S)
+    html = re.sub(r'<ol class="hs"[^>]*>(.*?)</ol>', hs, html, flags=re.S)
+
+    def chap(m):
+        s = m.group(0)
+        if '<ol class="fl"' not in s or "xp-flow" in s:
+            return s
+        op = re.match(r'<section class="([^"]*)"', s)
+        cls = re.sub(r"\bbx--(?:light|stone|navy)\b|\bbx-plain\b|\bbx\b(?!-)", "", op.group(1))
+        cls = re.sub(r"\s+", " ", cls).strip() + " bx bx--navy bx-flow xp-flow"
+        return s.replace(op.group(0), f'<section class="{cls}"', 1)
+    html = re.sub(r'<section class="chap[^"]*"[^>]*>.*?</section>', chap, html, flags=re.S)
+    return re.sub(r'(xp-flow"[^>]*>(?:(?!<section).)*?</section>\s*<section class="[^"]*?)\bbx--navy\b', r"\1bx--stone", html, flags=re.S)
+
+
+def possify(html):
+    """Listes de points : le même index numéroté que les possibilités des pages expertise."""
+    def chap(m):
+        s = m.group(0)
+        if '<ol class="pts">' not in s:
+            return s
+        s = re.sub(r'<ol class="pts">(.*?)</ol>', r'<div class="prose"><ul>\1</ul></div>', s, flags=re.S)
+        op = re.match(r'<section class="([^"]*)"', s)
+        cls = op.group(1).replace("bx-plain", "bx-list xp-poss")
+        return s.replace(op.group(0), f'<section class="{cls}"', 1)
+    return re.sub(r'<section class="chap[^"]*"[^>]*>.*?</section>', chap, html, flags=re.S)
+
+
 def exp_essentiel(html, slug):
     """Pages expertise : l'essentiel en trois temps. Des cartes (le détail s'ouvre dans une fenêtre), le déroulé, les possibilités."""
     i0 = html.find('<section class="kp')
@@ -2025,7 +2081,11 @@ def exp_essentiel(html, slug):
         start = html.find("</section>", i0) + len("</section>")
     else:
         start = html.find('<section class="sec sec--tight')
+        if start < 0:
+            start = html.find('<section class="doc"')
     end = html.find('<section class="nx')
+    if end < 0:
+        end = html.find('<section class="cta')
     if start < 0 or end < 0:
         return html
     zone = html[start:end]
@@ -2036,9 +2096,11 @@ def exp_essentiel(html, slug):
     steps = next((k for k in order if 'class="steps tl"' in chaps[k][1]), None)
     deroule = flow or (None if hours else steps)
     poss = next((k for k in order if k in XP_POSS and "<ul" in chaps[k][1]), None)
-    cards = [k for k in order if k not in XP_DROP and k not in (deroule, poss)]
+    cards = [k for k in order if k not in XP_DROP and k not in XP_KEEP and k not in (deroule, poss)]
+    keep = [k for k in order if k in XP_KEEP]
     # intro : la phrase du domaine
-    lede, h2 = "", 'Ce que recouvre <em>cette expertise</em>'
+    lab, h2 = XP_HEAD.get(slug, ("L’expertise", 'Ce que recouvre <em>cette expertise</em>'))
+    lede = ""
     if "domaine" in chaps:
         d = chaps["domaine"][1]
         q = re.search(r'<blockquote class="lede-q"><p>(.*?)</p></blockquote>', d, re.S)
@@ -2073,9 +2135,11 @@ def exp_essentiel(html, slug):
                 f'<p class="xd-f"><a class="btn" href="rendez-vous.html">Prendre rendez-vous {ARR}</a></p></div></dialog>')
     lede_html = f'<p class="xp-lede">{lede}</p>' if lede else ""
     out = (f'<section class="doc xp"><div class="wrap">'
-           f'<section class="chap bx bx--stone xp-cards" id="expertise"><span class="chap-num">I.</span>'
-           f'<div class="chap-head"><span class="label">L’expertise</span><h2>{h2}</h2>{lede_html}</div>'
+           f'<section class="chap bx bx--{"light" if slug in XP_HEAD else "stone"} xp-cards" id="expertise"><span class="chap-num">I.</span>'
+           f'<div class="chap-head"><span class="label">{lab}</span><h2>{h2}</h2>{lede_html}</div>'
            f'<div class="chap-body"><ol class="xp-l" style="--n:{len(items)}">{li}</ol></div></section>')
+    for k in keep:
+        out += re.sub(r'<section class="[^"]*"', lambda m: re.sub(r"\bbx(?:--\w+|-plain)?\b", "", m.group(0))[:-1].rstrip() + ' bx bx--stone bx-plain xp-villes"', chaps[k][1].replace('<span class="label">Accompagnement</span>', '<span class="label">Le territoire</span>', 1), count=1)
     tail = ""
     if hours:
         tail_h = hours.group(0)
@@ -2084,7 +2148,7 @@ def exp_essentiel(html, slug):
     if deroule:
         cls, blk = chaps[deroule]
         blk = re.sub(r'<span class="label">[^<]*</span>', '<span class="label">Le déroulé</span>', blk, count=1)
-        blk = re.sub(r'\bbx--(?:light|stone|navy)\b', "bx--navy xp-flow", blk, count=1)
+        blk = re.sub(r'\bbx--(?:light|stone|navy)\b', "bx--navy" if "xp-flow" in blk[:200] else "bx--navy xp-flow", blk, count=1)
         out += blk
     if poss:
         cls, blk = chaps[poss]
@@ -2094,7 +2158,7 @@ def exp_essentiel(html, slug):
         blk = blk.replace(" bx-list", " bx-list xp-poss", 1)
         out += blk
     if "faq" in chaps:
-        blk = chaps["faq"][1].replace('<section class="chap" id="faq">', '<section class="chap bx bx--stone xp-faq" id="faq">', 1)
+        blk = re.sub(r'<section class="chap[^"]*" id="faq">', '<section class="chap bx bx--stone xp-faq" id="faq">', chaps["faq"][1], count=1)
         blk = re.sub(r"(</h2>)(</div><div class=\"chap-body\">)", r'\1<p class="xp-fq">Une question propre à votre dossier&#8239;? <a class="lk" href="rendez-vous.html">Prendre rendez-vous</a></p>\2', blk, count=1)
         out += blk
     out += "</div></section>"
@@ -2797,14 +2861,19 @@ def main():
         if family(slug) == "exp" or slug.startswith("en-"):
             html = declutter(html)
             html = exp_trim(html)
-            if family(slug) == "exp" and not slug.startswith("en-") and slug not in ("avocat-penaliste-essonne", "avocat-centre-penitentiaire-fleury-merogis"):
+            if family(slug) == "exp" and not slug.startswith("en-"):
                 html = exp_essentiel(html, slug)
+            html = re.sub(r'<section class="nx".*?</section>', "", html, count=1, flags=re.S)
+        if slug in ("avocat-penaliste-essonne", "avocat-centre-penitentiaire-fleury-merogis"):
+            html = exp_essentiel(flowify(html), slug)
             html = re.sub(r'<section class="nx".*?</section>', "", html, count=1, flags=re.S)
         if slug == "contact":
             html = contact_order(html)
         elif slug not in ("index", "en", "bibliotheque", "contact", "rendez-vous", "404", "brief-photo"):
             html = bands(html)
             html = top_bands(html)
+        if slug in ("honoraires", "en-fees", "etablissements-penitentiaires") or slug.startswith("en-"):
+            html = possify(flowify(html))
         if slug == "charles-culioli-paoli-avocat":
             html = re.sub(r'<div class="chap-head"><span class="label">Parcours</span>.*?</ol></div>', "", html, count=1, flags=re.S)
             html = re.sub(r'<div class="chap chap--wide"><span class="chap-num">[^<]*</span><div class="chap-head"[^>]*><span class="label">Méthode</span>.*?</ol></div></div>', "", html, count=1, flags=re.S)
