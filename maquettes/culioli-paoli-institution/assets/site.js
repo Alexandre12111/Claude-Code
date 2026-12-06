@@ -1008,7 +1008,7 @@
       return;
     }
     if (lenis) lenis.stop();
-    var chs = $$(".ld-t span", ld), dot = $(".ld-d", ld), inn = $(".ld-in", ld), curs = $$(".ld-cur i", ld);
+    var chs = $$(".ld-t b", ld), dot = $(".ld-d", ld), inn = $(".ld-in", ld), curs = $$(".ld-cur i", ld);
     var ready = Promise.race([
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
       new Promise(function (r) { setTimeout(r, 1200); })
@@ -1853,4 +1853,39 @@
   window.addEventListener("resize", req);
   draw();
   new MutationObserver(req).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* Passe 32 : numéro affiché au clic, cartes empilées des possibilités */
+(function () {
+  if (!window.__ccpTel) {
+    window.__ccpTel = true;
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".tel-rev");
+      if (!b) return;
+      var a = document.createElement("a");
+      a.href = "tel:" + b.getAttribute("data-tel");
+      a.className = b.className.replace("tel-rev", "tel-on");
+      a.textContent = b.getAttribute("data-d");
+      b.parentNode.replaceChild(a, b);
+      a.focus();
+      if (a.animate) a.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" });
+    });
+  }
+  var tick = false;
+  var run = function () {
+    tick = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".xp-poss .prose ul"), function (ul) {
+      var li = ul.children;
+      for (var i = 0; i < li.length; i++) {
+        var nx = li[i + 1];
+        var under = nx && nx.getBoundingClientRect().top - li[i].getBoundingClientRect().top < 60;
+        li[i].classList.toggle("is-under", !!under);
+      }
+    });
+  };
+  var req = function () { if (!tick) { tick = true; requestAnimationFrame(run); } };
+  if (window.__ccpStk) window.removeEventListener("scroll", window.__ccpStk);
+  window.__ccpStk = req;
+  window.addEventListener("scroll", req, { passive: true });
+  run();
 })();

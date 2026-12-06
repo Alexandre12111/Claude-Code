@@ -2799,12 +2799,13 @@ NAV_EN = [("charles-culioli-paoli-avocat", "The firm"), ("expertises", "Practice
 def logo(cls="", tag=True, label=None):
     """Logo épuré : le nom en capitales espacées, suivi du point doré."""
     aria = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
-    return f'<span class="cw {cls}" {aria}><span class="cw-t">Culioli</span><i class="cw-d"></i></span>'
+    return f'<span class="cw {cls}" {aria}><span class="cw-k">Cabinet</span><span class="cw-t">Culioli</span><i class="cw-d"></i></span>'
 
 
 def loader():
-    letters = "".join(f'<span style="--i:{k}">{c}</span>' for k, c in enumerate("CULIOLI"))
-    return (f'<div class="ld" aria-hidden="true"><div class="ld-in"><p class="ld-w"><span class="ld-t">{letters}</span><i class="ld-d"></i></p></div>'
+    w1 = "".join(f'<b>{c}</b>' for c in "CABINET")
+    w2 = "".join(f'<b>{c}</b>' for c in "CULIOLI")
+    return (f'<div class="ld" aria-hidden="true"><div class="ld-in"><p class="ld-w"><span class="ld-t ld-t--k">{w1}</span><span class="ld-g"><span class="ld-t">{w2}</span><i class="ld-d"></i></span></p></div>'
             f'<div class="ld-cur"><i></i><i></i></div></div>')
 
 
@@ -2898,9 +2899,9 @@ def epure(html, slug):
     html = re.sub(r'<a href="brief-photo\.html"[^>]*>.*?</a>', "", html)
     html = html.replace("Brief photo (document de travail)", "").replace("Photo brief (working document)", "")
     # une seule photographie : le portrait
-    keep = "charles-robe.webp"
-    html = re.sub(r'<figure\b[^>]*>(?:(?!</figure>).)*?<img\b[^>]*src="assets/img/(?!' + re.escape(keep) + r')[^"]*"(?:(?!</figure>).)*?</figure>', "", html, flags=re.S)
-    html = re.sub(r'<img\b[^>]*src="assets/img/(?!' + re.escape(keep) + r')[^"]*"[^>]*>', "", html)
+    keep = "charles-(?:robe|tete).webp"
+    html = re.sub(r'<figure\b[^>]*>(?:(?!</figure>).)*?<img\b[^>]*src="assets/img/(?!' + keep + r')[^"]*"(?:(?!</figure>).)*?</figure>', "", html, flags=re.S)
+    html = re.sub(r'<img\b[^>]*src="assets/img/(?!' + keep + r')[^"]*"[^>]*>', "", html)
     html = re.sub(r'\bph--(?:photo|lieu)\b', "ph--type", html)
     # identité : Cabinet Culioli, cabinetculioli.fr
     html = html.replace("| Culioli-Paoli", "| Cabinet Culioli").replace("Charles Culioli-Paoli", "Charles Culioli").replace("Culioli-Paoli", "Culioli")
@@ -2927,6 +2928,30 @@ def epure(html, slug):
     html = re.sub(r',? ?(?:bureau secondaire|un bureau du cabinet) à Massy[^<.]*\.?(?:<span class="todo">[^<]*</span>)?', "", html)
     if slug == "charles-culioli-paoli-avocat":
         html = cab_epure(html)
+        html = re.sub(r'(<figure class="ph-pt"[^>]*>)<img src="assets/img/charles-robe\.webp"[^>]*>(?:<figcaption>.*?</figcaption>)?',
+                      r'\1<img src="assets/img/charles-tete.webp" alt="Portrait de Charles Culioli, avocat" width="470" height="470" decoding="async">', html, count=1, flags=re.S)
+        html = re.sub(r'(<figure class="ph-pt"[^>]*>.*?)<figcaption>.*?</figcaption>', r"\1", html, count=1, flags=re.S)
+        html = html.replace('class="sec fsec fsec--stone"', 'class="sec fsec fsec--navy"', 1)
+    html = html.replace("Charles Culioli, avocat pénaliste, accueil", "Cabinet Culioli, accueil").replace("Charles Culioli, criminal defence lawyer, home", "Cabinet Culioli, home")
+    html = re.sub(r'<section class="doc[^"]*">\s*<div class="wrap">\s*</div>(?:\s*</div>)?\s*</section>', "", html)
+    html = html.replace("Échanges en anglais et en espagnol.", "Échanges en anglais, en espagnol et en arabe.")
+    # numéro de téléphone : masqué, affiché au clic
+    def rev(m):
+        cls = m.group(1)
+        return (f'<button class="{cls} tel-rev" type="button" data-tel="{SITE["tel"]}" data-d="{SITE["tel_display"]}">'
+                f'<span class="tel-rev-l">Afficher le numéro</span></button>')
+    html = re.sub(r'<a class="(ug-tel)" href="tel:[^"]*">[^<]*</a>', rev, html)
+    html = re.sub(r'<a class="btn btn--light" href="tel:[^"]*">Appeler maintenant <span class="arr" aria-hidden="true"></span></a>', "", html)
+    html = re.sub(r'<p class="urg-tel"><a href="tel:[^"]*">[^<]*</a>', lambda m: f'<p class="urg-tel"><button class="tel-rev" type="button" data-tel="{SITE["tel"]}" data-d="{SITE["tel_display"]}"><span class="tel-rev-l">Afficher le numéro</span></button>', html)
+    html = re.sub(r'<p class="ft-tel"><a href="tel:[^"]*">[^<]*</a>', lambda m: f'<p class="ft-tel"><button class="tel-rev tel-rev--s" type="button" data-tel="{SITE["tel"]}" data-d="{SITE["tel_display"]}"><span class="tel-rev-l">Afficher le téléphone</span></button>', html)
+    if "xp-poss" in html:
+        def stack(m):
+            k = {"i": -1}
+            def li(q):
+                k["i"] += 1
+                return f'<li style="--i:{k["i"]}"><span class="pc">{q.group(1)}</span></li>'
+            return re.sub(r"<li>(.*?)</li>", li, m.group(0), flags=re.S)
+        html = re.sub(r'<section class="[^"]*xp-poss[^"]*".*?</section>', stack, html, flags=re.S)
     # titres et descriptions recalibrés (Rank Math : 50 à 60 et 140 à 160 caractères)
     if slug in SEO_T:
         old = re.search(r"<title>(.*?)</title>", html).group(1)
