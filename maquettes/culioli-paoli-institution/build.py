@@ -1934,7 +1934,7 @@ def top_bands(html):
         seg = m[t.start():t.start() + 400000]
         if first == "doc" and "bx-plain" in seg[:seg.find("</section></div></section>") + 30 if "</section></div></section>" in seg else 2000]:
             continue
-        if first in ("ph", "cta", "map3d", "kp", "sig-s", "ug-hero", "hb") or " bx" in cls or "band" in cls:
+        if first in ("ph", "cta", "map3d", "kp", "sig-s", "ug-hero", "hb", "nx") or " bx" in cls or "band" in cls:
             continue
         if first in ("qt", "xq"):
             tone = "navy"
@@ -1997,6 +1997,116 @@ def contact_order(html):
     html = html[:s] + html[k:]
     i = html.find('<section class="map3d')
     return html[:i] + form + html[i:]
+
+
+XP_POSS = {"defense", "issues", "mesures"}
+XP_DROP = {"domaine", "methode", "lectures", "faq"}
+
+
+def _teaser(body, n=125):
+    t = re.sub(r"<button[^>]*>.*?</button>|<span class=\"lref-t\"[^>]*>.*?</span>|<span class=\"todo\">.*?</span>", " ", body, flags=re.S)
+    t = re.sub(r"</b>\s*(?=<span|<br|[A-ZÀ-Ý])", "</b>. ", t)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\.\s*\.", ".", t)
+    t = re.sub(r"\s+([,.)])", r"\1", t)
+    t = re.sub(r"\s*([:;?!])", "\u202f\\1", t)
+    m = re.match(r"(.{30,}?[.!?])(\s|$)", t)
+    s = m.group(1) if m else t
+    if len(s) > n:
+        s = s[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return s
+
+
+def exp_essentiel(html, slug):
+    """Pages expertise : l'essentiel en trois temps. Des cartes (le détail s'ouvre dans une fenêtre), le déroulé, les possibilités."""
+    i0 = html.find('<section class="kp')
+    if i0 >= 0:
+        start = html.find("</section>", i0) + len("</section>")
+    else:
+        start = html.find('<section class="sec sec--tight')
+    end = html.find('<section class="nx')
+    if start < 0 or end < 0:
+        return html
+    zone = html[start:end]
+    chaps = {m.group(2): (m.group(1), m.group(0)) for m in re.finditer(r'<section class="(chap[^"]*)" id="([^"]+)">.*?</section>', zone, flags=re.S)}
+    order = [m.group(1) for m in re.finditer(r'<section class="chap[^"]*" id="([^"]+)">', zone)]
+    hours = re.search(r'<section class="sec sec--tight.*?</section>', zone, flags=re.S)
+    flow = next((k for k in order if "bx-flow" in chaps[k][0]), None)
+    steps = next((k for k in order if 'class="steps tl"' in chaps[k][1]), None)
+    deroule = flow or (None if hours else steps)
+    poss = next((k for k in order if k in XP_POSS and "<ul" in chaps[k][1]), None)
+    cards = [k for k in order if k not in XP_DROP and k not in (deroule, poss)]
+    # intro : la phrase du domaine
+    lede, h2 = "", 'Ce que recouvre <em>cette expertise</em>'
+    if "domaine" in chaps:
+        d = chaps["domaine"][1]
+        q = re.search(r'<blockquote class="lede-q"><p>(.*?)</p></blockquote>', d, re.S)
+        lede = q.group(1) if q else ""
+        hh = re.search(r"<h2[^>]*>(.*?)</h2>", d, re.S)
+        h2 = hh.group(1) if hh else h2
+    li, dlg = "", ""
+    items = []
+    for k in cards:
+        cls, blk = chaps[k]
+        t = re.search(r"<h2[^>]*>(.*?)</h2>", blk, re.S).group(1)
+        body = blk.split('<div class="chap-body">', 1)[1].rsplit("</div></section>", 1)[0] if '<div class="chap-body">' in blk else ""
+        km = re.search(r"\bbx-(\w+)", cls)
+        kind = km.group(1) if km else "plain"
+        gs = re.findall(r'<div class="bx-g"[^>]*><h3[^>]*>(.*?)</h3>(.*?)</div>(?=<div class="bx-g"|</div>)', body, re.S)
+        if kind == "groups" and len(gs) >= 2:
+            intro = body.split('<div class="bx-gs">', 1)[0].replace('<div class="prose">', "", 1)
+            for j, (gt, gb) in enumerate(gs):
+                items.append((f"{k}-{j + 1}", gt, (intro if j == 0 else "") + gb, "plain"))
+        else:
+            items.append((k, t, body, kind))
+    for n, (k, t, body, kind) in enumerate(items):
+        did = f"xd-{k}"
+        li += (f'<li class="xp-i"><button type="button" class="xp-c" data-xd="{did}" aria-haspopup="dialog">'
+               f'<span class="xp-n" aria-hidden="true">{_roman(n + 1)}</span><span class="xp-t">{t}</span>'
+               f'<span class="xp-p">{_teaser(body)}</span><span class="xp-m">En savoir plus<i aria-hidden="true"></i></span></button></li>')
+        dlg += (f'<dialog class="xd" id="{did}" aria-labelledby="{did}-t" data-lenis-prevent><div class="xd-in">'
+                f'<p class="xd-h"><span class="lab">{_roman(n + 1)} · {re.sub("<[^>]+>", "", h2)}</span>'
+                f'<button class="xd-x" type="button" aria-label="Fermer la fenêtre"><span aria-hidden="true">×</span></button></p>'
+                f'<h3 class="xd-t" id="{did}-t">{t}</h3><div class="xd-b bx-{kind}">{body}</div>'
+                f'<p class="xd-f"><a class="btn" href="rendez-vous.html">Prendre rendez-vous {ARR}</a></p></div></dialog>')
+    lede_html = f'<p class="xp-lede">{lede}</p>' if lede else ""
+    out = (f'<section class="doc xp"><div class="wrap">'
+           f'<section class="chap bx bx--stone xp-cards" id="expertise"><span class="chap-num">I.</span>'
+           f'<div class="chap-head"><span class="label">L’expertise</span><h2>{h2}</h2>{lede_html}</div>'
+           f'<div class="chap-body"><ol class="xp-l" style="--n:{len(items)}">{li}</ol></div></section>')
+    tail = ""
+    if hours:
+        tail_h = hours.group(0)
+    else:
+        tail_h = ""
+    if deroule:
+        cls, blk = chaps[deroule]
+        blk = re.sub(r'<span class="label">[^<]*</span>', '<span class="label">Le déroulé</span>', blk, count=1)
+        blk = re.sub(r'\bbx--(?:light|stone|navy)\b', "bx--navy", blk, count=1)
+        out += blk
+    if poss:
+        cls, blk = chaps[poss]
+        blk = re.sub(r'<span class="label">[^<]*</span>', '<span class="label">Les possibilités</span>', blk, count=1)
+        blk = re.sub(r'\bbx--(?:light|stone|navy)\b', "bx--light", blk, count=1)
+        blk = re.sub(r"\bbx-(?:axes|cards|groups|duo|note)\b", "bx-list", blk, count=1)
+        out += blk
+    if "faq" in chaps:
+        blk = chaps["faq"][1].replace('<section class="chap" id="faq">', '<section class="chap bx bx--stone xp-faq" id="faq">', 1)
+        out += blk
+    out += "</div></section>"
+    # numérotation
+    nn = {"k": 0}
+
+    def num(q):
+        nn["k"] += 1
+        return f'<span class="chap-num">{_roman(nn["k"])}.</span>'
+    out = re.sub(r'<span class="chap-num">[^<]*</span>', num, out)
+    if tail_h:
+        # garde à vue : les heures qui comptent font office de déroulé, juste après les cartes
+        k = out.find("</section>", out.find('id="expertise"')) + len("</section>")
+        out = out[:k] + "</div></section>" + tail_h.replace('<section class="sec sec--tight', '<section class="sec sec--tight band band--navy xp-hours', 1) + '<section class="doc xp"><div class="wrap">' + out[k:]
+    return html[:start] + out + dlg + html[end:]
 
 
 def bibliotheque_body():
@@ -2684,6 +2794,8 @@ def main():
         if family(slug) == "exp" or slug.startswith("en-"):
             html = declutter(html)
             html = exp_trim(html)
+            if family(slug) == "exp" and not slug.startswith("en-") and slug not in ("avocat-penaliste-essonne", "avocat-centre-penitentiaire-fleury-merogis"):
+                html = exp_essentiel(html, slug)
         if slug == "contact":
             html = contact_order(html)
         elif slug not in ("index", "en", "bibliotheque", "contact", "rendez-vous", "404", "brief-photo"):

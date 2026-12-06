@@ -1759,3 +1759,28 @@
   boot();
   new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* pages expertise : cartes qui ouvrent le détail dans une fenêtre */
+(function () {
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var bind = function () {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-xd]"), function (b) {
+      if (b.__x) return; b.__x = true;
+      b.addEventListener("click", function () {
+        var d = document.getElementById(b.getAttribute("data-xd"));
+        if (!d || d.open) return;
+        if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+        d.__from = b;
+        if (!still && d.animate) d.animate([{ opacity: 0, transform: "translateY(18px) scale(.985)" }, { opacity: 1, transform: "none" }], { duration: 480, easing: "cubic-bezier(.2,.7,.2,1)" });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("dialog.xd"), function (d) {
+      if (d.__x) return; d.__x = true;
+      d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+      var x = d.querySelector(".xd-x"); if (x) x.addEventListener("click", function () { d.close(); });
+      d.addEventListener("close", function () { if (d.__from && d.__from.focus) d.__from.focus(); });
+    });
+  };
+  bind();
+  new MutationObserver(bind).observe(document.body, { childList: true, subtree: true });
+})();
