@@ -108,19 +108,42 @@ export function creerChevalet({ canevasFace, largeur = .2, hauteur = .07, render
   return { groupe: ombres(g), face };
 }
 
-// support en aluminium sablé (type magnétique) : socle fin, bras incliné, petite lèvre caoutchouc qui retient le téléphone
-export function creerSupportAlu({ inclinaison = 16, couleur = '#c9cbcf' } = {}) {
-  const g = new THREE.Group(); g.name = 'support-alu'; const alu = MAT.alu(couleur, .38), caou = MAT.plastique('#1b1b1c', .85), a = THREE.MathUtils.degToRad(inclinaison);
-  const socle = new THREE.Mesh(new RoundedBoxGeometry(.088, .008, .092, 4, .0035), alu); socle.position.set(0, .004, .004); g.add(socle);
-  const patin = new THREE.Mesh(new RoundedBoxGeometry(.084, .0012, .088, 2, .0005), caou); patin.position.set(0, .0006, .004); g.add(patin);
-  const bras = new THREE.Group(); bras.position.set(0, .008, -.028); bras.rotation.x = -a; g.add(bras);
-  const plaqueB = new THREE.Mesh(new RoundedBoxGeometry(.058, .118, .005, 4, .002), alu); plaqueB.position.set(0, .059, 0); bras.add(plaqueB);
-  const charniere = new THREE.Mesh(new THREE.CylinderGeometry(.0045, .0045, .06, 24), alu); charniere.rotation.z = Math.PI / 2; charniere.position.set(0, .001, 0); bras.add(charniere);
-  const levre = new THREE.Mesh(new RoundedBoxGeometry(.074, .012, .013, 3, .004), alu); levre.position.set(0, .006, .0085); bras.add(levre);
-  const gomme = new THREE.Mesh(new RoundedBoxGeometry(.07, .0016, .011, 2, .0007), caou); gomme.position.set(0, .0122, .0085); bras.add(gomme);
-  const pastille = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .002, 48), caou); pastille.rotation.x = Math.PI / 2; pastille.position.set(0, .07, .0032); bras.add(pastille);
-  // téléphone : bas sur la lèvre, dos contre la pastille
-  const pose = (tel, h = .1496, e = .00825) => { const Y = .013 + h / 2, Z = .0043 + e / 2, c = Math.cos(a), s = Math.sin(a);
-    tel.rotation.set(-a, 0, 0); tel.position.set(0, bras.position.y + Y * c + Z * s, bras.position.z - Y * s + Z * c); };
+// support en aluminium plié d'une seule pièce (profil en A) : lèvre avant, assise, dossier incliné, pied arrière qui revient au sol.
+// Une seule tôle de 3 mm aux plis arrondis, sablée, chants légèrement polis ; patins et bande de caoutchouc où le téléphone s'appuie.
+// pose(tel, h, e) : le bas du téléphone sur l'assise, le dos contre le dossier (même API que creerSupport).
+export function creerSupportAlu({ inclinaison = 16, couleur = '#c9cbcf', largeur = .072, ep = .003 } = {}) {
+  const g = new THREE.Group(); g.name = 'support-alu'; const a = THREE.MathUtils.degToRad(inclinaison), ca = Math.cos(a), sa = Math.sin(a);
+  const alu = MAT.alu(couleur, .42), caou = MAT.plastique('#1b1b1c', .85);
+  // ligne moyenne du profil (z, y), assise à l'origine
+  const L = .105, P = [[.015, .0095], [.016, ep / 2], [-.004, ep / 2]];
+  const haut = [P[2][0] - L * sa, ep / 2 + L * ca]; P.push(haut); P.push([haut[0] - .052, ep / 2]); P.push([haut[0] - .072, ep / 2]);
+  // congés : on arrondit chaque sommet intérieur
+  const pts = []; const V2 = (x, y) => new THREE.Vector2(x, y);
+  const R = [0, .004, .004, .006, .006, 0];
+  pts.push(V2(...P[0]));
+  for (let i = 1; i < P.length - 1; i++) {
+    const p = V2(...P[i]), d0 = V2(...P[i - 1]).sub(p).normalize(), d1 = V2(...P[i + 1]).sub(p).normalize(), ang = Math.acos(Math.max(-1, Math.min(1, d0.dot(d1))));
+    const r = R[i], t = r / Math.tan(ang / 2), A = p.clone().addScaledVector(d0, t), B = p.clone().addScaledVector(d1, t);
+    for (let k = 0; k <= 10; k++) { const u = k / 10, q = A.clone().multiplyScalar((1 - u) ** 2).addScaledVector(p, 2 * u * (1 - u)).addScaledVector(B, u * u); pts.push(q); }
+  }
+  pts.push(V2(...P[P.length - 1]));
+  // épaisseur : décalage de ±ep/2 selon la normale
+  const nrm = i => { const a0 = pts[Math.max(0, i - 1)], a1 = pts[Math.min(pts.length - 1, i + 1)], d = a1.clone().sub(a0).normalize(); return V2(-d.y, d.x); };
+  const ext = pts.map((p, i) => p.clone().addScaledVector(nrm(i), ep / 2)), int = pts.map((p, i) => p.clone().addScaledVector(nrm(i), -ep / 2));
+  const forme = new THREE.Shape([...ext, ...int.reverse()]);
+  const b = .0006, geo = new THREE.ExtrudeGeometry(forme, { depth: largeur - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b * .8, bevelSegments: 3, curveSegments: 8 });
+  // repère de la forme (x = z du monde, y = y, profondeur = -x du monde)
+  geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, 0, 0))); geo.translate(largeur / 2 - b, 0, 0); geo.computeVertexNormals();
+  const tole = new THREE.Mesh(geo, alu); g.add(tole);
+  // caoutchouc : bande sur l'assise, bande sur le dossier, patins sous l'assise et sous le pied
+  const bande = (lz, ly, x, y, z, rx) => { const m = new THREE.Mesh(new RoundedBoxGeometry(largeur * .86, ly, lz, 2, Math.min(ly, lz) * .45), caou); m.position.set(x, y, z); m.rotation.x = rx; g.add(m); return m; };
+  bande(.013, .0012, 0, ep + .0006, .006, 0);
+  const mi = .062, dn = ep / 2 + .0006; bande(.0012, .05, 0, ep / 2 + mi * ca + dn * sa, -.004 - mi * sa + dn * ca, -a);
+  for (const z of [.006, haut[0] - .062]) bande(.012, .001, 0, -.0005, z, 0);
+  // appui du téléphone : face avant du dossier (ligne moyenne + ep/2 + caoutchouc), assise au-dessus de la bande
+  const yAssise = ep + .0012, dd = ep / 2 + .0012, zDos = -.004 + (dd - (yAssise - ep / 2) * sa) / ca;
+  const pose = (tel, h = .1496, e = .00825) => { tel.rotation.set(-a, 0, 0);
+    // coin arrière bas du téléphone posé en (zDos, yAssise) ; centre = coin + R·(0, h/2, e/2)
+    tel.position.set(0, yAssise + (h / 2) * ca + (e / 2) * sa, zDos - (h / 2) * sa + (e / 2) * ca); };
   return { groupe: ombres(g), pose };
 }

@@ -21,9 +21,11 @@ export const CUIVRE = () => new THREE.MeshPhysicalMaterial({ color: '#c27a4e', m
 export const LAITON = () => new THREE.MeshPhysicalMaterial({ color: '#c9a24e', metalness: 1, roughness: .25, envMapIntensity: 1.6 });
 
 // ── vue sur la rue : façades en pierre, balcons en fer forgé, toits en zinc, ciel doré (canevas 2048 × 1280) ──
-export function creerVueRue({ renderer = null, largeur = 7, hauteur = 4.4, graine = 7 } = {}) {
-  const W = 2048, H = 1280, [c, x] = canevas(W, H);
-  const ciel = x.createLinearGradient(0, 0, 0, H * .55); ciel.addColorStop(0, '#8fb3d9'); ciel.addColorStop(.55, '#e9d3b8'); ciel.addColorStop(1, '#f6c38e');
+// ambiance : 'jour' (couchant doré), 'nuit' (ciel bleu nuit, fenêtres allumées, lune) ou 'pluie' (ciel gris, façades mouillées, averse)
+export function creerVueRue({ renderer = null, largeur = 7, hauteur = 4.4, graine = 7, ambiance = 'jour' } = {}) {
+  const W = 2048, H = 1280, [c, x] = canevas(W, H), allumees = [], pAllume = ambiance === 'nuit' ? .6 : ambiance === 'pluie' ? .38 : .22;
+  const CIELS = { jour: ['#8fb3d9', '#e9d3b8', '#f6c38e'], nuit: ['#0b1630', '#26305a', '#4b4468'], pluie: ['#7d8791', '#a4abb2', '#bcc0c2'] };
+  const ciel = x.createLinearGradient(0, 0, 0, H * .55); CIELS[ambiance].forEach((col, i) => ciel.addColorStop(i / 2, col));
   x.fillStyle = ciel; x.fillRect(0, 0, W, H);
   // quelques nuages étirés
   for (let i = 0; i < 9; i++) { const cx = hasard(graine + i) * W, cy = 60 + hasard(i + 3) * 220, r = 120 + hasard(i + 5) * 220; const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
@@ -50,7 +52,7 @@ export function creerVueRue({ renderer = null, largeur = 7, hauteur = 4.4, grain
       for (let k = 0; k < nf; k++) {
         const wx = bx + pas * (k + .5) - 24, wy = y0 + fh * .16, ww = 48, wh = fh * .66;
         x.fillStyle = '#f3ead8'; x.fillRect(wx - 7, wy - 9, ww + 14, wh + 12);
-        const lumiere = hasard(graine + b * 31 + e * 7 + k) < .22;
+        const lumiere = hasard(graine + b * 31 + e * 7 + k) < pAllume; if (lumiere) allumees.push([wx, wy, ww, wh]);
         const vg = x.createLinearGradient(0, wy, 0, wy + wh); vg.addColorStop(0, lumiere ? '#f7c886' : '#4c5d70'); vg.addColorStop(1, lumiere ? '#d99a5c' : '#2c3746'); x.fillStyle = vg; x.fillRect(wx, wy, ww, wh);
         x.fillStyle = 'rgba(243,234,216,.9)'; x.fillRect(wx + ww / 2 - 2, wy, 4, wh); x.fillRect(wx, wy + wh * .38, ww, 3); x.fillRect(wx, wy + wh * .7, ww, 3);
         x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(wx + 3, wy + 3, ww * .3, wh * .3);
@@ -75,7 +77,25 @@ export function creerVueRue({ renderer = null, largeur = 7, hauteur = 4.4, grain
     g.addColorStop(0, v < .5 ? '#9cae5c' : '#86a24f'); g.addColorStop(.7, v < .5 ? '#5f7d3a' : '#4f6c33'); g.addColorStop(1, 'rgba(60,85,40,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 6.28); x.fill(); }
   x.strokeStyle = '#6b5b4a'; x.lineWidth = 26; x.beginPath(); x.moveTo(W * .8, H); x.bezierCurveTo(W * .79, H * .8, W * .82, H * .7, W * .78, H * .5); x.stroke();
   // brume dorée en bas
-  const br = x.createLinearGradient(0, H * .55, 0, H); br.addColorStop(0, 'rgba(255,214,170,0)'); br.addColorStop(1, 'rgba(255,214,170,.18)'); x.fillStyle = br; x.fillRect(0, 0, W, H);
+  if (ambiance === 'jour') { const br = x.createLinearGradient(0, H * .55, 0, H); br.addColorStop(0, 'rgba(255,214,170,0)'); br.addColorStop(1, 'rgba(255,214,170,.18)'); x.fillStyle = br; x.fillRect(0, 0, W, H); }
+  if (ambiance === 'nuit') {   // tout s'assombrit, puis les fenêtres allumées rayonnent ; lune et étoiles
+    x.fillStyle = 'rgba(8,14,34,.74)'; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(255,255,240,${.3 + hasard(i * 9) * .6})`; x.fillRect(hasard(i * 5.1) * W, hasard(i * 7.3) * H * .25, 2, 2); }
+    const lx = W * .18, ly = H * .12, lg = x.createRadialGradient(lx, ly, 10, lx, ly, 140); lg.addColorStop(0, 'rgba(255,250,230,.5)'); lg.addColorStop(1, 'rgba(255,250,230,0)'); x.fillStyle = lg; x.fillRect(lx - 140, ly - 140, 280, 280);
+    x.fillStyle = '#fbf6e4'; x.beginPath(); x.arc(lx, ly, 34, 0, 6.28); x.fill();
+    x.globalCompositeOperation = 'lighter';
+    for (const [wx, wy, ww, wh] of allumees) { const g2 = x.createRadialGradient(wx + ww / 2, wy + wh / 2, 4, wx + ww / 2, wy + wh / 2, wh); g2.addColorStop(0, 'rgba(255,170,80,.5)'); g2.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = g2; x.fillRect(wx - wh, wy - wh * .5, ww + 2 * wh, wh * 2);
+      x.fillStyle = 'rgba(255,196,120,.85)'; x.fillRect(wx, wy, ww, wh); }
+    x.globalCompositeOperation = 'source-over';
+    for (const [wx, wy, ww, wh] of allumees) { x.fillStyle = 'rgba(60,40,30,.5)'; x.fillRect(wx + ww / 2 - 2, wy, 4, wh); x.fillRect(wx, wy + wh * .38, ww, 3); }
+  }
+  if (ambiance === 'pluie') {   // voile gris, nuages bas, chaussée luisante, averse en traits obliques
+    x.fillStyle = 'rgba(112,122,132,.42)'; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 14; i++) { const cx = hasard(i * 3.3) * W, cy = hasard(i * 1.7) * 260, r = 160 + hasard(i) * 260, g2 = x.createRadialGradient(cx, cy, 0, cx, cy, r); g2.addColorStop(0, 'rgba(90,98,108,.55)'); g2.addColorStop(1, 'rgba(90,98,108,0)'); x.save(); x.translate(cx, cy); x.scale(2.4, .5); x.translate(-cx, -cy); x.fillStyle = g2; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); x.restore(); }
+    for (const [wx, wy, ww, wh] of allumees) { x.fillStyle = 'rgba(255,200,130,.35)'; x.fillRect(wx, wy, ww, wh); }
+    x.strokeStyle = 'rgba(225,232,240,.22)'; x.lineWidth = 1.4; for (let i = 0; i < 1400; i++) { const px = hasard(i * 1.13) * W, py = hasard(i * 2.71) * H, l = 18 + hasard(i * 4.1) * 30; x.beginPath(); x.moveTo(px, py); x.lineTo(px - l * .18, py + l); x.stroke(); }
+    const sol = x.createLinearGradient(0, H * .9, 0, H); sol.addColorStop(0, 'rgba(200,210,220,0)'); sol.addColorStop(1, 'rgba(200,210,220,.35)'); x.fillStyle = sol; x.fillRect(0, H * .9, W, H * .1);
+  }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(largeur, hauteur), new THREE.MeshBasicMaterial({ map: texture(c, renderer), fog: false, toneMapped: true }));
   m.name = 'vue-rue'; return m;
 }
@@ -234,7 +254,7 @@ export function affichePlomberie(nom = 'PLOMBERIE', sous = 'MARC · DEPUIS 1987'
 }
 
 // ── la pièce entière autour d'un bureau (largeur × profondeur, dessus à y = 0, collé au mur) ──
-export function creerPiece({ renderer = null, murZ = -.62, bureau = [2.2, .85], hauteurBureau = .74, fenetre = { x: -.28, y0: .1, y1: 1.08, l: 1.04 }, nom = 'PLOMBERIE', sous = 'MARC · DEPUIS 1987' } = {}) {
+export function creerPiece({ renderer = null, murZ = -.62, bureau = [2.2, .85], hauteurBureau = .74, fenetre = { x: -.28, y0: .1, y1: 1.08, l: 1.04 }, nom = 'PLOMBERIE', sous = 'MARC · DEPUIS 1987', ambiance = 'jour' } = {}) {
   const g = new THREE.Group(); g.name = 'piece'; const ep = .16, sol = -hauteurBureau;
   // mur percé : quatre pans autour de l'ouverture, avec l'épaisseur visible dans l'embrasure
   const tex = (w, h) => { const t = texture(enduit(1024, [229, 222, 211]), renderer); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 1.6, h / 1.6); return t; };
@@ -248,7 +268,7 @@ export function creerPiece({ renderer = null, murZ = -.62, bureau = [2.2, .85], 
   const tb = texture(bois(1024, 'chene'), renderer); tb.wrapS = tb.wrapT = THREE.RepeatWrapping; tb.repeat.set(1.2, 1);
   const appui = new THREE.Mesh(new RoundedBoxGeometry(fl + .12, .03, ep + .06, 3, .006), new THREE.MeshPhysicalMaterial({ map: tb, roughness: .5, clearcoat: .25 })); appui.position.set(fx, fy0 - .015, murZ - ep / 2 + .03); appui.castShadow = appui.receiveShadow = true; g.add(appui);
   // vue : rue en face (loin) ; l'ouverture cadre un morceau de façades et de ciel
-  const vue = creerVueRue({ renderer }); vue.position.set(fx + .3, .55, murZ - 2.6); g.add(vue);
+  const vue = creerVueRue({ renderer, ambiance }); vue.position.set(fx + .3, .55, murZ - 2.6); g.add(vue);
   // étagères à droite de la fenêtre
   const e1 = creerEtagere({ renderer, largeur: .78 }), e2 = creerEtagere({ renderer, largeur: .78 });
   e1.groupe.position.set(.72, .24, murZ + .1); e2.groupe.position.set(.72, .52, murZ + .1); g.add(e1.groupe, e2.groupe);
@@ -266,5 +286,32 @@ export function creerPiece({ renderer = null, murZ = -.62, bureau = [2.2, .85], 
   const ps = creerPlanteSol(); ps.groupe.position.set(1.48, sol, murZ + .3); g.add(ps.groupe);
   // lampe de bureau, côté fenêtre
   const lampe = creerLampeBureau(); lampe.groupe.position.set(-.98, 0, murZ + .2); lampe.groupe.rotation.y = -.5; g.add(lampe.groupe);
-  return { groupe: g, lampe, horloge: h, plante: ps, fenetre: { x: fx, y0: fy0, y1: fy1, l: fl }, murZ, etageres: [e1, e2] };
+  // pluie : gouttes et coulures sur les vitres (plan transparent dans l'ouverture)
+  let gouttes = null;
+  if (ambiance === 'pluie') { gouttes = new THREE.Mesh(new THREE.PlaneGeometry(fl - .1, fy1 - fy0 - .1), new THREE.MeshPhysicalMaterial({ map: texture(goutteCanevas(), renderer), transparent: true, roughness: .05, clearcoat: 1, depthWrite: false }));
+    gouttes.position.set(fx, (fy0 + fy1) / 2, murZ - ep + .05 + .003); g.add(gouttes); }
+  if (ambiance === 'nuit') { lampe.ampoule.material.color.set('#fff1d0'); }
+  return { groupe: g, lampe, horloge: h, plante: ps, fenetre: { x: fx, y0: fy0, y1: fy1, l: fl }, murZ, etageres: [e1, e2], vue, gouttes, ambiance };
+}
+// gouttes sur une vitre : perles rondes avec reflet et quelques coulures
+export function goutteCanevas(px = 1024, n = 420) {
+  const [c, x] = canevas(px, px);
+  for (let i = 0; i < n; i++) { const cx = hasard(i * 3.7) * px, cy = hasard(i * 5.3) * px, r = 2 + hasard(i * 1.9) ** 3 * 14;
+    if (hasard(i * 8.1) < .12) { const l = 40 + hasard(i) * 160; const g = x.createLinearGradient(cx, cy - l, cx, cy); g.addColorStop(0, 'rgba(220,230,240,0)'); g.addColorStop(1, 'rgba(220,230,240,.35)'); x.fillStyle = g; x.fillRect(cx - r * .35, cy - l, r * .7, l); }
+    const g = x.createRadialGradient(cx - r * .3, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.5, 'rgba(200,214,228,.28)'); g.addColorStop(1, 'rgba(70,84,100,.42)');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 6.28); x.fill(); }
+  return c;
+}
+// éclairage prêt à l'emploi pour la pièce selon son ambiance : soleil derrière la fenêtre (SpotLight), ciel, lampe allumée la nuit.
+// Renvoie les lumières pour les animer (par ex. le soleil qui perce après la pluie).
+export function eclairerPiece(scene, piece, { ambiance = piece.ambiance || 'jour', echelle = 1 } = {}) {
+  const A = { jour: { ciel: ['#fff1dc', '#4a3a2c', .55], soleil: ['#ffd9a8', 7.5], lampe: 0, fond: '#e6dfd4', env: .3 }, nuit: { ciel: ['#5a6a9a', '#1c1814', .16], soleil: ['#9fb4e8', .9], lampe: 2.6, fond: '#141826', env: .04 },
+    pluie: { ciel: ['#c6cfda', '#3a3632', .45], soleil: ['#d4dce6', 1.6], lampe: .6, fond: '#9aa2aa', env: .2 } }[ambiance];
+  const ciel = new THREE.HemisphereLight(A.ciel[0], A.ciel[1], A.ciel[2]); scene.add(ciel); scene.environmentIntensity = A.env;
+  const { x: fx, y0, y1 } = piece.fenetre, mz = piece.murZ;
+  const soleil = new THREE.SpotLight(A.soleil[0], A.soleil[1], 0, .5, .4, 0); soleil.position.set((fx - 1.4) * echelle, (y1 + 1.2) * echelle, (mz - 2.2) * echelle);
+  soleil.target.position.set(fx * echelle, 0, (mz + .5) * echelle); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.0001; scene.add(soleil, soleil.target);
+  const lampe = new THREE.PointLight('#ffc98a', A.lampe, 2.2 * echelle, 1.6); piece.lampe.ampoule.getWorldPosition(lampe.position); scene.add(lampe);
+  piece.lampe.ampoule.visible = A.lampe > 0;
+  return { ciel, soleil, lampe, fond: A.fond };
 }
