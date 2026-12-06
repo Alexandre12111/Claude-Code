@@ -462,7 +462,7 @@ export function build(ctx) {
     tel: () => tel.pointEcran(.5, .3), telGas: () => prG(tel.pointEcran(.5, .32), .42), telImg: () => prG(tel.pointEcran(.5, .4), .3),
     telBtn: () => prG(tel.pointEcran(.55, .5), .3), marc: () => marc.root.position.clone().add(V(.25, .42, -.1)), large: () => V(.55, .95, -.9),
     marcTel: t => marc.root.position.clone().add(V(0, .38, 0)).lerp(telM.groupe.position, t > T.send ? .5 : .3),
-    fin: () => fin.groupe.position.clone().setY(.22).lerp(gas.root.position.clone().add(V(0, .25, 0)), .4),
+    fin: () => fin.groupe.position.clone().setY(.5).lerp(gas.root.position.clone().add(V(0, .25, 0)), .4),
     meteo: () => V(.7, 1.15, -.7), bulle: () => bulle.groupe.position.clone(),
   });
   // mise au point : bascule de l'écran vers Gaspard pendant l'accroche, puis de Gaspard vers l'écran quand le nouveau site arrive

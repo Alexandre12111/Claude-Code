@@ -1,4 +1,157 @@
-// PROVISOIRE (avant calage)
-export const DUR = 32.27;
-export const CREDIT_T = 37.27;
-export const VO = [{"id": "l00", "t0": 0.7, "t1": 3.46, "w": [0.7, 1.0, 1.25, 1.78, 2.03, 2.56, 2.77, 3.11], "zh": "Marc est plombier. Son téléphone ne sonne plus.", "en": ""}, {"id": "l01", "t0": 3.81, "t1": 5.19, "w": [3.81, 4.02, 4.59, 4.84], "zh": "Le problème ? Son site.", "en": ""}, {"id": "l02", "t0": 5.49, "t1": 8.32, "w": [5.49, 5.74, 6.22, 6.57, 6.87, 7.08, 7.38, 7.68, 7.93], "zh": "Son numéro ? Caché tout en bas, dans une image.", "en": ""}, {"id": "l03", "t0": 8.62, "t1": 11.52, "w": [8.62, 8.88, 9.5, 10.07, 10.28, 10.53, 10.79, 11.13], "zh": "Sur téléphone ? Illisible. Et pas une seule photo.", "en": ""}, {"id": "l04", "t0": 12.37, "t1": 13.54, "w": [12.37, 12.72, 12.93], "zh": "Alors on recommence.", "en": ""}, {"id": "l05", "t0": 13.84, "t1": 16.81, "w": [13.84, 14.1, 14.49, 14.7, 15.04, 15.3, 15.64, 16.17, 16.38], "zh": "Son métier en gros. Ses vrais chantiers en photos.", "en": ""}, {"id": "l06", "t0": 17.11, "t1": 19.75, "w": [17.11, 17.32, 17.53, 17.92, 18.22, 18.79, 19.27], "zh": "Et un bouton pour l'appeler, toujours visible.", "en": ""}, {"id": "l07", "t0": 20.2, "t1": 23.01, "w": [20.2, 20.77, 20.98, 21.51, 21.72, 22.02, 22.36, 22.53], "zh": "Résultat ? Le téléphone de Marc sonne à nouveau.", "en": ""}, {"id": "l08", "t0": 24.76, "t1": 29.75, "w": [24.76, 25.01, 25.4, 25.61, 25.91, 26.12, 26.42, 26.68, 26.98, 27.37, 27.62, 28.24, 28.58, 28.88, 29.09], "zh": "Toi aussi, tu veux un site qui fait sonner ton téléphone ? Écris SITE en commentaire.", "en": ""}];
+// Voix off d'Alexandre calée par calage.py (ne pas éditer à la main). t0/t1 : réplique ; w : début de chaque mot.
+export const DUR = 31.54;
+export const CREDIT_T = 36.54;
+export const VO = [
+ {
+  "id": "l00",
+  "t0": 0.7,
+  "t1": 3.12,
+  "w": [
+   0.7,
+   1.1,
+   1.26,
+   1.96,
+   2.08,
+   2.52,
+   2.68,
+   2.96
+  ],
+  "zh": "Marc est plombier. Son téléphone ne sonne plus.",
+  "en": ""
+ },
+ {
+  "id": "l01",
+  "t0": 3.55,
+  "t1": 5.39,
+  "w": [
+   3.55,
+   3.87,
+   4.63,
+   4.73
+  ],
+  "zh": "Le problème ? Son site.",
+  "en": ""
+ },
+ {
+  "id": "l02",
+  "t0": 5.77,
+  "t1": 8.39,
+  "w": [
+   5.77,
+   6.05,
+   6.91,
+   7.21,
+   7.29,
+   7.49,
+   7.75,
+   7.97,
+   8.11
+  ],
+  "zh": "Son numéro ? Caché tout en bas, dans une image.",
+  "en": ""
+ },
+ {
+  "id": "l03",
+  "t0": 8.79,
+  "t1": 11.85,
+  "w": [
+   8.79,
+   9.13,
+   10.03,
+   11.19,
+   11.25,
+   11.37,
+   11.51,
+   11.61
+  ],
+  "zh": "Sur téléphone ? Illisible. Et pas une seule photo.",
+  "en": ""
+ },
+ {
+  "id": "l04",
+  "t0": 12.8,
+  "t1": 14.48,
+  "w": [
+   12.8,
+   13.68,
+   13.82
+  ],
+  "zh": "Alors on recommence.",
+  "en": ""
+ },
+ {
+  "id": "l05",
+  "t0": 14.86,
+  "t1": 17.2,
+  "w": [
+   14.86,
+   15.14,
+   15.44,
+   15.64,
+   16.22,
+   16.3,
+   16.54,
+   16.84,
+   17.02
+  ],
+  "zh": "Son métier en gros. Ses vrais chantiers en photos.",
+  "en": ""
+ },
+ {
+  "id": "l06",
+  "t0": 17.6,
+  "t1": 19.54,
+  "w": [
+   17.6,
+   17.84,
+   18.02,
+   18.24,
+   18.38,
+   18.78,
+   19.18
+  ],
+  "zh": "Et un bouton pour l'appeler, toujours visible.",
+  "en": ""
+ },
+ {
+  "id": "l07",
+  "t0": 20.13,
+  "t1": 22.75,
+  "w": [
+   20.13,
+   21.33,
+   21.41,
+   21.79,
+   22.05,
+   22.21,
+   22.51,
+   22.59
+  ],
+  "zh": "Résultat ? Le téléphone de Marc sonne à nouveau.",
+  "en": ""
+ },
+ {
+  "id": "l08",
+  "t0": 24.6,
+  "t1": 28.86,
+  "w": [
+   24.6,
+   24.82,
+   25.6,
+   25.66,
+   25.8,
+   25.88,
+   26.0,
+   26.18,
+   26.32,
+   26.54,
+   26.68,
+   27.54,
+   27.8,
+   28.12,
+   28.38
+  ],
+  "zh": "Toi aussi, tu veux un site qui fait sonner ton téléphone ? Écris SITE en commentaire.",
+  "en": ""
+ }
+];

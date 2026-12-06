@@ -40,7 +40,7 @@ export const KEYS = [
   [T.fly[1] + .05, 'marcTel', 2.3, .2, .3, 38],
   [T.split[0] - .05, 'marcTel', 2.15, .24, .26, 38, null, R],
   // 8. (derrière l'avant / après) on rejoint Gaspard et la carte de fin
-  [T.split[1] - .3, 'fin', 3.1, .1, .34, 38],
-  [DUR, 'fin', 2.9, .12, .36, 38],
+  [T.split[1] - .3, 'fin', 3.9, .1, .32, 38],
+  [DUR, 'fin', 3.6, .12, .33, 38],
 ];
 export const SHAKES = [[T.gasPop + .3, .004, 9], [T.numX, .003, 10], [T.btnSlam, .007, 8], [T.ring, .003, 9], [T.endCard + .3, .004, 9]];
