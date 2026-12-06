@@ -2226,7 +2226,10 @@ PLACES = {
 MF_PANEL = ('<div class="mf" role="group" aria-labelledby="mf-t" hidden><button class="mf-x" type="button" aria-label="Fermer la fiche et revenir à la carte"><i></i><i></i></button>'
             '<p class="mf-k"><span class="mf-z"></span><span class="mf-kind"></span></p><h3 class="mf-t" id="mf-t" tabindex="-1"></h3>'
             '<dl class="mf-dl"><div class="mf-s" hidden><dt>Secteur</dt><dd></dd></div><div class="mf-a"><dt>Adresse</dt><dd></dd></div><div class="mf-c"><dt>Accès</dt><dd></dd></div><div class="mf-r"><dt>Rôle</dt><dd></dd></div></dl>'
-            '<p class="mf-go"><a class="btn mf-in" href="#"></a><a class="lk mf-map" href="#" target="_blank" rel="noopener">Itinéraire <span class="arr" aria-hidden="true"></span></a></p></div>')
+            '<p class="mf-go"><a class="btn mf-in" href="#"></a><a class="lk mf-map" href="#" target="_blank" rel="noopener">Itinéraire <span class="arr" aria-hidden="true"></span></a></p>'
+            '<div class="mf-nav"><button class="mf-pv" type="button" aria-label="Lieu précédent"><span aria-hidden="true">‹</span></button>'
+            '<span class="mf-n" aria-live="polite"></span><button class="mf-nx" type="button" aria-label="Lieu suivant"><span aria-hidden="true">›</span></button>'
+            '<span class="mf-hint">Glisser pour tourner · Échap pour revenir</span></div></div>')
 
 
 def place_data(html):
