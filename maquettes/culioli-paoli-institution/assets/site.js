@@ -1279,6 +1279,7 @@
     var q = document.getElementById("bib-q");
     if (!q || q.__bib) return;
     q.__bib = true;
+    try { var pre = sessionStorage.getItem("ccp-q"); if (pre) { q.value = pre; sessionStorage.setItem("ccp-q", ""); setTimeout(function () { q.dispatchEvent(new Event("input")); var y = q.getBoundingClientRect().top + window.scrollY - 140; window.scrollTo(0, y); }, 60); } } catch (err) {}
     var items = Array.prototype.slice.call(document.querySelectorAll(".bib-f,.bib-r"));
     var cnt = document.querySelector(".bib-c b"), none = document.querySelector(".bib-0"), fmt = "all", cat = "all";
     var norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); };
@@ -1302,4 +1303,28 @@
   };
   init();
   new MutationObserver(init).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* recherche vers la bibliothèque (menu mobile, page 404), impression, copie du lien */
+(function () {
+  if (window.__ccpTools) return;
+  window.__ccpTools = true;
+  document.addEventListener("submit", function (e) {
+    var f = e.target.closest && e.target.closest("[data-bib-go]");
+    if (!f) return;
+    e.preventDefault();
+    var v = (f.querySelector("input") || {}).value || "";
+    try { sessionStorage.setItem("ccp-q", v.trim()); } catch (err) {}
+    var a = document.createElement("a"); a.href = "bibliotheque.html"; a.hidden = true;
+    document.body.appendChild(a); a.click();
+  }, true);
+  document.addEventListener("click", function (e) {
+    var p = e.target.closest && e.target.closest("[data-print]");
+    if (p) { window.print(); return; }
+    var c = e.target.closest && e.target.closest("[data-copy]");
+    if (c) {
+      var done = function () { var t = c.textContent; c.textContent = c.getAttribute("data-ok") || "OK"; setTimeout(function () { c.textContent = t; }, 1800); };
+      try { navigator.clipboard.writeText(location.href).then(done, done); } catch (err) { done(); }
+    }
+  });
 })();

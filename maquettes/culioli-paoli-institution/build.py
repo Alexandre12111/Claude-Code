@@ -148,6 +148,7 @@ def chrome_top(active, lang="fr"):
   <svg class="mnav-fil" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg>
   <p class="mnav-k">{t["tagline"]}</p>
   <ul>{mlinks}</ul>
+  {'<form class="mnav-s" role="search" data-bib-go><label class="sr-only" for="mnav-q">Rechercher dans la bibliothèque</label><input id="mnav-q" type="search" placeholder="Rechercher un article, une notion…" autocomplete="off"><button type="submit" aria-label="Rechercher">' + ARR + '</button></form>' if lang == "fr" else ""}
   <p class="mnav-f">{SITE["address"]}{T}<a class="hd-lang" href="{t["other_href"]}" hreflang="{t["other"]}" lang="{t["other"]}">{t["other_label"]}</a></p>
   <div class="mnav-cta"><a class="btn btn--light" href="rendez-vous.html"{hl}>{"Rendez-vous" if lang == "fr" else "Appointment"} {ARR}</a><a class="mnav-urg" href="urgence-penale.html"{hl}><i></i>{t["urg"]}</a></div>
 </nav>
@@ -907,12 +908,11 @@ def notfound_body():
   <p class="lab" data-rv>Erreur 404</p>
   <h1 id="nf-t" data-lines>Pièce <em>introuvable</em></h1>
   <p class="nf-p" data-rv>La page demandée ne figure pas au dossier. Elle a peut-être été déplacée, ou l'adresse contient une erreur.</p>
-  <ul class="nf-l" data-rv>
-    <li><a class="lk" href="index.html">Retour à l'accueil {ARR}</a></li>
-    <li><a class="lk" href="expertises.html">Les expertises {ARR}</a></li>
-    <li><a class="lk" href="rendez-vous.html">Prendre rendez-vous {ARR}</a></li>
-    <li><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></li>
-  </ul>
+  <p class="nf-u" data-rv><a class="hd-urg" href="urgence-penale.html"><i></i>Urgence pénale</a></p>
+  <div class="nf-card" data-rv><p class="fiche-h"><span>Orientation</span><span>Réf. CCP · 404</span></p>
+    <ol class="nf-l">{"".join(f'<li><a href="{u}"><span>{r}</span><b>{t}</b>{ARR}</a></li>' for r, (u, t) in zip(["I", "II", "III", "IV", "V", "VI"], [("index.html", "Accueil"), ("expertises.html", "Les expertises"), ("bibliotheque.html", "La bibliothèque"), ("interventions.html", "Juridictions"), ("honoraires.html", "Honoraires"), ("rendez-vous.html", "Prendre rendez-vous")]))}</ol>
+    <form class="nf-s" role="search" data-bib-go><label for="nf-q">Chercher dans la bibliothèque</label><div><input id="nf-q" type="search" placeholder="Garde à vue, extradition, peine…" autocomplete="off"><button class="btn" type="submit">Chercher</button></div></form>
+  </div>
 </div><svg class="nf-m" viewBox="{VB_MONO}" aria-hidden="true" focusable="false"><use href="#ccp-L" width="1112.9" height="558.2" x="-70" y="-409.6"/></svg></section>"""
 
 
@@ -1598,6 +1598,14 @@ def guide_revue(body):
         return f'<ol class="cvn gfi">{li}</ol>'
     art = re.sub(r'<div class="table-wrap[^"]*"[^>]*><table>.*?</table></div>', fiches, art, flags=re.S)
     art = art.replace('<div class="callout">', '<div class="callout pq">', 1)
+    notes = re.findall(r'<span class="mn" role="note"><b>\d+</b>(.*?)</span>', art)
+    act = ('<div class="art-act"><button class="art-b" type="button" data-print>Imprimer ce guide</button>'
+           '<button class="art-b" type="button" data-copy data-ok="Lien copié">Copier le lien</button></div>')
+    art = art.replace('<article class="prose">', '<article class="prose">' + act, 1)
+    if notes:
+        uniq = list(dict.fromkeys(notes))
+        art += ('<aside class="art-src" aria-label="Textes cités"><p class="fiche-h"><span>Textes cités</span><span>' + str(len(uniq)) + '</span></p><ol>'
+                + "".join(f"<li>{x}</li>" for x in uniq) + '</ol><p class="small muted">Versions en vigueur à vérifier sur Légifrance avant toute utilisation.</p></aside>')
     return body[:a] + art + body[b:]
 
 
@@ -2017,6 +2025,174 @@ def srcset(html):
     return re.sub(r'src="assets/img/([\w\-]+\.webp)"', one, html)
 
 
+
+# ---------- v21 : pages expertise, blocs alternés ----------
+def _roman(n):
+    out = ""
+    for v, r in ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+        while n >= v:
+            out += r
+            n -= v
+    return out
+
+
+FLOWS = {
+    "avocat-extradition": ("Déroulement", "La procédure de remise, <em>étape par étape</em>", [
+        ("Arrestation", "Interpellation sur le fondement du mandat ou de la demande, et notification des droits."),
+        ("Parquet général", "Présentation au procureur général, qui informe la personne du contenu de la demande."),
+        ("Consentir ou s’opposer", "Un choix lourd de conséquences, à faire avec un avocat, en connaissance de cause."),
+        ("Chambre de l’instruction", "Audience au cours de laquelle la défense est présentée, puis décision sur la remise."),
+        ("Recours", "Pourvoi en cassation possible contre la décision, dans des délais brefs."),
+    ], "Schéma général pour un mandat d’arrêt européen ; l’extradition hors Union comporte en plus une phase administrative."),
+    "avocat-amenagement-de-peine": ("Déroulement", "Le chemin d’une demande <em>d’aménagement</em>", [
+        ("Condamnation", "La peine prononcée détermine les mesures envisageables."),
+        ("Saisine", "Le juge de l’application des peines est saisi, avant l’incarcération ou en cours de détention."),
+        ("Dossier", "Le projet est documenté : travail, formation, hébergement, soins, indemnisation des victimes."),
+        ("Débat", "Le cas échéant, un débat contradictoire réunit la personne, son avocat et le parquet."),
+        ("Décision et suivi", "Le juge statue ; la mesure est suivie par le service pénitentiaire d’insertion et de probation."),
+    ], "Schéma général ; les conditions varient selon la peine et la situation de la personne."),
+    "avocat-plaidoirie-penale": ("La chaîne pénale", "De l’enquête <em>à l’audience</em>", [
+        ("Enquête", "Police ou gendarmerie, sous la direction du parquet ou d’un juge d’instruction."),
+        ("Poursuites", "Le parquet décide des suites : classement, alternative, convocation ou comparution."),
+        ("Instruction", "Le cas échéant, un juge d’instruction mène des investigations approfondies."),
+        ("Audience", "Tribunal de police, tribunal correctionnel, cour criminelle ou cour d’assises."),
+        ("Appel", "La décision peut être contestée devant la cour d’appel, dans les délais prévus."),
+    ], "Schéma général ; toutes les affaires ne passent pas par chaque étape."),
+}
+
+
+def flow_block(slug):
+    lab, h2, steps, note = FLOWS[slug]
+    li = "".join(f'<li class="fl-i" data-rv><span class="fl-n">{_roman(k)}</span><b>{t}</b><p>{d}</p></li>' for k, (t, d) in enumerate(steps, 1))
+    hid = re.sub(r"[^a-z0-9]+", "-", re.sub("<[^>]+>", "", h2).lower().encode("ascii", "ignore").decode()).strip("-")
+    return (f'<section class="chap chap--wide bx bx--navy bx-flow" id="deroulement"><span class="chap-num">0.</span>'
+            f'<div class="chap-head"><span class="label">{lab}</span><h2 id="{hid}">{h2}</h2></div>'
+            f'<div class="chap-body"><ol class="fl">{li}</ol><p class="fl-note">{note}</p></div></section>')
+
+
+SKIP_BX = ("methode", "faq", "lectures")
+
+
+def exp_blocks(slug, body):
+    """Expertises : chapitres en blocs alternés (clair, pierre, marine), listes en cartes, schéma de procédure."""
+    strip = lambda x: re.sub("<[^>]+>", "", x).strip()
+    # 1. le chapitre « Situations » répète les points clés : on le retire
+    kp = re.findall(r'<li class="kp-i"[^>]*><span class="kp-n">\d+</span><p>(.*?)</p>', body)
+    m = re.search(r'<section class="chap[^"]*" id="situations">.*?</section>', body, re.S)
+    if m and kp:
+        si = re.findall(r"<li>(.*?)</li>", m.group(0))
+        if [strip(x) for x in si] == [strip(x) for x in kp]:
+            body = body.replace(m.group(0), "", 1)
+            body = body.replace('<a class="lk" href="#situations">Le détail</a>', '<span class="kp-s">Quand faire appel au cabinet</span>', 1)
+    # 2. schéma de procédure
+    if slug in FLOWS:
+        anchor = re.search(r'<section class="chap[^"]*" id="(?:defense|projet|preparation|approche)">', body)
+        if anchor:
+            body = body[:anchor.start()] + flow_block(slug) + body[anchor.start():]
+    # 3. blocs alternés
+    seq = ["light", "stone", "navy"]
+    state = {"i": 0}
+
+    def one(m):
+        blk, cls, cid = m.group(0), m.group(1), m.group(2)
+        if cid in SKIP_BX or " bx" in cls:
+            return blk
+        i = state["i"]
+        state["i"] += 1
+        inner = blk.split('<div class="chap-body">', 1)[1] if '<div class="chap-body">' in blk else ""
+        if i == 0:
+            kind, bg = "lead", "light"
+        else:
+            bg = seq[i % 3]
+            if '<ol class="steps">' in inner:
+                kind = "cards"
+            elif '<ol class="pts">' in inner:
+                kind = "cards"
+            elif "chap--fi" in cls:
+                kind = "axes"
+            else:
+                np_ = len(re.findall(r"<p\b", inner))
+                lists = re.search(r"<(?:ul|ol|table|dl|h3)\b", inner)
+                if "<h3" in inner and "<table" not in inner:
+                    kind = "groups"
+                elif "<ul" in inner and not re.search(r"<(?:ol|table|dl)\b", inner):
+                    kind = "list"
+                elif 'class="callout"' in inner:
+                    kind = "quote"
+                else:
+                    kind = "duo" if np_ >= 2 and not lists else ("note" if np_ == 1 and not lists else "plain")
+        if kind == "note" and state.get("prev") == "note":
+            def cut(q):
+                t = q.group(2)
+                k = t.find(". ", 60)
+                if k < 0 or k > len(t) - 40:
+                    return q.group(0)
+                return f'<div class="prose"><div class="bx-lead"><p>{t[:k + 1]}</p></div><div class="bx-card"><p>{t[k + 2:]}</p></div>'
+            nb = re.sub(r'<div class="prose">\s*<p( class="dc")?>(.*?)</p>', cut, blk, count=1, flags=re.S)
+            if nb != blk:
+                blk, kind = nb, "duo"
+        state["prev"] = kind
+        new = f'{cls} bx bx--{bg} bx-{kind}'
+        blk = blk.replace(f'<section class="{cls}" id="{cid}">', f'<section class="{new}" id="{cid}">', 1)
+        if kind == "duo" and 'class="bx-lead"' not in blk:
+            blk = re.sub(r'(<div class="prose">)(\s*<p\b[^>]*>.*?</p>)(.*?)(</div></div></section>)$',
+                         lambda q: f'{q.group(1)}<div class="bx-lead">{q.group(2)}</div><div class="bx-card">{q.group(3)}</div>{q.group(4)}', blk, count=1, flags=re.S)
+        if kind == "list":
+            blk = re.sub(r"</b>\s*(?:[,:]|\u00a0:)\s*(\w)", lambda q: "</b>" + q.group(1).upper(), blk)
+        if kind == "groups":
+            def grp(q):
+                parts = re.split(r"(?=<h3\b)", q.group(2))
+                head, rest = parts[0], parts[1:]
+                return q.group(1) + head + '<div class="bx-gs">' + "".join(f'<div class="bx-g" data-rv>{x}</div>' for x in rest) + "</div>" + q.group(3)
+            blk = re.sub(r'(<div class="prose">)(.*?)(</div></div></section>)$', grp, blk, count=1, flags=re.S)
+        return blk
+    body = re.sub(r'<section class="(chap[^"]*)" id="([^"]+)">.*?</section>', one, body, flags=re.S)
+    # deux blocs voisins jamais de la même teinte (le schéma est toujours en marine)
+    secs = list(re.finditer(r'<section class="(chap[^"]*\bbx bx--(\w+)[^"]*)" id="([^"]+)">', body))
+    bgs = [x.group(2) for x in secs]
+    for k in range(1, len(bgs)):
+        if bgs[k] == bgs[k - 1] and bgs[k] != "light":
+            j = k - 1 if "bx-flow" not in secs[k - 1].group(1) else k
+            if "bx-flow" in secs[j].group(1):
+                continue
+            nb = next(c for c in ("stone", "light", "navy") if c != bgs[j] and (j == 0 or c != bgs[j - 1]) and (j + 1 >= len(bgs) or c != bgs[j + 1]))
+            bgs[j] = nb
+    for x, nb in reversed(list(zip(secs, bgs))):
+        body = body[:x.start(1)] + x.group(1).replace("bx--" + x.group(2), "bx--" + nb) + body[x.end(1):]
+    # 4. numérotation et sommaire recalculés
+    n = {"k": 0}
+
+    def num(q):
+        n["k"] += 1
+        return f'<span class="chap-num">{_roman(n["k"])}.</span>'
+    body = re.sub(r'<span class="chap-num">[^<]*</span>', num, body)
+    heads = re.findall(r'<section class="chap[^"]*" id="([^"]+)"><span class="chap-num">[^<]*</span><div class="chap-head"[^>]*>.*?<h2[^>]*>(.*?)</h2>', body, re.S)
+    if heads and '<nav class="toc"' in body:
+        li = "".join(f'<li><a href="#{i}">{strip(h)}</a></li>' for i, h in heads)
+        body = re.sub(r'(<nav class="toc"[^>]*>.*?<ol[^>]*>).*?(</ol>)', lambda q: q.group(1) + li + q.group(2), body, count=1, flags=re.S)
+    return body
+
+
+
+def table_labels(html):
+    def one(m):
+        t = m.group(0)
+        heads = [re.sub("<[^>]+>", "", x).strip() for x in re.findall(r"<th[^>]*>(.*?)</th>", t.split("</thead>")[0], re.S)] if "<thead" in t else []
+        if not heads:
+            return t
+        def row(r):
+            cells = list(re.finditer(r"<(td|th)(\b[^>]*)>", r.group(0)))
+            out, last = "", 0
+            for k, c in enumerate(cells):
+                lab = heads[k] if k < len(heads) else ""
+                out += r.group(0)[last:c.start()] + (f'<{c.group(1)}{c.group(2)} data-l="{lab}">' if lab and "data-l=" not in c.group(2) else c.group(0))
+                last = c.end()
+            return out + r.group(0)[last:]
+        head, body_ = t.split("</thead>", 1)
+        return head + "</thead>" + re.sub(r"<tr\b.*?</tr>", row, body_, flags=re.S)
+    return re.sub(r'<div class="table-wrap[^"]*"[^>]*>\s*<table.*?</table>', one, html, flags=re.S)
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
@@ -2043,6 +2219,7 @@ def main():
             body = key_points(slug, body)
             body = short_intro(body)
             body = place_cite(body)
+            body = exp_blocks(slug, body)
         if slug == "charles-culioli-paoli-avocat":
             body = cab_portrait(body)
         if slug in REPERES:
@@ -2082,6 +2259,15 @@ def main():
         if p.get("lang") == "en":
             html = en_links(html).replace('href="expertises.html"', 'href="en.html#practice-areas"')
         html = srcset(html)
+        html = table_labels(html)
+        if slug == "contact":
+            html = html.replace("le cabinet confirmera la réception par email.</p>", "le cabinet confirmera la réception par email.</p>"
+                '<ol class="fs-next"><li><b>Réception</b>Le cabinet accuse réception de votre demande.</li>'
+                '<li><b>Premier échange</b>Le cabinet vous recontacte pour comprendre la situation.</li>'
+                '<li><b>Rendez-vous</b>Un rendez-vous est proposé, au cabinet ou en visioconférence.</li></ol>'
+                f'<p class="fs-l"><a class="lk" href="urgence-penale.html">Urgence pénale {ARR}</a><a class="lk" href="bibliotheque.html">La bibliothèque {ARR}</a></p>', 1)
+        ttl = re.search(r"<title>(.*?)</title>", html).group(1)
+        html = re.sub(r'(<main id="contenu"[^>]*>)', lambda q: q.group(1) + f'<div class="print-hd" aria-hidden="true"><b>Charles Culioli-Paoli</b><span>Avocat pénaliste · Paris</span><span>{ttl}</span></div>', html, count=1)
         open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(html)
         n += 1
     og = []
