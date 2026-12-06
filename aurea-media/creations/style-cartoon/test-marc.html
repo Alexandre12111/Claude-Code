@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Marc 3D</title>
+<style>@font-face{font-family:"Bricolage";src:url(../episodes/ep04/polices/bricolage-grotesque.woff2) format("woff2");font-weight:200 800}html,body{margin:0;background:#f3ead9}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { creerMarc } from '../mascotte-3d/marc3d.js';
+await document.fonts.load('800 40px Bricolage').catch(() => {});
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0xf3ead9); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xfff0d8, 0x7a6a9a, 1.15)); const k = new THREE.DirectionalLight(0xfff3e0, 1.6); k.position.set(3, 6, 6); s.add(k);
+const M = creerMarc(THREE); s.add(M.racine);
+const cam = new THREE.PerspectiveCamera(24, 1, .1, 100);
+const P = {
+  repos: { visage: { bouche: 'sourire' } },
+  salut: { visage: { bouche: 'rire', sourcils: .6 }, brasD: { main: [1.9, 6.9, .5], coude: -1 }, mainD: { forme: 'salut' } },
+  tel: { visage: { bouche: 'moue', froncer: .7, paupieres: .35, regardX: .4 }, brasD: { main: [1.05, 6.4, .9] }, mainD: { forme: 'tient', objet: 'tel' } },
+  pouce: { visage: { bouche: 'sourire', sourcils: .3 }, brasD: { main: [2.0, 4.6, .9] }, mainD: { forme: 'pouce' }, brasG: { main: [-1.25, 3.3, .9], coude: 1 }, mainG: { forme: 'poing' } },
+};
+const vues = [['repos', 0], ['repos', 40], ['repos', 100], ['salut', 15], ['tel', 20], ['pouce', -15]];
+const cols = 3, rows = 2, cw = W / cols, ch = H / rows; r.setScissorTest(true); r.clear();
+vues.forEach(([p, az], i) => { M.poser(P[p]); const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
+  r.setViewport(x, y, cw, ch); r.setScissor(x, y, cw, ch); cam.aspect = cw / ch; cam.updateProjectionMatrix();
+  const a = az * Math.PI / 180, d = 24; cam.position.set(Math.sin(a) * d, 4.8, Math.cos(a) * d); cam.lookAt(0, 4.1, 0); r.render(s, cam); });
+window.pret = true;
+</script></body></html>
