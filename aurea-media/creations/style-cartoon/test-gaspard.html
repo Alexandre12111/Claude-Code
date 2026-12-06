@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Gaspard V1 / V2</title>
+<style>html,body{margin:0;background:#f3ead9}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { creerGaspard, POSES } from '../mascotte-3d/gaspard3d.js';
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0xf3ead9); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const mk = (fin) => { const s = new THREE.Scene();
+  s.add(fin ? new THREE.HemisphereLight(0xfff0d8, 0x7a6a9a, 1.15) : new THREE.HemisphereLight(0xfff4e0, 0x6b5440, 1.1));
+  const k = new THREE.DirectionalLight(fin ? 0xfff3e0 : 0xffffff, 1.6); k.position.set(3, 6, 6); s.add(k);
+  const g = creerGaspard(THREE, fin ? { finition: 2 } : {}); s.add(g.racine); return { s, g }; };
+const A = mk(false), B = mk(true);
+const cam = new THREE.PerspectiveCamera(26, 1, .1, 100);
+const vues = [[A, 'content', 0], [B, 'content', 0], [B, 'content', 30], [B, 'joie', -20], [B, 'panique', 10], [B, 'telephone', 15]];
+const cols = 3, rows = 2, cw = W / cols, ch = H / rows;
+r.setScissorTest(true); r.clear();
+vues.forEach(([m, pose, az], i) => {
+  m.g.poser(POSES[pose]);
+  const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
+  r.setViewport(x, y, cw, ch); r.setScissor(x, y, cw, ch); cam.aspect = cw / ch; cam.updateProjectionMatrix();
+  const a = az * Math.PI / 180, d = 16, c = new THREE.Vector3(0, 3.1, 0);
+  cam.position.set(Math.sin(a) * d, 3.6, Math.cos(a) * d); cam.lookAt(c); r.render(m.s, cam);
+});
+window.pret = true;
+</script></body></html>

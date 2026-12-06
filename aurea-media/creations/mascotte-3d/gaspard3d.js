@@ -557,6 +557,59 @@ export function creerGaspard(THREE, options = {}) {
     }
     racine.updateMatrixWorld(true);
   }
+  // ---------------- finition V2 (style cartoon enrichi, option finition: 2) ----------------
+  // lisere de lumière sur les bords éclairés, iris colorés, touffes de poil (joues, ventre, tête), reflet vernis du casque, rivets.
+  if (options.finition === 2) {
+    const lisere = (m, force = .55, coul = 0xfff1d6) => {
+      if (!m || !m.isMeshToonMaterial || m.userData.lisere) return; m.userData.lisere = true;
+      m.onBeforeCompile = sh => {
+        sh.uniforms.rimCol = { value: new THREE.Color(coul) }; sh.uniforms.rimF = { value: force };
+        sh.fragmentShader = 'uniform vec3 rimCol; uniform float rimF;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+          `float rimK = 1.0 - max(dot(normal, geometryViewDir), 0.0);
+           float rimD = max(dot(normal, normalize(vec3(.75, .55, .15))), 0.0);
+           outgoingLight += rimCol * diffuseColor.rgb * smoothstep(.5, .78, rimK) * smoothstep(.05, .45, rimD) * rimF;
+           outgoingLight *= mix(vec3(.93, .9, 1.04), vec3(1.0), smoothstep(.0, .35, rimD + .25));
+           #include <opaque_fragment>`);
+      };
+      m.needsUpdate = true;
+    };
+    racine.traverse(o => { if (o.isMesh && !o.userData.contour) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => lisere(m)); });
+    // iris brun chaud autour de la pupille (suit le regard)
+    const matIris = new THREE.MeshBasicMaterial({ color: 0x6b3a1c });
+    for (const c of ['G', 'D']) {
+      const g = new THREE.SphereGeometry(1.002, 40, 12, 0, Math.PI * 2, 0, .64); g.rotateX(Math.PI / 2);
+      const iris = new THREE.Mesh(g, matIris); iris.name = 'iris' + c; yeux[c].pupille.add(iris);
+      const g2 = new THREE.SphereGeometry(1.003, 40, 6, 0, Math.PI * 2, .5, .14); g2.rotateX(Math.PI / 2);
+      const anneau = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ color: 0xa8642e })); anneau.rotation.set(.12, -.08, 0); yeux[c].pupille.add(anneau);
+    }
+    // touffes : cônes aplatis posés sur la surface, pointe vers l'extérieur
+    const touffe = (x, y, ang, l, larg, mat, cont = true, decal = 0) => {
+      const { p, n } = surface(x, y, decal);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(larg, l, 10), mat); m.scale.z = .45; m.name = 'touffe';
+      const piv = new THREE.Group(); piv.position.set(p.x, p.y - 1.6, p.z - .05); orienter(piv, n);
+      const r = new THREE.Group(); r.rotation.z = ang; piv.add(r); m.position.y = l / 2 - .02; r.add(m);
+      if (cont) avecContour(m, .8); bTorse.add(piv); return piv;
+    };
+    // joues ébouriffées : trois mèches de chaque côté qui dépassent de la silhouette
+    for (const sd of [-1, 1]) [[3.52, .3, .34, .2], [3.27, .55, .32, .19], [3.02, .85, .26, .16]].forEach(([y, a, l, w]) => {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(w, l, 10), mats.poil); m.scale.z = .5; m.position.y = l / 2; avecContour(m, .8);
+      const piv = new THREE.Group(); piv.position.set(sd * (rayon(y) - .1), y - 1.6, .12); piv.rotation.z = -sd * (Math.PI / 2 + a); piv.add(m); bTorse.add(piv); });
+    // épi sur le front, sous le casque
+    [[-.18, .3], [.05, -.05], [.26, -.35]].forEach(([x, a]) => touffe(x, 4.5, a, .28, .09, mats.poilClair, true, -.02));
+    // bord du ventre en poils : petites dents claires qui mordent sur le brun, sur les flancs
+    for (const sd of [-1, 1]) for (let k = 0; k <= 9; k++) { const t = -Math.PI * .42 + k * Math.PI * .1, ex = sd * Math.cos(t) * 1.21, ey = 1.5 + Math.sin(t) * 1.49;
+      if (ey > 2.3 || ey < .55) continue; const out = Math.atan2(Math.sin(t) / 1.49, sd * Math.cos(t) / 1.21);
+      touffe(ex, ey, out - Math.PI / 2, .26, .085, mats.ventre, false, .018); }
+    // reflet vernis du casque et rivets du bord
+    { const dir = new THREE.Vector3(-.5, .72, .48).normalize();
+      const rf = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false }));
+      rf.scale.set(.32, .1, .03); rf.position.set(dir.x * 1.57, dir.y * 1.43, dir.z * 1.37); rf.lookAt(rf.position.clone().multiplyScalar(2)); rf.rotateZ(-.65); casque.add(rf);
+      const rf2 = rf.clone(); rf2.scale.set(.09, .05, .02); const d2 = new THREE.Vector3(-.28, .84, .46).normalize(); rf2.position.set(d2.x * 1.57, d2.y * 1.43, d2.z * 1.37); casque.add(rf2);
+      for (let k = -3; k <= 3; k++) { const a = k * .32; const r = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), mats.casqueClair); r.position.set(Math.sin(a) * 1.5, .07, Math.cos(a) * 1.5 * .9 + .1); casque.add(r); } }
+    // dents : petite ombre crème en bas et séparation
+    for (const d of dents.children) { const o = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .05, 4, 10), new THREE.MeshBasicMaterial({ color: 0xe9dcc2 })); o.scale.set(1.05, 1, .3); o.position.set(0, -.2, .07); d.add(o); }
+  }
+
   poser({});
   return { racine, os, mats, mains, yeux, variantes, poser, poserMain, poserVisage, poserPoignet, ikBras, rayon, surface, DIM };
 }

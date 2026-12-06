@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Style cartoon V3</title>
+<style>
+@font-face{font-family:"Bricolage";src:url(../episodes/ep04/polices/bricolage-grotesque.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"Geist";src:url(../episodes/ep04/polices/geist.woff2) format("woff2");font-weight:100 900}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden}
+#st{position:absolute;left:70px;right:70px;top:1290px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+#st .m{font:800 70px/1.08 "Bricolage";color:#fff;-webkit-text-stroke:12px #15181e;paint-order:stroke fill;text-shadow:0 8px 0 rgba(21,24,30,.9)}
+#st .m.cle{color:#ffd23f}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="gaspard3d-scene.js"></script></head>
+<body>
+<div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg><div id="st"></div></div>
+<script src="../episodes/ep04/anim.js"></script>
+<script src="personnages.js"></script>
+<script src="decors.js"></script>
+<script>
+// Planche de style : trois scènes types (rue de jour, cuisine, rue de nuit). ?scene=rue|cuisine|nuit
+const SC = new URLSearchParams(location.search).get('scene') || 'rue';
+const svg = $('svg');
+$('defs').innerHTML = defsDecor();
+function sousTitre(mots) { $('st').innerHTML = mots.map(m => `<span class="m${m.startsWith('*') ? ' cle' : ''}">${m.replace('*', '')}</span>`).join(''); }
+function monter() {
+  const fond = el(svg, ''), perso = el(svg, ''), dessus = el(svg, '');
+  if (SC === 'rue') {
+    fond.innerHTML = ciel('jour', 0, 1600) + immeuble(-70, 1500, 640, { graine: 2, boutique: { nom: 'MARC PLOMBERIE', couleur: '#2f5fa8', fonce: '#1c3a6b', store: '#2f5fa8', travee: 0, taille: 30 }, colonnes: 3 })
+      + immeuble(590, 1500, 600, { graine: 5, pierre: '#f0e2c8', colonnes: 3, boutique: { nom: 'BOULANGERIE', couleur: '#7a2e2e', fonce: '#4e1a1a', store: '#c9a961', travee: 1, taille: 28 } })
+      + plaqueRue(430, 1180, 'RUE DES', 'ARTISANS', '14e Arr<tspan font-size="10" baseline-shift="super">t</tspan>') + rue(1500, { pigeonX: 560, plaqueX: 880 }) + arbre(1010, 1500, 1.05) + reverbere(70, 1500, 1.15) + potelet(560, 1500) + potelet(640, 1500);
+    const marc = new Pantin('marc', 'marc'); perso.innerHTML += marc.svg();
+    const gas = new Gaspard3D('gas'); perso.innerHTML += gas.svg();
+    marc.poser({ x: 330, y: 1560, s: .92, bouche: 'sourire', tourne: .35, regardX: .7, mainG: { x: -150, y: -250 }, formeG: 'poing', mainD: { x: 210, y: -560 }, formeD: 'ouverte', sourcils: .4 });
+    gas.poser({ x: 760, y: 1575, s: .82, bouche: 'sourire', tourne: -.35, regardX: -.6, mainG: { x: -230, y: -330 }, formeG: 'pouce' });
+    sousTitre(['Marc', 'est', '*plombier.']);
+  } else if (SC === 'cuisine') {
+    fond.innerHTML = cuisine();
+    const cl = new Pantin('cl', 'cliente'); perso.innerHTML += cl.svg();
+    const gas = new Gaspard3D('gas'); perso.innerHTML += gas.svg();
+    cl.poser({ x: 760, y: 1660, s: .95, bouche: 'rire', tourne: -.5, regardX: -1, mainG: { x: -60, y: -560 }, mainD: { x: 40, y: -560 }, coudeG: -1, coudeD: 1, sourcils: 1, oeil: 1.1 });
+    gas.poser({ x: 330, y: 1650, s: .95, bouche: 'rire', tourne: .3, regardX: .8, mainD: { x: 230, y: -330 }, formeD: 'pouce', coudeD: 1 });
+    sousTitre(['Elle', '*adore', 'sa', 'cuisine.']);
+  } else {
+    fond.innerHTML = ciel('nuit', 0, 1600) + immeuble(-70, 1500, 640, { graine: 2, nuit: true, boutique: { nom: 'MARC PLOMBERIE', couleur: '#2f5fa8', fonce: '#1c3a6b', travee: 0, taille: 30 }, colonnes: 3 })
+      + immeuble(590, 1500, 600, { graine: 5, nuit: true, pierre: '#d9c9a8', colonnes: 3 }) + rue(1500, { nuit: true }) + reverbere(860, 1500, 1.15, true) + potelet(560, 1500)
+      + `<rect width="1080" height="1920" fill="#1a1f45" opacity=".28"/>`;
+    const marc = new Pantin('marc', 'marc'); perso.innerHTML += marc.svg();
+    marc.poser({ x: 480, y: 1600, s: 1.05, bouche: 'moue', tourne: .2, regardX: .4, regardY: .6, mainD: { x: 95, y: -560 }, formeD: 'tel', coudeD: 1, paup: .35, froncer: .7, sueur: .9 });
+    perso.innerHTML += `<rect width="1080" height="1920" fill="#2a3170" opacity=".12"/><path d="M700,880 L420,1700 H1080 V880 Z" fill="#ffd27a" opacity=".07"/>`;
+    sousTitre(['Son', 'téléphone', 'ne', '*sonne', 'plus.']);
+  }
+  dessus.innerHTML = finitionCadre(.6);
+  window.pret = true;
+}
+if (window.Gaspard3D) monter(); else addEventListener('g3d-pret', monter);
+</script></body></html>
