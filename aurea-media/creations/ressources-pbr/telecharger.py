@@ -1,9 +1,9 @@
-"""Télécharge les ressources Poly Haven (CC0) du plan test cinéma dans film/assets (non versionné).
-Usage : python3 telecharger_assets.py"""
+"""Ressources réalistes partagées (Poly Haven, CC0) : textures, modèles, HDRI. Seul ce script est versionné.
+Usage : python3 telecharger.py"""
 import json, pathlib, urllib.request
-ICI = pathlib.Path(__file__).parent / "film" / "assets"
+ICI = pathlib.Path(__file__).parent
 MODELES = ["adjustable_wrench", "measuring_tape_01", "potted_plant_01", "binder_notebook", "pliers", "flathead_screwdriver"]
-TEXTURES = ["wood_table_001", "white_plaster_02", "oak_veneer_01"]
+TEXTURES = ["wood_table_001", "white_plaster_02", "oak_veneer_01", "wood_floor", "brown_leather"]
 HDRIS = ["cobblestone_parish_road", "palermo_sidewalk"]
 def get(u):
     with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "aurea-test"})) as r: return r.read()

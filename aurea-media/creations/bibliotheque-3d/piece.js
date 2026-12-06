@@ -258,7 +258,7 @@ export function creerPiece({ renderer = null, murZ = -.62, bureau = [2.2, .85], 
   const g = new THREE.Group(); g.name = 'piece'; const ep = .16, sol = -hauteurBureau;
   // mur percé : quatre pans autour de l'ouverture, avec l'épaisseur visible dans l'embrasure
   const tex = (w, h) => { const t = texture(enduit(1024, [229, 222, 211]), renderer); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 1.6, h / 1.6); return t; };
-  const pan = (x0, x1, y0, y1) => { const w = x1 - x0, h = y1 - y0; const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, ep), new THREE.MeshStandardMaterial({ map: tex(w, h), roughness: .95 })); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, murZ - ep / 2); m.castShadow = m.receiveShadow = true; g.add(m); };
+  const pan = (x0, x1, y0, y1) => { const w = x1 - x0, h = y1 - y0; const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, ep), new THREE.MeshStandardMaterial({ map: tex(w, h), roughness: .95 })); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, murZ - ep / 2); m.name = 'mur'; m.userData.dims = [w, h]; m.castShadow = m.receiveShadow = true; g.add(m); };
   const { x: fx, y0: fy0, y1: fy1, l: fl } = fenetre, X0 = fx - fl / 2, X1 = fx + fl / 2, L = 4.5, HT = 2.6;
   pan(-L, X0, sol, HT); pan(X1, L, sol, HT); pan(X0, X1, sol, fy0); pan(X0, X1, fy1, HT);
   // plinthe

@@ -22,6 +22,9 @@ import { creerCleMolette, creerTuyauCuivre, creerRobinetDeco } from '../biblioth
 import { makeGaspard, makeMarc } from '../bibliotheque-3d/personnages.js';
 import { creerPoussiere, creerVapeur, creerOiseau, ombreContact } from '../bibliotheque-3d/vivant.js';
 import { LEVRES } from './levres.js';
+import { chargerRessources, materiauPBR, instance, realiser, creerCielRue, environnement, creerVitrePluie } from '../bibliotheque-3d/realiste.js';
+// V8 (rendu réaliste, piste A) : matières scannées Poly Haven (CC0), vraie rue en HDRI derrière la fenêtre, vitre mouillée, personnages en velours
+const RES = await chargerRessources({ textures: ['oak_veneer_01', 'white_plaster_02', 'wood_floor'], modeles: ['adjustable_wrench', 'measuring_tape_01'], hdri: ['cobblestone_parish_road', 'palermo_sidewalk'] });
 import { POSES } from '../mascotte-3d/gaspard3d.js';
 
 export const DUR = VDUR;
@@ -291,6 +294,14 @@ export function build(ctx) {
   const piece = creerPiece({ renderer: R }); scaled(piece.groupe, 0, 0);
   { const r = creerRobinetDeco(); r.groupe.position.set(.44, .55, -.52); r.groupe.rotation.y = -.5; piece.groupe.add(r.groupe); }
   scene.fog = null;
+  // V8 : matières scannées. Plateau en chêne, murs en plâtre, parquet ; la rue peinte laisse place à deux panoramas réels (gris puis soleil)
+  st.plateau.material = materiauPBR(RES, 'oak_veneer_01', { rx: 2.6, ry: 1 });
+  piece.groupe.traverse(o => { if (o.name === 'mur') { const [mw, mh] = o.userData.dims; o.material = materiauPBR(RES, 'white_plaster_02', { rx: Math.max(.3, mw / 1.4), ry: Math.max(.3, mh / 1.4) }); }
+    if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 10) o.material = materiauPBR(RES, 'wood_floor', { repetition: 5 }); });
+  piece.vue.visible = false;
+  const ciel = creerCielRue(RES.hdri.cobblestone_parish_road, RES.hdri.palermo_sidewalk, { rayon: 40 }); scene.add(ciel.mesh);
+  const ENV = [environnement(R, RES.hdri.cobblestone_parish_road), environnement(R, RES.hdri.palermo_sidewalk)]; scene.environment = ENV[0]; scene.environmentIntensity = .45;
+  { const f = piece.fenetre; const vp = creerVitrePluie(f.l - .1, f.y1 - f.y0 - .1); vp.mesh.position.set(f.x, (f.y0 + f.y1) / 2, piece.murZ - .16 + .05 + .004); piece.groupe.add(vp.mesh); var vitrePluie = vp; }
   // lumière : soleil couchant par la fenêtre (les montants dessinent leurs ombres sur le bureau), ciel doux, lampe chaude
   const amb = new THREE.HemisphereLight('#fff1dc', '#5a4632', .55); scene.add(amb);
   const soleil = new THREE.SpotLight('#ffcf98', 7.5, 0, .34, .45, 0); soleil.position.set(-1.0 * ECH, 2.1 * ECH, -3.4 * ECH); soleil.target.position.set(.25 * ECH, 0, .05 * ECH);
@@ -307,7 +318,7 @@ export function build(ctx) {
   const tel = creerTelephone({ ecran: cvT, renderer: R, couleur: 'titane-naturel' }); sup.groupe.add(tel.groupe); sup.pose(tel.groupe);
   // accessoires
   const tasse = scaled(creerTasseSoucoupe().groupe, -1.55, -.05, .6); scaled(creerPlante({ hauteur: .42 }).groupe, -2.25, -2.05); scaled(creerCarnetSpirale({ renderer: R }).groupe, 2.25, -1.05, -.35); scaled(creerStylo().groupe, 2.55, -.62, .5); scaled(creerBoitierEcouteurs({ ouverture: 100 }).groupe, .62, .62, .5);
-  scaled(creerCleMolette().groupe, -1.7, .72, .3); scaled(creerTuyauCuivre().groupe, 3.3, -1.7, .4);
+  scaled(instance(RES, 'adjustable_wrench'), -1.7, .72, .3); scaled(instance(RES, 'measuring_tape_01'), 2.7, .25, .5); scaled(creerTuyauCuivre().groupe, 3.3, -1.7, .4);
 
   // V5 : décor vivant (en mètres, dans la pièce) : poussière dans le rayon de soleil, vapeur du café, oiseaux dans la rue
   const poussiere = creerPoussiere({ depart: [-.02, .5, -.6], arrivee: [.3, .02, .1], r: .32, nombre: 520, taille: .0028, opacite: .7 }); piece.groupe.add(poussiere.groupe);
@@ -323,7 +334,7 @@ export function build(ctx) {
   const voileRue = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), new THREE.MeshBasicMaterial({ color: '#59626e', transparent: true, opacity: .75, depthWrite: false })); voileRue.position.set(0, .8, -2.9); piece.groupe.add(voileRue);
   const meteo = t => { const k = ss(seg(t, T.soleil[0], T.soleil[1]));
     soleil.intensity = .6 + 6.9 * k; amb.color.set('#c6cfda').lerp(new THREE.Color('#fff1dc'), k); amb.intensity = .42 + .13 * k;
-    pluie.material.opacity = .8 * (1 - k); pluie.visible = k < .99; voileRue.material.opacity = .75 * (1 - k); poussiere.groupe.material.opacity = .7 * k;
+    pluie.material.opacity = .6 * (1 - k); pluie.visible = k < .99; voileRue.material.opacity = .3 * (1 - k); ciel.regler(k); scene.environment = ENV[k < .5 ? 0 : 1]; scene.environmentIntensity = .45 + .15 * k; vitrePluie.anime(t, 1 - .9 * k); poussiere.groupe.material.opacity = .7 * k;
     if (pluie.visible) { for (let i = 0; i < NP; i++) { const [x, y0, z] = pluieB[i], y = 1.5 - ((y0 * 1.9 + t * 3.2) % 1.9); pluieP.set([x, y, z, x - .008, y - .13, z], i * 6); } pluieG.attributes.position.needsUpdate = true; }
     ctx.fx.sat = .72 + .38 * k; ctx.fx.warm = -.03 + .07 * k; return k; };
   // ombres de contact (unités de scène), posées sur le bureau
@@ -396,7 +407,7 @@ export function build(ctx) {
   // personnages : Gaspard (11 cm), le présentateur, et Marc (9 cm)
   const SC = .09 / 5.9 * ECH, SCG = .10 / 5.9 * ECH;
   const gas = makeGaspard(SCG), marc = makeMarc(SC), bulle = creerIcone('appel', { pastille: true, taille: .1 });
-  scene.add(gas.root, marc.root); bulle.groupe.scale.setScalar(ECH * .5); bulle.groupe.visible = false; scene.add(bulle.groupe);
+  realiser(gas.root); realiser(marc.root); scene.add(gas.root, marc.root); bulle.groupe.scale.setScalar(ECH * .5); bulle.groupe.visible = false; scene.add(bulle.groupe);
   const GP = { content: POSES.content, declic: POSES.declic, joie: POSES.joie,
     saut: { visage: { bouche: 'rire', sourcils: .8 }, brasG: { main: [-2.0, 3.6, .5], coude: -1 }, brasD: { main: [2.0, 3.6, .5], coude: -1 }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' }, queueLeve: .4 },
     frappe: { visage: { bouche: 'rire', sourcils: 1 }, brasG: { main: [-2.2, 4.6, .4], coude: -1 }, brasD: { main: [-.4, 3.2, 2.2] }, mainD: { forme: 'ouverte' }, mainG: { forme: 'poing' }, pencheAvant: .1 },
