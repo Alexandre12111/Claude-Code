@@ -2253,3 +2253,32 @@ main[data-fam=exp] .doc .chap.bx--light+.chap.bx--light{border-top-color:var(--l
 .art-src .fiche-h span{color:var(--muted)}.art-src .fiche-h span:first-child{color:#7A6236}:root[data-theme="dark"] .art-src .fiche-h span:first-child{color:var(--brass-l)}
 .mf-b:focus-visible{outline:2px solid var(--brass-l);outline-offset:2px}
 :is(.gl-az,.gl-nav,.gl-l) a:focus-visible,.bib-chips button:focus-visible,.tx-l a:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+/* ---------- Passe 20 : fiche d'un lieu sur la carte ---------- */
+.mf{position:absolute;z-index:6;left:clamp(.8rem,2vw,1.6rem);top:50%;transform:translateY(-50%);width:min(23rem,calc(100% - 1.6rem));max-height:calc(100% - 2rem);overflow:auto;padding:1.4rem 1.5rem 1.5rem;background:rgba(10,16,25,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(201,168,106,.4);box-shadow:inset 0 0 0 5px rgba(10,16,25,.94),inset 0 0 0 6px rgba(201,168,106,.16),0 40px 80px -40px rgba(0,0,0,.8);color:#fff}
+.mf[hidden]{display:none}
+.mf-x{all:unset;cursor:pointer;position:absolute;right:.7rem;top:.7rem;width:40px;height:40px;display:grid;place-items:center}
+.mf-x i{position:absolute;width:16px;height:1px;background:#fff;transform:rotate(45deg)}.mf-x i+i{transform:rotate(-45deg)}
+.mf-x:hover i{background:var(--brass-l)}
+.mf-x:focus-visible{outline:2px solid var(--brass-l)}
+.mf-k{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin:0 2.6rem .7rem 0;font:600 10px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--brass-l)}
+.mf-kind{color:rgba(255,255,255,.62)}
+.mf-t{font:400 clamp(1.5rem,2.2vw,1.9rem)/1.12 var(--display);color:#fff;margin:0 2rem 1rem 0;outline:none}
+.mf-dl{margin:0;border-top:1px solid rgba(255,255,255,.14)}
+.mf-dl>div{padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.mf-dl>div[hidden]{display:none}
+.mf-dl dt{font:600 9.5px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:.15rem}
+.mf-dl dd{margin:0;font-size:.9rem;line-height:1.55;color:rgba(255,255,255,.86)}
+.mf-dl .todo{color:var(--brass-l)}
+.mf-go{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem;margin:1.2rem 0 0}
+.mf-go .btn{min-height:44px;padding:.8rem 1rem;font-size:.66rem;--bb:var(--brass);--bh:var(--brass-l);--th:var(--navy);color:var(--navy);border-color:var(--brass)}
+.mf .lk{color:#fff}
+.map3d.is-zoom .map3d-hint{opacity:0}
+.map3d-table{transition:transform 1s var(--ease-l)}
+.map3d-table.is-zoom{transform:scale(1.9)}
+.map3d.is-zoom:not(.is-gl) .map3d-stage{overflow:hidden}
+@media (max-width:899px){
+  .mf{position:relative;inset:auto;transform:none;width:auto;max-height:none;margin:.8rem 0 0;grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.map3d-table{transition:none}}
+@media (max-width:899px){.map3d-grid>.mf{order:1}.map3d.is-zoom .map3d-card{display:none}}

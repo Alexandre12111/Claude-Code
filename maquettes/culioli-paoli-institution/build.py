@@ -2193,6 +2193,61 @@ def table_labels(html):
     return re.sub(r'<div class="table-wrap[^"]*"[^>]*>\s*<table.*?</table>', one, html, flags=re.S)
 
 
+
+# ---------- v22 : fiches des lieux sur la carte ----------
+# kind, adresse, adresse à confirmer, accès, accès à confirmer, rôle, lien interne, libellé du lien
+COMM = "Gardes à vue et auditions libres : le cabinet peut être appelé pour assister une personne dès la première heure."
+PLACES = {
+    "Le cabinet": ("Cabinet", "264 rue du Faubourg Saint-Honoré, 75008 Paris", 1, "Métro 2 : Ternes", 1,
+                   "Rendez-vous au cabinet ou en visioconférence, sur rendez-vous.", "rendez-vous.html", "Prendre rendez-vous"),
+    "Tribunal judiciaire de Paris": ("Juridiction", "Parvis du Tribunal de Paris, 75017 Paris", 0, "Métro 13 et 14, RER C, tramway T3b : Porte de Clichy", 0,
+                                     "Tribunal correctionnel, juges d’instruction, juge des libertés et de la détention, juge de l’application des peines. Bâtiment ouvert en 2018.",
+                                     "avocat-penaliste-paris.html", "Avocat pénaliste à Paris"),
+    "Cour d'appel de Paris": ("Juridiction", "Palais de justice, 10 boulevard du Palais, 75001 Paris", 0, "Métro 4 : Cité ; RER B et C : Saint-Michel Notre-Dame", 0,
+                              "Appels correctionnels, chambre de l’instruction, chambre de l’application des peines.",
+                              "avocat-plaidoirie-penale.html", "Plaidoirie pénale"),
+    "Prison de Paris-La Santé": ("Établissement pénitentiaire", "42 rue de la Santé, 75014 Paris", 0, "Métro 6 : Glacière", 0,
+                                 "Maison d’arrêt, rouverte en 2019 après rénovation : personnes en détention provisoire et courtes peines. Visites sur permis délivré par l’autorité compétente.",
+                                 "etablissements-penitentiaires.html", "Établissements pénitentiaires"),
+    "Évry-Courcouronnes": ("Juridiction", "Tribunal judiciaire d’Évry, 9 rue des Mazières, 91000 Évry-Courcouronnes", 1, "RER D : Évry-Courcouronnes", 1,
+                           "Tribunal correctionnel, instruction, juge des libertés et de la détention, juge de l’application des peines compétent pour Fleury-Mérogis. Préfecture de l’Essonne.",
+                           "avocat-penaliste-essonne.html", "Avocat pénaliste en Essonne"),
+    "Fleury-Mérogis": ("Établissement pénitentiaire", "Avenue des Peupliers, 91700 Fleury-Mérogis", 1, "", 0,
+                       "Plus grand établissement pénitentiaire d’Europe : maison d’arrêt des hommes, maison d’arrêt des femmes, quartier des mineurs.",
+                       "avocat-centre-penitentiaire-fleury-merogis.html", "Défendre une personne détenue"),
+    "Massy": ("Commissariat", "Adresse", 1, "", 0, COMM + " Un bureau du cabinet à Massy est à confirmer.", "urgence-penale.html", "Urgence pénale"),
+    "Palaiseau": ("Commissariat", "Adresse", 1, "", 0, COMM, "urgence-penale.html", "Urgence pénale"),
+    "Longjumeau": ("Commissariat", "Adresse", 1, "", 0, COMM, "urgence-penale.html", "Urgence pénale"),
+    "Juvisy-sur-Orge": ("Commissariat", "Adresse", 1, "", 0, COMM, "urgence-penale.html", "Urgence pénale"),
+    "Corbeil-Essonnes": ("Commissariat", "Adresse", 1, "", 0, COMM, "urgence-penale.html", "Urgence pénale"),
+    "Étampes": ("Commissariat et gendarmerie", "Adresse", 1, "", 0, COMM + " Les brigades de gendarmerie couvrent le sud du département.", "urgence-penale.html", "Urgence pénale"),
+}
+
+MF_PANEL = ('<div class="mf" role="group" aria-labelledby="mf-t" hidden><button class="mf-x" type="button" aria-label="Fermer la fiche et revenir à la carte"><i></i><i></i></button>'
+            '<p class="mf-k"><span class="mf-z"></span><span class="mf-kind"></span></p><h3 class="mf-t" id="mf-t" tabindex="-1"></h3>'
+            '<dl class="mf-dl"><div class="mf-a"><dt>Adresse</dt><dd></dd></div><div class="mf-c"><dt>Accès</dt><dd></dd></div><div class="mf-r"><dt>Rôle</dt><dd></dd></div></dl>'
+            '<p class="mf-go"><a class="btn mf-in" href="#"></a><a class="lk mf-map" href="#" target="_blank" rel="noopener">Itinéraire <span class="arr" aria-hidden="true"></span></a></p></div>')
+
+
+def place_data(html):
+    if 'class="needle' not in html:
+        return html
+    import html as H
+
+    def one(m):
+        name = H.unescape(m.group(2))
+        pl = PLACES.get(name)
+        if not pl:
+            return m.group(0)
+        kind, addr, at, acc, ct, role, link, ll = pl
+        att = (f' data-kind="{kind}" data-addr="{H.escape(addr)}" data-at="{at}" data-acc="{H.escape(acc)}" data-ct="{ct}"'
+               f' data-role="{H.escape(role)}" data-link="{link}" data-ll="{H.escape(ll)}"')
+        return m.group(1) + att
+    html = re.sub(r'(<button type="button" class="needle[^"]*"[^>]*?data-name="([^"]+)")', one, html)
+    html = html.replace('<div class="map3d-stage" aria-hidden="false">', '<div class="map3d-stage" aria-hidden="false">' + MF_PANEL, 1)
+    return html
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
@@ -2260,6 +2315,7 @@ def main():
             html = en_links(html).replace('href="expertises.html"', 'href="en.html#practice-areas"')
         html = srcset(html)
         html = table_labels(html)
+        html = place_data(html)
         if slug == "contact":
             html = html.replace("le cabinet confirmera la réception par email.</p>", "le cabinet confirmera la réception par email.</p>"
                 '<ol class="fs-next"><li><b>Réception</b>Le cabinet accuse réception de votre demande.</li>'
