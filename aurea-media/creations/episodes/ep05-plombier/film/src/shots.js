@@ -24,8 +24,8 @@ export const KEYS = [
   [w(3, 4) - .1, 'tel', 1.72, -.32, .12, 36, null, R],
   [w(3, 5) + .1, 'telGas', 1.95, -.3, .12, 36, null, R],
   // silence : on recule, la fenêtre s'ouvre sur le soleil
-  [T.soleil[0] + .1, 'meteo', 5.4, -.12, .14, 40],
-  [v(4) + .55, 'meteo', 5.0, -.16, .13, 40, null, R],
+  [T.soleil[0] + .1, 'meteo', 2.7, .74, .06, 40],
+  [v(4) + .55, 'meteo', 2.35, .68, .08, 40, null, R],
   // 4-5. on recommence : Gaspard au premier plan, mise au point qui bascule sur l'écran, les photos tombent
   [v(5) - .05, 'telGas', 2.3, -.12, .12, 38],
   [w(5, 4) - .1, 'telGas', 2.25, -.2, .13, 38, null, R],
@@ -33,8 +33,8 @@ export const KEYS = [
   [v(6) - .15, 'telGas', 2.25, -.32, .13, 38, null, R],
   // 6. le bouton en macro
   [v(6) + .25, 'telBtn', 2.15, -.08, .09, 38],
-  [T.btnSlam - .35, 'btnMacro', 1.45, -.02, .08, 32, null, R],
-  [T.btnSlam + .4, 'btnMacro', 1.38, .0, .08, 32, null, R],
+  [T.btnSlam - .35, 'btnMacro', 1.9, -.12, .1, 32, null, R],
+  [T.btnSlam + .4, 'btnMacro', 1.8, -.08, .1, 32, null, R],
   // 7. la bulle part vers le téléphone de Marc, qui sonne ; Marc décroche
   [T.fly[0] - .05, 'telGas', 2.5, -.1, .14, 38, null, R],
   [T.fly[1] + .05, 'marcTel', 2.3, .2, .3, 38],

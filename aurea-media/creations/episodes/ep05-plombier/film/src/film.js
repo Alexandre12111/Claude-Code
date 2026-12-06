@@ -13,7 +13,9 @@ import { clamp, lerp, seg, ss, eo, ei, eio, back, hash, V, arc, pop, beatBounce,
 import { VO, DUR as VDUR } from './vo.js';
 import { creerTelephone } from '../bibliotheque-3d/telephone.js';
 import { creerPortable } from '../bibliotheque-3d/portable.js';
-import { creerSupport, creerSupportAlu, creerTasse, creerPlante, creerCarnet, creerEcouteurs, creerBulleAppel, creerChevalet } from '../bibliotheque-3d/accessoires.js';
+import { creerSupportAlu, creerPlante, creerChevalet } from '../bibliotheque-3d/accessoires.js';
+import { creerTasseSoucoupe, creerCarnetSpirale, creerBoitierEcouteurs, creerStylo } from '../bibliotheque-3d/bureau.js';
+import { blocsEcran, creerBouton3D, creerBulle, creerIcone } from '../bibliotheque-3d/interface3d.js';
 import { creerStudio } from '../bibliotheque-3d/studio.js';
 import { creerPiece } from '../bibliotheque-3d/piece.js';
 import { creerCleMolette, creerTuyauCuivre, creerRobinetDeco } from '../bibliotheque-3d/plomberie.js';
@@ -304,12 +306,12 @@ export function build(ctx) {
   const sup = creerSupportAlu({ inclinaison: 15 }); scaled(sup.groupe, 1.3, .42, -.32);
   const tel = creerTelephone({ ecran: cvT, renderer: R, couleur: 'titane-naturel' }); sup.groupe.add(tel.groupe); sup.pose(tel.groupe);
   // accessoires
-  const tasse = scaled(creerTasse().groupe, -1.55, -.05, .6); scaled(creerPlante({ hauteur: .42 }).groupe, -2.25, -2.05); scaled(creerCarnet().groupe, 2.25, -1.05, -.35); scaled(creerEcouteurs().groupe, .62, .62, .5);
+  const tasse = scaled(creerTasseSoucoupe().groupe, -1.55, -.05, .6); scaled(creerPlante({ hauteur: .42 }).groupe, -2.25, -2.05); scaled(creerCarnetSpirale({ renderer: R }).groupe, 2.25, -1.05, -.35); scaled(creerStylo().groupe, 2.55, -.62, .5); scaled(creerBoitierEcouteurs({ ouverture: 100 }).groupe, .62, .62, .5);
   scaled(creerCleMolette().groupe, -1.7, .72, .3); scaled(creerTuyauCuivre().groupe, 3.3, -1.7, .4);
 
   // V5 : décor vivant (en mètres, dans la pièce) : poussière dans le rayon de soleil, vapeur du café, oiseaux dans la rue
   const poussiere = creerPoussiere({ depart: [-.02, .5, -.6], arrivee: [.3, .02, .1], r: .32, nombre: 520, taille: .0028, opacite: .7 }); piece.groupe.add(poussiere.groupe);
-  const vapeur = creerVapeur(); vapeur.groupe.position.y = .07; tasse.add(vapeur.groupe);
+  const vapeur = creerVapeur(); vapeur.groupe.position.y = .08; tasse.add(vapeur.groupe);
   const oiseaux = [creerOiseau(), creerOiseau({ envergure: .26 })]; oiseaux.forEach(o => piece.groupe.add(o.groupe));
   oiseaux[0].vol(T.soleil[1] - .2, T.soleil[1] + 2.8, [-1.7, .72, -2.5], [1.3, .98, -2.0], .12); oiseaux[1].vol(T.soleil[1], T.soleil[1] + 3.1, [-1.8, .62, -2.6], [1.2, .9, -2.1], .16);
   // V6 : pluie derrière la vitre et voile gris sur la rue, qui s'effacent quand le soleil entre
@@ -356,14 +358,13 @@ export function build(ctx) {
   // éléments du nouveau site qui sortent de l'écran (enfants du téléphone : ils suivent son inclinaison)
   const { lE, hE } = tel.dims, zAv = DIM_E();
   function DIM_E() { return .00825 / 2 + .00005; }
-  const loc = (x, y, w2, h2) => [((x + w2 / 2) / TW - .5) * lE, (.5 - (y + h2 / 2) / TH) * hE, w2 / TW * lE, h2 / TH * hE];
-  const dalle = (draw, [x, y, w2, h2], ep = .0035, r = .003) => { const [c, cx] = K.canvas(w2, h2, 4); draw(cx, 0, 0, w2, h2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const [lx, ly, lw, lh] = loc(x, y, w2, h2), side = new THREE.MeshPhysicalMaterial({ color: '#f3efe6', roughness: .4, clearcoat: .4 });
-    const m = new THREE.Mesh(new RoundedBoxGeometry(lw, lh, ep, 3, Math.min(r, ep * .45)), [side, side, side, side, new THREE.MeshBasicMaterial({ map: t }), side]);
-    m.castShadow = true; m.userData.base = V(lx, ly, zAv + ep / 2); m.visible = false; tel.groupe.add(m); return m; };
-  const hero = dalle(heroArt, ZT.hero, .004);
-  const photos = ZT.photos.map((z, i) => dalle((c, a, b, w2, h2) => photoArt(c, i, 0, 0, w2, h2), z, .003));
-  const bouton = dalle(btnArt, ZT.btn, .005, .0028);
+  // V7 : blocs découpés dans le site final (bibliothèque interface3d) : ils tombent pile sur leur zone, sans jamais déborder
+  const [cvF, xF] = K.canvas(TW, TH, 3.2); drawTel(xF, { wipe: 1, hdr: 1, ph: 3, extra: 1, btn: 1 });
+  const BL = blocsEcran(tel, cvF, { hero: { rect: ZT.hero, ep: .004 }, p0: ZT.photos[0], p1: ZT.photos[1], p2: ZT.photos[2] }, { largeurCanevas: TW, hauteurCanevas: TH, hauteur: .03 });
+  const hero = BL.hero, photos = [BL.p0, BL.p1, BL.p2];
+  // le bouton d'appel : vrai bouton 3D laqué, posé sur sa zone, que Gaspard enfonce
+  const [bx, by, bw, bh] = ZT.btn, bouton = creerBouton3D({ texte: 'Appeler Marc', icone: 'appel', largeur: bw / TW * lE * .97, hauteur: bh / TH * hE * .9, couleur: '#eaa63a', encre: '#ffffff', ep: .0034 });
+  bouton.groupe.position.set(((bx + bw / 2) / TW - .5) * lE, (.5 - (by + bh / 2) / TH) * hE, .0002); bouton.groupe.visible = false; tel.affichage.add(bouton.groupe);
 
   // V5 : le nouveau site du portable, rendu une fois en entier ; ses blocs volent jusqu'à l'écran (repère de l'écran calculé une fois, charnière fixe)
   PC_FULL = K.canvas(PCW, PCH, 1.4); drawPC(PC_FULL[1], { neu: 1 });
@@ -394,7 +395,7 @@ export function build(ctx) {
 
   // personnages : Gaspard (11 cm), le présentateur, et Marc (9 cm)
   const SC = .09 / 5.9 * ECH, SCG = .10 / 5.9 * ECH;
-  const gas = makeGaspard(SCG), marc = makeMarc(SC), bulle = creerBulleAppel();
+  const gas = makeGaspard(SCG), marc = makeMarc(SC), bulle = creerIcone('appel', { pastille: true, taille: .1 });
   scene.add(gas.root, marc.root); bulle.groupe.scale.setScalar(ECH * .5); bulle.groupe.visible = false; scene.add(bulle.groupe);
   const GP = { content: POSES.content, declic: POSES.declic, joie: POSES.joie,
     saut: { visage: { bouche: 'rire', sourcils: .8 }, brasG: { main: [-2.0, 3.6, .5], coude: -1 }, brasD: { main: [2.0, 3.6, .5], coude: -1 }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' }, queueLeve: .4 },
@@ -430,18 +431,21 @@ export function build(ctx) {
   const Q = [
     ['0 APPEL CETTE SEMAINE', C.red, .35, v(1) - .15], ['LE PROBLÈME ?', C.ink, w(1, 0) - .1, v(2) - .1], ['SON NUMÉRO ?', C.ink, w(2, 0) - .1, v(3) - .15],
     ['ILLISIBLE', C.red, w(3, 2) - .05, w(3, 4) - .05], ['0 PHOTO', C.red, w(3, 5) - .05, e(3) + .1], ['ON RECOMMENCE', C.accent, w(4, 0) - .05, v(5) - .1],
-    ['SON MÉTIER', C.accent, w(5, 0) - .1, w(5, 4) - .1], ['SES CHANTIERS', C.accent, w(5, 4) - .1, v(6) - .1], ['TOUJOURS VISIBLE', C.accent, w(6, 5) - .05, v(7) - .1],
+    ['SON MÉTIER', C.accent, w(5, 0) - .1, w(5, 4) - .1], ['SES CHANTIERS', C.accent, w(5, 4) - .1, v(6) - .1],
     ['RÉSULTAT ?', C.green, w(7, 0) - .1, w(7, 2)],
   ].map(([s, bg, t0, t1]) => { const m = pill(world, s, { h: .05, size: 46, bg, font: K.SANS, wt: 800 }); m.castShadow = false; return { m, t0, t1 }; });
   // bulle de Marc quand il décroche (texte seul, pas de voix)
-  const sec3 = pill(world, '« Allô, Marc Plomberie ? »', { h: .05, size: 46, bg: '#ffffff', fg: C.ink, font: K.SANS, wt: 800 }); sec3.castShadow = false;
+  // V7 : vraie bulle de dialogue 3D, accrochée au-dessus de la tête de Marc (ne couvre jamais son visage)
+  const allo = creerBulle({ texte: '« Allô, Marc Plomberie ? »', taille: .022, largeurMax: .2, queue: 'droite' }); allo.groupe.visible = false; scene.add(allo.groupe);
+  const ALLO = { haut: .04, cote: .06, ech: ECH * .36 };
   const HUD_D = .3, hudAt = (m, ny, frac, a) => { const cam = ctx.camera, hv = 2 * HUD_D * Math.tan(cam.fov * Math.PI / 360);
     const dir = V(0, ny, .5).unproject(cam).sub(cam.position).normalize(), k = HUD_D / dir.dot(V(0, 0, -1).applyQuaternion(cam.quaternion));
     m.position.copy(cam.position).addScaledVector(dir, k); m.face(cam); m.scale.setScalar(Math.max(.001, a * frac * hv / m.geometry.parameters.height)); };
-  for (const m of [...Q.map(q => q.m), sec3]) { m.material.depthTest = false; m.material.fog = false; m.renderOrder = 10; }
+  for (const m of Q.map(q => q.m)) { m.material.depthTest = false; m.material.fog = false; m.renderOrder = 10; }
   ctx.after = t => {
     for (const q of Q) { const on = t >= q.t0 && t < q.t1; q.m.visible = on; if (on) hudAt(q.m, .8, .07, back(seg(t, q.t0, q.t0 + .25), 2) * (1 - seg(t, q.t1 - .15, q.t1))); }
-    { const [t0, t1] = T.allo, on = t >= t0 && t < t1; sec3.visible = on; if (on) hudAt(sec3, .34, .06, back(seg(t, t0, t0 + .25), 2) * (1 - seg(t, t1 - .15, t1))); }
+    { const [t0, t1] = T.allo, on = t >= t0 && t < t1; allo.groupe.visible = on;
+      if (on) { allo.suivre(marc.root.position.clone().add(V(0, .46, 0)), ctx.camera, { haut: ALLO.haut, cote: ALLO.cote, echelle: ALLO.ech }); allo.pop(seg(t, t0, t0 + .35) * (1 - seg(t, t1 - .15, t1))); } }
   };
   const pillBox = m => () => { m.updateMatrixWorld(); const hw = m.w / 2, hh = m.geometry.parameters.height / 2; return [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].map(([x, y]) => V(x, y, 0).applyMatrix4(m.matrixWorld)); };
   ctx.read = Q.map((q, i) => ['q' + i, '', q.t0 + .2, q.t1, pillBox(q.m)]);
@@ -457,13 +461,13 @@ export function build(ctx) {
   Object.assign(ctx.subj, {
     hook: () => pc.pointEcran(.4, .35).lerp(gas.root.position.clone().add(V(0, .28, 0)), .48), pcNeuf: () => pc.pointEcran(.5, .5).lerp(marc.root.position.clone().add(V(0, .3, 0)), .15),
     gasMarche: () => gas.root.position.clone().add(V(0, .25, 0)).lerp(tel.pointEcran(.5, .5), .35),
-    btnMacro: () => tel.pointEcran(.5, .86).lerp(gas.root.position.clone().add(V(0, .25, 0)), .25),
+    btnMacro: () => tel.pointEcran(.5, .9).lerp(gas.root.position.clone().add(V(0, .2, 0)), .35),
     ouverture: () => V(.2, 1.9, -1.6), pcGas: () => prG(pc.pointEcran(.5, .3), .34), pcBas: () => pc.pointEcran(.5, .62),
     tel: () => tel.pointEcran(.5, .3), telGas: () => prG(tel.pointEcran(.5, .32), .42), telImg: () => prG(tel.pointEcran(.5, .4), .3),
     telBtn: () => prG(tel.pointEcran(.55, .5), .3), marc: () => marc.root.position.clone().add(V(.25, .42, -.1)), large: () => V(.55, .95, -.9),
     marcTel: t => marc.root.position.clone().add(V(0, .38, 0)).lerp(telM.groupe.position, t > T.send ? .5 : .3),
     fin: () => fin.groupe.position.clone().setY(.5).lerp(gas.root.position.clone().add(V(0, .25, 0)), .4),
-    meteo: () => V(.7, 1.15, -.7), bulle: () => bulle.groupe.position.clone(),
+    meteo: () => gas.root.position.clone().add(V(-.12, .03, -.15)), bulle: () => bulle.groupe.position.clone(),
   });
   // mise au point : bascule de l'écran vers Gaspard pendant l'accroche, puis de Gaspard vers l'écran quand le nouveau site arrive
   const tete = () => gas.root.position.clone().add(V(0, .32, 0));
@@ -493,16 +497,16 @@ export function build(ctx) {
     { const td = T.endCard, land = td + .3, p = seg(t, td, land), d = t - land; fin.groupe.visible = t >= td;
       fin.groupe.position.copy(FIN0); fin.groupe.position.y = (1 - ei(p)) * .9 + (d > 0 && d < .35 ? .015 * Math.sin(Math.PI * d / .35) * (1 - d / .35) : 0); }
 
-    // bloc métier : surgit de l'écran vers la caméra puis se range
-    { const t0 = T.hdr, p = seg(t, t0, t0 + .5), b = hero.userData.base; hero.visible = t >= t0 && t < t0 + .5;
-      if (hero.visible) { const out = Math.sin(Math.PI * p) * .03; hero.position.set(b.x, b.y, b.z + out); const s = back(seg(t, t0, t0 + .22), 2.4); hero.scale.set(s, s, 1); hero.rotation.x = Math.sin(Math.PI * p) * .15; } }
+    // bloc métier : sort de l'écran vers la caméra puis se range (échelle plafonnée à 1 : aucun débordement)
+    { const t0 = T.hdr, p = seg(t, t0, t0 + .5), on = t >= t0 && t < t0 + .5;
+      hero.regler({ visible: on, sortie: Math.sin(Math.PI * p), echelle: .9 + .1 * eo(seg(t, t0, t0 + .22)), bascule: Math.sin(Math.PI * p) * .12 }); }
     // photos : tombent d'en haut en tournoyant et se plaquent sur l'écran
-    photos.forEach((m, i) => { const t1 = T.photos[i], p = seg(t, t1 - .35, t1), b = m.userData.base; m.visible = t >= t1 - .35 && t < t1 + .05;
-      if (m.visible) { const q = ei(p); m.position.set(b.x + (1 - q) * .02 * (i - 1), b.y + (1 - q) * .09, b.z + (1 - q) * .05); m.rotation.set((1 - q) * .6, 0, (1 - q) * (i - 1) * .5); } });
-    // bouton : sort de l'écran et reste en relief ; Gaspard l'enfonce
-    { const t0 = T.btn, p = seg(t, t0, t0 + .45), b = bouton.userData.base, d = t - T.btnSlam; bouton.visible = t >= t0;
-      const press = d > 0 && d < .3 ? .35 + .65 * (d / .3) : 1; const z = (.0025 + Math.sin(Math.PI * Math.min(1, p * 1.3)) * .012 * (p < 1 ? 1 : 0)) * press;
-      bouton.position.set(b.x, b.y, b.z - .0025 + z); bouton.scale.set(back(seg(t, t0, t0 + .25), 2), back(seg(t, t0, t0 + .25), 2), 1); }
+    photos.forEach((m, i) => { const t1 = T.photos[i], q = ei(seg(t, t1 - .35, t1)), on = t >= t1 - .35 && t < t1 + .05;
+      m.regler({ visible: on, sortie: (1 - q) * 1.6, decalX: (1 - q) * .02 * (i - 1), decalY: (1 - q) * .09, bascule: (1 - q) * .6, roule: (1 - q) * (i - 1) * .5 }); });
+    // bouton : monte de son logement, reste en relief, s'enfonce sous la main de Gaspard puis s'illumine
+    { const t0 = T.btn, d = t - T.btnSlam, s0 = eo(seg(t, t0, t0 + .3)); bouton.groupe.visible = t >= t0;
+      bouton.groupe.scale.set(1, 1, Math.max(.01, s0)); bouton.appuyer(d > 0 && d < .3 ? 1 - d / .3 : 0);
+      bouton.lueur(d > 0 ? Math.min(1, d / .15) * (d < 1.2 ? 1 : .55 + .2 * Math.sin(t * 6)) : 0); }
 
     // Gaspard, présentateur V5 : grimace en gros plan, salue, montre l'ordinateur, marche jusqu'au téléphone, réagit sur les mots clés,
     // reconstruit le site, frappe le bouton puis le montre. Respiration, queue et regard vivants à chaque image.
