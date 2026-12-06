@@ -7,16 +7,8 @@ import { CUIVRE, LAITON } from './piece.js';
 const ombres = g => { g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
 const chrome = () => new THREE.MeshPhysicalMaterial({ color: '#dfe2e6', metalness: 1, roughness: .16, envMapIntensity: 2 });
 
-// clé à molette couchée (longueur 25 cm) : manche, tête à mâchoire fixe et mâchoire mobile, molette moletée
-export function creerCleMolette({ longueur = .25 } = {}) {
-  const g = new THREE.Group(); g.name = 'cle-molette'; const m = chrome();
-  const manche = new THREE.Mesh(new RoundedBoxGeometry(longueur * .68, .009, .024, 3, .004), m); manche.position.set(-longueur * .12, .0045, 0); g.add(manche);
-  const trou = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .0095, 24), new THREE.MeshStandardMaterial({ color: '#2a2a2a' })); trou.position.set(-longueur * .42, .0046, 0); g.add(trou);
-  const s = new THREE.Shape(); s.moveTo(-.02, -.018); s.lineTo(.025, -.026); s.quadraticCurveTo(.045, -.022, .046, -.006); s.lineTo(.02, -.004); s.lineTo(.02, .01); s.lineTo(.046, .012); s.quadraticCurveTo(.044, .03, .02, .03); s.lineTo(-.02, .018); s.closePath();
-  const tete = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .009, bevelEnabled: true, bevelThickness: .0012, bevelSize: .0012, bevelSegments: 3 }), m); tete.rotation.x = -Math.PI / 2; tete.position.set(longueur * .24, .0003, 0); g.add(tete);
-  const molette = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .016, 20), LAITON()); molette.rotation.x = Math.PI / 2; molette.position.set(longueur * .22, .0055, .0); g.add(molette);
-  g.rotation.y = .2; return { groupe: ombres(g) };
-}
+// clé à molette : le modèle détaillé vit dans outils.js (manche à gorge, tête à 15°, mâchoire mobile, vis sans fin) ; réexportée ici pour les anciens films
+export { creerCleMolette } from './outils.js';
 
 // tuyau en cuivre : deux coudes à 90° et un raccord en laiton, posé à plat
 export function creerTuyauCuivre({ rayon = .009 } = {}) {

@@ -69,3 +69,21 @@ Object.assign(REGISTRE, {
   'camionnette': { titre: 'Camionnette d\'artisan', fichier: 'decors.js · creerCamionnette', vues: [[1.0, .18], [1.5708, .06], [.4, .5], [-2.3, .25]], creer: R => creerCamionnette({ renderer: R }) },
   'comptoir': { titre: 'Comptoir de boutique', fichier: 'decors.js · creerComptoir', vues: [[-.5, .3], [0, .15], [.6, .7], [2.6, .35]], creer: R => creerComptoir({ renderer: R }) },
 });
+import { makeMarc, makeClient } from './bibliotheque-3d/personnages.js';
+const perso = (fab, poses) => R => { const g = new THREE.Group(), L = poses.map((p, i) => { const m = fab(); m.set({ pos: new THREE.Vector3((i - (poses.length - 1) / 2) * .17, 0, 0) }); m.pose(p); g.add(m.root); return m; });
+  return { groupe: g, anime: t => L.forEach((m, i) => m.anime(t + i)) }; };
+const VP = [[-.3, .12], [0, .1], [.4, .3], [2.9, .1]];
+Object.assign(REGISTRE, {
+  'marc-humeurs': { titre: 'Marc · humeurs', fichier: 'personnages.js · makeMarc · pose({ humeur })', vues: VP, flotte: 0,
+    creer: perso(() => makeMarc(), ['neutre', 'content', 'joie', 'triste', 'surpris', 'inquiet', 'fier', 'colere'].map(h => ({ humeur: h }))) },
+  'marc-gestes': { titre: 'Marc · gestes et téléphone', fichier: 'personnages.js · makeMarc · pose({ bras, tel })', vues: VP,
+    creer: perso(() => makeMarc(), [{ humeur: 'surpris', bras: 'tel', tel: true }, { humeur: 'content', bras: 'telVoir', tel: true }, { humeur: 'fier', bras: 'pouce' }, { humeur: 'joie', bras: 'haut' }, { humeur: 'content', bras: 'pointe' }, { humeur: 'colere', bras: 'hanches' }, { humeur: 'joie', bras: 'salut' }, { humeur: 'content', bras: 'montre' }]) },
+  'clients': { titre: 'Clients génériques : Claire, Paul, Léa', fichier: 'personnages.js · makeClient', vues: VP,
+    creer: perso(i => null, []) },
+});
+REGISTRE.clients.creer = R => { const g = new THREE.Group(), L = [['claire', { humeur: 'content', bras: 'telVoir', tel: true }], ['paul', { humeur: 'inquiet', bras: 'bas' }], ['lea', { humeur: 'joie', bras: 'salut' }], ['claire', { humeur: 'surpris', bras: 'tel', tel: true }], ['paul', { humeur: 'fier', bras: 'pouce' }], ['lea', { humeur: 'neutre', bras: 'hanches' }]].map(([t, p], i) => { const m = makeClient(t); m.set({ pos: new THREE.Vector3((i - 2.5) * .17, 0, 0) }); m.pose(p); g.add(m.root); return m; }); return { groupe: g, anime: t => L.forEach((m, i) => m.anime(t + i)) }; };
+// un personnage seul, réglé par l'adresse : ?m=perso&qui=marc|claire|paul|lea&humeur=…&bras=…&tel=1
+REGISTRE.perso = { titre: 'Personnage', fichier: 'personnages.js', vues: [[0, .06], [-.45, .1], [.55, .2], [2.9, .1]], noms: ['face', 'trois quarts', 'trois quarts droit', 'dos'],
+  creer: () => { const Q = new URLSearchParams(location.search), qui = Q.get('qui') || 'marc', m = qui === 'marc' ? makeMarc() : makeClient(qui);
+    const p = { humeur: Q.get('humeur') || 'content', bras: Q.get('bras') || 'bas', tel: Q.get('tel') === '1' }; m.pose(p); m.set({});
+    REGISTRE.perso.titre = `${qui[0].toUpperCase() + qui.slice(1)} · ${p.humeur} · ${p.bras}`; return { groupe: m.root, anime: t => m.anime(t) }; } };

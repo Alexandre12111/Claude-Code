@@ -18,7 +18,7 @@ Object.assign(cle.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near:
 const contre = new THREE.DirectionalLight('#d8e6ff', 1.2); contre.position.set(2.5, 2.2, -3); scene.add(contre);
 const rempl = new THREE.DirectionalLight('#ffffff', .5); rempl.position.set(3, 1, 2); scene.add(rempl);
 
-const nom = Q.get('m') || Object.keys(REGISTRE)[0], fiche = REGISTRE[nom];
+const nom = Q.get("m") || Object.keys(REGISTRE)[0], fiche = REGISTRE[nom];
 const obj = await fiche.creer(R, scene);
 const g = obj.groupe; const pivot = new THREE.Group(); pivot.add(g); scene.add(pivot);
 if (fiche.decor) { sol.visible = false; for (const l of [cle, contre, rempl]) l.intensity *= fiche.studio ?? 0; scene.fog = null; scene.children.filter(o => o.isHemisphereLight)[0].intensity *= fiche.studio ?? 0; if (obj.preparer) obj.preparer(scene); }
