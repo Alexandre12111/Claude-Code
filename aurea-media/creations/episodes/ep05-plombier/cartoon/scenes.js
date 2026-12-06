@@ -246,12 +246,12 @@ function rRue(t, mode) {
     // l'appel qui vole jusqu'au téléphone de Marc
     if (t >= T.fly[0] - .1 && t < T.ring + .05) {
       const u = clamp((t - T.fly[0]) / (T.fly[1] - T.fly[0])), a = apparition(t, T.fly[0] - .1, .25);
-      const x = mix(1180, 492, E.io(u)), y = mix(620, 1085, E.io(u)) - Math.sin(Math.PI * u) * 260, sc = a * (1.1 - .45 * u);
+      const x = mix(1180, 500, E.io(u)), y = mix(620, 1110, E.io(u)) - Math.sin(Math.PI * u) * 260, sc = a * (1.1 - .45 * u);
       fxM += `<g transform="translate(${x},${y}) scale(${sc}) rotate(${Math.sin(t * 30) * 6})"><circle r="78" fill="#22c55e" stroke="#15181e" stroke-width="9"/>
         <path transform="translate(-34,-34) scale(2.9)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#fff"/></g>`;
-      for (let k = 1; k < 5; k++) { const uu = clamp(u - k * .05), xx = mix(1180, 492, E.io(uu)), yy = mix(620, 1085, E.io(uu)) - Math.sin(Math.PI * uu) * 260; if (u > .02 && u < 1) fxM += `<circle cx="${xx}" cy="${yy}" r="${30 - k * 6}" fill="#22c55e" opacity="${.5 - k * .1}"/>`; }
+      for (let k = 1; k < 5; k++) { const uu = clamp(u - k * .05), xx = mix(1180, 500, E.io(uu)), yy = mix(620, 1110, E.io(uu)) - Math.sin(Math.PI * uu) * 260; if (u > .02 && u < 1) fxM += `<circle cx="${xx}" cy="${yy}" r="${30 - k * 6}" fill="#22c55e" opacity="${.5 - k * .1}"/>`; }
     }
-    if (sonne) fxM += vibrations(492, 1085, t, true, 70, '#15181e') + onomatopee(640, 820, 'DRING !', t, T.ring, T.decroche - T.ring, '#ffd23f', 120, -10) + etincelles(492, 1085, t, T.ring, 8, 170, '#ffd23f', .6);
+    if (sonne) fxM += vibrations(500, 1110, t, true, 70, '#15181e') + onomatopee(640, 820, 'DRING !', t, T.ring, T.decroche - T.ring, '#ffd23f', 120, -10) + etincelles(500, 1110, t, T.ring, 8, 170, '#ffd23f', .6);
     if (decroche && t < T.cSplit) fx += bulle(700, 560, 'Allô, Marc Plomberie ?', apparition(t, T.decroche + .1, .3) * .92);
     if (t > T.marcJoy) fx += confettis(540, 700, t, T.marcJoy);
   }
