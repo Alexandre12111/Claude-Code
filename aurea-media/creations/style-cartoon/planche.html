@@ -45,7 +45,7 @@ function monter() {
       + immeuble(590, 1500, 600, { graine: 5, nuit: true, pierre: '#d9c9a8', colonnes: 3 }) + rue(1500, { nuit: true }) + reverbere(860, 1500, 1.15, true) + potelet(560, 1500)
       + `<rect width="1080" height="1920" fill="#1a1f45" opacity=".28"/>`;
     const marc = new Marc3D('marc'); perso.innerHTML += marc.svg();
-    marc.poser({ x: 480, y: 1600, s: 1.05, bouche: 'moue', tourne: .2, regardX: .4, regardY: .6, mainD: { x: 95, y: -560 }, formeD: 'tel', coudeD: 1, paup: .35, froncer: .7, sueur: .9 });
+    const tm = new URLSearchParams(location.search).get('tm'); marc.poser({ x: 480, y: 1600, s: 1.05, bouche: 'moue', tourne: .2, regardX: .4, regardY: .6, mainD: { x: 95, y: -560 }, formeD: tm ? 'telMain' : 'tel', coudeD: 1, paup: .35, froncer: .7, sueur: .9 });
     perso.innerHTML += `<rect width="1080" height="1920" fill="#2a3170" opacity=".12"/><path d="M700,880 L420,1700 H1080 V880 Z" fill="#ffd27a" opacity=".07"/>`;
     sousTitre(['Son', 'téléphone', 'ne', '*sonne', 'plus.']);
   }

@@ -22,9 +22,11 @@ function traduire(p) {
     if (!m) return { main: undefined, coude: 1 };
     let x = m.x / 100, y = -m.y / 100, z = y > 5.2 ? .9 : y > 4 ? .7 : .4;
     if (f === 'tel') { x = s * 1.45; y = 5.85; z = .75; }
+    if (f === 'telMain') { x = s * .62; y = 4.75; z = 1.25; }
     return { main: [x, y, z], coude: p['coude' + cote] ?? 1 };
   };
-  const main = cote => { const f = p['forme' + cote] || 'ouverte', sg = cote === 'D' ? 1 : -1; return f === 'tel' ? { forme: 'tient', objet: 'tel', doigtsVers: [-sg * .55, .85, -.2], paumeVers: [-sg * .75, 0, .65] } : { forme: f }; };
+  const main = cote => { const f = p['forme' + cote] || 'ouverte', sg = cote === 'D' ? 1 : -1; if (f === 'telMain') return { forme: 'tient', objet: 'tel', doigtsVers: [-sg * .35, .25, .9], paumeVers: [0, .75, -.65] };
+    return f === 'tel' ? { forme: 'tient', objet: 'tel', doigtsVers: [-sg * .55, .85, -.2], paumeVers: [-sg * .75, 0, .65] } : { forme: f }; };
   return {
     rotationY: (p.tourne ?? 0) * .55, penche: (p.pench ?? 0) * deg, teteZ: (p.tete ?? 0) * deg, teteX: (p.teteX ?? 0),
     brasG: bras('G'), brasD: bras('D'), mainG: main('G'), mainD: main('D'),

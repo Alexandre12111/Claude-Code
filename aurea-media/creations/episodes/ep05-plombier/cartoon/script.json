@@ -1,0 +1,90 @@
+{
+ "titre": "Épisode 5 cartoon : Le téléphone de Marc ne sonne plus",
+ "fin": {
+  "texte_ecran": "Écris SITE en commentaire.",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Marc est plombier. Son téléphone ne sonne plus.",
+   "sous_titre": "Marc est plombier. Son téléphone ne *sonne plus.*",
+   "source": [
+    "sortie_ep05v6",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Le problème ? Son site.",
+   "sous_titre": "Le problème ? *Son site.*",
+   "source": [
+    "sortie_ep05v6",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "Son numéro ? Caché tout en bas, dans une image.",
+   "sous_titre": "Son numéro ? *Caché* tout en bas, dans une image.",
+   "source": [
+    "sortie_ep05v6",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "Sur téléphone ? Illisible. Et pas une seule photo.",
+   "sous_titre": "Sur téléphone ? *Illisible.* Et pas une seule *photo.*",
+   "source": [
+    "sortie_ep05v6",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "Alors on recommence.",
+   "sous_titre": "Alors on *recommence.*",
+   "source": [
+    "sortie_ep05v6",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Son métier en gros. Ses vrais chantiers en photos.",
+   "sous_titre": "Son *métier* en gros. Ses vrais *chantiers* en photos.",
+   "source": [
+    "sortie_ep05v6",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Et un bouton pour l'appeler, toujours visible.",
+   "sous_titre": "Et un *bouton* pour l'appeler, toujours visible.",
+   "source": [
+    "sortie_ep05v6",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Résultat ? Le téléphone de Marc sonne à nouveau.",
+   "sous_titre": "Résultat ? Le téléphone de Marc *sonne à nouveau.*",
+   "source": [
+    "sortie_ep05v6",
+    7
+   ]
+  },
+  {
+   "id": "l08",
+   "texte": "Toi aussi, tu veux un site qui fait sonner ton téléphone ? Écris SITE en commentaire.",
+   "sous_titre": "Toi aussi, tu veux un site qui fait sonner ton téléphone ? Écris *SITE* en commentaire.",
+   "source": [
+    "sortie_ep05v6",
+    8
+   ]
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Épisode 5 cartoon · Aurea Media</title>
+<style>
+@font-face{font-family:"Bricolage";src:url(../../ep04/polices/bricolage-grotesque.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"Geist";src:url(../../ep04/polices/geist.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:IS;font-weight:400 800;src:url(../film/fonts/InstrumentSans.ttf) format('truetype')}
+@font-face{font-family:PM;font-weight:500;src:url(../film/fonts/IBMPlexMono-Medium.ttf) format('truetype')}
+@font-face{font-family:PM;font-weight:600;src:url(../film/fonts/IBMPlexMono-SemiBold.ttf) format('truetype')}
+@font-face{font-family:CN;font-weight:700;src:url(../film/fonts/ComicNeue-Bold.ttf) format('truetype')}
+@font-face{font-family:TMS;font-weight:400;src:url(../film/fonts/LiberationSerif-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden;background:#111}
+#svg{position:absolute;inset:0}
+#st{position:absolute;left:70px;right:70px;top:1290px;height:270px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 18px;pointer-events:none;transform-origin:50% 50%}
+#st .m{font:800 70px/1.08 "Bricolage";letter-spacing:-.01em;color:#fff;display:inline-block;transform-origin:50% 90%;-webkit-text-stroke:12px #15181e;paint-order:stroke fill;text-shadow:0 8px 0 rgba(21,24,30,.9)}
+#st .m.cle{color:#ffd23f}
+#progression{position:absolute;left:0;right:0;top:0;height:10px;background:rgba(0,0,0,.18)}#progression i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8b84a,#ffd86b);box-shadow:0 0 12px rgba(232,184,74,.8)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#fondu{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script>
+<script type="module" src="../../../style-cartoon/marc3d-scene.js"></script>
+<script type="module">import * as S from './sites.js'; window.SITES = S; window.dispatchEvent(new Event('sites-pret'));</script>
+</head>
+<body>
+<div id="scene">
+  <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg>
+  <div id="flash"></div>
+  <div id="fondu"></div>
+  <div id="st"></div>
+  <div id="progression"><i></i></div>
+</div>
+<script src="../../ep04/anim.js"></script>
+<script src="../../ep04/fx.js"></script>
+<script src="../../ep04/sous-titres.js"></script>
+<script src="../../../style-cartoon/decors.js"></script>
+<script src="scenes.js"></script>
+<script>
+(async () => {
+  const attendre = (cond, ev) => cond() ? null : new Promise(r => window.addEventListener(ev, r, { once: true }));
+  await attendre(() => window.Gaspard3D, 'g3d-pret');
+  await attendre(() => window.Marc3D, 'm3d-pret');
+  await attendre(() => window.SITES, 'sites-pret');
+  const script = await (await fetch('script.json')).json();
+  const calage = await (await fetch('calage.json', { cache: 'no-store' })).json();
+  window.CAL = construireCalage(script, calage);
+  await document.fonts.load('400 20px TMS'); await document.fonts.load('700 20px CN'); await document.fonts.load('600 20px PM'); await document.fonts.load('800 20px IS');
+  await document.fonts.ready;
+  construireScenes();
+  construireSousTitres(script, window.CAL);
+  window.duree = window.CAL.duree;
+  window.pret = true;
+})();
+</script>
+</body></html>
