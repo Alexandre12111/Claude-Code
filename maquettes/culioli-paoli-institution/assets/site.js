@@ -437,7 +437,7 @@
           var lab = new T3.Mesh(new T3.PlaneGeometry(4.6, 4.6), new T3.MeshBasicMaterial({ map: numTex(String(num), main), transparent: true, depthWrite: false }));
           lab.position.set(cx, cy, depth + 0.5); m.add(lab);
         }
-        m.userData = { name: sh.n, cap: new T3.Color(capC), capM: capM, lift: 0, lt: 0, cx: cx * scl, cy: cy * scl, d: depth, here: here, main: main };
+        m.userData = { pts: pts, name: sh.n, cap: new T3.Color(capC), capM: capM, lift: 0, lt: 0, cx: cx * scl, cy: cy * scl, d: depth, here: here, main: main };
         Z.g.add(m); Z.meshes.push(m);
       });
       D.pins.forEach(function (p, j) {
@@ -522,7 +522,109 @@
       orb.r = Math.max(112 / t, 150 / (t * a)) / 2 * 1.04;
     };
     S.onResize(S.w, S.h);
-    var hovM = null, hovP = null, sel = -1, drag = null, moved = 0;
+    var hovM = null, hovP = null, sel = -1, drag = null, moved = 0, foc = null, det = null;
+
+    /* zoom sur un lieu : le secteur reste en relief, la ville pousse autour, le bâtiment est maquetté */
+    var paperM = new T3.MeshStandardMaterial({ color: 0xf3eee5, roughness: 0.88, envMapIntensity: 0.35 });
+    var paper2M = new T3.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.9, envMapIntensity: 0.3 });
+    var goldM = new T3.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.35, metalness: 0.7, envMapIntensity: 0.9 });
+    var slateM = new T3.MeshStandardMaterial({ color: 0x3a4656, roughness: 0.55, metalness: 0.2 });
+    var glassM = new T3.MeshStandardMaterial({ color: 0x9fb2c4, roughness: 0.15, metalness: 0.6, envMapIntensity: 1 });
+    var boxG = new T3.BoxGeometry(1, 1, 1);
+    var seeded = function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+    var part = function (g, geo, mat, x, y, z, sx, sy, sz, ry) {
+      var m = new T3.Mesh(geo, mat); m.position.set(x, y, z); if (sx) m.scale.set(sx, sy, sz); if (ry) m.rotation.y = ry;
+      m.castShadow = m.receiveShadow = true; g.add(m); return m;
+    };
+    var LM = { "Tribunal judiciaire de Paris": "tj", "Cour d'appel de Paris": "palais", "Prison de Paris-La Santé": "sante", "Le cabinet": "haus", "Évry-Courcouronnes": "tje", "Fleury-Mérogis": "fleury" };
+    var landmark = function (name) {
+      var g = new T3.Group(), k = LM[name] || "comm";
+      if (k === "tj") {
+        /* tour en gradins : quatre volumes empilés, terrasses plantées */
+        [[5.6, 3, 4.2], [4.6, 2.6, 3.4], [3.6, 2.3, 2.7], [2.6, 2, 2]].reduce(function (y, d, i) {
+          part(g, boxG, i % 2 ? glassM : paperM, 0, y + d[1] / 2, 0, d[0], d[1], d[2]);
+          part(g, boxG, goldM, 0, y + d[1] + 0.06, 0, d[0] + 0.25, 0.12, d[2] + 0.25);
+          return y + d[1] + 0.12;
+        }, 0);
+      } else if (k === "palais") {
+        /* palais de justice : corps de bâtiment, toiture, colonnade et flèche */
+        part(g, boxG, paperM, 0, 1.1, 0, 7, 2.2, 3.6);
+        var roof = part(g, new T3.CylinderGeometry(1.9, 1.9, 7, 3), slateM, 0, 2.2 + 0.95, 0); roof.rotation.z = Math.PI / 2; roof.scale.set(1, 1, 0.95);
+        for (var c = -3; c <= 3; c++) part(g, new T3.CylinderGeometry(0.13, 0.13, 1.9, 10), paper2M, c * 0.95, 0.95, 1.95);
+        part(g, boxG, paper2M, 0, 2.3, 2.0, 7.2, 0.25, 0.5);
+        part(g, new T3.ConeGeometry(0.42, 4, 12), goldM, 2.6, 5.2, 0);
+      } else if (k === "sante") {
+        /* enceinte trapézoïdale, bâtiments rayonnants, chemin de ronde */
+        var W = 7, H = 5.6, h = 1.3, t = 0.28;
+        part(g, boxG, paper2M, 0, h / 2, -H / 2, W, h, t); part(g, boxG, paper2M, 0, h / 2, H / 2, W * 0.8, h, t);
+        part(g, boxG, paper2M, -W / 2 + 0.35, h / 2, 0, t, h, H, 0.12); part(g, boxG, paper2M, W / 2 - 0.35, h / 2, 0, t, h, H, -0.12);
+        part(g, boxG, paperM, 0, 1, 0, 4.6, 2, 0.95); part(g, boxG, paperM, 0, 1, 0, 0.95, 2, 4.2);
+        part(g, boxG, paperM, 0, 1, 0, 3.6, 2, 0.95, Math.PI / 4); part(g, boxG, paperM, 0, 1, 0, 3.6, 2, 0.95, -Math.PI / 4);
+        part(g, new T3.CylinderGeometry(0.9, 0.9, 2.5, 20), goldM, 0, 1.25, 0);
+      } else if (k === "haus") {
+        /* immeuble haussmannien : façade, balcons dorés, toit en zinc */
+        part(g, boxG, paperM, 0, 1.6, 0, 5, 3.2, 3.2);
+        part(g, boxG, goldM, 0, 1.25, 1.66, 5.05, 0.1, 0.18); part(g, boxG, goldM, 0, 2.55, 1.66, 5.05, 0.1, 0.18);
+        var mans = part(g, new T3.CylinderGeometry(1.75, 2.55, 1.3, 4), slateM, 0, 3.85, 0, 1, 1, 0.66); mans.rotation.y = Math.PI / 4;
+        mans.scale.set(1.38, 1, 0.9);
+        part(g, boxG, paper2M, 1.3, 4.7, 0, 0.35, 0.6, 0.35); part(g, boxG, paper2M, -1.3, 4.7, 0, 0.35, 0.6, 0.35);
+      } else if (k === "tje") {
+        /* palais de justice contemporain : socle, volume vitré, auvent */
+        part(g, boxG, paperM, 0, 0.9, 0, 6.4, 1.8, 4);
+        part(g, boxG, glassM, -0.6, 2.6, 0, 4.4, 1.6, 3.2);
+        part(g, boxG, goldM, 0.2, 3.5, 0, 6.8, 0.16, 4.4);
+      } else if (k === "fleury") {
+        /* plan en étoile : bâtiments en branches autour d'un noyau, mur d'enceinte */
+        part(g, new T3.CylinderGeometry(1.3, 1.3, 2, 6), goldM, 0, 1, 0);
+        for (var b = 0; b < 5; b++) {
+          var a = b / 5 * Math.PI * 2, r = 2.6;
+          part(g, boxG, paperM, Math.sin(a) * r, 0.85, Math.cos(a) * r, 0.95, 1.7, 3.2, a);
+          var a2 = a + 0.5, r2 = 4.6; part(g, boxG, paper2M, Math.sin(a2) * r2, 0.6, Math.cos(a2) * r2, 0.8, 1.2, 1.9, a2 + 0.5);
+        }
+        var wall = new T3.Mesh(new T3.CylinderGeometry(6.4, 6.4, 1, 56, 1, true), new T3.MeshStandardMaterial({ color: 0xe6dccb, roughness: 0.9, side: T3.DoubleSide }));
+        wall.position.y = 0.5; wall.castShadow = true; g.add(wall);
+      } else {
+        /* commissariat : bâtiment, porche, mât et drapeau */
+        part(g, boxG, paperM, 0, 0.9, 0, 3.6, 1.8, 2.4);
+        part(g, boxG, slateM, 0, 0.45, 1.3, 1.2, 0.9, 0.3);
+        part(g, new T3.CylinderGeometry(0.06, 0.06, 3.4, 8), goldM, 1.4, 1.7, 1.2);
+        var fc = document.createElement("canvas"); fc.width = 96; fc.height = 64; var fx = fc.getContext("2d");
+        ["#24407a", "#f3eee5", "#c8432e"].forEach(function (col, i) { fx.fillStyle = col; fx.fillRect(i * 32, 0, 32, 64); });
+        var fl = new T3.Mesh(new T3.PlaneGeometry(1.2, 0.8), new T3.MeshStandardMaterial({ map: canvasTex(fc), side: T3.DoubleSide, roughness: 0.8 }));
+        fl.position.set(2.05, 3, 1.2); g.add(fl);
+      }
+      return g;
+    };
+    var dropDetail = function (fast) {
+      if (!det) return;
+      var g = det; det = null;
+      G.to(g.scale, { y: 0.001, duration: fast ? 0.2 : 0.55, ease: EZX, onComplete: function () { table.remove(g); } });
+    };
+    var buildDetail = function (Z, hm, o) {
+      var g = new T3.Group(), p = o.userData.p, scl = Z.scl, isP = Z.key === "p", s = isP ? 1 : 0.6;
+      g.position.y = hm ? hm.userData.d + 0.48 : 0.1;
+      if (hm) {
+        var pts = hm.userData.pts, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, A = 0;
+        pts.forEach(function (q, i) { var r = pts[(i + 1) % pts.length]; A += q[0] * r[1] - r[0] * q[1]; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+        var area = Math.abs(A / 2) * scl * scl, n = Math.round(clamp(area / (isP ? 2.4 : 1.5), 16, 170));
+        var im = new T3.InstancedMesh(boxG, paperM, n), dm2 = new T3.Object3D(), k = 0, tries = 0, rnd = seeded(p.n * 97 + (isP ? 1 : 7)), mg = (isP ? 0.9 : 0.5) / scl;
+        var clear = (isP ? 4.6 : 3.2) / scl;
+        while (k < n && tries < n * 60) {
+          tries++;
+          var x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
+          if (!pinIn(pts, x, y) || !pinIn(pts, x + mg, y) || !pinIn(pts, x - mg, y) || !pinIn(pts, x, y + mg) || !pinIn(pts, x, y - mg)) continue;
+          if (Math.hypot(x - p.x, y - p.y) < clear) continue;
+          var w = (isP ? 0.7 : 0.45) + rnd() * (isP ? 1.1 : 0.6), dp = (isP ? 0.7 : 0.45) + rnd() * (isP ? 1.1 : 0.6), hh = (isP ? 0.7 : 0.3) + rnd() * rnd() * (isP ? 3 : 1.2);
+          dm2.position.set(x * scl, hh / 2, -y * scl); dm2.rotation.set(0, (rnd() < 0.5 ? 0 : Math.PI / 2) + (rnd() - 0.5) * 0.35, 0);
+          dm2.scale.set(w, hh, dp); dm2.updateMatrix(); im.setMatrixAt(k++, dm2.matrix);
+        }
+        im.count = k; im.castShadow = im.receiveShadow = true; g.add(im);
+      }
+      var lm = landmark(p.t); lm.scale.setScalar(s); lm.position.set(o.position.x + 3.4 * s, 0, o.position.z + 1.4 * s); lm.rotation.y = -0.35; g.add(lm);
+      g.scale.y = 0.001; table.add(g);
+      G.to(g.scale, { y: 1, duration: motion ? 1.4 : 0, ease: EZ, delay: motion ? 0.55 : 0 });
+      return g;
+    };
     S.onFrame = function (t) {
       var iv = intro.v;
       var az = (lerp(-10, orb.az, iv) + orb.azO + Math.sin(t * 0.22) * 2.2) * DEG;
@@ -572,7 +674,7 @@
       }
       if (e.pointerType !== "mouse") return;
       var r = pickAt(e);
-      hovP = r.pin || null; hovM = r.pin ? null : (r.mesh || null);
+      hovP = r.pin || null; hovM = r.pin || foc ? null : (r.mesh || null);
       S.cv.style.cursor = hovP ? "pointer" : "grab";
       if (hovP) showTip(e, String(hovP.userData.p.n).padStart(2, "0") + " · " + hovP.userData.p.t);
       else if (hovM) showTip(e, hovM.userData.name);
@@ -602,18 +704,34 @@
         G.delayedCall(0.7, function () { paintSide(SIDE[z]); zones[z].show(0.15); });
       },
       hot: function (j) { sel = j; },
+      dbg: function () { var Z = zones[cur]; return { cur: cur, pins: Z.pins.map(function (o) { return +o.scale.y.toFixed(2); }), arcs: Z.arcMats.map(function (m) { return +m.uniforms.uP.value.toFixed(2); }), foc: !!foc, k: +zm.k.toFixed(2), r: Math.round(orb.r), tg: [target.x, target.z].map(Math.round), w: S.w, h: S.h }; },
       focus: function (j) {
-        var o = zones[cur].pins[j]; if (!o) return;
-        sel = j;
-        var p = o.getWorldPosition(new V3()), az = (orb.az + orb.azO) * DEG, K = 0.4;
+        var Z = zones[cur], o = Z.pins[j]; if (!o) return "";
+        sel = j; foc = o; hovM = null;
+        var hm = null; Z.meshes.forEach(function (m) { if (m.userData.here.indexOf(o.userData.p) >= 0) hm = m; });
+        var dd = motion ? 1.1 : 0;
+        Z.meshes.forEach(function (m) { G.to(m.scale, { z: m === hm ? 1 : 0.22, duration: dd, ease: EZ, overwrite: true }); m.position.y = 0; });
+        Z.pins.forEach(function (q) { G.to(q.scale, { y: q === o ? 1 : 0.001, duration: dd * 0.6, ease: EZ, overwrite: true }); });
+        Z.arcMats.forEach(function (m) { G.to(m.uniforms.uP, { value: 0, duration: dd * 0.5, overwrite: true }); });
+        dropDetail(true); det = buildDetail(Z, hm, o);
+        var p = o.getWorldPosition(new V3()), az = (orb.az + orb.azO) * DEG, K = (Z.key === "e" ? 0.22 : 0.4) * (S.w >= 700 ? 1 : 0.62);
         var wide = S.w >= 700, half = orb.r * K * Math.tan(cam.fov * DEG / 2);
         var off = wide ? new V3(Math.cos(az), 0, -Math.sin(az)).multiplyScalar(-half * (S.w / S.h) * 0.32) : new V3(0, 0, 0);
         var t = p.clone().add(off); t.y = 3;
-        G.to(target, { x: t.x, y: t.y, z: t.z, duration: motion ? 1.3 : 0, ease: EZ, overwrite: true });
-        G.to(zm, { k: K, duration: motion ? 1.3 : 0, ease: EZ, overwrite: true });
-        G.to(orb, { polO: -6, duration: motion ? 1.3 : 0, ease: EZ });
+        G.to(target, { x: t.x, y: t.y, z: t.z, duration: motion ? 1.4 : 0, ease: EZ, overwrite: true });
+        G.to(zm, { k: K, duration: motion ? 1.4 : 0, ease: EZ, overwrite: true });
+        G.to(orb, { polO: -8, duration: motion ? 1.4 : 0, ease: EZ });
+        return hm ? hm.userData.name : "";
       },
       reset: function () {
+        if (foc) {
+          var Z = zones[cur], dd = motion ? 0.9 : 0;
+          Z.meshes.forEach(function (m) { G.to(m.scale, { z: 1, duration: dd, ease: EZ, overwrite: true }); });
+          Z.pins.forEach(function (q) { G.to(q.scale, { y: 1, duration: dd, ease: EZ, overwrite: true }); });
+          Z.arcMats.forEach(function (m) { G.to(m.uniforms.uP, { value: 1, duration: dd, ease: EZI, delay: 0.4, overwrite: true }); });
+          foc = null;
+        }
+        dropDetail(false);
         G.to(target, { x: 0, y: 3, z: 0, duration: motion ? 1.1 : 0, ease: EZ, overwrite: true });
         G.to(zm, { k: 1, duration: motion ? 1.1 : 0, ease: EZ, overwrite: true });
         G.to(orb, { polO: 0, duration: motion ? 1.1 : 0, ease: EZ });
@@ -661,8 +779,10 @@
       mf.hidden = false; m3.classList.add("is-zoom");
       if (narrow) setTimeout(function () { var r = stgM.getBoundingClientRect(); if (Math.abs(r.top - 64) > 40) { var y = window.scrollY + r.top - 64; if (lenis) lenis.scrollTo(y, { duration: 1 }); else window.scrollTo({ top: y, behavior: motion ? "smooth" : "auto" }); } }, motion ? 450 : 0);
       if (motion) G.fromTo(mf, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: D.m, ease: EZ, overwrite: true, delay: mg ? 0.35 : 0 });
-      if (mg) mg.focus(j);
+      var secR = $(".mf-s", mf);
+      if (mg) { var sec = mg.focus(j); if (secR) { secR.hidden = !sec; $("dd", secR).textContent = sec || ""; } }
       else {
+        if (secR) secR.hidden = true;
         var tb = $(".map3d-table", m3);
         tb.style.transformOrigin = nd.style.left + " " + nd.style.top; tb.classList.add("is-zoom");
       }
@@ -694,11 +814,12 @@
     jlBtns.forEach(function (b) {
       on(b, "click", function () {
         var z = b.getAttribute("data-z"), j = +b.getAttribute("data-j");
-        if (z !== zone3) { var tb = $('.map3d-tabs button[data-zone="' + z + '"]', m3); if (tb) tb.click(); }
+        var sw = z !== zone3;
+        if (sw) { var tb = $('.map3d-tabs button[data-zone="' + z + '"]', m3); if (tb) tb.click(); }
         var y = m3.getBoundingClientRect().top + window.scrollY - (window.innerWidth < 900 ? 40 : 80);
         if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else window.scrollTo({ top: y, behavior: motion ? "smooth" : "auto" });
         jlHot(z, j, false);
-        G.delayedCall(z !== zone3 ? 1.1 : 0.2, function () {
+        G.delayedCall(sw ? (mg && motion ? 2.6 : 1.1) : 0.2, function () {
           var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) { setCard(nd); mfOpen(nd, z, j); }
           if (mg) mg.hot(j);
         });
@@ -714,6 +835,7 @@
       if (mg || !glOK2) return;
       mg = mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) { setCard(nd); mfOpen(nd, z, j); } jlHot(z, j, false); }, blank: function () { mfClose(false); } }, { zone: zone3 });
       if (!mg) return;
+      window.__ccpMap = mg;
       if (tick3) G.ticker.remove(tick3);
       $$(".plate", m3).forEach(function (pl) { $$(".needle", pl).forEach(function (nd, j) { on(nd, "focus", function () { if (mg) mg.hot(j); }); }); });
       var hint = $(".map3d-hint", m3); if (hint) hint.textContent = fine ? "Cliquez sur un repère pour zoomer et ouvrir sa fiche" : "Touchez un repère pour ouvrir sa fiche";
@@ -1393,4 +1515,38 @@
       try { navigator.clipboard.writeText(location.href).then(done, done); } catch (err) { done(); }
     }
   });
+})();
+
+/* pages expertise : rail des chapitres et références repliables */
+(function () {
+  var boot = function () {
+    var rail = document.querySelector(".rail");
+    if (rail && !rail.__r) {
+      rail.__r = true;
+      var links = Array.prototype.slice.call(rail.querySelectorAll("[data-rail]"));
+      var secs = links.map(function (a) { return document.getElementById(a.getAttribute("data-rail")); }).filter(Boolean);
+      var first = secs[0], last = document.getElementById("faq") || secs[secs.length - 1];
+      var upd = function () {
+        var vh = window.innerHeight, act = null;
+        secs.forEach(function (s) { if (s.getBoundingClientRect().top < vh * 0.42) act = s; });
+        var on_ = first && first.getBoundingClientRect().top < vh * 0.6 && last && last.getBoundingClientRect().bottom > vh * 0.3;
+        rail.classList.toggle("is-on", !!on_);
+        links.forEach(function (a) { a.classList.toggle("is-act", !!act && a.getAttribute("data-rail") === act.id); });
+      };
+      window.addEventListener("scroll", upd, { passive: true });
+      upd();
+    }
+  };
+  if (window.__ccpLref) { boot(); return; }
+  window.__ccpLref = true;
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".lref");
+    if (!b) return;
+    var t = document.getElementById(b.getAttribute("aria-controls"));
+    var open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    if (t) t.hidden = !open;
+  });
+  boot();
+  new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
 })();

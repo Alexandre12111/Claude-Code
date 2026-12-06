@@ -2225,7 +2225,7 @@ PLACES = {
 
 MF_PANEL = ('<div class="mf" role="group" aria-labelledby="mf-t" hidden><button class="mf-x" type="button" aria-label="Fermer la fiche et revenir à la carte"><i></i><i></i></button>'
             '<p class="mf-k"><span class="mf-z"></span><span class="mf-kind"></span></p><h3 class="mf-t" id="mf-t" tabindex="-1"></h3>'
-            '<dl class="mf-dl"><div class="mf-a"><dt>Adresse</dt><dd></dd></div><div class="mf-c"><dt>Accès</dt><dd></dd></div><div class="mf-r"><dt>Rôle</dt><dd></dd></div></dl>'
+            '<dl class="mf-dl"><div class="mf-s" hidden><dt>Secteur</dt><dd></dd></div><div class="mf-a"><dt>Adresse</dt><dd></dd></div><div class="mf-c"><dt>Accès</dt><dd></dd></div><div class="mf-r"><dt>Rôle</dt><dd></dd></div></dl>'
             '<p class="mf-go"><a class="btn mf-in" href="#"></a><a class="lk mf-map" href="#" target="_blank" rel="noopener">Itinéraire <span class="arr" aria-hidden="true"></span></a></p></div>')
 
 
@@ -2246,6 +2246,126 @@ def place_data(html):
     html = re.sub(r'(<button type="button" class="needle[^"]*"[^>]*?data-name="([^"]+)")', one, html)
     html = html.replace('<div class="map3d-stage" aria-hidden="false">', '<div class="map3d-stage" aria-hidden="false">' + MF_PANEL, 1)
     return html
+
+
+
+# ---------- v23 : pages expertise plus lisibles ----------
+FIGS = {
+    "avocat-garde-a-vue-paris": [("24 h", "Durée de principe", "Prolongeable de 24 heures sur autorisation du procureur."),
+                                 ("96 h", "Durée maximale", "Pour certaines infractions de criminalité organisée."),
+                                 ("30 min", "Entretien confidentiel", "Avec l’avocat, dès le début de la mesure.")],
+    "avocat-extradition": [("2 voies", "Consentir ou s’opposer", "Un choix à faire avec un avocat, en connaissance de cause."),
+                           ("27", "États de l’Union", "Remise entre eux par mandat d’arrêt européen."),
+                           ("2 phases", "Hors Union européenne", "Une phase judiciaire, puis une phase administrative.")],
+    "avocat-amenagement-de-peine": [("4", "Mesures principales", "Détention à domicile, semi-liberté, placement extérieur, libération conditionnelle."),
+                                    ("1 an", "Seuil de principe", "En deçà, la peine d’emprisonnement est en principe aménagée."),
+                                    ("JAP", "Juge compétent", "Le juge de l’application des peines statue sur la demande.")],
+    "avocat-droit-penal-des-affaires": [("CRPC", "Plaider-coupable", "Une issue négociée, homologuée par un juge."),
+                                        ("CJIP", "Convention judiciaire", "Réservée aux personnes morales."),
+                                        ("PNF", "Parquet national financier", "Compétent pour les dossiers économiques les plus complexes.")],
+    "avocat-droit-penal-international": [("CCF", "Commission de contrôle", "Peut être saisie pour contester une notice rouge Interpol."),
+                                         ("DEE", "Décision d’enquête européenne", "Pour recueillir des preuves entre États membres."),
+                                         ("2", "Langues de travail", "Anglais et espagnol, en échange direct avec la personne.")],
+    "avocat-cybercriminalite": [("323-1", "Article du Code pénal", "Accès frauduleux à un système de traitement automatisé de données."),
+                                ("Pharos", "Plateforme de signalement", "Pour les contenus illicites en ligne."),
+                                ("1er réflexe", "Conserver les preuves", "Captures, journaux de connexion, échanges, dès les premières heures.")],
+    "avocat-penaliste-paris": [("4", "Juridictions de jugement", "Tribunal de police, tribunal correctionnel, cour criminelle départementale, cour d’assises."),
+                               ("1re heure", "Garde à vue", "L’avocat peut intervenir dès le début de la mesure."),
+                               ("2 rôles", "Défense et partie civile", "Personnes mises en cause et victimes.")],
+    "avocat-plaidoirie-penale": [("5", "Étapes de la chaîne pénale", "De l’enquête à l’appel."),
+                                 ("CCD", "Cour criminelle départementale", "Juge en premier ressort les crimes punis de 15 ou 20 ans de réclusion."),
+                                 ("2", "Degrés de juridiction", "Le jugement peut être contesté devant la cour d’appel.")],
+}
+
+SITS = {
+    "avocat-garde-a-vue-paris": [("Un proche est en garde à vue", "#proches"), ("Quels sont les droits ?", "#droits"), ("Combien de temps ?", "#duree"), ("Que fait l’avocat ?", "#avocat")],
+    "avocat-extradition": [("Un proche vient d’être arrêté", "#deroulement"), ("Mandat d’arrêt européen", "#mae"), ("Demande d’un État hors Union", "#extradition"), ("Préparer la défense", "#defense")],
+    "avocat-amenagement-de-peine": [("Je viens d’être condamné", "#deroulement"), ("Je suis détenu", "#mesures"), ("Préparer mon projet", "#projet"), ("Ma demande a été rejetée", "#accompagnement")],
+    "avocat-droit-penal-des-affaires": [("Perquisition en cours", "#enquete"), ("Convocation en audition", "#enquete"), ("Négocier une issue", "#issues"), ("Quelles infractions ?", "#infractions")],
+    "avocat-droit-penal-international": [("Notice rouge Interpol", "#interpol"), ("Enquête à l’étranger", "#entraide"), ("Personne étrangère poursuivie", "#etrangers"), ("Demande d’extradition", "avocat-extradition.html")],
+    "avocat-cybercriminalite": [("Mon entreprise est attaquée", "#victimes"), ("Je suis mis en cause", "#defense"), ("Quelles infractions ?", "#infractions"), ("C’est urgent", "urgence-penale.html")],
+    "avocat-penaliste-paris": [("Je suis mis en cause", "#situations"), ("Je suis victime", "#situations"), ("Un proche est en garde à vue", "avocat-garde-a-vue-paris.html"), ("Je vais être jugé", "avocat-plaidoirie-penale.html")],
+    "avocat-plaidoirie-penale": [("Je vais être jugé", "#juridictions"), ("Un procès criminel", "#preparation"), ("Comprendre la procédure", "#deroulement")],
+}
+
+
+def exp_reading(slug, body):
+    """Phrase forte par chapitre, repères chiffrés, choix de situation, respiration illustrée, rail de chapitres, références repliables."""
+    strip = lambda x: re.sub("<[^>]+>", "", x).strip()
+
+    def first_sentence(t):
+        k = t.find(". ", 40)
+        return (t[:k + 1], t[k + 2:]) if 0 < k < len(t) - 30 else (t, "")
+
+    # 1. phrase forte : chapeau d'une phrase, le reste passe dans la carte (duo) ou se replie (note)
+    def duo(m):
+        a, b = first_sentence(m.group(2))
+        if not b:
+            return m.group(0)
+        return f'<div class="bx-lead"><p class="bx-strong">{a}</p></div><div class="bx-card"><p>{b}</p>'
+    body = re.sub(r'<div class="bx-lead">\s*<p( class="dc")?>(.*?)</p>\s*</div><div class="bx-card">', duo, body, flags=re.S)
+
+    def note(m):
+        a, b = first_sentence(m.group(3))
+        if not b:
+            return m.group(0)
+        return (f'{m.group(1)}<div class="prose"><p class="bx-strong">{a}</p>'
+                f'<details class="bx-more"><summary>Lire la suite</summary><p>{b}</p></details>')
+    body = re.sub(r'(<section class="chap[^"]*bx-note[^"]*" id="[^"]+">.*?<div class="chap-body">)<div class="prose">\s*<p( class="dc")?>(.*?)</p>', note, body, flags=re.S)
+
+    # 6. références juridiques entre parenthèses : repliées derrière un signe §
+    n = {"k": 0}
+
+    def lref(m):
+        n["k"] += 1
+        i = f"lr{n['k']}"
+        return (f'<button class="lref" type="button" aria-expanded="false" aria-controls="{i}" aria-label="Voir la référence">§</button>'
+                f'<span class="lref-t" id="{i}" hidden>{m.group(1)}</span>')
+    parts = re.split(r'(<section class="chap[^"]*\bbx\b.*?</section>)', body, flags=re.S)
+    body = "".join(re.sub(r'\s*\(([^()]*<span class="ref">[^()]*)\)', lref, x) if x.startswith('<section class="chap') else x for x in parts)
+
+    # 2. repères chiffrés après le premier chapitre
+    if slug in FIGS:
+        li = "".join(f'<li class="fg-i" data-rv><b class="fg-n">{a}</b><span class="fg-l">{b}</span><span class="fg-d">{c}</span></li>' for a, b, c in FIGS[slug])
+        figs = (f'<div class="figs" aria-label="Repères"><p class="lab">Repères</p><ul class="fg">{li}</ul>'
+                '<p class="fg-note">Repères généraux, à valider par le cabinet.</p></div>')
+        m = re.search(r'<section class="chap[^"]*\bbx\b[^"]*" id="[^"]+">.*?</section>', body, re.S)
+        if m:
+            body = body[:m.end()] + figs + body[m.end():]
+
+    # 3. votre situation : accès direct au bon chapitre
+    if slug in SITS and '<nav class="toc"' in body:
+        bt = "".join(f'<li><a href="{u}"><span>{t}</span>{ARR}</a></li>' for t, u in SITS[slug])
+        sit = f'<nav class="sit" aria-label="Votre situation"><p class="lab">Votre situation</p><ul>{bt}</ul></nav>'
+        body = body.replace('<nav class="toc"', sit + '<nav class="toc"', 1)
+
+    # 4. respiration : l'illustration de l'expertise entre deux blocs
+    secs = list(re.finditer(r'<section class="chap[^"]*\bbx\b[^"]*" id="[^"]+">.*?</section>', body, re.S))
+    if len(secs) >= 4 and ill(slug, "bx-ill"):
+        k = secs[2].end()
+        body = body[:k] + f'<div class="bx-sep" aria-hidden="true"><i></i>{ill(slug, "bx-ill")}<i></i></div>' + body[k:]
+
+    # 5. rail des chapitres, fixe sur grand écran
+    heads = re.findall(r'<section class="chap[^"]*" id="([^"]+)"><span class="chap-num">([^<]*)</span><div class="chap-head"[^>]*>.*?<h2[^>]*>(.*?)</h2>', body, re.S)
+    if heads:
+        li = "".join(f'<li><a href="#{i}" data-rail="{i}"><span>{r.rstrip(".")}</span><b>{strip(h)}</b></a></li>' for i, r, h in heads)
+        body += (f'<nav class="rail" aria-label="Chapitres de la page"><ol>{li}</ol>'
+                 f'<a class="rail-rdv" href="rendez-vous.html">Rendez-vous {ARR}</a></nav>')
+    return body
+
+
+
+def lref_all(html):
+    """Références juridiques entre parenthèses dans les blocs des expertises : repliées derrière un signe §."""
+    n = {"k": 0}
+
+    def lref(m):
+        n["k"] += 1
+        i = f"lr{n['k']}"
+        return (f' <button class="lref" type="button" aria-expanded="false" aria-controls="{i}" aria-label="Voir la référence">§</button>'
+                f'<span class="lref-t" id="{i}" hidden>({m.group(1)})</span>')
+    parts = re.split(r'(<section class="chap[^"]*\bbx\b.*?</section>)', html, flags=re.S)
+    return "".join(re.sub(r'\s*\(([^()<>]*<span class="ref">[^()]*?)\)', lref, x) if x.startswith('<section class="chap') else x for x in parts)
 
 
 def main():
@@ -2275,6 +2395,7 @@ def main():
             body = short_intro(body)
             body = place_cite(body)
             body = exp_blocks(slug, body)
+            body = exp_reading(slug, body)
         if slug == "charles-culioli-paoli-avocat":
             body = cab_portrait(body)
         if slug in REPERES:
@@ -2316,6 +2437,8 @@ def main():
         html = srcset(html)
         html = table_labels(html)
         html = place_data(html)
+        if family(slug) == "exp":
+            html = lref_all(html)
         if slug == "contact":
             html = html.replace("le cabinet confirmera la réception par email.</p>", "le cabinet confirmera la réception par email.</p>"
                 '<ol class="fs-next"><li><b>Réception</b>Le cabinet accuse réception de votre demande.</li>'
