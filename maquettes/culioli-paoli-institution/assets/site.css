@@ -2869,3 +2869,42 @@ main .xp-villes dd{margin:0!important;font:400 .92rem/1.55 var(--sans)!important
 :root[data-theme="dark"] main .xp-villes dl.fiche{border-top-color:rgba(255,255,255,.4)}
 :root[data-theme="dark"] main .xp-villes dl.fiche>div{border-bottom-color:rgba(255,255,255,.12)!important}
 @media (min-width:901px){.xp-flow .fl[style*="--n"]{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important}}
+
+/* ---------- Passe 31 : Cabinet Culioli, version épurée ---------- */
+.cw{display:inline-flex;align-items:baseline;gap:.12em;font:400 1.3rem/1 var(--display);letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:inherit}
+.cw-d{flex:none;width:.3em;height:.3em;border-radius:50%;background:#C9A86A;transform:translateY(-.02em)}
+.lg--hd.cw{height:auto;width:auto;aspect-ratio:auto;font-size:clamp(1.05rem,1.4vw,1.3rem)}
+.lg--ft.cw{width:auto;height:auto;aspect-ratio:auto;font-size:clamp(2rem,5vw,3.4rem);color:#fff}
+.lg--pr.cw{width:auto;height:auto;font-size:1.4rem;color:#000}
+.veil .veil-logo.cw{width:auto;height:auto;font-size:clamp(1.6rem,3vw,2.4rem);color:#fff}
+.ld-in{width:auto!important}
+.ld-w{display:flex;align-items:baseline;gap:.14em;margin:0;font:400 clamp(2.2rem,7vw,4.8rem)/1 var(--display);letter-spacing:.34em;text-transform:uppercase;color:#fff}
+.ld-t{display:inline-flex;overflow:hidden;padding:.06em 0 .1em}
+.ld-t span{display:inline-block;will-change:transform}
+.ld-d{flex:none;width:.28em;height:.28em;border-radius:50%;background:#C9A86A;box-shadow:0 0 0 0 rgba(201,168,106,.4)}
+@media (prefers-reduced-motion:reduce){.ld-t span,.ld-d{transform:none!important;opacity:1!important}}
+.ph--type{min-height:0}
+.ft-tel{margin-top:.6rem;font:400 .95rem/1.5 var(--sans);color:rgba(255,255,255,.8)}
+.ft-tel a{color:#fff;text-decoration:underline;text-decoration-color:rgba(201,168,106,.6);text-underline-offset:.2em}
+.hb{min-height:min(100svh,860px)}
+/* le portrait, juste sous l'accueil */
+.pf{background:var(--bg,#FAF9F6);padding-block:clamp(4.5rem,9vw,8rem)}
+.pf-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,6rem);align-items:center}
+.pf-ph{position:relative;margin:0;max-width:460px}
+.pf-ph img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;filter:grayscale(1)}
+.pf-ph::after{content:"";position:absolute;left:1.2rem;top:1.2rem;right:-1.2rem;bottom:-1.2rem;border:1px solid rgba(138,106,46,.45);z-index:-1}
+.pf-ph{isolation:isolate}
+.pf-n{margin:1.2rem 0 0;font:400 clamp(2.6rem,5.4vw,4.6rem)/1 var(--display);letter-spacing:-.02em;color:var(--ink,#0E1520)}
+.pf-n em{font-style:italic;color:#785B25}
+.pf-r{margin-top:1rem;font:400 clamp(1.05rem,1.4vw,1.2rem)/1.5 var(--display);color:#4A505A}
+.pf-p{margin-top:1.6rem;max-width:52ch;font:400 1.02rem/1.75 var(--sans);color:#2C333E}
+.pf-l{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid rgba(14,21,32,.14);max-width:52ch;font:500 .85rem/1.5 var(--sans);letter-spacing:.06em;color:#4A505A}
+.pf-a{margin-top:1.8rem}
+@media (max-width:860px){.pf-grid{grid-template-columns:1fr}.pf-ph{max-width:360px}}
+:root[data-theme="dark"] .pf{background:var(--bg)}
+:root[data-theme="dark"] .pf-n{color:#ECE7DD}
+:root[data-theme="dark"] .pf-n em{color:#E5C98F}
+:root[data-theme="dark"] .pf-r,:root[data-theme="dark"] .pf-l{color:#BFC4CC}
+:root[data-theme="dark"] .pf-p{color:#D6D9DE}
+:root[data-theme="dark"] .pf-l{border-top-color:rgba(255,255,255,.14)}
+.ld-cur i+i{background:var(--navy)}

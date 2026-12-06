@@ -1008,28 +1008,18 @@
       return;
     }
     if (lenis) lenis.stop();
-    var svg = $(".ld-logo", ld), nm = $(".lg-n", ld), tg = $(".lg-t", ld), num = $(".ld-n", ld), bar = $(".ld-c b", ld), curs = $$(".ld-cur i", ld), inn = $(".ld-in", ld), lgl = $(".lg-l", ld);
+    var chs = $$(".ld-t span", ld), dot = $(".ld-d", ld), inn = $(".ld-in", ld), curs = $$(".ld-cur i", ld);
     var ready = Promise.race([
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
       new Promise(function (r) { setTimeout(r, 1200); })
     ]);
-    var cnt = { v: 0 };
+    /* « Culioli » monte lettre à lettre, puis le point doré tombe et marque le nom */
+    G.set(chs, { yPercent: 115 }); G.set(dot, { opacity: 0, scale: 0, y: -36 });
     var tl = G.timeline({ paused: true });
-    tl.set(svg, { clipPath: "inset(0% 0% 0% 0%)" })
-      .set(lgl, { strokeDasharray: monoLen, strokeDashoffset: monoLen, fillOpacity: 0 })
-      .set(nm, { opacity: 0, scaleX: 1.12, transformOrigin: "50% 50%" })
-      .set(tg, { opacity: 0, y: 24 })
-      .set($(".ld-c", ld), { opacity: 0 })
-      .to($(".ld-c", ld), { opacity: 1, duration: 0.5 }, 0.1)
-      .to(lgl, { strokeDashoffset: 0, duration: 1.8, ease: "power2.inOut" }, 0.1)
-      .to(lgl, { fillOpacity: 1, strokeOpacity: 0, duration: 0.7, ease: EZ }, 1.5)
-      .to(nm, { opacity: 1, scaleX: 1, duration: 1.1, ease: EZ }, 0.9)
-      .to(tg, { opacity: 1, y: 0, duration: 0.9, ease: EZ }, 1.25)
-      .to(cnt, { v: 100, duration: 2.1, ease: "power2.inOut", onUpdate: function () { num.textContent = Math.round(cnt.v); bar.style.transform = "scaleX(" + (cnt.v / 100) + ")"; } }, 0)
-      .to($(".ld-c", ld), { opacity: 0, y: -8, duration: 0.4, ease: "power2.in" }, 2.15)
-      .fromTo($(".ld-p", ld), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease: EZ }, 2.3)
-      .to({}, { duration: 0.45 });
-    G.set(svg, { clipPath: "inset(0% 100% 0% 0%)" });
+    tl.to(chs, { yPercent: 0, duration: 0.95, stagger: 0.055, ease: EZ }, 0)
+      .to(dot, { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: "back.out(2.4)" }, 0.6)
+      .to(dot, { scale: 1.4, duration: 0.16, yoyo: true, repeat: 1, ease: "power1.inOut" }, 1.3)
+      .to({}, { duration: 0.3 });
     var minTime = new Promise(function (r) { tl.eventCallback("onComplete", r); });
     /* la séquence ne démarre qu'une fois la page prête, pour ne pas sauter d'images pendant le décodage */
     ready.then(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { tl.play(0); }); }); });

@@ -2779,10 +2779,169 @@ def lref_all(html):
     return "".join(re.sub(r'\s*\(([^()<>]*<span class="ref">[^()]*?)\)', lref, x) if x.startswith('<section class="chap') else x for x in parts)
 
 
+
+# ============================================================================ Passe 33 : épuration (retours du client)
+B.SITE.update({"url": "https://cabinetculioli.fr", "address": "10 rue Saint-Marc, 75002 Paris", "tel": "+33782147588",
+               "tel_display": "07 82 14 75 88", "whatsapp": "https://wa.me/33782147588"})
+CC_MAIL = "cc@cabinetculioli.fr"
+TOQUE = "Toque E 314"
+LANGS = "Français, anglais, espagnol, arabe"
+LANGS_EN = "French, English, Spanish, Arabic"
+LANGS_NAT = 'Français · English · Español · <span lang="ar">العربية</span>'
+CAB_SLUG = "charles-culioli-avocat"
+DROP_PAGES = {"bibliotheque", "ressources", "guide-amenagement-de-peine", "interventions", "etablissements-penitentiaires",
+              "avocat-penaliste-essonne", "avocat-centre-penitentiaire-fleury-merogis", "brief-photo"}
+NAV = [("charles-culioli-paoli-avocat", "Le cabinet"), ("expertises", "Expertises"), ("references", "Références"),
+       ("honoraires", "Honoraires"), ("contact", "Contact")]
+NAV_EN = [("charles-culioli-paoli-avocat", "The firm"), ("expertises", "Practice areas"), ("honoraires", "Fees"), ("contact", "Contact")]
+
+
+def logo(cls="", tag=True, label=None):
+    """Logo épuré : le nom en capitales espacées, suivi du point doré."""
+    aria = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
+    return f'<span class="cw {cls}" {aria}><span class="cw-t">Culioli</span><i class="cw-d"></i></span>'
+
+
+def loader():
+    letters = "".join(f'<span style="--i:{k}">{c}</span>' for k, c in enumerate("CULIOLI"))
+    return (f'<div class="ld" aria-hidden="true"><div class="ld-in"><p class="ld-w"><span class="ld-t">{letters}</span><i class="ld-d"></i></p></div>'
+            f'<div class="ld-cur"><i></i><i></i></div></div>')
+
+
+def blocks_out(html, tag, cls_re):
+    """Retire les blocs <tag class="…"> dont la classe correspond, en tenant compte des imbrications."""
+    rx = re.compile(rf'<{tag}\b[^>]*\bclass="(?:{cls_re})(?:\s[^"]*)?"[^>]*>')
+    while True:
+        m = rx.search(html)
+        if not m:
+            return html
+        depth, i = 0, m.start()
+        for t in re.finditer(rf'<{tag}\b|</{tag}>', html[m.start():]):
+            depth += 1 if t.group(0) != f"</{tag}>" else -1
+            if depth == 0:
+                i = m.start() + t.end()
+                break
+        html = html[:m.start()] + html[i:]
+
+
+def portrait(lang="fr"):
+    fr = lang == "fr"
+    return f"""<section class="sec pf" id="{"portrait" if fr else "the-lawyer"}" aria-labelledby="pf-t"><div class="wrap pf-grid">
+  <figure class="pf-ph" data-rv><img src="assets/img/charles-robe.webp" alt="{"Charles Culioli, avocat, en robe au tribunal judiciaire de Paris" if fr else "Charles Culioli, lawyer, in court dress at the Paris courthouse"}" width="900" height="1317" loading="lazy" decoding="async"></figure>
+  <div class="pf-txt">
+    <p class="lab" data-rv>{"Le portrait" if fr else "The lawyer"}</p>
+    <h2 id="pf-t" class="pf-n" data-rv>Charles <em>Culioli</em></h2>
+    <p class="pf-r" data-rv>{"Avocat aux Barreaux de Paris et de New York" if fr else "Member of the Paris and New York Bars"}</p>
+    <p class="pf-p" data-rv>{"Avocat pénaliste indépendant, il assiste les personnes mises en cause, les victimes et les entreprises, de l'enquête à l'exécution de la peine. Il suit personnellement chaque dossier." if fr else "An independent criminal defence lawyer, he assists people under investigation, victims and companies, from the investigation to the enforcement of sentences. He handles every case personally."}</p>
+    <p class="pf-l" data-rv>{LANGS_NAT}</p>
+    <p class="pf-a" data-rv><a class="lk" href="charles-culioli-paoli-avocat.html"{' hreflang="fr"' if not fr else ""}>{"Le cabinet" if fr else "The firm"} {ARR}</a></p>
+  </div>
+</div></section>"""
+
+
+def home_epure(body, lang="fr"):
+    fr = lang == "fr"
+    body = re.sub(r'<figure class="hb-img">.*?</figure>\s*', "", body, count=1, flags=re.S)
+    body = re.sub(r'<p class="hb-k" data-hb>.*?</p>', f'<p class="hb-k" data-hb>{"Cabinet Culioli · Avocat pénaliste" if fr else "Cabinet Culioli · Criminal defence"}</p>', body, count=1, flags=re.S)
+    bar = (f'<ul class="hb-bar wrap" data-hb><li><span class="k">{"Barreaux" if fr else "Bars"}</span>{"Paris et New York" if fr else "Paris and New York"}</li>'
+           f'<li><span class="k">{"Cabinet" if fr else "Office"}</span>{"10 rue Saint-Marc, Paris 2e" if fr else "10 rue Saint-Marc, Paris 2nd"}</li>'
+           f'<li><span class="k">{"Langues" if fr else "Languages"}</span>{LANGS if fr else LANGS_EN}</li></ul>')
+    body = re.sub(r'<ul class="hb-bar.*?</ul>', bar, body, count=1, flags=re.S)
+    for c in ("map3d", "sec pr", "sec av", "qt", "fr"):
+        body = blocks_out(body, "section", re.escape(c))
+    body = blocks_out(body, "dialog", "bio")
+    k = body.find("</section>", body.find('<section class="hb')) + len("</section>")
+    return body[:k] + "\n" + portrait(lang) + body[k:]
+
+
+_HOME_FR, _HOME_EN = BODIES["index"], BODIES["en"]
+BODIES["index"] = lambda: home_epure(_HOME_FR(), "fr")
+BODIES["en"] = lambda: home_epure(_HOME_EN(), "en")
+
+
+def cab_epure(html):
+    """Page du cabinet : le profil (la seule photographie), puis la pratique. Ni citation, ni parcours détaillé."""
+    intro = ("Formé à l’École de droit de Sciences Po et à Harvard Law School, Charles Culioli a exercé au sein de cabinets pénalistes parisiens "
+             "avant de fonder le sien. Il suit personnellement chaque dossier.<span class=\"todo\">profil à compléter par Me Culioli</span>")
+    html = re.sub(r'(<section class="ph ph--portrait".*?<p class="ph-intro"[^>]*>).*?(</p>)', lambda m: m.group(1) + intro + m.group(2), html, count=1, flags=re.S)
+    meta = (f'<dl class="ph-meta"><div><dt>Barreaux</dt><dd>Paris et New York</dd></div><div><dt>Toque</dt><dd>E 314</dd></div>'
+            f'<div><dt>Langues</dt><dd>{LANGS}</dd></div></dl>')
+    html = re.sub(r'(<section class="ph ph--portrait".*?)<dl class="ph-meta">.*?</dl>', lambda m: m.group(1) + meta, html, count=1, flags=re.S)
+    for c in ("fr", "qt", "sig-s"):
+        html = blocks_out(html, "section", re.escape(c))
+    html = re.sub(r'<p class="small muted">Texte de présentation proposé[^<]*</p>', "", html)
+    html = re.sub(r'<p>Distinctions et publications[^<]*(?:<[^>]+>[^<]*)*?</p>', "", html)
+    return html
+
+
+SEO_T = {"index": "Avocat pénaliste à Paris : défense pénale | Cabinet Culioli", "avocat-amenagement-de-peine": "Avocat aménagement de peine à Paris | Cabinet Culioli", "avocat-cybercriminalite": "Avocat en cybercriminalité à Paris | Cabinet Culioli", "avocat-penaliste-paris": "Avocat droit pénal général à Paris | Cabinet Culioli", "charles-culioli-paoli-avocat": "Charles Culioli, avocat pénaliste à Paris | Cabinet Culioli", "contact": "Contact : avocat pénaliste à Paris 2e | Cabinet Culioli", "en-cybercrime": "Cybercrime defence lawyer in Paris | Cabinet Culioli", "en-extradition": "Extradition and European arrest warrant lawyer | Culioli", "en-trial-advocacy": "Criminal trial advocacy in Paris | Cabinet Culioli", "en": "Criminal defence lawyer in Paris | Cabinet Culioli", "expertises": "Expertises en droit pénal à Paris | Cabinet Culioli", "mentions-legales": "Mentions légales de cabinetculioli.fr | Cabinet Culioli", "references": "Références et dossiers du cabinet | Cabinet Culioli"}
+SEO_D = {"mentions-legales": "Mentions légales du site cabinetculioli.fr : éditeur, hébergeur, données personnelles et cookies. Cabinet Culioli, avocat pénaliste, 10 rue Saint-Marc à Paris.", "en-trial-advocacy": "Charles Culioli, criminal defence lawyer in Paris, prepares and pleads cases before criminal courts and the cour d'assises. Assistance available in English.", "en": "Charles Culioli, criminal defence lawyer in Paris: police custody, investigations, white-collar crime, extradition. Assistance in English and Spanish.", "rendez-vous": "Prenez rendez-vous avec Me Charles Culioli, avocat pénaliste à Paris 2e : au cabinet, en visioconférence ou par téléphone, en quelques étapes simples.", "expertises": "Garde à vue, droit pénal des affaires, extradition, cybercriminalité : huit expertises du Cabinet Culioli, avocat pénaliste à Paris, de l'enquête à la peine."}
+
+
+def epure(html, slug):
+    """Passe finale commune à toutes les pages."""
+    dropped = "|".join(re.escape(s) for s in DROP_PAGES)
+    # pages retirées : entrées de liste supprimées, autres liens désactivés
+    html = re.sub(rf'<li\b[^>]*>(?:(?!</li>).)*?href="(?:{dropped})\.html[^"]*"(?:(?!</li>).)*?</li>', "", html, flags=re.S)
+    html = re.sub(rf'<a\b[^>]*href="(?:{dropped})\.html[^"]*"[^>]*>(.*?)</a>', r"\1", html, flags=re.S)
+    # sections et ornements retirés
+    for c in ("map3d", "qt", "xq", "fr", "sig-s", "sec pr", "sec bib-link"):
+        html = blocks_out(html, "section", re.escape(c))
+    html = blocks_out(html, "dialog", "bio")
+    html = blocks_out(html, "div", "hov")
+    html = re.sub(r'<script src="[^"]*three\.min\.js"[^>]*></script>\n?', "", html)
+    html = re.sub(r'<svg class="(?:ph-fil|mnav-fil|mega-m|ft-mono|nf-m|bk-seal|bd-m)\b[^"]*".*?</svg>', "", html, flags=re.S)
+    html = re.sub(r'<div class="bd" aria-hidden="true">.*?</div>', "", html, count=1, flags=re.S)
+    html = re.sub(r'<span class="hd-sep" aria-hidden="true"></span><span class="wm ">.*?</span></span>', "", html, count=1, flags=re.S)
+    html = re.sub(r'<form class="(?:mnav-s|nf-s)".*?</form>', "", html, flags=re.S)
+    html = re.sub(r'<div><h2>(?:Juridictions|Courts)</h2>.*?</ul></div>', "", html, count=1, flags=re.S)
+    html = re.sub(r'<a href="brief-photo\.html"[^>]*>.*?</a>', "", html)
+    # une seule photographie : le portrait
+    keep = "charles-robe.webp"
+    html = re.sub(r'<figure\b[^>]*>(?:(?!</figure>).)*?<img\b[^>]*src="assets/img/(?!' + re.escape(keep) + r')[^"]*"(?:(?!</figure>).)*?</figure>', "", html, flags=re.S)
+    html = re.sub(r'<img\b[^>]*src="assets/img/(?!' + re.escape(keep) + r')[^"]*"[^>]*>', "", html)
+    html = re.sub(r'\bph--(?:photo|lieu)\b', "ph--type", html)
+    # identité : Cabinet Culioli, cabinetculioli.fr
+    html = html.replace("| Culioli-Paoli", "| Cabinet Culioli").replace("Charles Culioli-Paoli", "Charles Culioli").replace("Culioli-Paoli", "Culioli")
+    html = html.replace("charles-culioli-paoli-avocat", CAB_SLUG).replace("www.culioli-paoli-avocat.fr", "cabinetculioli.fr")
+    html = html.replace("Réf. CCP", "Réf. CC")
+    for a, z in (("264 rue du Faubourg Saint-Honoré, 75008 Paris", "10 rue Saint-Marc, 75002 Paris"), ("264 rue du Faubourg Saint-Honoré<br>75008 Paris", "10 rue Saint-Marc<br>75002 Paris"),
+                 ("264 rue du Faubourg Saint-Honoré", "10 rue Saint-Marc"), ("75008", "75002"), ("Paris 8<sup>e</sup>", "Paris 2<sup>e</sup>"),
+                 ("06 00 00 00 00", "07 82 14 75 88"), ("+33600000000", "+33782147588"), ("33600000000", "33782147588"), ("culioli-paoli-avocat.fr", "cabinetculioli.fr")):
+        html = html.replace(a, z)
+    html = re.sub(r'(10 rue Saint-Marc(?:, |<br>)75002 Paris)<span class="todo">à confirmer</span>', r"\1", html)
+    html = html.replace("contact@cabinet-exemple.fr", CC_MAIL).replace('<span class="todo">e-mail de démonstration</span>', "")
+    html = re.sub(r'<span class="todo">(?:numéro provisoire|provisoire|provisional number|e-mail de démonstration)</span>', "", html)
+    html = re.sub(r'(10 rue Saint-Marc, 75002 Paris)<span class="todo">à confirmer</span>', r"\1", html)
+    html = html.replace("Paris 8e", "Paris 2e").replace("Paris 8th", "Paris 2nd")
+    html = re.sub(r'([Aa])vocat au Barreau de Paris(?:<span class="todo">à confirmer</span>)?', r"\1vocat aux Barreaux de Paris et de New York", html)
+    html = re.sub(r'member of the Paris Bar(?:<span class="todo">[^<]*</span>)?', "member of the Paris and New York Bars", html)
+    html = re.sub(r'Français, anglais, espagnol, arabe, corse(?:<span class="todo">à confirmer</span>)?', LANGS, html)
+    html = re.sub(r'French, English, Spanish, Arabic(?:,| and) Corsican(?:<span class="todo">[^<]*</span>)?', LANGS_EN, html)
+    # pied de page : toque et téléphone
+    html = re.sub(r'(<div class="ft-card"><p class="fiche-h"><span>[^<]*</span>)<span>Réf\. CC</span>', rf'\1<span>{TOQUE}</span>', html)
+    html = html.replace('<p class="ft-rdv">', f'<p class="ft-tel"><a href="tel:{SITE["tel"]}">{SITE["tel_display"]}</a> · <a href="mailto:{CC_MAIL}">{CC_MAIL}</a></p><p class="ft-rdv">', 1)
+    # Massy n'est pas un élément structurant : retiré partout
+    html = re.sub(r'<(li|div)\b[^>]*>(?:(?!</\1>)(?!<\1\b).)*?Massy(?:(?!</\1>).)*?</\1>', "", html, flags=re.S)
+    html = re.sub(r',? ?(?:bureau secondaire|un bureau du cabinet) à Massy[^<.]*\.?(?:<span class="todo">[^<]*</span>)?', "", html)
+    if slug == "charles-culioli-paoli-avocat":
+        html = cab_epure(html)
+    # titres et descriptions recalibrés (Rank Math : 50 à 60 et 140 à 160 caractères)
+    if slug in SEO_T:
+        old = re.search(r"<title>(.*?)</title>", html).group(1)
+        html = html.replace(old, E(SEO_T[slug]))
+    if slug in SEO_D:
+        old = re.search(r'<meta name="description" content="(.*?)">', html).group(1)
+        html = html.replace(old, E(SEO_D[slug]))
+    return html
+
+
 def main():
     n = 0
     for p in list(B.PAGES) + NEW_PAGES:
         slug = p["slug"]
+        if slug in DROP_PAGES:
+            continue
         if slug in BODIES:
             body = BODIES[slug]()
         elif p.get("sections"):
@@ -2885,10 +3044,17 @@ def main():
                 f'<p class="fs-l"><a class="lk" href="urgence-penale.html">Urgence pénale {ARR}</a><a class="lk" href="bibliotheque.html">La bibliothèque {ARR}</a></p>', 1)
         ttl = re.search(r"<title>(.*?)</title>", html).group(1)
         html = re.sub(r'(<main id="contenu"[^>]*>)', lambda q: q.group(1) + f'<div class="print-hd" aria-hidden="true"><b>Charles Culioli-Paoli</b><span>Avocat pénaliste · Paris</span><span>{ttl}</span></div>', html, count=1)
-        open(os.path.join(HERE, h(slug)), "w", encoding="utf-8").write(html)
+        html = epure(html, slug)
+        fn = CAB_SLUG + ".html" if slug == "charles-culioli-paoli-avocat" else h(slug)
+        open(os.path.join(HERE, fn), "w", encoding="utf-8").write(html)
         n += 1
     og = []
+    for f in [s + ".html" for s in DROP_PAGES] + ["charles-culioli-paoli-avocat.html"]:
+        if os.path.exists(os.path.join(HERE, f)):
+            os.remove(os.path.join(HERE, f))
     for p in list(B.PAGES) + NEW_PAGES:
+        if p["slug"] in DROP_PAGES:
+            continue
         if p["slug"] in BODIES or p.get("sections"):
             og.append(dict(slug=p["slug"], h1=re.sub("<[^>]+>", "", p.get("h1_plain", "")), nav=p.get("nav", ""), lang=p.get("lang", "fr"), ill=ILL.get(p["slug"], "")))
     json.dump(og, open(os.path.join(HERE, "og_pages.json"), "w"), ensure_ascii=False)
