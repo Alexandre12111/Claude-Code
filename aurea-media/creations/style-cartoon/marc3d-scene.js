@@ -2,6 +2,7 @@
 // mainD, formeG, formeD, bouche, regardX, paup, sourcils...). Chaque appel à poser() rend le modèle (mascotte-3d/marc3d.js) dans un canevas
 // transparent, puis l'image prend la place exacte du personnage dans le SVG. Échelle : 1 unité 3D = 100 px du dessin, pieds en (0, 0).
 import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { creerMarc } from '../mascotte-3d/marc3d.js';
 
 const Z = { x: -480, y: -900, w: 960, h: 960 }, K = 2;
@@ -13,7 +14,8 @@ const soleil = new THREE.DirectionalLight(0xfff3e0, 1.6); soleil.position.set(3,
 const cam = new THREE.OrthographicCamera(Z.x / 100, (Z.x + Z.w) / 100, -Z.y / 100, -(Z.y + Z.h) / 100, .1, 100);
 cam.position.set(0, 0, 30); cam.lookAt(0, 0, 0);
 await document.fonts.load('900 40px Bricolage').catch(() => {});
-const M = creerMarc(THREE); scene.add(M.racine);
+const modele = (await new GLTFLoader().loadAsync(new URL('../mascotte-3d/marc-sculpt/marc-v3.glb', import.meta.url).href)).scene;
+const M = creerMarc(THREE, { modele }); scene.add(M.racine);
 
 const deg = Math.PI / 180;
 function traduire(p) {
@@ -21,12 +23,12 @@ function traduire(p) {
     const m = p['main' + cote], f = p['forme' + cote] || 'ouverte', s = cote === 'D' ? 1 : -1;
     if (!m) return { main: undefined, coude: 1 };
     let x = m.x / 100, y = -m.y / 100, z = y > 4.8 ? .9 : y > 3.6 ? .7 : .45;
-    if (f === 'tel') { x = s * 1.4; y = 5.15; z = .75; }
+    if (f === 'tel') { x = s * 1.32; y = 5.3; z = .3; }
     if (f === 'telMain') { x = s * .62; y = 3.98; z = 1.3; }
     return { main: [x, y, z], coude: p['coude' + cote] ?? 1 };
   };
   const main = cote => { const f = p['forme' + cote] || 'ouverte', sg = cote === 'D' ? 1 : -1; if (f === 'telMain') return { forme: 'tient', objet: 'tel', doigtsVers: [-sg * .35, .25, .9], paumeVers: [0, .75, -.65] };
-    return f === 'tel' ? { forme: 'tient', objet: 'tel', doigtsVers: [-sg * .55, .85, -.2], paumeVers: [-sg * .75, 0, .65] } : { forme: f }; };
+    return f === 'tel' ? { forme: 'tient', objet: 'tel', doigtsVers: [-sg * .25, .9, -.3], paumeVers: [-sg, 0, .15] } : { forme: f }; };
   return {
     rotationY: (p.tourne ?? 0) * .55, penche: (p.pench ?? 0) * deg, teteZ: (p.tete ?? 0) * deg, teteX: (p.teteX ?? 0),
     brasG: bras('G'), brasD: bras('D'), mainG: main('G'), mainD: main('D'),
@@ -43,7 +45,7 @@ class Marc3D {
     return `<defs><radialGradient id="${g('og')}"><stop offset="0" stop-color="#3b2a5a" stop-opacity="1"/><stop offset=".6" stop-color="#3b2a5a" stop-opacity=".55"/><stop offset="1" stop-color="#3b2a5a" stop-opacity="0"/></radialGradient></defs>
       <g id="${g('root')}"><ellipse id="${g('ombre')}" cx="0" cy="4" rx="190" ry="30" fill="url(#${g('og')})" opacity=".32"/>
       <image id="${g('img')}" x="${Z.x}" y="${Z.y}" width="${Z.w}" height="${Z.h}" preserveAspectRatio="none"/>
-      <g id="${g('sueur')}" opacity="0" transform="translate(130,-700)"><path d="M0,-30 C14,-8 18,8 0,14 C-18,8 -14,-8 0,-30 Z" fill="#8fd3ff" stroke="#2a6f99" stroke-width="3"/><path d="M-5,-8 C-6,0 -5,6 0,8" stroke="#fff" stroke-width="4" fill="none"/></g></g>`;
+      <g id="${g('sueur')}" opacity="0" transform="translate(118,-650)"><path d="M0,-30 C14,-8 18,8 0,14 C-18,8 -14,-8 0,-30 Z" fill="#8fd3ff" stroke="#2a6f99" stroke-width="3"/><path d="M-5,-8 C-6,0 -5,6 0,8" stroke="#fff" stroke-width="4" fill="none"/></g></g>`;
   }
   poser(p) {
     p = Object.assign({ x: 0, y: 0, s: 1, sx: 1, sy: 1, rot: 0, ombre: .32 }, p);

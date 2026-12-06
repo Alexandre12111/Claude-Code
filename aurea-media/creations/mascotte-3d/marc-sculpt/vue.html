@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Marc V3 sculpt</title>
+<style>html,body{margin:0;background:#f3eadb}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
+<body><script type="module">
+// Aperçu du sculpt brut (sans squelette) : trois vues, ombrage en paliers et contour comme Gaspard.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); r.setClearColor(0xf3eadb); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xfff0d8, 0x7a6a9a, 1.15)); const sol = new THREE.DirectionalLight(0xfff3e0, 1.6); sol.position.set(3, 6, 6); s.add(sol);
+const rampe = new THREE.DataTexture(new Uint8Array([95, 178, 255]), 3, 1, THREE.RedFormat); rampe.needsUpdate = true; rampe.minFilter = rampe.magFilter = THREE.NearestFilter;
+const C = { corps: 0xf0b48f, barbe: 0x6b3f26, bonnet: 0xe2703a, col: 0xf1e6d2, botte: 0xb57a40, semelle: 0x3a2a1e };
+const g = await new GLTFLoader().loadAsync('marc-v3.glb');
+const contour = new THREE.MeshBasicMaterial({ color: 0x3a2315, side: THREE.BackSide });
+contour.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * .028;'); };
+const grp = new THREE.Group(); s.add(grp);
+const ms = []; g.scene.traverse(o => { if (o.isMesh) ms.push(o); }); ms.forEach(o => { o.material = new THREE.MeshToonMaterial({ color: C[o.name] ?? 0xffffff, gradientMap: rampe }); o.add(new THREE.Mesh(o.geometry, contour)); });
+for (const o of [...g.scene.children]) {
+  if (o.name === 'botte' || o.name === 'semelle') for (const x of [-.48, .48]) { const c = o.clone(); c.position.set(x, .5, 0); grp.add(c); }
+  else grp.add(o);
+}
+const cam = new THREE.OrthographicCamera(-4.4, 4.4, 4.4 * H / (W / 3), -4.4 * H / (W / 3), .1, 100);
+r.setScissorTest(true);
+[0, 35, 90].forEach((az, i) => { const a = az * Math.PI / 180; cam.position.set(Math.sin(a) * 20, 3.9, Math.cos(a) * 20); cam.lookAt(0, 3.9, 0);
+  const h = 4.4 * H / (W / 3) / 1; cam.top = 4.3; cam.bottom = -4.3; cam.left = -4.3 * (W / 3) / H; cam.right = 4.3 * (W / 3) / H; cam.updateProjectionMatrix();
+  r.setViewport(i * W / 3, 0, W / 3, H); r.setScissor(i * W / 3, 0, W / 3, H); r.render(s, cam); });
+window.pret = true;
+</script></body></html>
