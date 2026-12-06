@@ -20,9 +20,9 @@ function traduire(p) {
   const bras = (cote) => {
     const m = p['main' + cote], f = p['forme' + cote] || 'ouverte', s = cote === 'D' ? 1 : -1;
     if (!m) return { main: undefined, coude: 1 };
-    let x = m.x / 100, y = -m.y / 100, z = y > 5.2 ? .9 : y > 4 ? .7 : .4;
-    if (f === 'tel') { x = s * 1.45; y = 5.85; z = .75; }
-    if (f === 'telMain') { x = s * .62; y = 4.75; z = 1.25; }
+    let x = m.x / 100, y = -m.y / 100, z = y > 4.8 ? .9 : y > 3.6 ? .7 : .45;
+    if (f === 'tel') { x = s * 1.4; y = 5.15; z = .75; }
+    if (f === 'telMain') { x = s * .62; y = 3.98; z = 1.3; }
     return { main: [x, y, z], coude: p['coude' + cote] ?? 1 };
   };
   const main = cote => { const f = p['forme' + cote] || 'ouverte', sg = cote === 'D' ? 1 : -1; if (f === 'telMain') return { forme: 'tient', objet: 'tel', doigtsVers: [-sg * .35, .25, .9], paumeVers: [0, .75, -.65] };
@@ -43,7 +43,7 @@ class Marc3D {
     return `<defs><radialGradient id="${g('og')}"><stop offset="0" stop-color="#3b2a5a" stop-opacity="1"/><stop offset=".6" stop-color="#3b2a5a" stop-opacity=".55"/><stop offset="1" stop-color="#3b2a5a" stop-opacity="0"/></radialGradient></defs>
       <g id="${g('root')}"><ellipse id="${g('ombre')}" cx="0" cy="4" rx="190" ry="30" fill="url(#${g('og')})" opacity=".32"/>
       <image id="${g('img')}" x="${Z.x}" y="${Z.y}" width="${Z.w}" height="${Z.h}" preserveAspectRatio="none"/>
-      <g id="${g('sueur')}" opacity="0" transform="translate(130,-760)"><path d="M0,-30 C14,-8 18,8 0,14 C-18,8 -14,-8 0,-30 Z" fill="#8fd3ff" stroke="#2a6f99" stroke-width="3"/><path d="M-5,-8 C-6,0 -5,6 0,8" stroke="#fff" stroke-width="4" fill="none"/></g></g>`;
+      <g id="${g('sueur')}" opacity="0" transform="translate(130,-700)"><path d="M0,-30 C14,-8 18,8 0,14 C-18,8 -14,-8 0,-30 Z" fill="#8fd3ff" stroke="#2a6f99" stroke-width="3"/><path d="M-5,-8 C-6,0 -5,6 0,8" stroke="#fff" stroke-width="4" fill="none"/></g></g>`;
   }
   poser(p) {
     p = Object.assign({ x: 0, y: 0, s: 1, sx: 1, sy: 1, rot: 0, ombre: .32 }, p);

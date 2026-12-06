@@ -13,9 +13,9 @@ const M = creerMarc(THREE); s.add(M.racine);
 const cam = new THREE.PerspectiveCamera(24, 1, .1, 100);
 const P = {
   repos: { visage: { bouche: 'sourire' } },
-  salut: { visage: { bouche: 'rire', sourcils: .6 }, brasD: { main: [1.9, 6.9, .5], coude: -1 }, mainD: { forme: 'salut' } },
-  tel: { visage: { bouche: 'moue', froncer: .7, paupieres: .35, regardX: .4 }, brasD: { main: [1.05, 6.4, .9] }, mainD: { forme: 'tient', objet: 'tel' } },
-  pouce: { visage: { bouche: 'sourire', sourcils: .3 }, brasD: { main: [2.0, 4.6, .9] }, mainD: { forme: 'pouce' }, brasG: { main: [-1.25, 3.3, .9], coude: 1 }, mainG: { forme: 'poing' } },
+  salut: { visage: { bouche: 'rire', sourcils: .6 }, brasD: { main: [1.85, 6.1, .5], coude: -1 }, mainD: { forme: 'salut' } },
+  tel: { visage: { bouche: 'moue', froncer: .7, paupieres: .35, regardX: .4 }, brasD: { main: [1.4, 5.15, .75] }, mainD: { forme: 'tient', objet: 'tel', doigtsVers: [-.55, .85, -.2], paumeVers: [-.75, 0, .65] } },
+  pouce: { visage: { bouche: 'sourire', sourcils: .3 }, brasD: { main: [1.95, 3.8, .9] }, mainD: { forme: 'pouce' }, brasG: { main: [-1.2, 2.55, .95], coude: 1 }, mainG: { forme: 'poing' } },
 };
 const vues = [['repos', 0], ['repos', 40], ['repos', 100], ['salut', 15], ['tel', 20], ['pouce', -15]];
 const cols = 3, rows = 2, cw = W / cols, ch = H / rows; r.setScissorTest(true); r.clear();
