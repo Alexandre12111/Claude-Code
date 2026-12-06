@@ -22,6 +22,8 @@ import build as B  # noqa: E402
 L, SITE, E, T = B.L, B.SITE, B.E, B.T
 EMAIL, EMAIL_T, h = B.EMAIL, B.EMAIL_T, B.h
 EXPERTISES, DETAILS, IMG, METHOD = B.EXPERTISES, B.DETAILS, B.IMG, B.METHOD
+IMG.update({"avocat-garde-a-vue-paris": "garde-a-vue-cellules.webp", "avocat-centre-penitentiaire-fleury-merogis": "prison-couloir.webp",
+            "avocat-amenagement-de-peine": "sortie-lumiere.webp"})
 ARR = '<span class="arr" aria-hidden="true"></span>'
 PLUS = '<span class="pl" aria-hidden="true"><i></i><i></i></span>'
 
@@ -955,7 +957,7 @@ def render(p, body):
 <meta name="theme-color" content="#0E1520">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Manrope:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
 <script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("pg-in")}}catch(e){{}}</script>
@@ -1153,8 +1155,7 @@ def sign_repertoire(slug, body):
         keys = iter(k for k, _ in JUR_IMG)
         body = body.replace('<div class="table-wrap"><table>', '<div class="table-wrap rep"><table>', 1)
         body = re.sub(r"<tr><th scope=\"row\">", lambda m: f'<tr data-hk="{next(keys, "")}"><th scope="row">', body)
-        im = "".join(f'<img data-k="{k}" src="assets/img/{f}" alt="" width="600" height="750" loading="lazy" decoding="async">' for k, f in JUR_IMG)
-        body += f'<div class="hov" aria-hidden="true">{im}</div>'
+
     elif slug == "etablissements-penitentiaires":
         body = body.replace('<div class="table-wrap"><table>', '<div class="table-wrap rep rep--etab"><table>', 1)
         seen = []
@@ -1166,8 +1167,7 @@ def sign_repertoire(slug, body):
                 seen.append(d)
             return m.group(0).replace("<tr ", f'<tr data-hk="dep-{d}" ', 1) if d else m.group(0)
         body = re.sub(r'<tr data-region="[a-z]+">.*?</tr>', tag, body, flags=re.S)
-        cards = "".join(f'<div class="hov-t" data-k="dep-{d}"><b>{d}</b><span>{DEP.get(d, "")}</span></div>' for d in seen)
-        body += f'<div class="hov hov--t" aria-hidden="true">{cards}</div>'
+
     return body
 
 
@@ -1884,6 +1884,92 @@ def hscroll(html):
     return re.sub(r'<ol class="cvn( cvn--4)?">.*?</ol>', wrap, html, flags=re.S)
 
 
+def keypoints(html):
+    """Points clés : un bandeau marine, quatre colonnes qui glissent doucement à des vitesses différentes."""
+    m = re.search(r'<ol class="kp-l( kp-l--\d)?">(.*?)</ol>', html, re.S)
+    if not m:
+        return html
+    pts = re.findall(r'<li class="kp-i"[^>]*><span class="kp-n">([^<]*)</span><p>(.*?)</p></li>', m.group(2), re.S)
+    if len(pts) < 2:
+        return html
+    li = "".join(f'<li class="kp-i kv-i" style="--i:{i}"><span class="kv-n" aria-hidden="true">{i + 1:02d}</span><p>{t}</p></li>'
+                 for i, (k, t) in enumerate(pts))
+    html = html[:m.start()] + f'<ol class="kp-l kv" style="--n:{len(pts)}">{li}</ol>' + html[m.end():]
+    return html.replace('<section class="kp"', '<section class="kp kp--band"', 1)
+
+
+def timeline(html):
+    """Étapes : une frise horizontale dont le trait se dessine au défilement."""
+    def one(m):
+        n = m.group(1).count("<li")
+        return f'<ol class="steps tl" style="--n:{n}">{m.group(1)}</ol>'
+    return re.sub(r'<ol class="steps">(.*?)</ol>', one, html, flags=re.S)
+
+
+def declutter(html):
+    """Pages expertise : retrait des mentions de travail qui parasitent la lecture."""
+    html = re.sub(r'<section class="xq"[^>]*>(?:(?!</section>).)*citation à fournir.*?</section>', "", html, flags=re.S)
+    html = re.sub(r'<p class="fg-note">[^<]*</p>', "", html)
+    html = re.sub(r'<nav class="sit" aria-label="(?:Votre situation|Your situation)">.*?</nav>', "", html, flags=re.S)
+    html = re.sub(r'<p class="note">Repères généraux issus du Code de procédure pénale[^<]*</p>', "", html)
+    html = re.sub(r'<p[^>]*>Formulation proposée, à valider par Me Culioli-Paoli\.</p>', "", html)
+    return html
+
+
+def top_bands(html):
+    """Sections de premier niveau : alternance beige et clair, citations en marine, pour marquer chaque bloc."""
+    i0 = html.find("<main")
+    i1 = html.find("</main>")
+    m = html[i0:i1]
+    out, depth, last, k = [], 0, 0, 0
+    for t in re.finditer(r'<section class="([^"]*)"|</section>', m):
+        if t.group(0) == "</section>":
+            depth -= 1
+            continue
+        depth += 1
+        if depth != 1:
+            continue
+        cls = t.group(1)
+        first = cls.split()[0]
+        seg = m[t.start():t.start() + 400000]
+        if first == "doc" and "bx-plain" in seg[:seg.find("</section></div></section>") + 30 if "</section></div></section>" in seg else 2000]:
+            continue
+        if first in ("ph", "cta", "map3d", "kp", "sig-s", "ug-hero", "hb") or " bx" in cls or "band" in cls:
+            continue
+        if first in ("qt", "xq"):
+            tone = "navy"
+        elif "stone" in cls:
+            tone = "stone"; k = 1
+            continue
+        else:
+            tone = "stone" if k % 2 == 0 else "light"
+            k += 1
+        out.append(m[last:t.start()] + f'<section class="{cls} band band--{tone}"')
+        last = t.end()
+    out.append(m[last:])
+    return html[:i0] + "".join(out) + html[i1:]
+
+
+def bands(html):
+    """Autres pages : chaque chapitre devient une bande pleine largeur, en alternant clair, beige et marine."""
+    if " bx bx--" in html:
+        return html
+    secs = list(re.finditer(r'<section class="(chap(?: chap--[a-z]+)*)"( id="[^"]+")?>', html))
+    if len(secs) < 2:
+        return html
+    out, last, k = [], 0, 0
+    for i, s in enumerate(secs):
+        end = secs[i + 1].start() if i + 1 < len(secs) else len(html)
+        blk = html[s.start():end]
+        simple = not re.search(r'<(?:table|form|dl|details|figure|ol|article)\b|data-cursor|class="[^"]*card', blk.split("</section>")[0])
+        tone = "stone" if k % 2 == 0 else ("navy" if simple else "light")
+        k += 1
+        out.append(html[last:s.start()] + f'<section class="{s.group(1)} bx bx--{tone} bx-plain"{s.group(2) or ""}>')
+        last = s.end()
+    out.append(html[last:])
+    return "".join(out)
+
+
 def bibliotheque_body():
     themes = dict(BIB_THEMES)
     n_all = len(BIB_PUB) + len(BIB_PLAN)
@@ -2267,7 +2353,7 @@ def exp_blocks(slug, body):
     secs = list(re.finditer(r'<section class="(chap[^"]*\bbx bx--(\w+)[^"]*)" id="([^"]+)">', body))
     bgs = [x.group(2) for x in secs]
     for k in range(1, len(bgs)):
-        if bgs[k] == bgs[k - 1] and bgs[k] != "light":
+        if bgs[k] == bgs[k - 1]:
             j = k - 1 if "bx-flow" not in secs[k - 1].group(1) else k
             if "bx-flow" in secs[j].group(1):
                 continue
@@ -2564,10 +2650,15 @@ def main():
         if slug == "bibliotheque":
             html = bib_enhance(html)
         if '<section class="kp"' in html:
-            html = deck_points(html, slug)
-        html = cascade(html)
-        if slug in ("honoraires", "en-fees"):
-            html = hscroll(html)
+            html = keypoints(html)
+        html = timeline(html)
+        if family(slug) == "exp" or slug.startswith("en-"):
+            html = declutter(html)
+        elif slug not in ("index", "en", "bibliotheque", "contact", "rendez-vous", "404", "brief-photo"):
+            html = bands(html)
+            html = top_bands(html)
+        if slug == "charles-culioli-paoli-avocat":
+            html = re.sub(r'<div class="chap-head"><span class="label">Parcours</span>.*?</ol></div>', "", html, count=1, flags=re.S)
         if slug == "contact":
             html = html.replace("le cabinet confirmera la réception par email.</p>", "le cabinet confirmera la réception par email.</p>"
                 '<ol class="fs-next"><li><b>Réception</b>Le cabinet accuse réception de votre demande.</li>'
