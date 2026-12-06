@@ -1,15 +1,22 @@
-# Épisode 5 « Le site du plombier en 30 secondes » : légendes
+# Épisode 5 « Le téléphone de Marc ne sonne plus » : légendes
+
+Statut : **proposition, en attente de validation d'Alexandre**. Rien n'est publié avant validation.
 
 ## Instagram et Facebook (Reels)
 
 ```
+Ton téléphone ne sonne plus ? Le problème vient peut être de ton site.
+
+Marc est plombier. Son numéro était caché tout en bas, son site illisible sur téléphone, et pas une seule photo de chantier.
+
+On a tout repris dans le bon ordre :
+1. Son métier en gros, dès l'ouverture
+2. Ses vrais chantiers en photos
+3. Un bouton « Appeler » toujours visible
+
+Résultat : son téléphone sonne à nouveau.
+
 Écris SITE en commentaire et je regarde ton site gratuitement 👇
-
-3 erreurs qui empêchent un site d'artisan de rapporter des appels : le numéro caché tout en bas, une page illisible sur téléphone, aucune photo de chantier.
-
-L'ordre qui marche : ton métier en gros dès l'ouverture, tes vrais chantiers en photos, et un bouton « Appeler » toujours visible.
-
-Ton client comprend en 3 secondes. Et il appelle.
 
 #artisan #plombier #sitevitrine #creationsiteinternet #gaspard
 ```
