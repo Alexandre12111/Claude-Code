@@ -88,14 +88,13 @@
     try { vin = vin || sessionStorage.getItem("ccp-v") === "1"; sessionStorage.removeItem("ccp-v"); } catch (e) {}
     window.__ccpVeil = false;
     if (veil) veil.classList.toggle("veil--stone", window.__ccpVc === "stone");
-    if (veil && vin && motion) {
-      G.set(veil, { clipPath: "inset(0% 0% 0% 0%)" }); G.set(vlogo, { opacity: 1, y: 0 });
-      root.classList.remove("veil-in");
-      G.timeline({ delay: 0.12 })
-        .to(vlogo, { opacity: 0, y: -10, duration: 0.3, ease: "power2.in" })
-        .to(veil, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.65, ease: "expo.inOut" }, 0.12)
-        .set(veil, { clipPath: "inset(100% 0% 0% 0%)" });
-    } else root.classList.remove("veil-in");
+    var pgEls = [$("main"), $(".ft")].filter(Boolean);
+    if (vin && motion && pgEls.length) {
+      /* fondu d'entrée : le contenu remonte doucement, le titre glisse ligne à ligne */
+      G.set(pgEls, { opacity: 0, y: 18 });
+      root.classList.remove("veil-in", "pg-in");
+      G.to(pgEls, { opacity: 1, y: 0, duration: 0.55, ease: EZ, delay: 0.04, stagger: 0.06, clearProps: "transform,opacity" });
+    } else root.classList.remove("veil-in", "pg-in");
   })();
   var leave = function (href, a) {
     var ai = a && a.closest && a.closest(".acc-i");
@@ -108,17 +107,13 @@
       document.startViewTransition(function () { go(href); });
       return;
     }
-    if (!motion || !veil) { go(href); return; }
+    var outEls = [$("main"), $(".ft")].filter(Boolean);
+    if (!motion || !outEls.length) { go(href); return; }
     try { sessionStorage.setItem("ccp-v", "1"); } catch (e) {}
     window.__ccpVeil = true;
     if (lenis) lenis.stop();
-    window.__ccpVc = /^(charles-culioli-paoli-avocat|honoraires|contact|rendez-vous|mentions-legales)\.html/.test(href) ? "stone" : "navy";
-    veil.classList.toggle("veil--stone", window.__ccpVc === "stone");
-    veil.classList.toggle("is-draw", false); void veil.offsetWidth; veil.classList.toggle("is-draw", true);
-    G.timeline()
-      .fromTo(veil, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "expo.inOut" })
-      .fromTo(vlogo, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: EZ }, 0.2)
-      .add(function () { go(href); }, "+=0.42");
+    /* fondu de sortie bref : la page s'efface en remontant, l'en-tête reste en place */
+    G.to(outEls, { opacity: 0, y: -14, duration: 0.28, ease: "power2.in", overwrite: true, onComplete: function () { go(href); } });
   };
   $$("a[href]").forEach(function (a) {
     var href = a.getAttribute("href");
@@ -248,7 +243,7 @@
     var DEG = Math.PI / 180, EZ = "expo.out", EZI = "expo.inOut", EZX = "expo.in", D = { s: 0.45, m: 0.8, l: 1.2 };
     var PAL = { black: 0x0e1520, ink: 0x0e1520, paper: 0xf7f5f0, mineral: 0x5d6470, cin: 0x8a6a2e };
     var lerp = function (a, b, t) { return a + (b - a) * t; };
-    var whenFonts = function (cb) { try { if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('400 120px "Cormorant Garamond"'), document.fonts.load('500 40px "Manrope"')]).then(cb, cb); return; } } catch (e) {} cb(); };
+    var whenFonts = function (cb) { try { if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('400 120px "Fraunces"'), document.fonts.load('500 40px "Manrope"')]).then(cb, cb); return; } } catch (e) {} cb(); };
     var glOK2 = glOK && motion && !!window.IntersectionObserver;
   function GLScene(host, o) {
     o = o || {};
@@ -332,7 +327,7 @@
     scene.environment = studioEnv(S.r);
 
     /* lumière : un soleil rasant au nord-ouest, ombres douces */
-    scene.add(new T3.HemisphereLight(0xfffaf2, 0x4a5568, 0.7));
+    var hemi = new T3.HemisphereLight(0xfffaf2, 0x4a5568, 0.7); scene.add(hemi);
     var sun = new T3.DirectionalLight(0xfff0de, 1.3); sun.position.set(-70, 150, 55); sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
     var sc = sun.shadow.camera; sc.left = -85; sc.right = 85; sc.top = 85; sc.bottom = -85; sc.near = 30; sc.far = 420;
@@ -392,7 +387,7 @@
     };
     var numTex = function (txt, light) {
       var c = document.createElement("canvas"); c.width = 128; c.height = 128; var x = c.getContext("2d");
-      x.fillStyle = light ? "rgba(241,237,228,.9)" : "rgba(18,18,18,.5)"; x.font = 'italic 400 84px "Cormorant Garamond", Georgia, serif';
+      x.fillStyle = light ? "rgba(241,237,228,.9)" : "rgba(18,18,18,.5)"; x.font = 'italic 300 78px "Fraunces", Georgia, serif';
       x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, 64, 70);
       return canvasTex(c);
     };
@@ -486,6 +481,7 @@
         });
         var arc = new T3.Mesh(new T3.TubeGeometry(new T3.QuadraticBezierCurve3(A, M, B), 90, 0.17, 6, false), mat); arc.renderOrder = 3;
         ag.add(arc); arcMats.push(mat);
+        o.userData.arc = mat; o.userData.arcP = [A.clone(), M.clone(), B.clone()];
       });
       Z.hits = Z.pins.map(function (o) { return o.userData.hit; });
       table.add(Z.g); table.add(Z.pg);
@@ -531,6 +527,15 @@
     var slateM = new T3.MeshStandardMaterial({ color: 0x3a4656, roughness: 0.55, metalness: 0.2 });
     var glassM = new T3.MeshStandardMaterial({ color: 0x9fb2c4, roughness: 0.15, metalness: 0.6, envMapIntensity: 1 });
     var boxG = new T3.BoxGeometry(1, 1, 1);
+    /* fenêtres allumées pour la vue de nuit */
+    var winTex = (function () {
+      var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), r = 0.37;
+      x.fillStyle = "#000"; x.fillRect(0, 0, 64, 64);
+      for (var i = 0; i < 4; i++) for (var j = 0; j < 6; j++) { r = (r * 9301 + 49297) % 233280 / 233280; if (r < 0.46) { x.fillStyle = "rgba(255,212,150," + (0.5 + (r * 7 % 1) * 0.5).toFixed(2) + ")"; x.fillRect(6 + i * 14, 5 + j * 10, 8, 5); } }
+      var t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; return t;
+    })();
+    var cityM = new T3.MeshStandardMaterial({ color: 0xf3eee5, roughness: 0.88, envMapIntensity: 0.35, emissive: 0xffcf8a, emissiveMap: winTex, emissiveIntensity: 0 });
+    var NCITY = new T3.Color(0x2a3240), nt = { v: 0 }, NIGHT = new T3.Color(0x1a2330), MOON = new T3.Color(0x9fb4d8), SUNC = new T3.Color(0xfff0de);
     var seeded = function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
     var part = function (g, geo, mat, x, y, z, sx, sy, sz, ry) {
       var m = new T3.Mesh(geo, mat); m.position.set(x, y, z); if (sx) m.scale.set(sx, sy, sz); if (ry) m.rotation.y = ry;
@@ -607,7 +612,7 @@
         var pts = hm.userData.pts, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, A = 0;
         pts.forEach(function (q, i) { var r = pts[(i + 1) % pts.length]; A += q[0] * r[1] - r[0] * q[1]; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
         var area = Math.abs(A / 2) * scl * scl, n = Math.round(clamp(area / (isP ? 2.4 : 1.5), 16, 170));
-        var im = new T3.InstancedMesh(boxG, paperM, n), dm2 = new T3.Object3D(), k = 0, tries = 0, rnd = seeded(p.n * 97 + (isP ? 1 : 7)), mg = (isP ? 0.9 : 0.5) / scl;
+        var im = new T3.InstancedMesh(boxG, cityM, n), dm2 = new T3.Object3D(), k = 0, tries = 0, rnd = seeded(p.n * 97 + (isP ? 1 : 7)), mg = (isP ? 0.9 : 0.5) / scl;
         var clear = (isP ? 4.6 : 3.2) / scl;
         while (k < n && tries < n * 60) {
           tries++;
@@ -639,10 +644,12 @@
       Z.meshes.forEach(function (m) {
         var u = m.userData; u.lt = m === hovM ? 1 : 0;
         u.dv = u.dv || 0; u.dt = u.dt || 0;
-        if (Math.abs(u.lt - u.lift) > 0.001 || Math.abs(u.dt - u.dv) > 0.001) {
+        if (Math.abs(u.lt - u.lift) > 0.001 || Math.abs(u.dt - u.dv) > 0.001 || u.nv !== nt.v) {
+          u.nv = nt.v;
           u.lift += (u.lt - u.lift) * 0.14; m.position.y = u.lift * 1.8; u.dv += (u.dt - u.dv) * (1 - Math.exp(-(fd || 0.016) * 4)); if (Math.abs(u.dt - u.dv) < 0.002) u.dv = u.dt;
           tmpC.copy(u.cap); if (!u.main) tmpC.lerp(HL, u.lift * 0.75);
-          u.capM.color.copy(tmpC.lerp(DIM, u.dv * 0.86)); u.sideM.color.copy(u.side).lerp(DIM, u.dv * 0.9);
+          tmpC.lerp(NIGHT, nt.v * 0.62 * (1 - u.dv * 0.4));
+          u.capM.color.copy(tmpC.lerp(DIM, u.dv * 0.86)); u.sideM.color.copy(u.side).lerp(NIGHT, nt.v * 0.7).lerp(DIM, u.dv * 0.9);
         }
       });
       Z.pins.forEach(function (o) {
@@ -698,8 +705,62 @@
       if (!r.pin && cb.blank) cb.blank();
     });
 
+    /* cadrage mesuré : la caméra est simulée dans sa pose finale, les points sont projetés, puis zoom et décalage sont corrigés */
+    var solve = function (pts3, t, R, padL, kMin, fill) {
+      var pad = Math.max(0, padL || 0), fw = Math.max(1, S.w - pad), tn = Math.tan(cam.fov * DEG / 2);
+      var K = clamp(Math.max(R * 1.4 / tn, R * 1.55 / (tn * fw / S.h)) / orb.r, 0.12, 0.85);
+      var sp = cam.position.clone(), sq = cam.quaternion.clone(), sv = cam.view && cam.view.enabled ? Object.assign({}, cam.view) : null;
+      var vx = pad / 2, vy = 0, M = S.w < 700 ? 18 : 34, paz = orb.az * DEG, ppol = clamp(orb.pol - 6, 12, 70) * DEG;
+      for (var it = 0; it < 5; it++) {
+        var rr = orb.r * K;
+        cam.position.set(t.x + rr * Math.sin(ppol) * Math.sin(paz), t.y + rr * Math.cos(ppol), t.z + rr * Math.sin(ppol) * Math.cos(paz));
+        cam.lookAt(t); cam.setViewOffset(S.w, S.h, -vx, -vy, S.w, S.h); cam.updateMatrixWorld();
+        var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        pts3.forEach(function (v) { var s = S.toScreen(v); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); });
+        K = clamp(K * Math.max((x1 - x0) / (fw - 2 * M), (y1 - y0) / (S.h - 2 * M)) / fill, kMin, 0.95);
+        vx += (pad + fw / 2) - (x0 + x1) / 2; vy += S.h / 2 - (y0 + y1) / 2;
+      }
+      cam.position.copy(sp); cam.quaternion.copy(sq);
+      if (sv) cam.setViewOffset(sv.fullWidth, sv.fullHeight, sv.offsetX, sv.offsetY, sv.width, sv.height); else cam.clearViewOffset();
+      cam.updateMatrixWorld();
+      return { K: K, vx: vx, vy: vy, pad: pad, fw: fw };
+    };
+    var hmOf = function (Z, q) { var r = null; if (q) Z.meshes.forEach(function (m) { if (m.userData.here.indexOf(q.userData.p) >= 0) r = m; }); return r; };
     var API = {
       S: S,
+      hasRoute: function (j) { var o = zones[cur].pins[j]; return !!(o && o.userData.arc); },
+      /* trajet : le cabinet et le lieu restent en relief, l'arc se trace de l'un à l'autre */
+      route: function (j, padL) {
+        var Z = zones[cur], o = Z.pins[j]; if (!o || !o.userData.arc) return false;
+        sel = j; foc = o; hovM = null; showTip(null, null);
+        var mp = Z.pins.filter(function (q) { return q.userData.p.m; })[0], h1 = hmOf(Z, o), h0 = hmOf(Z, mp), dd = motion ? 1.1 : 0;
+        Z.meshes.forEach(function (m) { var k = m === h1 || m === h0; G.to(m.scale, { z: k ? 1 : 0.22, duration: dd, ease: EZ, overwrite: true }); m.position.y = 0; m.userData.dt = k ? 0 : 1; });
+        Z.pins.forEach(function (q) { G.to(q.scale, { y: q === o || q === mp ? 0.6 : 0.001, duration: dd * 0.6, ease: EZ, overwrite: true }); });
+        Z.arcMats.forEach(function (m) { if (m !== o.userData.arc) G.to(m.uniforms.uP, { value: 0, duration: 0.4, overwrite: true }); });
+        G.fromTo(o.userData.arc.uniforms.uP, { value: 0 }, { value: 1, duration: motion ? 1.8 : 0, ease: EZI, delay: motion ? 0.6 : 0, overwrite: true });
+        dropDetail(true);
+        var ap = o.userData.arcP.map(function (v) { return table.localToWorld(v.clone()); });
+        var pts3 = [ap[0], ap[2], ap[0].clone().setY(ap[0].y + 7), ap[2].clone().setY(ap[2].y + 7)];
+        for (var s = 0; s <= 1.001; s += 0.25) { var a = 1 - s; pts3.push(new V3(a * a * ap[0].x + 2 * a * s * ap[1].x + s * s * ap[2].x, a * a * ap[0].y + 2 * a * s * ap[1].y + s * s * ap[2].y, a * a * ap[0].z + 2 * a * s * ap[1].z + s * s * ap[2].z)); }
+        var t = ap[0].clone().add(ap[2]).multiplyScalar(0.5); t.y = 4;
+        var fr = solve(pts3, t, ap[0].distanceTo(ap[2]) / 2 + 6, padL, 0.18, 0.8), du = motion ? 1.6 : 0;
+        G.to(target, { x: t.x, y: t.y, z: t.z, duration: du, ease: EZ, overwrite: true });
+        G.to(zm, { k: fr.K, duration: du, ease: EZ, overwrite: true });
+        G.to(vo, { x: fr.vx, y: fr.vy, duration: du, ease: EZ, overwrite: true });
+        G.to(fa, { v: 1, duration: du * 0.6, ease: EZ, overwrite: true });
+        G.to(orb, { polO: -6, azO: 0, duration: du, ease: EZ, overwrite: true });
+        return true;
+      },
+      /* vue de nuit : lune froide, quartiers dans l'ombre, fenêtres allumées */
+      night: function (on_) {
+        G.to(nt, { v: on_ ? 1 : 0, duration: motion ? 1.3 : 0, ease: "sine.inOut", overwrite: true, onUpdate: function () {
+          var v = nt.v;
+          hemi.intensity = lerp(0.7, 0.2, v); sun.intensity = lerp(1.3, 0.38, v); sun.color.copy(SUNC).lerp(MOON, v);
+          fill.intensity = lerp(0.32, 0.1, v); cityM.emissiveIntensity = v * 2.2; S.r.toneMappingExposure = lerp(1.02, 0.96, v);
+          cityM.color.setHex(0xf3eee5).lerp(NCITY, v * 0.95); paperM.color.setHex(0xf3eee5).lerp(NCITY, v * 0.55);
+          scene.traverse(function (ob) { [].concat(ob.material || []).forEach(function (m) { if (m.envMapIntensity === undefined) return; if (m.userData.e0 === undefined) m.userData.e0 = m.envMapIntensity; m.envMapIntensity = m.userData.e0 * (1 - 0.8 * v); }); });
+        } });
+      },
       intro: function () { G.to(intro, { v: 1, duration: DUR.l, ease: EZ }); zones[cur].show(0.15); },
       zone: function (z) {
         if (z === cur) return;
@@ -712,7 +773,7 @@
       bb: function () { var hm = API.__hm, Z = API.__Z; if (!hm) return null; var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
         hm.userData.pts.forEach(function (q) { var v = table.localToWorld(new V3(q[0] * Z.scl, hm.userData.d, -q[1] * Z.scl)), sc = S.toScreen(v); x0 = Math.min(x0, sc.x); x1 = Math.max(x1, sc.x); y0 = Math.min(y0, sc.y); y1 = Math.max(y1, sc.y); });
         return [Math.round(x0), Math.round(x1), Math.round(y0), Math.round(y1), hm.userData.name]; },
-      dbg: function () { var Z = zones[cur]; return { cur: cur, pins: Z.pins.map(function (o) { return +o.scale.y.toFixed(2); }), arcs: Z.arcMats.map(function (m) { return +m.uniforms.uP.value.toFixed(2); }), foc: !!foc, k: +zm.k.toFixed(2), last: API.__l, dim: Z.meshes.map(function (m) { return +(m.userData.dv || 0).toFixed(2); }).slice(0, 6), col: Z.meshes[0].userData.capM.color.getHexString(), r: Math.round(orb.r), tg: [target.x, target.z].map(Math.round), w: S.w, h: S.h }; },
+      dbg: function () { var Z = zones[cur]; return { night: [nt.v, +hemi.intensity.toFixed(2), +sun.intensity.toFixed(2), cityM.emissiveIntensity, det ? det.children.length : -1], cur: cur, pins: Z.pins.map(function (o) { return +o.scale.y.toFixed(2); }), arcs: Z.arcMats.map(function (m) { return +m.uniforms.uP.value.toFixed(2); }), foc: !!foc, k: +zm.k.toFixed(2), last: API.__l, dim: Z.meshes.map(function (m) { return +(m.userData.dv || 0).toFixed(2); }).slice(0, 6), col: Z.meshes[0].userData.capM.color.getHexString(), r: Math.round(orb.r), tg: [target.x, target.z].map(Math.round), w: S.w, h: S.h }; },
       focus: function (j, padL) {
         var Z = zones[cur], o = Z.pins[j]; if (!o) return "";
         var was = !!foc; sel = j; foc = o; hovM = null; showTip(null, null);
@@ -729,28 +790,9 @@
           t = c.clone().lerp(p, 0.25); R = Math.max(R * 0.9, t.distanceTo(p) + 5);
         }
         t.y = hm ? hm.userData.d * 0.6 : 2;
-        /* la vue se décale pour centrer le secteur dans la partie libre, à côté de la fiche */
-        var pad = Math.max(0, padL || 0), fw = Math.max(1, S.w - pad), tn = Math.tan(cam.fov * DEG / 2);
-        var dist = Math.max(R * 1.4 / tn, R * 1.55 / (tn * fw / S.h)), K = clamp(dist / orb.r, 0.12, 0.75);
-        /* cadrage mesuré : la caméra est simulée dans sa pose finale, le contour réel est projeté, puis zoom et décalage sont corrigés */
         var pts3 = [p.clone(), p.clone().setY(p.y + 7)];
         if (hm) hm.userData.pts.forEach(function (q) { pts3.push(table.localToWorld(new V3(q[0] * Z.scl, hm.userData.d, -q[1] * Z.scl))); pts3.push(table.localToWorld(new V3(q[0] * Z.scl, 0, -q[1] * Z.scl))); });
-        var sp = cam.position.clone(), sq = cam.quaternion.clone(), sv = cam.view && cam.view.enabled ? Object.assign({}, cam.view) : null;
-        var vx = pad / 2, vy = 0, M = S.w < 700 ? 18 : 34;
-        var paz = orb.az * DEG, ppol = clamp(orb.pol - 6, 12, 70) * DEG;
-        for (var it = 0; it < 5; it++) {
-          var rr = orb.r * K;
-          cam.position.set(t.x + rr * Math.sin(ppol) * Math.sin(paz), t.y + rr * Math.cos(ppol), t.z + rr * Math.sin(ppol) * Math.cos(paz));
-          cam.lookAt(t); cam.setViewOffset(S.w, S.h, -vx, -vy, S.w, S.h); cam.updateMatrixWorld();
-          var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-          pts3.forEach(function (v) { var s = S.toScreen(v); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); });
-          var sc = Math.max((x1 - x0) / (fw - 2 * M), (y1 - y0) / (S.h - 2 * M)) / 0.76;
-          K = clamp(K * sc, Z.key === "e" ? 0.3 : 0.2, 0.85);
-          vx += (pad + fw / 2) - (x0 + x1) / 2; vy += S.h / 2 - (y0 + y1) / 2;
-        }
-        cam.position.copy(sp); cam.quaternion.copy(sq);
-        if (sv) cam.setViewOffset(sv.fullWidth, sv.fullHeight, sv.offsetX, sv.offsetY, sv.width, sv.height); else cam.clearViewOffset();
-        cam.updateMatrixWorld();
+        var fr = solve(pts3, t, R, padL, Z.key === "e" ? 0.3 : 0.2, 0.76), K = fr.K, vx = fr.vx, vy = fr.vy, pad = fr.pad, fw = fr.fw;
         var du = motion ? 1.5 : 0;
         API.__hm = hm; API.__Z = Z;
         API.__l = { R: +R.toFixed(1), pad: pad, fw: fw, K: +K.toFixed(2), orb: Math.round(orb.r) };
@@ -801,6 +843,10 @@
       var dd = $("dd", row); dd.textContent = val || "";
       if (todo === "1") { var t = document.createElement("span"); t.className = "todo"; t.textContent = "à confirmer"; dd.appendChild(t); }
     };
+    var mfPad = function () {
+      if (window.innerWidth < 900) return 0;
+      var cr = $(".map3d-stage", m3).getBoundingClientRect(), fr = mf.getBoundingClientRect(); return fr.right - cr.left + 16;
+    };
     var mfOpen = function (nd, z, j) {
       if (!mf || !nd || !nd.getAttribute("data-kind")) return;
       mfNd = nd;
@@ -824,8 +870,8 @@
       var list = $$('.plate[data-zone="' + z + '"] .needle', m3), nn = $(".mf-n", mf);
       if (nn) nn.textContent = String(j + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
       mf.setAttribute("data-z", z); mf.setAttribute("data-j", j);
-      var padL = 0;
-      if (!narrow) { var cr = stgM.getBoundingClientRect(), fr = mf.getBoundingClientRect(); padL = fr.right - cr.left + 16; }
+      var padL = mfPad();
+      var rt = $(".mf-rt", mf); if (rt) { rt.hidden = !(mg && mg.hasRoute(j)); rt.setAttribute("aria-pressed", "false"); }
       if (mg) { var sec = mg.focus(j, padL); if (secR) { secR.hidden = !sec; $("dd", secR).textContent = sec || ""; } }
       else {
         if (secR) secR.hidden = true;
@@ -849,6 +895,12 @@
         if (!nd) return; setCard(nd); jlHot(z, j, false); mfOpen(nd, z, j); if (mg) mg.hot(j);
       };
       on($(".mf-pv", mf), "click", function () { mfStep(-1); });
+      on($(".mf-rt", mf), "click", function () {
+        if (!mg) return;
+        var b = $(".mf-rt", mf), on_ = b.getAttribute("aria-pressed") !== "true", j = +mf.getAttribute("data-j");
+        b.setAttribute("aria-pressed", on_ ? "true" : "false");
+        if (on_) mg.route(j, mfPad()); else mg.focus(j, mfPad());
+      });
       on($(".mf-nx", mf), "click", function () { mfStep(1); });
       on(mf, "keydown", function (e) { if (e.key === "ArrowRight" && e.target.closest(".mf-nav")) mfStep(1); if (e.key === "ArrowLeft" && e.target.closest(".mf-nav")) mfStep(-1); });
       on(document, "keydown", function (e) { if (e.key === "Escape" && !mf.hidden) mfClose(true); });
@@ -890,6 +942,12 @@
       mg = mapGL(m3, { pick: function (z, j) { var nd = $$('.plate[data-zone="' + z + '"] .needle', m3)[j]; if (nd) { setCard(nd); mfOpen(nd, z, j); } jlHot(z, j, false); }, blank: function () { mfClose(false); } }, { zone: zone3 });
       if (!mg) return;
       window.__ccpMap = mg;
+      if (!$(".map3d-night", m3)) {
+        var nb = document.createElement("button"); nb.type = "button"; nb.className = "map3d-night"; nb.setAttribute("aria-pressed", "false");
+        nb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg><span>Vue de nuit</span>';
+        $(".map3d-stage", m3).appendChild(nb);
+        on(nb, "click", function () { var o = nb.getAttribute("aria-pressed") !== "true"; nb.setAttribute("aria-pressed", o ? "true" : "false"); m3.classList.toggle("is-night", o); mg.night(o); });
+      }
       if (tick3) G.ticker.remove(tick3);
       $$(".plate", m3).forEach(function (pl) { $$(".needle", pl).forEach(function (nd, j) { on(nd, "focus", function () { if (mg) mg.hot(j); }); }); });
       var hint = $(".map3d-hint", m3); if (hint) hint.textContent = fine ? "Cliquez sur un repère pour zoomer et ouvrir sa fiche" : "Touchez un repère pour ouvrir sa fiche";
@@ -1603,4 +1661,42 @@
   });
   boot();
   new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* micro-interactions : anneau qui suit le pointeur, boutons magnétiques */
+(function () {
+  if (window.__ccpMicro) return; window.__ccpMicro = true;
+  var mm = window.matchMedia, fine = mm && mm("(hover: hover) and (pointer: fine)").matches, still = mm && mm("(prefers-reduced-motion: reduce)").matches;
+  if (!fine || still) return;
+  var ring = document.createElement("div"); ring.className = "cur"; ring.setAttribute("aria-hidden", "true"); document.body.appendChild(ring);
+  var x = -100, y = -100, rx = x, ry = y, shown = false, raf = 0;
+  var HOT = "a[href],button,summary,[role=button],label[for],.jl-b";
+  var tick = function () {
+    rx += (x - rx) * 0.22; ry += (y - ry) * 0.22;
+    ring.style.transform = "translate3d(" + rx.toFixed(1) + "px," + ry.toFixed(1) + "px,0)";
+    raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(tick) : 0;
+  };
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse") return;
+    x = e.clientX; y = e.clientY;
+    if (!shown) { shown = true; rx = x; ry = y; ring.classList.add("on"); }
+    var t = e.target.closest ? e.target : null;
+    ring.classList.toggle("is-hot", !!(t && t.closest(HOT)));
+    ring.classList.toggle("is-text", !!(t && t.closest("input,textarea,select,canvas")));
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, { passive: true });
+  document.addEventListener("pointerleave", function () { shown = false; ring.classList.remove("on"); });
+  document.addEventListener("pointerdown", function () { ring.classList.add("is-down"); });
+  document.addEventListener("pointerup", function () { ring.classList.remove("is-down"); });
+  /* boutons magnétiques : ils s'approchent du pointeur de quelques pixels */
+  var MAG = ".btn,.hd-rdv,.mf-nav button,.map3d-night";
+  var cur = null;
+  document.addEventListener("pointermove", function (e) {
+    var b = e.target.closest && e.target.closest(MAG);
+    if (cur && cur !== b) { cur.style.transform = ""; cur.classList.remove("is-mag"); cur = null; }
+    if (!b) return;
+    var r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    cur = b; b.classList.add("is-mag");
+    b.style.transform = "translate(" + (dx * 0.18).toFixed(1) + "px," + (dy * 0.28).toFixed(1) + "px)";
+  }, { passive: true });
 })();

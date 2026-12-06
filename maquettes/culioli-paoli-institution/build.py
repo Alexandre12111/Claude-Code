@@ -955,10 +955,10 @@ def render(p, body):
 <meta name="theme-color" content="#0E1520">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Manrope:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Manrope:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="assets/site.css">
-<script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("veil-in")}}catch(e){{}}</script>
+<script>try{{if(sessionStorage.getItem("ccp-v")==="1")document.documentElement.classList.add("pg-in")}}catch(e){{}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
@@ -1767,6 +1767,50 @@ TEXTS = [
 ]
 FMT = {"article": "Article", "guide": "Guide", "fiche": "Fiche pratique"}
 
+BIB_ILL = {"procedure": "avocat-garde-a-vue-paris", "victimes": "avocat-penaliste-paris", "peines": "avocat-amenagement-de-peine",
+           "international": "avocat-extradition", "affaires": "avocat-droit-penal-des-affaires", "cyber": "avocat-cybercriminalite",
+           "audience": "avocat-plaidoirie-penale"}
+BIB_TONE = {"procedure": "navy", "victimes": "stone", "peines": "ink", "international": "navy", "affaires": "stone", "cyber": "ink", "audience": "navy"}
+BIB_EST = {"fiche": "3 min", "article": "5 min", "guide": "8 min"}
+
+
+def bib_cover(f, t, sl, cls="bib-cv", k=None):
+    """Couverture au trait : l'illustration de l'expertise liée, sur un aplat par thème."""
+    art = ill(sl, "bib-ill") or ill(BIB_ILL[t], "bib-ill")
+    tone = BIB_TONE[t] if k is None else ("navy", "stone", "ink")[k % 3]
+    var = "" if k is None else f" bib-cv--v{(k * 7 + len(t)) % 3}"
+    return (f'<figure class="{cls} bib-cv--{tone}{var}" aria-hidden="true">{art}'
+            f'<span class="bib-cv-k">{FMT[f]}</span></figure>')
+
+
+def bib_enhance(html):
+    """Bibliothèque : une couverture par titre, des cartes pour le programme éditorial, des pastilles comptées."""
+    import html as H
+    themes = dict(BIB_THEMES)
+    # titres publiés : couverture au trait à la place de la photographie
+    def pub(m):
+        f, t, sl = m.group(1), m.group(2), m.group(3)
+        return m.group(0).split("<figure")[0] + bib_cover(f, t, sl) + m.group(0)[m.group(0).index("</figure>") + 9:]
+    html = re.sub(r'<li class="bib-f"[^>]*data-f="([a-z]+)" data-c="([a-z]+)"[^>]*><a href="([a-z0-9\-]+)\.html[^"]*"><figure.*?</figure>', pub, html, flags=re.S)
+    # programme éditorial : cartes avec couverture et lecture estimée
+    def plan(m):
+        f, t, sl, k, ti, d = m.group(1), m.group(2), m.group(4), m.group(5), m.group(6), m.group(7)
+        return (f'<li class="bib-r bib-card" data-f="{f}" data-c="{t}" data-k="{m.group(3)}"><a href="{sl}">'
+                f'{bib_cover(f, t, sl.split(".html")[0], "bib-cv bib-cv--s", int(k))}'
+                f'<p class="bib-m"><span>{themes[t]}</span><span class="bib-rt">{BIB_EST[f]}<small> estimées</small></span></p>'
+                f'<h3>{ti}</h3><p class="bib-d">{d}</p><span class="bib-s">À paraître <span class="bib-n">n° {k}</span></span></a></li>')
+    html = re.sub(r'<li class="bib-r" data-f="([a-z]+)" data-c="([a-z]+)" data-k="([^"]*)"><a href="([^"]+)">'
+                  r'<span class="bib-n">(\d+)</span><span class="bib-t"><b>(.*?)</b><span>(.*?)</span></span>.*?</a></li>', plan, html, flags=re.S)
+    html = html.replace('<ol class="bib-l">', '<ol class="bib-l bib-grid">', 1)
+    # pastilles : nombre de titres par format et par thème
+    allr = re.findall(r'class="bib-(?:f|r)[^"]*"[^>]*data-f="([a-z]+)" data-c="([a-z]+)"', html)
+    def chip(m):
+        kind, val = m.group(1), m.group(2)
+        n = len(allr) if val == "all" else sum(1 for f, c in allr if (f if kind == "bf" else c) == val)
+        return m.group(0)[:-len("</button>")] + f'<span class="bib-cnt" aria-hidden="true">{n}</span></button>'
+    html = re.sub(r'<button type="button" data-(bf|bc)="([a-z]+)" aria-pressed="(?:true|false)">[^<]*</button>', chip, html)
+    return html
+
 
 def bibliotheque_body():
     themes = dict(BIB_THEMES)
@@ -2226,7 +2270,7 @@ PLACES = {
 MF_PANEL = ('<div class="mf" role="group" aria-labelledby="mf-t" hidden><button class="mf-x" type="button" aria-label="Fermer la fiche et revenir à la carte"><i></i><i></i></button>'
             '<p class="mf-k"><span class="mf-z"></span><span class="mf-kind"></span></p><h3 class="mf-t" id="mf-t" tabindex="-1"></h3>'
             '<dl class="mf-dl"><div class="mf-s" hidden><dt>Secteur</dt><dd></dd></div><div class="mf-a"><dt>Adresse</dt><dd></dd></div><div class="mf-c"><dt>Accès</dt><dd></dd></div><div class="mf-r"><dt>Rôle</dt><dd></dd></div></dl>'
-            '<p class="mf-go"><a class="btn mf-in" href="#"></a><a class="lk mf-map" href="#" target="_blank" rel="noopener">Itinéraire <span class="arr" aria-hidden="true"></span></a></p>'
+            '<p class="mf-go"><a class="btn mf-in" href="#"></a><button class="mf-rt" type="button" aria-pressed="false" hidden><i aria-hidden="true"></i>Trajet depuis le cabinet</button><a class="lk mf-map" href="#" target="_blank" rel="noopener">Itinéraire <span class="arr" aria-hidden="true"></span></a></p>'
             '<div class="mf-nav"><button class="mf-pv" type="button" aria-label="Lieu précédent"><span aria-hidden="true">‹</span></button>'
             '<span class="mf-n" aria-live="polite"></span><button class="mf-nx" type="button" aria-label="Lieu suivant"><span aria-hidden="true">›</span></button>'
             '<span class="mf-hint">Glisser pour tourner · Échap pour revenir</span></div></div>')
@@ -2442,6 +2486,8 @@ def main():
         html = place_data(html)
         if family(slug) == "exp":
             html = lref_all(html)
+        if slug == "bibliotheque":
+            html = bib_enhance(html)
         if slug == "contact":
             html = html.replace("le cabinet confirmera la réception par email.</p>", "le cabinet confirmera la réception par email.</p>"
                 '<ol class="fs-next"><li><b>Réception</b>Le cabinet accuse réception de votre demande.</li>'
