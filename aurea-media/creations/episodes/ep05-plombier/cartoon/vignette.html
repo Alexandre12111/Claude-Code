@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Vignette ép. 5</title>
+<!-- Couverture du Reel (1080 x 1920). La grille du profil Instagram n'affiche que le centre en 3:4 (y de 240 à 1680) :
+     tout ce qui compte (titre, personnages, badge) tient dans cette zone. ?grille=1 dessine le cadre de contrôle. -->
+<style>
+@font-face{font-family:"Bricolage";src:url(../../ep04/polices/bricolage-grotesque.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"Geist";src:url(../../ep04/polices/geist.woff2) format("woff2");font-weight:100 900}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden}
+.titre{position:absolute;left:0;right:0;text-align:center;font:800 118px/1.0 "Bricolage";color:#fff;-webkit-text-stroke:18px #15181e;paint-order:stroke fill;text-shadow:0 10px 0 rgba(21,24,30,.9);letter-spacing:-1px}
+.titre .cle{color:#ffd23f}
+#serie{position:absolute;left:50%;top:286px;transform:translateX(-50%) rotate(-2deg);background:#15181e;color:#ffd23f;font:800 40px/1 "Bricolage";padding:16px 30px 18px;border-radius:40px;letter-spacing:1px;white-space:nowrap}
+#marque{position:absolute;left:0;right:0;top:1608px;text-align:center;font:700 30px/1 "Geist";color:#fff;letter-spacing:6px;text-shadow:0 3px 0 rgba(21,24,30,.8)}
+#cadre{position:absolute;left:0;top:240px;width:1080px;height:1440px;box-sizing:border-box;border:6px dashed #f0f;display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script><script type="module" src="../../../style-cartoon/marc3d-scene.js"></script></head>
+<body>
+<div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg>
+<div id="serie">GASPARD · ÉPISODE 5</div>
+<div class="titre" style="top:372px">Son téléphone</div>
+<div class="titre" style="top:492px">ne <span class="cle">sonne</span> plus.</div>
+<div id="cadre"></div></div>
+<script src="../../ep04/anim.js"></script>
+<script src="../../../style-cartoon/personnages.js"></script>
+<script src="../../../style-cartoon/decors.js"></script>
+<script>
+const svg = $('svg');
+$('defs').innerHTML = defsDecor();
+if (location.search.includes('grille')) $('cadre').style.display = 'block';
+function monter() {
+  const fond = el(svg, ''), perso = el(svg, ''), dessus = el(svg, '');
+  fond.innerHTML = ciel('jour', 0, 1700) + immeuble(-70, 1640, 640, { graine: 2, boutique: { nom: 'MARC PLOMBERIE', couleur: '#2f5fa8', fonce: '#1c3a6b', store: '#2f5fa8', travee: 0, taille: 30 }, colonnes: 3 })
+    + immeuble(590, 1640, 600, { graine: 5, pierre: '#f0e2c8', colonnes: 3, boutique: { nom: 'BOULANGERIE', couleur: '#7a2e2e', fonce: '#4e1a1a', store: '#c9a961', travee: 1, taille: 28 } })
+    + rue(1640, { pigeonX: 900, plaqueX: 960 }) + arbre(1040, 1640, 1.0) + reverbere(40, 1640, 1.1)
+    + `<rect width="1080" height="760" fill="url(#vg-haut)"/>`;
+  $('defs').innerHTML += `<linearGradient id="vg-haut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15181e" stop-opacity=".55"/><stop offset=".55" stop-color="#15181e" stop-opacity=".25"/><stop offset="1" stop-color="#15181e" stop-opacity="0"/></linearGradient>`;
+  const marc = new Marc3D('marc'); perso.innerHTML += marc.svg();
+  const gas = new Gaspard3D('gas'); perso.innerHTML += gas.svg();
+  marc.poser({ x: 390, y: 1655, s: 1.32, bouche: 'moue', tourne: .2, regardX: .3, regardY: .85, mainD: { x: 62, y: -475 }, formeD: 'telMain', mainG: { x: -150, y: -260 }, paup: .4, froncer: .6, sourcils: -.2, sueur: .95 });
+  gas.poser({ x: 830, y: 1665, s: .95, bouche: 'o', tourne: -.45, regardX: -.8, sourcils: .9, oeil: 1.1, mainG: { x: -240, y: -420 }, formeG: 'pointe' });
+  // le téléphone muet : badge « 0 appel »
+  dessus.innerHTML = `<g transform="translate(790,930) rotate(-5)"><rect x="-150" y="-52" width="300" height="104" rx="52" fill="#e5484d" stroke="#15181e" stroke-width="9"/>
+    <text y="20" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="58" fill="#fff">0 appel</text>
+    <path d="M-110,30 L-200,120 L-60,48 Z" fill="#e5484d" stroke="#15181e" stroke-width="9" stroke-linejoin="round"/><rect x="-120" y="24" width="80" height="22" fill="#e5484d"/></g>` + finitionCadre(.55);
+  window.pret = true;
+}
+const essai = () => { if (window.Gaspard3D && window.Marc3D && !window._monte) { window._monte = 1; monter(); } };
+addEventListener('g3d-pret', essai); addEventListener('m3d-pret', essai); essai();
+</script></body></html>
