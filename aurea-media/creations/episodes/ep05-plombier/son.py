@@ -143,13 +143,14 @@ def tinte(g=1.):
 # repères identiques à film.js
 def w(i, k): return Mo(f"l{i:02d}", k)
 v = lambda i: P(f"l{i:02d}"); e = lambda i: F(f"l{i:02d}")
-T = dict(marcPop=.35, num=w(1, 2) - .1, numX=w(1, 6), blur=w(2, 2) - .1, zoom=w(2, 4), noImg=w(3, 3), gasPop=w(4, 1), hdr=w(4, 5) - .05,
-         photos=[w(5, 2), w(5, 3) + .1, w(5, 5)], btn=w(6, 4) - .05, btnSlam=w(6, 6), send=w(7, 1), fly0=w(7, 2), ring=w(7, 2) + .75,
-         marcJoy=w(7, 8), finale=e(7) + .35)
-T["endCard"] = T["finale"] + 2.8
-T["walk"] = [v(2) - 1.3, v(2) + .3]; T["pas"] = [T["walk"][0] + k * .14 for k in range(1, 40) if T["walk"][0] + k * .14 < T["walk"][1]]
-T["lap0"] = T["finale"] + .3; T["lapParts"] = [T["lap0"] + .2 + k * .17 for k in range(5)]; T["split"] = [T["finale"] + 1.4, T["finale"] + 2.95]
-QT = [w(1, 0) - .1, w(2, 0) - .1, w(2, 2) - .05, w(3, 0) - .1, w(3, 3), w(4, 3) - .1, w(5, 0) - .1, w(6, 0) - .1, w(7, 0) - .1]
+# V6 : mêmes repères que film.js
+T = dict(gasPop=w(1, 0) - .15, num=w(2, 2) - .1, numX=w(2, 6), blur=w(3, 2) - .1, zoom=w(3, 2) + .35, noImg=w(3, 5), soleil=[e(3) + .15, v(4) + .9],
+         declic=w(4, 2), hdr=w(5, 1) - .05, photos=[w(5, 6), w(5, 7) + .05, w(5, 8)], btn=w(6, 2) - .05, btnSlam=w(6, 5),
+         send=w(7, 1), fly0=w(7, 1) + .1, ring=w(7, 4) - .05, decroche=w(7, 4) + .55, split=[e(7) + .62, v(8) - .08])
+T["marcJoy"] = T["split"][0] - .05; T["finale"] = T["split"][1]; T["endCard"] = v(8) - .45; T["saut"] = [v(8) - .55, v(8) - .1]
+T["walk"] = [v(3) - 1.3, v(3) + .3]; T["pas"] = [T["walk"][0] + k * .14 for k in range(1, 40) if T["walk"][0] + k * .14 < T["walk"][1]]
+T["lap0"] = T["split"][0]; T["lapParts"] = []
+QT = [.35, w(1, 0) - .1, w(2, 0) - .1, w(3, 2) - .05, w(3, 5) - .05, w(4, 0) - .05, w(5, 0) - .1, w(5, 4) - .1, w(6, 5) - .05, w(7, 0) - .1]
 
 # ================= MUSIQUE =================
 B = .5   # 120 BPM
@@ -162,20 +163,21 @@ def basse(n, d, g=1.):
     x = X(d); f = NOTE(n); return (np.sin(2 * np.pi * f * x) + .25 * np.sin(4 * np.pi * f * x)) * env(len(x), .005, d * .8, 2) * .5 * g
 # A. vieux site (la mineur), feutré : marimba grave en croches espacées, pad, tic-tac
 nouveau = v(4) - .05
+finA = e(3) + .08   # V6 : la musique se tait sur « pas une seule photo »… silence, puis elle repart sur « Alors on recommence »
 accA = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 56, 59]]
 x0, m = .0, 0
-while x0 < nouveau:
-    a = accA[m % 4]; ajoute(pad(a, min(4 * B, nouveau - x0) + .4, .8), x0, mus=True); ajoute(basse(a[0] - 12, 1.6, .55), x0, mus=True)
+while x0 < finA:
+    a = accA[m % 4]; ajoute(pad(a, min(4 * B, finA - x0) + .2, .8), x0, mus=True); ajoute(basse(a[0] - 12, min(1.6, finA - x0 + .1), .55), x0, mus=True)
     for k, n in enumerate([a[0], a[2], a[1] + 12, a[2]]):
-        if x0 + k * B < nouveau: ajoute(marimba(n, .28), x0 + k * B, pan=-.25 + .17 * k, mus=True)
+        if x0 + k * B < finA: ajoute(marimba(n, .28), x0 + k * B, pan=-.25 + .17 * k, mus=True)
     for k in range(8):
-        if x0 + k * B / 2 < nouveau: ajoute(tic(.25 if k % 2 else .35), x0 + k * B / 2, pan=.3, mus=True)
+        if x0 + k * B / 2 < finA: ajoute(tic(.25 if k % 2 else .35), x0 + k * B / 2, pan=.3, mus=True)
     x0 += 4 * B; m += 1
 ajoute(whoosh(.5, 300, 4000, .5), nouveau - .35)                       # « Alors on recommence » : le fouet de caméra
 # V5 : la musique monte : roulement de caisse qui accélère et souffle ascendant sur la seconde qui précède, puis impact et crash
-for k in range(14):
-    tk = nouveau - 1.2 + 1.2 * (1 - (1 - k / 14) ** 1.6); ajoute(caisse(.12 + .25 * k / 14), tk, pan=-.1, mus=True)
-ajoute(whoosh(1.2, 200, 6000, .35), nouveau - 1.2, mus=True)
+for k in range(6):
+    tk = nouveau - .42 + .42 * (1 - (1 - k / 6) ** 1.6); ajoute(caisse(.15 + .3 * k / 6), tk, pan=-.1, mus=True)
+ajoute(whoosh(.45, 300, 6000, .35), nouveau - .45, mus=True)
 ajoute(impact(.7), nouveau, mus=True); ajoute(bp(bruit(1.2), 6000, .6) * np.exp(-X(1.2) * 3) * .35, nouveau, mus=True)
 # B. nouveau site (do majeur) : le groove se construit, une couche par bloc
 fin_mus = T["endCard"] + 4.5
@@ -223,9 +225,14 @@ def erreur(g=1.):
 def notif(g=1.): return carillon([88, 93], .35 * g)
 
 # ================= BRUITAGES (repères de film.js) =================
-# V5 : accroche — le vieux site en gros plan, Gaspard grimace (buzz d'erreur et trombone), puis coupe sèche sur la pièce
-ajoute(erreur(.7), .02); ajoute(scratch(.35), .08); ajoute(trombone_triste(.3)[:int(.9 * SR)], .25)
-ajoute(whoosh(.3, 3500, 600, .5), 1.05); ajoute(impact(.45), 1.2)
+# V6 : la pluie sur la vitre tant que la pièce est grise, puis le soleil (glissando de glockenspiel)
+d_pl = T["soleil"][1] + .3; xx = X(d_pl); pl = (bp(bruit(d_pl), 3000, .5) * .5 + bp(bruit(d_pl), 900, .6) * .25) * np.minimum(1, xx / .3)
+pl *= np.clip(1 - (xx - T["soleil"][0]) / (T["soleil"][1] - T["soleil"][0]), 0, 1)
+for i in range(int(d_pl * 14)): pl[int(rng.random() * (len(pl) - 2000)):][:len(tic(.4))] += tic(.25 + .2 * rng.random())[:len(pl)]
+ajoute(pl * .5, 0., pan=-.3)
+ajoute(glissando(.9, .4), T["soleil"][0] + .45, mus=True)
+# le problème ? son site : Gaspard surgit et grimace devant le vieux site (buzz d'erreur et trombone)
+ajoute(whoosh(.35, 600, 3500, .45), w(1, 0) - .45); ajoute(erreur(.6), T["gasPop"] + .3); ajoute(trombone_triste(.25)[:int(.9 * SR)], T["gasPop"] + .45)
 # pas de Gaspard (petits pas feutrés, alternés gauche / droite)
 def pas_son(g=1.):
     x = X(.07); return (bp(bruit(.07), 1800, 1.4) * env(len(x), .002, .03) * 1.4 + np.sin(2 * np.pi * 260 * x) * np.exp(-x * 70) * .5) * g
@@ -234,7 +241,6 @@ for k, t in enumerate(T["pas"]): ajoute(pas_son(.35 + .05 * (k % 2)), t, pan=.2 
 for k, t in enumerate(T["lapParts"]): ajoute(whoosh(.25, 2600, 700, .22), t - .25); ajoute(clic(.6), t, pan=-.25 + .12 * k); ajoute(bloc(.35, 900 + 120 * k), t)
 # écran partagé avant / après
 ajoute(whoosh(.45, 500, 3000, .4), T["split"][0]); ajoute(impact(.3), T["split"][0] + .4); ajoute(whoosh(.4, 3000, 500, .35), T["split"][1] - .35)
-ajoute(pop(700, .35), T["marcPop"], pan=-.2)
 ajoute(tampon_son(.6), T["num"]); ajoute(erreur(.55), T["numX"])                # le numéro entouré, puis barré
 ajoute(whoosh(.35, 600, 2400, .35), T["zoom"]); ajoute(erreur(.45), T["noImg"])
 ajoute(pop(950, .5), T["gasPop"]); ajoute(boing(220, .35, .4), T["gasPop"] + .05)
@@ -247,7 +253,8 @@ def sonnerie_tel(g=1.):
     for n, d in seq:
         p = marimba(n, .5); i = int(d * SR); s[i:i + len(p)] += p[:len(s) - i]
     vb = vibreur(1.2, .25); s[:len(vb)] += vb; return s * g
-ajoute(sonnerie_tel(.9), T["ring"], pan=.2); ajoute(boing(300, .45, .45), T["marcJoy"])
+ajoute(sonnerie_tel(.9)[:int((T["decroche"] - T["ring"] + .1) * SR)], T["ring"], pan=-.15); ajoute(clic(.5), T["decroche"]); ajoute(boing(300, .45, .45), T["marcJoy"])
+ajoute(whoosh(.4, 400, 2400, .35), T["saut"][0]); ajoute(boing(260, .35, .4), T["saut"][1])
 ajoute(whoosh(.5, 3500, 500, .4), T["endCard"] - .1); ajoute(impact(.6), T["endCard"] + .25)
 for i, t in enumerate(QT): ajoute(pop(1050 + 40 * i, .3), t, pan=.15)       # chaque question qui apparaît
 

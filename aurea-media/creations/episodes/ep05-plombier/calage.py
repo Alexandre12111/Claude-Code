@@ -14,8 +14,8 @@ TEL = Path(sys.argv[2]) if len(sys.argv) > 2 else ICI
 script = json.loads((ICI / "script.json").read_text())
 # respirations entre les répliques (le montage s'adapte à la voix ; aucune accélération de la voix)
 PAUSE = .32
-PAUSES = {"l00": .5, "l01": .3, "l02": .3, "l03": .55, "l04": .3, "l05": .3, "l06": .45, "l07": .3}
-DEBUT = .45   # la caméra tombe sur le bureau avant la première réplique
+PAUSES = {"l00": .35, "l01": .3, "l02": .3, "l03": .85, "l04": .3, "l05": .3, "l06": .45, "l07": 1.75}   # V6 : silence avant « Alors on recommence », avant/après en musique seule avant l'appel à l'action
+DEBUT = .7   # V6 : la pluie et le téléphone muet avant la première réplique
 # V4 : chaîne douce anti grésillements (aucun rehaussement au-dessus de 8 kHz, zone où le vocodeur crépite)
 CHAINE = ("adeclick=w=55:o=75:t=2,highpass=f=85:p=2,lowpass=f=" + ("16000" if os.environ.get("RESTAURE") == "1" else "10500") + ":p=2,afftdn=nr=6:nf=-52:tn=1,"
           "equalizer=f=150:t=q:w=0.9:g=2,equalizer=f=320:t=q:w=1.2:g=-2.5,equalizer=f=2800:t=q:w=1.0:g=1.5,"

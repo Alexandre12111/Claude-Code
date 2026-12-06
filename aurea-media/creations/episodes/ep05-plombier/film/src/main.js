@@ -31,6 +31,7 @@ function applyAt(t, jx, jy) {
   Object.assign(sun.shadow.camera, { left: -hs, right: hs, top: hs, bottom: -hs, near: .1, far: 10 }); sun.shadow.camera.updateProjectionMatrix();
   const fp = ((ctx.focus && ctx.focus(t)) || tg).clone().applyMatrix4(camera.matrixWorldInverse); post.dof.focus = Math.max(.05, -fp.z) * 1.08; post.dof.aper = 3.4; post.dof.maxCoc = 10;   // the focus plane sits a little behind the subject: subject and midground stay sharp, only the far background softens
   renderer.toneMappingExposure = 1 + 1.6 * ctx.fx.flash;
+  if (ctx.fx.sat !== undefined) { post.grade.uniforms.sat.value = ctx.fx.sat; post.grade.uniforms.warm.value = ctx.fx.warm; }   // V6 : grisaille puis soleil
 }
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 let TC = 0;

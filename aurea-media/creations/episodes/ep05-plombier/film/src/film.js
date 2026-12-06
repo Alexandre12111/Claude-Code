@@ -27,21 +27,24 @@ export const END = { credit: VDUR + 10 };
 export { VO };
 export const MAT = null;
 const C = K.COL, ECH = 4.75;   // 1 unité de scène = 21 cm : la bibliothèque est en mètres, mise à l'échelle par ECH
-export const GLYPHS = "ÀÂÇÉÈÊËÎÏÔÙÛÜàâçéèêëîïôùûü?'…·★";
+export const GLYPHS = "ÀÂÇÉÈÊËÎÏÔÙÛÜàâçéèêëîïôùûü?'…·★«»";
 
 const v = i => VO[i].t0, e = i => VO[i].t1;
 const w = (i, k) => (VO[i].w && VO[i].w[k] !== undefined) ? VO[i].w[k] : VO[i].t0 + k * .3;
+// V6 : « Le téléphone de Marc ne sonne plus ». l00 Marc et son téléphone muet (pluie) · l01 le problème : son site · l02 le numéro caché
+// l03 illisible, pas de photo · (silence, le soleil entre) l04 on recommence · l05 métier, chantiers · l06 le bouton · l07 son téléphone sonne
+// · avant / après en musique seule · l08 l'appel à l'action, Gaspard présente la carte de fin
 export const T = {
-  marcPop: .35, tent: .2, num: w(1, 2) - .1, numX: w(1, 6), blur: w(2, 2) - .1, zoom: w(2, 4), noImg: w(3, 3),
-  gasPop: w(4, 1), hdr: w(4, 5) - .05, photos: [w(5, 2), w(5, 3) + .1, w(5, 5)], btn: w(6, 4) - .05, btnSlam: w(6, 6),
-  send: w(7, 1), fly: [w(7, 2), w(7, 2) + .7], ring: w(7, 2) + .75, marcJoy: w(7, 8), finale: e(7) + .35,
+  gasPop: w(1, 0) - .15, num: w(2, 2) - .1, numX: w(2, 6), blur: w(3, 2) - .1, zoom: w(3, 2) + .35, noImg: w(3, 5),
+  soleil: [e(3) + .15, v(4) + .9], declic: w(4, 2), hdr: w(5, 1) - .05, photos: [w(5, 6), w(5, 7) + .05, w(5, 8)], btn: w(6, 2) - .05, btnSlam: w(6, 5),
+  send: w(7, 1), fly: [w(7, 1) + .1, w(7, 1) + .8], ring: w(7, 4) - .05, decroche: w(7, 4) + .55, split: [e(7) + .62, v(8) - .08],
 };
-T.walk = [v(2) - 1.3, v(2) + .3];   // Gaspard marche de l'ordinateur au téléphone (pas toutes les 0,14 s)
+T.marcJoy = T.split[0] - .05; T.finale = T.split[1]; T.endCard = v(8) - .45; T.allo = [T.decroche + .1, T.split[0]];
+T.walk = [v(3) - 1.3, v(3) + .3];   // Gaspard marche de l'ordinateur au téléphone (pas toutes les 0,14 s)
 T.pas = []; for (let k = 1; T.walk[0] + k * .14 < T.walk[1]; k++) T.pas.push(T.walk[0] + k * .14);
-T.lap0 = T.finale + .3; T.lapParts = [0, 1, 2, 3, 4].map(k => T.lap0 + .2 + k * .17);   // le portable se reconstruit : photo, texte, trois chantiers
-T.split = [T.finale + 1.4, T.finale + 2.95];   // écran partagé avant / après
-T.endCard = T.finale + 2.8;
-T.scroll = [w(1, 2) - .9, w(1, 2) - .05];   // « caché tout en bas » : la page défile jusqu'au pied de page
+T.lap0 = T.split[0]; T.lapParts = [0, 1, 2, 3, 4].map(k => T.lap0 + .1 + k * .1);   // le portable passe au nouveau site derrière l'écran partagé
+T.saut = [v(8) - .55, v(8) - .1];   // Gaspard saute jusqu'à la carte de fin
+T.scroll = [w(2, 2) - .9, w(2, 2) - .05];   // « caché tout en bas » : la page défile jusqu'au pied de page
 
 // ── photos de chantiers (Unsplash, voir CREDITS) ──
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
@@ -308,8 +311,19 @@ export function build(ctx) {
   const poussiere = creerPoussiere({ depart: [-.02, .5, -.6], arrivee: [.3, .02, .1], r: .32, nombre: 520, taille: .0028, opacite: .7 }); piece.groupe.add(poussiere.groupe);
   const vapeur = creerVapeur(); vapeur.groupe.position.y = .07; tasse.add(vapeur.groupe);
   const oiseaux = [creerOiseau(), creerOiseau({ envergure: .26 })]; oiseaux.forEach(o => piece.groupe.add(o.groupe));
-  oiseaux[0].vol(1.15, 4.2, [-1.7, .72, -2.5], [1.3, .98, -2.0], .12); oiseaux[1].vol(1.35, 4.5, [-1.8, .62, -2.6], [1.2, .9, -2.1], .16);
-  oiseaux[0].vol(25.6, 28.6, [1.4, .8, -2.2], [-1.8, 1.0, -2.6], .1);
+  oiseaux[0].vol(T.soleil[1] - .2, T.soleil[1] + 2.8, [-1.7, .72, -2.5], [1.3, .98, -2.0], .12); oiseaux[1].vol(T.soleil[1], T.soleil[1] + 3.1, [-1.8, .62, -2.6], [1.2, .9, -2.1], .16);
+  // V6 : pluie derrière la vitre et voile gris sur la rue, qui s'effacent quand le soleil entre
+  const NP = 1100, pluieP = new Float32Array(NP * 6), pluieB = [];
+  for (let i = 0; i < NP; i++) { const r1 = Math.sin(i * 12.9898) * 43758.5453, r2 = Math.sin(i * 78.233) * 43758.5453, r3 = Math.sin(i * 37.719) * 43758.5453;
+    pluieB.push([-1.3 + 2.4 * (r1 - Math.floor(r1)), r2 - Math.floor(r2), -.95 - 1.5 * (r3 - Math.floor(r3))]); }
+  const pluieG = new THREE.BufferGeometry(); pluieG.setAttribute('position', new THREE.BufferAttribute(pluieP, 3));
+  const pluie = new THREE.LineSegments(pluieG, new THREE.LineBasicMaterial({ color: '#f2f6fa', transparent: true, opacity: .8, depthWrite: false })); pluie.frustumCulled = false; piece.groupe.add(pluie);
+  const voileRue = new THREE.Mesh(new THREE.PlaneGeometry(9, 5), new THREE.MeshBasicMaterial({ color: '#59626e', transparent: true, opacity: .75, depthWrite: false })); voileRue.position.set(0, .8, -2.9); piece.groupe.add(voileRue);
+  const meteo = t => { const k = ss(seg(t, T.soleil[0], T.soleil[1]));
+    soleil.intensity = .6 + 6.9 * k; amb.color.set('#c6cfda').lerp(new THREE.Color('#fff1dc'), k); amb.intensity = .42 + .13 * k;
+    pluie.material.opacity = .8 * (1 - k); pluie.visible = k < .99; voileRue.material.opacity = .75 * (1 - k); poussiere.groupe.material.opacity = .7 * k;
+    if (pluie.visible) { for (let i = 0; i < NP; i++) { const [x, y0, z] = pluieB[i], y = 1.5 - ((y0 * 1.9 + t * 3.2) % 1.9); pluieP.set([x, y, z, x - .008, y - .13, z], i * 6); } pluieG.attributes.position.needsUpdate = true; }
+    ctx.fx.sat = .72 + .38 * k; ctx.fx.warm = -.03 + .07 * k; return k; };
   // ombres de contact (unités de scène), posées sur le bureau
   const ombre = (l, p, o, x, z, ry = 0) => { const m = ombreContact(l, p, o); m.position.set(x, .004, z); m.rotation.z = ry; scene.add(m); return m; };
   ombre(1.75, 1.25, .5, -.05, -.62, -.04); ombre(.62, .7, .45, 1.3, .42, .32); ombre(.5, .5, .5, -1.55, -.05); ombre(.7, .32, .35, -1.7, .72, -.3); ombre(.9, 1.1, .2, 2.25, -1.05, .35);
@@ -317,6 +331,15 @@ export function build(ctx) {
   // écrans un peu plus lumineux : un léger halo (bloom) autour des blancs
   [pc, tel].forEach(o => o.affichage.material.color.setScalar(1.04));
 
+  // V6 : le téléphone de Marc, posé à plat à côté de lui : écran verrouillé « Aucun appel », puis l'appel entrant
+  const [cvM, xM] = K.canvas(TW, TH, 2.2);
+  const drawMarcTel = appel => { const c = xM; const g = c.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, appel ? '#1f3b2c' : '#2a3140'); g.addColorStop(1, appel ? '#0d1a13' : '#12151c'); c.fillStyle = g; c.fillRect(0, 0, TW, TH);
+    statut(c, true); K.txt(c, '9:41', TW / 2, 150, { size: 84, wt: 700, font: K.SANS, col: '#fff', align: 'center' }); K.txt(c, 'mardi 8 décembre', TW / 2, 196, { size: 18, wt: 600, font: K.SANS, col: 'rgba(255,255,255,.8)', align: 'center' });
+    if (!appel) { c.fillStyle = 'rgba(255,255,255,.16)'; K.rr(c, 18, 250, TW - 36, 70, 18); c.fill(); K.txt(c, 'Téléphone', 40, 276, { size: 14, wt: 700, font: K.SANS, col: 'rgba(255,255,255,.75)' }); K.txt(c, 'Aucun appel aujourd\'hui', 40, 302, { size: 17, wt: 700, font: K.SANS, col: '#fff' }); }
+    else { K.txt(c, 'Appel entrant', TW / 2, 300, { size: 20, wt: 600, font: K.SANS, col: 'rgba(255,255,255,.8)', align: 'center' }); K.txt(c, 'Nouveau client', TW / 2, 345, { size: 34, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
+      c.fillStyle = '#e5483f'; c.beginPath(); c.arc(90, 620, 34, 0, 7); c.fill(); c.fillStyle = '#34c759'; c.beginPath(); c.arc(250, 620, 34, 0, 7); c.fill(); icone(c, 'tel', 250, 620, 30, '#fff'); } };
+  drawMarcTel(false); const telM = creerTelephone({ ecran: cvM, renderer: R, couleur: 'titane-noir' }); telM.majEcran(); scaled(telM.groupe, 0, 0); telM.groupe.rotation.set(-Math.PI / 2, 0, -.4); telM.groupe.position.set(-.56, .022, 1.12);
+  const TELM0 = telM.groupe.position.clone(); let telMappel = false;
   const stP = {}, stT = {}; let kP = '', kT = '';
   const majP = s => { const k = JSON.stringify(s); if (k !== kP) { kP = k; drawPC(xP, s); pc.majEcran(); } };
   const majT = s => { const k = JSON.stringify(s); if (k !== kT) { kT = k; drawTel(xT, s); tel.majEcran(); } };
@@ -325,7 +348,7 @@ export function build(ctx) {
   const face = (lignes, w2, h2) => { const [c, x] = K.canvas(w2, h2, 2); x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, w2, h2); K.grain(x, w2, h2, 9, 3000); x.fillStyle = C.accent; x.fillRect(0, h2 - 10, w2, 10); lignes(x); return c; };
   const titre = creerChevalet({ renderer: R, largeur: .2, hauteur: .068, canevasFace: face(x => { K.txt(x, 'LE SITE DE MARC', 300, 92, { size: 74, wt: 800, font: K.SANS, align: 'center' }); K.txt(x, 'PLOMBIER · 30 SECONDES', 300, 172, { size: 32, wt: 600, col: C.accent, ls: 6, align: 'center' }); }, 600, 220) });
   scaled(titre.groupe, -.15, .55, .05); titre.groupe.visible = false;   // V4 : le titre passe par les questions à l'écran
-  const fin = creerChevalet({ renderer: R, largeur: .2, hauteur: .1, inclinaison: .2, canevasFace: face(x => { K.txt(x, 'Tu veux le même ?', 300, 92, { size: 58, wt: 800, font: K.SANS, align: 'center' });
+  const fin = creerChevalet({ renderer: R, largeur: .2, hauteur: .1, inclinaison: .2, canevasFace: face(x => { K.txt(x, 'Toi aussi ?', 300, 92, { size: 58, wt: 800, font: K.SANS, align: 'center' });
     K.txt(x, 'Écris', 205, 190, { size: 46, wt: 700, font: K.SANS, col: '#6b717a', align: 'center' }); x.fillStyle = C.accent; K.rr(x, 278, 156, 170, 68, 16); x.fill(); K.txt(x, 'SITE', 363, 191, { size: 48, wt: 800, font: K.SANS, col: '#fff', align: 'center' });
     K.txt(x, 'en commentaire', 300, 262, { size: 34, wt: 700, font: K.SANS, col: '#6b717a', align: 'center' }); }, 600, 300) });
   scaled(fin.groupe, .55, 1.12, -.12); const FIN0 = fin.groupe.position.clone();
@@ -396,26 +419,29 @@ export function build(ctx) {
     return { pos: p.add(V(0, .012 * Math.abs(Math.sin(phi)), 0)), yaw: Math.atan2(dir.x, dir.z), phi }; };
   let gpk = '';
   const supW = (x, z) => { sup.groupe.updateMatrixWorld(); const p = V(x, 0, z).applyMatrix4(sup.groupe.matrixWorld); p.y = 0; return p; };
-  const PL = { marc: V(.36, 0, .86), pc: V(1.0, 0, .08), gas: V(1.88, 0, .34), gasBtn: V(1.74, 0, .5) };
+  const PL = { marc: V(-.95, 0, .92), pc: V(1.0, 0, .08), gas: V(1.88, 0, .34), gasBtn: V(1.74, 0, .5) };
   const gasHops = [
     { t0: T.btnSlam - .38, t1: T.btnSlam, from: PL.gas, to: PL.gasBtn, h: .22 },
     { t0: T.btnSlam + .55, t1: T.btnSlam + .85, from: PL.gasBtn, to: PL.gas, h: .08 },
+    { t0: T.saut[0], t1: T.saut[1], from: PL.gas, to: V(1.28, 0, 1.18), h: .3 },
   ];
 
   // questions à l'écran (pastilles posées devant l'objectif)
   const Q = [
-    ['SON NUMÉRO ?', C.ink, w(1, 0) - .1, v(2) - .15], ['SUR TÉLÉPHONE ?', C.ink, w(2, 0) - .1, w(2, 2) - .1], ['ILLISIBLE', C.red, w(2, 2) - .05, v(3) - .15],
-    ['SES CHANTIERS ?', C.ink, w(3, 0) - .1, w(3, 3) - .05], ['0 PHOTO', C.red, w(3, 3), v(4) - .1], ["D'ABORD ?", C.accent, w(4, 3) - .1, w(4, 5)],
-    ['ENSUITE ?', C.accent, w(5, 0) - .1, w(5, 2)], ['ET SURTOUT ?', C.accent, w(6, 0) - .1, w(6, 4)], ['RÉSULTAT ?', C.green, w(7, 0) - .1, w(7, 2)],
+    ['0 APPEL CETTE SEMAINE', C.red, .35, v(1) - .15], ['LE PROBLÈME ?', C.ink, w(1, 0) - .1, v(2) - .1], ['SON NUMÉRO ?', C.ink, w(2, 0) - .1, v(3) - .15],
+    ['ILLISIBLE', C.red, w(3, 2) - .05, w(3, 4) - .05], ['0 PHOTO', C.red, w(3, 5) - .05, e(3) + .1], ['ON RECOMMENCE', C.accent, w(4, 0) - .05, v(5) - .1],
+    ['SON MÉTIER', C.accent, w(5, 0) - .1, w(5, 4) - .1], ['SES CHANTIERS', C.accent, w(5, 4) - .1, v(6) - .1], ['TOUJOURS VISIBLE', C.accent, w(6, 5) - .05, v(7) - .1],
+    ['RÉSULTAT ?', C.green, w(7, 0) - .1, w(7, 2)],
   ].map(([s, bg, t0, t1]) => { const m = pill(world, s, { h: .05, size: 46, bg, font: K.SANS, wt: 800 }); m.castShadow = false; return { m, t0, t1 }; });
-  const sec3 = pill(world, '3 SECONDES', { h: .05, size: 46, bg: C.green, font: K.SANS, wt: 800 }); sec3.castShadow = false;
+  // bulle de Marc quand il décroche (texte seul, pas de voix)
+  const sec3 = pill(world, '« Allô, Marc Plomberie ? »', { h: .05, size: 46, bg: '#ffffff', fg: C.ink, font: K.SANS, wt: 800 }); sec3.castShadow = false;
   const HUD_D = .3, hudAt = (m, ny, frac, a) => { const cam = ctx.camera, hv = 2 * HUD_D * Math.tan(cam.fov * Math.PI / 360);
     const dir = V(0, ny, .5).unproject(cam).sub(cam.position).normalize(), k = HUD_D / dir.dot(V(0, 0, -1).applyQuaternion(cam.quaternion));
     m.position.copy(cam.position).addScaledVector(dir, k); m.face(cam); m.scale.setScalar(Math.max(.001, a * frac * hv / m.geometry.parameters.height)); };
   for (const m of [...Q.map(q => q.m), sec3]) { m.material.depthTest = false; m.material.fog = false; m.renderOrder = 10; }
   ctx.after = t => {
     for (const q of Q) { const on = t >= q.t0 && t < q.t1; q.m.visible = on; if (on) hudAt(q.m, .8, .07, back(seg(t, q.t0, q.t0 + .25), 2) * (1 - seg(t, q.t1 - .15, q.t1))); }
-    { const t0 = w(7, 3), t1 = w(7, 6), on = t >= t0 && t < t1; sec3.visible = on; if (on) hudAt(sec3, .8, .07, back(seg(t, t0, t0 + .25), 2) * (1 - seg(t, t1 - .15, t1))); }
+    { const [t0, t1] = T.allo, on = t >= t0 && t < t1; sec3.visible = on; if (on) hudAt(sec3, .34, .06, back(seg(t, t0, t0 + .25), 2) * (1 - seg(t, t1 - .15, t1))); }
   };
   const pillBox = m => () => { m.updateMatrixWorld(); const hw = m.w / 2, hh = m.geometry.parameters.height / 2; return [[-hw, -hh], [hw, -hh], [-hw, hh], [hw, hh]].map(([x, y]) => V(x, y, 0).applyMatrix4(m.matrixWorld)); };
   ctx.read = Q.map((q, i) => ['q' + i, '', q.t0 + .2, q.t1, pillBox(q.m)]);
@@ -423,7 +449,7 @@ export function build(ctx) {
   // sons (mêmes repères que son.py)
   ev.push({ t: T.num, type: 'mark' }, { t: T.numX, type: 'nope' }, { t: T.zoom, type: 'zoom' }, { t: T.noImg, type: 'nope' }, { t: T.gasPop, type: 'pop', k: 2, big: 1 },
     { t: T.hdr, type: 'rise' }, ...T.photos.map((t, k) => ({ t, type: 'slam', k })), { t: T.btn, type: 'rise' }, { t: T.btnSlam, type: 'press' }, { t: T.fly[0], type: 'fly' },
-    { t: T.ring, type: 'ring' }, { t: T.marcJoy, type: 'jump' }, { t: T.endCard + .25, type: 'titleLand' },
+    { t: T.ring, type: 'ring' }, { t: T.soleil[0], type: 'sun' }, { t: T.marcJoy, type: 'jump' }, { t: T.endCard + .25, type: 'titleLand' },
     ...T.pas.map(t => ({ t, type: 'step' })), ...T.lapParts.map(t => ({ t, type: 'slam' })));
 
   // sujets de caméra
@@ -435,13 +461,15 @@ export function build(ctx) {
     ouverture: () => V(.2, 1.9, -1.6), pcGas: () => prG(pc.pointEcran(.5, .3), .34), pcBas: () => pc.pointEcran(.5, .62),
     tel: () => tel.pointEcran(.5, .3), telGas: () => prG(tel.pointEcran(.5, .32), .42), telImg: () => prG(tel.pointEcran(.5, .4), .3),
     telBtn: () => prG(tel.pointEcran(.55, .5), .3), marc: () => marc.root.position.clone().add(V(.25, .42, -.1)), large: () => V(.55, .95, -.9),
-    fin: () => fin.groupe.position.clone().setY(.22), bulle: () => bulle.groupe.position.clone(),
+    marcTel: t => marc.root.position.clone().add(V(0, .38, 0)).lerp(telM.groupe.position, t > T.send ? .5 : .3),
+    fin: () => fin.groupe.position.clone().setY(.22).lerp(gas.root.position.clone().add(V(0, .25, 0)), .4),
+    meteo: () => V(.7, 1.15, -.7), bulle: () => bulle.groupe.position.clone(),
   });
   // mise au point : bascule de l'écran vers Gaspard pendant l'accroche, puis de Gaspard vers l'écran quand le nouveau site arrive
   const tete = () => gas.root.position.clone().add(V(0, .32, 0));
   ctx.focus = t => {
-    if (t < 1.2) return pc.pointEcran(.36, .3).lerp(tete(), ss(seg(t, .42, .72)));
-    if (t > v(4) - .1 && t < T.hdr + .4) return tete().lerp(tel.pointEcran(.5, .3), ss(seg(t, T.hdr - .15, T.hdr + .25)));
+    if (t > T.gasPop - .2 && t < v(2) - .2) return pc.pointEcran(.36, .3).lerp(tete(), ss(seg(t, T.gasPop + .1, T.gasPop + .4)));
+    if (t > v(5) - .3 && t < T.hdr + .4) return tete().lerp(tel.pointEcran(.5, .3), ss(seg(t, T.hdr - .15, T.hdr + .25)));
     return null; };
 
   // ── animation ──
@@ -454,7 +482,7 @@ export function build(ctx) {
       if (m.visible) { const q = ei(p); m.position.copy(b).addScaledVector(ez, (1 - q) * .9).addScaledVector(ey, (1 - q) * .35 * (i % 2 ? 1 : -.4)).addScaledVector(ex, (1 - q) * (i - 2) * .12);
         m.quaternion.copy(qEcran).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((1 - q) * .7, (1 - q) * .4 * (i - 2), (1 - q) * .3))); } });
     // décor vivant
-    poussiere.anime(t); vapeur.anime(t, ctx.camera.position); oiseaux.forEach(o => o.anime(t)); piece.horloge.regler(10, 9, 38 + t); piece.plante.balance(t);
+    meteo(t); poussiere.anime(t); vapeur.anime(t, ctx.camera.position); oiseaux.forEach(o => o.anime(t)); piece.horloge.regler(10, 9, 38 + t); piece.plante.balance(t);
     const zin = eio(seg(t, T.zoom - .1, T.zoom + .6)), zout = eio(seg(t, v(3) - .45, v(3) + .05));
     majT({ mq: Math.floor(t * 30) * 1.2, zoom: 1 + 1.9 * zin * (1 - zout), blur: t >= T.blur && t < v(3) ? 1 : 0, noImg: t >= T.noImg ? 1 : 0,
       wipe: seg(t, v(4) + .05, v(4) + .65), hdr: t >= T.hdr + .5 ? 1 : 0, ph: T.photos.filter(x => t >= x + .05).length, extra: t >= T.photos[2] + .4 ? 1 : 0, btn: t >= T.btn + .45 ? 1 : 0 });
@@ -478,12 +506,12 @@ export function build(ctx) {
 
     // Gaspard, présentateur V5 : grimace en gros plan, salue, montre l'ordinateur, marche jusqu'au téléphone, réagit sur les mots clés,
     // reconstruit le site, frappe le bouton puis le montre. Respiration, queue et regard vivants à chaque image.
-    { const hp = hops(t, gasHops, PL.gas), mv = marche(t), avantMarche = t <= T.walk[0], fin2 = t >= T.finale, bb = beatBounce(t, T.finale + .3, DUR, .02);
-      const air = gasHops.some(h => t > h.t0 && t < h.t1), sq = squash(t, hp.lands, hp.takeoffs, hp.air);
-      const k = mv ? 'marche' : air ? 'saut' : t < 1.2 ? 'beurk' : t < v(1) - .15 ? 'salut' : t < w(2, 2) - .05 ? 'presente' : t < v(3) - .1 ? 'oups'
-        : (t > w(3, 3) - .05 && t < w(3, 3) + .75) ? 'non' : t < v(4) - .05 ? (t < T.noImg ? 'presente' : 'epuise')
+    { const hp = hops(t, gasHops, PL.gas), mv = marche(t), avantMarche = t <= T.walk[0], fin2 = t >= T.saut[1], bb = beatBounce(t, T.saut[1] + .6, DUR, .015), pp = pop(t, T.gasPop, .45, .12);
+      const air = gasHops.some(h => t > h.t0 && t < h.t1), sq = squash(t, hp.lands, hp.takeoffs, hp.air) * pp.sq;
+      const k = mv ? 'marche' : air ? 'saut' : t < v(2) - .1 ? 'beurk' : t < v(3) - .1 ? 'presente' : t < w(3, 2) - .05 ? 'presente' : t < w(3, 4) - .1 ? 'oups'
+        : (t > w(3, 5) - .05 && t < w(3, 5) + .75) ? 'non' : t < T.soleil[0] + .4 ? 'epuise' : t < T.declic - .15 ? 'presente'
         : t < T.hdr - .05 ? 'declic' : (t > T.btnSlam - .25 && t < T.btnSlam + .4) ? 'frappe' : (t >= T.btnSlam + .4 && t < T.btnSlam + .55) ? 'joie'
-        : (t >= T.btnSlam + .55 && t < T.btnSlam + 1.6) ? 'montre' : t < T.ring ? 'presente' : t < T.finale ? 'joie' : 'pouce';
+        : (t >= T.btnSlam + .55 && t < T.btnSlam + 1.4) ? 'montre' : t < T.ring ? 'presente' : t < T.saut[0] ? 'joie' : 'montre';
       let base = k === 'salut' ? salut(t) : k === 'marche' ? { visage: { bouche: 'sourire' }, pencheAvant: .1 } : GP[k];
       base = { ...base, visage: { ...(base.visage || {}) } };
       if (k === 'marche') { const c = Math.cos(mv.phi), sn = Math.sin(mv.phi);
@@ -494,23 +522,27 @@ export function build(ctx) {
       base.etire = 1 + .02 * Math.sin(t * Math.PI * 2 / 2.4); base.penche = (base.penche || 0) + .025 * Math.sin(t * Math.PI * 2 / 3.3);
       base.queue = (base.queue || 0) + .25 * Math.sin(t * 2.4); base.queueLeve = (base.queueLeve || 0) + .08 * Math.sin(t * 1.7);
       if (!['beurk', 'oups', 'non', 'frappe'].includes(k)) { base.visage.regardX = (base.visage.regardX ?? -.55) * (1 - rc); base.visage.regardY = (base.visage.regardY ?? 0) * (1 - rc); }
-      if (k === 'beurk') base.pencheAvant = -.06 - .08 * ss(seg(t, .1, .35));
+      if (k === 'beurk') base.pencheAvant = -.06 - .08 * ss(seg(t, T.gasPop + .3, T.gasPop + .6));
       gas.pose(base); gas.parle(parole(t) * (air ? .4 : 1));
       const pos = mv ? mv.pos : avantMarche ? PL.pc.clone() : hp.pos.clone(), auTel = !avantMarche;
       let yaw = mv ? mv.yaw : auTel ? (fin2 ? -.25 : -.42) : -.22; if (!mv) yaw *= 1 - .45 * rc; if (k === 'non') yaw += .18 * Math.sin(t * 13);
-      gas.set({ pos: pos.add(V(0, fin2 ? bb.y : 0, 0)), e: 1, sq: (air ? sq : 1) * (fin2 ? bb.sq : 1), yaw, vis: true });
-      gas.blink((t + 1.1) % 2.3 < .12 || (t > 3.0 && t < 3.1));
+      if (fin2) yaw = .35 * (1 - rc);
+      gas.set({ pos: pos.add(V(0, pp.y + (fin2 ? bb.y : 0), 0)), e: pp.e, hinge: pp.hinge, sq: (air ? sq : pp.sq) * (fin2 ? bb.sq : 1), yaw, vis: t >= T.gasPop });
+      gas.blink((t + 1.1) % 2.3 < .12 || (t > T.gasPop + 1 && t < T.gasPop + 1.1));
       ombreGas.position.set(gas.root.position.x, .004, gas.root.position.z); ombreGas.material.opacity = .5 / (1 + gas.root.position.y * 12); }
 
     // Marc : triste devant son vieux site, décroche quand le client appelle, saute de joie
     { const bb = beatBounce(t, T.marcJoy, DUR, .03), sad = t < T.ring, jump = t >= T.marcJoy && t < T.marcJoy + .5 ? .12 * arc(seg(t, T.marcJoy, T.marcJoy + .5)) : 0;
-      marc.pose(t < T.ring ? { humeur: 'triste', bras: 'bas', tel: false } : t < T.marcJoy ? { humeur: 'content', bras: 'tel', tel: true } : { humeur: 'joie', bras: 'haut', tel: false, regardX: t > T.lap0 ? -.6 : 0 });
+      marc.pose(t < T.ring ? { humeur: 'triste', bras: 'bas', tel: false } : t < T.decroche ? { humeur: 'content', bras: 'bas', tel: false, regardX: -.6 } : t < T.marcJoy ? { humeur: 'content', bras: 'tel', tel: true, regardX: 0 } : { humeur: 'joie', bras: 'haut', tel: false, regardX: 0 });
+      // son téléphone sur le bureau : muet, puis il vibre et affiche l'appel ; Marc le prend
+      { const ap = t >= T.ring; if (ap !== telMappel) { telMappel = ap; drawMarcTel(ap); telM.majEcran(); } telM.groupe.visible = t < T.decroche;
+        telM.groupe.position.copy(TELM0); if (ap) { telM.groupe.position.x += .012 * Math.sin(t * 95); telM.groupe.rotation.z = -.4 + .03 * Math.sin(t * 80); } }
       marc.anime(t);
-      marc.set({ pos: PL.marc.clone().add(V(0, (sad ? 0 : bb.y) + jump, 0)), e: 1, sq: sad ? 1 : bb.sq, yaw: sad ? -.5 : .35, vis: t > w(7, 0) - .5 });
+      marc.set({ pos: PL.marc.clone().add(V(0, (sad ? 0 : bb.y) + jump, 0)), e: 1, sq: sad ? 1 : bb.sq, yaw: sad ? .55 : t < T.decroche ? .4 : .2, vis: true });
       marc.blink((t + .4) % 2.1 < .12); ombreMarc.position.set(marc.root.position.x, .004, marc.root.position.z); ombreMarc.visible = marc.root.visible; }
 
     // bulle d'appel : part du bouton, vole en arc jusqu'à Marc
-    { const [a, b] = T.fly, p = seg(t, a, b), from = tel.pointEcran(.5, .93, .01), to = marc.root.position.clone().add(V(.08, .42, .05));
+    { const [a, b] = T.fly, p = seg(t, a, b), from = tel.pointEcran(.5, .93, .01), to = telM.groupe.position.clone().add(V(0, .12, 0));
       const pos = from.clone().lerp(to, ss(p)); pos.y += .55 * arc(p); pos.z -= .45 * arc(p); /* arc vers le fond : la bulle ne frôle pas la caméra */ const s = back(seg(t, T.send, T.send + .3), 2.2) * (1 - seg(t, T.ring + .1, T.ring + .35));
       bulle.groupe.visible = t >= T.send && s > .01; bulle.groupe.position.copy(t < a ? from : pos); bulle.groupe.scale.setScalar(ECH * .42 * Math.max(.01, s));
       bulle.groupe.rotation.set(0, -.2 + Math.sin(t * 9) * .08 * (t > b ? 1 : 0), Math.sin(t * 22) * .12 * (t > b - .1 ? 1 : 0)); }
