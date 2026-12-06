@@ -130,7 +130,7 @@ def chrome_top(active, lang="fr"):
 <div class="print-h">{logo("lg--pr", tag=False)}<p>Charles Culioli-Paoli · {t["tagline"]}<br>{SITE["address"]} · {SITE["url"].replace("https://", "")}</p></div>
 <div class="veil" aria-hidden="true">{logo("veil-logo", tag=False)}</div>
 <div class="sp" aria-hidden="true"><i></i></div>
-<div class="cur" aria-hidden="true"><i></i></div>
+
 <aside class="mock-flag" aria-label="Avertissement de maquette"><button class="mf-b" type="button" aria-expanded="false"><b>Univers F<span class="mf-x"> · Institution</span></b></button><span class="mf-l">{t["flag"]}</span></aside>
 <header class="hd">
   <div class="hd-in">
@@ -1812,6 +1812,31 @@ def bib_enhance(html):
     return html
 
 
+STK_PH = ["notes-carnet.webp", "plaidoirie-bibliotheque.webp", "signature-document.webp", "charles-tribunal.webp"]
+STK_TONE = ["light", "stone", "light", "ink"]
+
+
+def stack_method(html):
+    """Méthode du cabinet : chaque étape devient une carte qui vient recouvrir la précédente au défilement."""
+    m = re.search(r'<ol class="method">(.*?)</ol>', html, re.S)
+    if not m:
+        return html
+    steps = re.findall(r'<li[^>]*><span class="n">([^<]*)</span><b>(.*?)</b><span>(.*?)</span></li>', m.group(1), re.S)
+    if len(steps) < 2:
+        return html
+    n = len(steps)
+    lab = "Étape" if 'lang="fr"' in html[:400] or "Écouter" in m.group(1) else "Step"
+    li = ""
+    for i, (r, t, d) in enumerate(steps):
+        ph = STK_PH[i % len(STK_PH)]
+        li += (f'<li class="stk-i" style="--i:{i}"><article class="stk-c stk-c--{STK_TONE[i % 4]}">'
+               f'<div class="stk-t"><span class="stk-n" aria-hidden="true">{i + 1:02d}</span><h3>{t}</h3><p>{d}</p>'
+               f'<p class="stk-k">{lab} {i + 1:02d} / {n:02d}</p></div>'
+               f'<figure class="stk-ph"><img src="assets/img/{ph}" alt="" width="1200" height="800" loading="lazy" decoding="async"></figure>'
+               '</article></li>')
+    return html[:m.start()] + f'<ol class="stk">{li}</ol>' + html[m.end():]
+
+
 def bibliotheque_body():
     themes = dict(BIB_THEMES)
     n_all = len(BIB_PUB) + len(BIB_PLAN)
@@ -2486,6 +2511,9 @@ def main():
         html = place_data(html)
         if family(slug) == "exp":
             html = lref_all(html)
+            html = stack_method(html)
+        elif slug.startswith("en-") and '<ol class="method">' in html:
+            html = stack_method(html)
         if slug == "bibliotheque":
             html = bib_enhance(html)
         if slug == "contact":

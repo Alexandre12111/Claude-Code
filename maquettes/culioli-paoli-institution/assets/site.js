@@ -134,8 +134,8 @@
     on(window, "scroll", spu, { passive: true }); on(window, "resize", spu); spu();
   }
 
-  /* ---------- Curseur bronze (ordinateur) ---------- */
-  var cur = $(".cur");
+  /* ---------- Curseur personnalisé : retiré, le pointeur du système suffit ---------- */
+  var cur = null;
   if (cur && fine && motion && G.quickTo) {
     var qx = G.quickTo(cur, "x", { duration: 0.35, ease: "power3" }), qy = G.quickTo(cur, "y", { duration: 0.35, ease: "power3" });
     on(window, "pointermove", function (e) {
@@ -1663,31 +1663,11 @@
   new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
 })();
 
-/* micro-interactions : anneau qui suit le pointeur, boutons magnétiques */
+/* micro-interactions : boutons magnétiques */
 (function () {
   if (window.__ccpMicro) return; window.__ccpMicro = true;
   var mm = window.matchMedia, fine = mm && mm("(hover: hover) and (pointer: fine)").matches, still = mm && mm("(prefers-reduced-motion: reduce)").matches;
   if (!fine || still) return;
-  var ring = document.createElement("div"); ring.className = "cur"; ring.setAttribute("aria-hidden", "true"); document.body.appendChild(ring);
-  var x = -100, y = -100, rx = x, ry = y, shown = false, raf = 0;
-  var HOT = "a[href],button,summary,[role=button],label[for],.jl-b";
-  var tick = function () {
-    rx += (x - rx) * 0.22; ry += (y - ry) * 0.22;
-    ring.style.transform = "translate3d(" + rx.toFixed(1) + "px," + ry.toFixed(1) + "px,0)";
-    raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(tick) : 0;
-  };
-  document.addEventListener("pointermove", function (e) {
-    if (e.pointerType !== "mouse") return;
-    x = e.clientX; y = e.clientY;
-    if (!shown) { shown = true; rx = x; ry = y; ring.classList.add("on"); }
-    var t = e.target.closest ? e.target : null;
-    ring.classList.toggle("is-hot", !!(t && t.closest(HOT)));
-    ring.classList.toggle("is-text", !!(t && t.closest("input,textarea,select,canvas")));
-    if (!raf) raf = requestAnimationFrame(tick);
-  }, { passive: true });
-  document.addEventListener("pointerleave", function () { shown = false; ring.classList.remove("on"); });
-  document.addEventListener("pointerdown", function () { ring.classList.add("is-down"); });
-  document.addEventListener("pointerup", function () { ring.classList.remove("is-down"); });
   /* boutons magnétiques : ils s'approchent du pointeur de quelques pixels */
   var MAG = ".btn,.hd-rdv,.mf-nav button,.map3d-night";
   var cur = null;
@@ -1699,4 +1679,32 @@
     cur = b; b.classList.add("is-mag");
     b.style.transform = "translate(" + (dx * 0.18).toFixed(1) + "px," + (dy * 0.28).toFixed(1) + "px)";
   }, { passive: true });
+})();
+
+/* pages expertise : les cartes de la méthode s'empilent, la précédente recule sous la suivante */
+(function () {
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var boot = function () {
+    var st = document.querySelector(".stk");
+    if (!st || st.__s || still) return;
+    st.__s = true;
+    var items = Array.prototype.slice.call(st.querySelectorAll(".stk-i")), ticking = false;
+    var upd = function () {
+      ticking = false;
+      if (!st.isConnected) return;
+      items.forEach(function (li, i) {
+        var nx = items[i + 1], c = li.firstElementChild, p = 0;
+        if (nx) {
+          var top = parseFloat(getComputedStyle(li).top) || 0, r = nx.getBoundingClientRect();
+          p = Math.min(1, Math.max(0, 1 - (r.top - top) / Math.max(1, li.offsetHeight)));
+        }
+        c.style.setProperty("--p", p.toFixed(3));
+      });
+    };
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    window.addEventListener("resize", upd);
+    upd();
+  };
+  boot();
+  new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
 })();
