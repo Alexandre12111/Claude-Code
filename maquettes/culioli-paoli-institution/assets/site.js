@@ -1708,3 +1708,53 @@
   boot();
   new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* pile de fiches (points clés), cascade (étapes), défilement horizontal fixé (conventions) */
+(function () {
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) return;
+  var lists = [], hzs = [], ticking = false;
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var upd = function () {
+    ticking = false;
+    var vh = window.innerHeight;
+    lists = lists.filter(function (l) { return l.isConnected; });
+    hzs = hzs.filter(function (h) { return h.isConnected; });
+    lists.forEach(function (l) {
+      var items = l.children, deck = l.classList.contains("dk");
+      for (var i = 0; i < items.length; i++) {
+        var li = items[i], c = li.firstElementChild || li, nx = items[i + 1], p = 0;
+        var top = parseFloat(getComputedStyle(li).top) || 0, r = li.getBoundingClientRect();
+        if (nx) p = clamp(1 - (nx.getBoundingClientRect().top - top) / Math.max(1, li.offsetHeight));
+        c.style.setProperty("--p", p.toFixed(3));
+        if (deck) c.style.setProperty("--e", clamp(1 - (r.top - top) / (vh * 0.55)).toFixed(3));
+      }
+    });
+    hzs.forEach(function (h) {
+      var pin = h.firstElementChild, vp = pin.firstElementChild, ol = vp.firstElementChild;
+      var dist = Math.max(0, ol.scrollWidth - vp.clientWidth);
+      var want = pin.offsetHeight + dist;
+      if (Math.abs(h.offsetHeight - want) > 2) h.style.height = want + "px";
+      var top = parseFloat(getComputedStyle(pin).top) || 0;
+      var p = dist ? clamp((top - h.getBoundingClientRect().top) / dist) : 0;
+      ol.style.transform = "translate3d(" + (-p * dist).toFixed(1) + "px,0,0)";
+      var n = ol.children.length, k = Math.min(n, 1 + Math.round(p * (n - 1)));
+      var bar = h.querySelector(".hz-bar b"); if (bar) bar.style.transform = "scaleX(" + Math.max(1 / n, p).toFixed(3) + ")";
+      var cc = h.querySelector(".hz-c"); if (cc) cc.textContent = (k < 10 ? "0" : "") + k;
+    });
+  };
+  var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
+  var boot = function () {
+    var found = false;
+    Array.prototype.forEach.call(document.querySelectorAll("ol.dk,ol.csc"), function (l) { if (!l.__s) { l.__s = true; lists.push(l); found = true; } });
+    Array.prototype.forEach.call(document.querySelectorAll(".hz"), function (h) { if (!h.__s) { h.__s = true; h.classList.add("is-on"); hzs.push(h); found = true; } });
+    if (found) req();
+  };
+  if (window.__ccpScr) { window.removeEventListener("scroll", window.__ccpScr); window.removeEventListener("resize", window.__ccpScr); }
+  window.__ccpScr = req;
+  window.addEventListener("scroll", req, { passive: true });
+  window.addEventListener("resize", req);
+  window.addEventListener("load", req);
+  boot();
+  new MutationObserver(boot).observe(document.body, { childList: true, subtree: true });
+})();

@@ -1837,6 +1837,53 @@ def stack_method(html):
     return html[:m.start()] + f'<ol class="stk">{li}</ol>' + html[m.end():]
 
 
+DK_ROT = [-2.2, 1.7, -1.1, 2.3, -1.6, 1.2]
+
+
+def deck_points(html, slug):
+    """Points clés : une pile de fiches, chaque point vient se poser sur le précédent au défilement."""
+    m = re.search(r'<ol class="kp-l( kp-l--\d)?">(.*?)</ol>', html, re.S)
+    if not m:
+        return html
+    pts = re.findall(r'<li class="kp-i"[^>]*><span class="kp-n">([^<]*)</span><p>(.*?)</p></li>', m.group(2), re.S)
+    if len(pts) < 2:
+        return html
+    n = len(pts)
+    en = slug.startswith("en-")
+    lab = "Key point" if en else "Point clé"
+    art = ill(EN_ILL.get(slug, slug), "dk-ill")
+    li = ""
+    for i, (k, t) in enumerate(pts):
+        li += (f'<li class="kp-i dk-i" style="--i:{i};--r:{DK_ROT[i % len(DK_ROT)]}deg"><article class="dk-c">'
+               f'<p class="dk-h"><span class="dk-n" aria-hidden="true">{i + 1:02d}</span><span class="dk-k">{lab} {i + 1:02d} / {n:02d}</span></p>'
+               f'<p class="dk-t">{t}</p>{art}</article></li>')
+    html = html[:m.start()] + f'<ol class="kp-l dk">{li}</ol>' + html[m.end():]
+    return html.replace('<section class="kp"', '<section class="kp kp--deck"', 1)
+
+
+EN_ILL = {"en-criminal-defence": "avocat-penaliste-paris", "en-cybercrime": "avocat-cybercriminalite", "en-extradition": "avocat-extradition",
+          "en-international-criminal-law": "avocat-droit-penal-international", "en-sentence-adjustment": "avocat-amenagement-de-peine",
+          "en-trial-advocacy": "avocat-plaidoirie-penale", "en-white-collar-crime": "avocat-droit-penal-des-affaires"}
+
+
+def cascade(html):
+    """Étapes : fiches de classeur, chacune recouvre la précédente en laissant voir son en-tête."""
+    html = re.sub(r'<ol class="steps">', '<ol class="steps csc">', html)
+    html = re.sub(r'<ol class="hs"', '<ol class="hs csc"', html)
+    return html
+
+
+def hscroll(html):
+    """Conventions : la section se fixe et les cartes défilent à l'horizontale."""
+    def wrap(m):
+        n = m.group(0).count('<li class="cvn-c"')
+        if n < 3:
+            return m.group(0)
+        return (f'<div class="hz" style="--n:{n}"><div class="hz-pin"><div class="hz-vp" tabindex="0" role="region" aria-label="{'Fee agreements' if 'lang="en"' in html[:400] else 'Conventions d’honoraires'}">{m.group(0)}</div>'
+                f'<p class="hz-bar" aria-hidden="true"><span class="hz-c">01</span><i><b></b></i><span>{n:02d}</span></p></div></div>')
+    return re.sub(r'<ol class="cvn( cvn--4)?">.*?</ol>', wrap, html, flags=re.S)
+
+
 def bibliotheque_body():
     themes = dict(BIB_THEMES)
     n_all = len(BIB_PUB) + len(BIB_PLAN)
@@ -2516,6 +2563,11 @@ def main():
             html = stack_method(html)
         if slug == "bibliotheque":
             html = bib_enhance(html)
+        if '<section class="kp"' in html:
+            html = deck_points(html, slug)
+        html = cascade(html)
+        if slug in ("honoraires", "en-fees"):
+            html = hscroll(html)
         if slug == "contact":
             html = html.replace("le cabinet confirmera la réception par email.</p>", "le cabinet confirmera la réception par email.</p>"
                 '<ol class="fs-next"><li><b>Réception</b>Le cabinet accuse réception de votre demande.</li>'
