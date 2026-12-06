@@ -70,7 +70,7 @@
       setMenu(false);
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
       if (lenis) lenis.stop();
-      if (motion) G.fromTo(dlg, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: DUR.m, ease: EZ });
+      if (motion && dlg.animate) dlg.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.7,.2,1)" });
     }); });
     on(dlg, "close", function () { if (lenis) lenis.start(); });
     on(dlg, "click", function (e) { if (e.target === dlg) dlg.close(); });
@@ -1112,7 +1112,7 @@
     $$("[data-bio]").forEach(function (b) { on(b, "click", function () {
       if (bio.showModal) bio.showModal(); else bio.setAttribute("open", "");
       if (lenis) lenis.stop();
-      if (motion) G.fromTo(bio, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: DUR.m, ease: EZ });
+      if (motion && bio.animate) bio.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 560, easing: "cubic-bezier(.2,.7,.2,1)" });
     }); });
     on(bio, "close", function () { if (lenis) lenis.start(); });
     on(bio, "click", function (e) { if (e.target === bio) bio.close(); });

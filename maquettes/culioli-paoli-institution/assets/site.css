@@ -2609,3 +2609,44 @@ main .bx--navy ol.steps.tl>li>div>span{color:rgba(255,255,255,.78)!important}
 .jl-c+.jl-c{color:#0E1520}
 .jl-c+.jl-c h3,.jl-c+.jl-c .jl-l b,.jl-c+.jl-c .lk{color:#0E1520!important}
 :root[data-theme="dark"] .jl-c+.jl-c{background:#E9E3D8}
+
+/* ---------- Passe 27 : bandeau, contact, domaine en citation, listes d'accompagnement ---------- */
+/* bandeau : monogramme seul jusqu'à 1600 px, pour que les boutons tiennent */
+@media (max-width:1600px) and (min-width:1101px){.hd-sep,.hd-logo .wm{display:none}.hd-nav ul{gap:1.4rem}}
+.hd-r{flex:none}
+.hd-rdv{flex:none;width:auto}
+
+/* le domaine : une citation, sans fiche annexe */
+.bx-lead .chap-body{display:block!important}
+.lede-q{position:relative;margin:0;padding:.4rem 0 .4rem clamp(1.6rem,3vw,2.6rem);border-left:2px solid #8A6A2E;max-width:40ch}
+.lede-q::before{content:"\201C";position:absolute;left:clamp(1.6rem,3vw,2.6rem);top:-2.6rem;font:400 5rem/1 var(--display);color:#8A6A2E;opacity:.45}
+main .lede-q p{margin:0;font:italic 400 clamp(1.45rem,2.3vw,2rem)/1.45 var(--display)!important;color:var(--ink)!important;letter-spacing:-.005em}
+.bx--navy .lede-q p{color:#fff!important}
+
+/* accompagnement : un index numéroté sur deux colonnes, sans cartes */
+main .bx-list .prose ul{counter-reset:bl;display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 clamp(2rem,5vw,4.5rem)!important;margin:1.6rem 0 1.4rem!important;border-top:1px solid rgba(14,21,32,.5)}
+main .bx-list .prose ul li{counter-increment:bl;position:relative;margin:0!important;padding:1.7rem 0 1.7rem 4.2rem!important;background:none!important;border:0!important;border-bottom:1px solid rgba(14,21,32,.14)!important;font-size:1rem!important;line-height:1.65;color:var(--ink-2);transition:padding-left .4s cubic-bezier(.2,.7,.2,1)}
+main .bx-list .prose ul li::before{content:counter(bl,decimal-leading-zero)!important;position:absolute;left:0!important;top:1.55rem!important;width:auto!important;height:auto!important;background:none!important;font:italic 400 1.9rem/1 var(--display)!important;color:#8A6A2E}
+main .bx-list .prose ul li::after{content:"";position:absolute;left:0;bottom:-1px;width:0;height:1px;background:#8A6A2E;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+main .bx-list .prose ul li:hover::after{width:100%}
+main .bx-list .prose ul li b{display:block;margin:0 0 .45rem!important;font:400 clamp(1.25rem,1.6vw,1.45rem)/1.25 var(--display)!important;color:var(--ink)}
+main .bx--navy.bx-list .prose ul{border-top-color:rgba(255,255,255,.4)}
+main .bx--navy.bx-list .prose ul li{border-bottom-color:rgba(255,255,255,.14)!important;color:rgba(255,255,255,.78)}
+main .bx--navy.bx-list .prose ul li::before{color:#E5C98F}
+main .bx--navy.bx-list .prose ul li b{color:#fff}
+@media (max-width:760px){main .bx-list .prose ul{grid-template-columns:1fr!important}main .bx-list .prose ul li{padding-left:3.4rem!important}main .bx-list .prose ul li::before{font-size:1.5rem!important}}
+
+/* contact : formulaire centré, sur fond clair */
+.ct-fs{background:#FAF9F6;padding-block:clamp(3.5rem,7vw,6rem)!important}
+.ct-fs .chap{display:block!important;max-width:880px;margin:0 auto;padding:0!important;border:0!important}
+.ct-fs .chap-num{display:none}
+.ct-fs .chap-head{text-align:center;margin:0 0 2.2rem!important}
+.ct-fs .chap-head .label{justify-content:center}
+.ct-fs .chap-body{margin:0!important}
+.ct-fs .form,.ct-fs form{width:100%;max-width:none;margin:0 auto}
+@media (max-width:760px){
+  .ct-fs .wrap{padding-inline:16px}
+  .ct-fs form{padding:1.4rem 1.1rem!important}
+  .ct-fs .conv-grid{grid-template-columns:1fr!important}
+}
+:root[data-theme="dark"] .ct-fs{background:var(--bg)}

@@ -1970,6 +1970,35 @@ def bands(html):
     return "".join(out)
 
 
+def exp_trim(html):
+    """Pages expertise : le domaine en citation, sans la fiche annexe ; plus de photographie intercalaire."""
+    def lead(m):
+        s = re.sub(r'<dl class="kv">.*?</dl>', "", m.group(0), count=1, flags=re.S)
+        return s.replace('<p class="lede-l dc">', '<blockquote class="lede-q"><p>', 1).replace("</p></div></section>", "</p></blockquote></div></section>", 1) if '<p class="lede-l dc">' in s else s
+    html = re.sub(r'<section class="chap[^"]*\bbx-lead\b[^"]*" id="domaine">.*?</section>', lead, html, count=1, flags=re.S)
+    html = re.sub(r'<figure class="mid-ph[^"]*"[^>]*>.*?</figure>', "", html, flags=re.S)
+    return html
+
+
+def contact_order(html):
+    """Contact : le formulaire avant la carte, centré, sur fond clair entre deux blocs teintés."""
+    i = html.find('<section class="map3d')
+    f = html.find('<form id="contact-form"')
+    if i < 0 or f < 0:
+        return html
+    s = html.rfind('<section class="doc">', 0, f)
+    depth, k = 0, s
+    for t in re.finditer(r'<section\b|</section>', html[s:]):
+        depth += 1 if t.group(0) != "</section>" else -1
+        if depth == 0:
+            k = s + t.end()
+            break
+    form = html[s:k].replace('<section class="doc">', '<section class="doc ct-fs">', 1)
+    html = html[:s] + html[k:]
+    i = html.find('<section class="map3d')
+    return html[:i] + form + html[i:]
+
+
 def bibliotheque_body():
     themes = dict(BIB_THEMES)
     n_all = len(BIB_PUB) + len(BIB_PLAN)
@@ -2654,11 +2683,15 @@ def main():
         html = timeline(html)
         if family(slug) == "exp" or slug.startswith("en-"):
             html = declutter(html)
+            html = exp_trim(html)
+        if slug == "contact":
+            html = contact_order(html)
         elif slug not in ("index", "en", "bibliotheque", "contact", "rendez-vous", "404", "brief-photo"):
             html = bands(html)
             html = top_bands(html)
         if slug == "charles-culioli-paoli-avocat":
             html = re.sub(r'<div class="chap-head"><span class="label">Parcours</span>.*?</ol></div>', "", html, count=1, flags=re.S)
+            html = re.sub(r'<div class="chap chap--wide"><span class="chap-num">[^<]*</span><div class="chap-head"[^>]*><span class="label">Méthode</span>.*?</ol></div></div>', "", html, count=1, flags=re.S)
         if slug == "contact":
             html = html.replace("le cabinet confirmera la réception par email.</p>", "le cabinet confirmera la réception par email.</p>"
                 '<ol class="fs-next"><li><b>Réception</b>Le cabinet accuse réception de votre demande.</li>'
