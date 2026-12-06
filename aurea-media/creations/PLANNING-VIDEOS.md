@@ -12,7 +12,7 @@ Mis à jour le 1er décembre 2026. À relire avant chaque nouvelle vidéo, avec 
 | 30/11 | « Votre site pourrait ressembler à ça » (6 créations du studio) | Motion design V4, 24,6 s | Instagram | Publié | 65 vues · 61 comptes · 2,4 s de visionnage moyen (accroche à retravailler) |
 | 01/12, 18 h 45 | Gaspard ép. 3 « Le client de 22 h » (V2) | Reel animé, vraies pages capturées | Facebook et Instagram | Publié ([Instagram](https://www.instagram.com/reel/DgaYRUohiZc/), [Facebook](https://www.facebook.com/reel/1189126623637548/)) | À relever le 03/12 ou le 04/12 |
 | 03/12, 18 h 30 | Gaspard ép. 4 « Zéro avis » (avis Google), version 2 questions-réponses | Reel animé, 43 s, voix d'Alexandre, vraies pages capturées | Facebook et Instagram | Publié ([Instagram](https://www.instagram.com/reel/DgfjhWsgV1X/), [Facebook](https://www.facebook.com/reel/910729235401296/)) | À relever le 05/12 |
-| 05/12, 18 h 30 (proposé) | Gaspard ép. 5 « Le site du plombier en 30 secondes » | Reel 3D Tabletop (Lemo-Opuscar), 29,95 s, voix d'Alexandre, Gaspard et Marc en voxels | Facebook et Instagram | Rendu, en attente de validation | Légende dans episodes/ep05-plombier/LEGENDES.md |
+| 07/12, 18 h 30 | Gaspard ép. 5 « Le téléphone de Marc ne sonne plus » | Reel cartoon 3D, 31,5 s, voix d'Alexandre, Gaspard et le nouveau Marc sculpté, vignette avant / après pour la grille | Facebook et Instagram | Programmé (Facebook chez Meta, Instagram par tâche planifiée) | Légende dans episodes/ep05-plombier/LEGENDES.md |
 | À programmer | Audit express n°1 « Martin Rénovation » (V6) | Format sans visage : navigateur, 3 problèmes, avant/après | À décider | Prêt, non publié | |
 
 Leçons tirées des chiffres :

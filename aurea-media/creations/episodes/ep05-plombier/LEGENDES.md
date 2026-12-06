@@ -1,6 +1,6 @@
 # Épisode 5 « Le téléphone de Marc ne sonne plus » : légendes
 
-Statut : **proposition, en attente de validation d'Alexandre**. Rien n'est publié avant validation.
+Statut : **validé par Alexandre le 6 décembre 2026**. Programmé le lundi 7 décembre à 18 h 30 (Facebook programmé chez Meta, vidéo `1774011546997598` ; Instagram publié par tâche planifiée, conteneur `18048951179655893`). Vignette : `cartoon/ep05-cartoon-vignette.jpg`.
 
 ## Instagram et Facebook (Reels)
 
