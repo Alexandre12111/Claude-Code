@@ -2885,7 +2885,7 @@ def epure(html, slug):
     html = re.sub(rf'<li\b[^>]*>(?:(?!</li>).)*?href="(?:{dropped})\.html[^"]*"(?:(?!</li>).)*?</li>', "", html, flags=re.S)
     html = re.sub(rf'<a\b[^>]*href="(?:{dropped})\.html[^"]*"[^>]*>(.*?)</a>', r"\1", html, flags=re.S)
     # sections et ornements retirés
-    for c in ("map3d", "qt", "xq", "fr", "sig-s", "sec pr", "sec bib-link"):
+    for c in ("map3d", "qt", "xq", "fr", "sig-s", "sec pr", "sec bib-link", "cta"):
         html = blocks_out(html, "section", re.escape(c))
     html = blocks_out(html, "dialog", "bio")
     html = blocks_out(html, "div", "hov")
@@ -2896,6 +2896,7 @@ def epure(html, slug):
     html = re.sub(r'<form class="(?:mnav-s|nf-s)".*?</form>', "", html, flags=re.S)
     html = re.sub(r'<div><h2>(?:Juridictions|Courts)</h2>.*?</ul></div>', "", html, count=1, flags=re.S)
     html = re.sub(r'<a href="brief-photo\.html"[^>]*>.*?</a>', "", html)
+    html = html.replace("Brief photo (document de travail)", "").replace("Photo brief (working document)", "")
     # une seule photographie : le portrait
     keep = "charles-robe.webp"
     html = re.sub(r'<figure\b[^>]*>(?:(?!</figure>).)*?<img\b[^>]*src="assets/img/(?!' + re.escape(keep) + r')[^"]*"(?:(?!</figure>).)*?</figure>', "", html, flags=re.S)
