@@ -2063,8 +2063,9 @@ def exp_essentiel(html, slug):
     for n, (k, t, body, kind) in enumerate(items):
         did = f"xd-{k}"
         li += (f'<li class="xp-i"><button type="button" class="xp-c" data-xd="{did}" aria-haspopup="dialog">'
-               f'<span class="xp-n" aria-hidden="true">{_roman(n + 1)}</span><span class="xp-t">{t}</span>'
-               f'<span class="xp-p">{_teaser(body)}</span><span class="xp-m">En savoir plus<i aria-hidden="true"></i></span></button></li>')
+               f'<span class="xp-w" aria-hidden="true">{_roman(n + 1)}</span>'
+               f'<span class="xp-n" aria-hidden="true">{_roman(n + 1)}<small>{n + 1:02d} / {len(items):02d}</small></span><span class="xp-t">{t}</span>'
+               f'<span class="xp-p">{_teaser(body)}</span><span class="xp-m"><span>Lire la suite</span><i aria-hidden="true"></i></span></button></li>')
         dlg += (f'<dialog class="xd" id="{did}" aria-labelledby="{did}-t" data-lenis-prevent><div class="xd-in">'
                 f'<p class="xd-h"><span class="lab">{_roman(n + 1)} · {re.sub("<[^>]+>", "", h2)}</span>'
                 f'<button class="xd-x" type="button" aria-label="Fermer la fenêtre"><span aria-hidden="true">×</span></button></p>'
@@ -2083,16 +2084,18 @@ def exp_essentiel(html, slug):
     if deroule:
         cls, blk = chaps[deroule]
         blk = re.sub(r'<span class="label">[^<]*</span>', '<span class="label">Le déroulé</span>', blk, count=1)
-        blk = re.sub(r'\bbx--(?:light|stone|navy)\b', "bx--navy", blk, count=1)
+        blk = re.sub(r'\bbx--(?:light|stone|navy)\b', "bx--navy xp-flow", blk, count=1)
         out += blk
     if poss:
         cls, blk = chaps[poss]
         blk = re.sub(r'<span class="label">[^<]*</span>', '<span class="label">Les possibilités</span>', blk, count=1)
         blk = re.sub(r'\bbx--(?:light|stone|navy)\b', "bx--light", blk, count=1)
         blk = re.sub(r"\bbx-(?:axes|cards|groups|duo|note)\b", "bx-list", blk, count=1)
+        blk = blk.replace(" bx-list", " bx-list xp-poss", 1)
         out += blk
     if "faq" in chaps:
         blk = chaps["faq"][1].replace('<section class="chap" id="faq">', '<section class="chap bx bx--stone xp-faq" id="faq">', 1)
+        blk = re.sub(r"(</h2>)(</div><div class=\"chap-body\">)", r'\1<p class="xp-fq">Une question propre à votre dossier&#8239;? <a class="lk" href="rendez-vous.html">Prendre rendez-vous</a></p>\2', blk, count=1)
         out += blk
     out += "</div></section>"
     # numérotation
@@ -2796,6 +2799,7 @@ def main():
             html = exp_trim(html)
             if family(slug) == "exp" and not slug.startswith("en-") and slug not in ("avocat-penaliste-essonne", "avocat-centre-penitentiaire-fleury-merogis"):
                 html = exp_essentiel(html, slug)
+            html = re.sub(r'<section class="nx".*?</section>', "", html, count=1, flags=re.S)
         if slug == "contact":
             html = contact_order(html)
         elif slug not in ("index", "en", "bibliotheque", "contact", "rendez-vous", "404", "brief-photo"):
