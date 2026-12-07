@@ -218,7 +218,7 @@ function construireScenes() {
   calque('fin', `<rect width="1080" height="1920" fill="#15181e"/><circle cx="540" cy="900" r="760" fill="url(#gHalo)" opacity=".12"/>
     <g id="fi-ga"></g>
     <g id="fi-a"><text x="540" y="330" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="104" fill="#fff">Toi aussi ?</text></g>
-    <g id="fi-b"><text x="262" y="490" text-anchor="end" font-family="Bricolage" font-weight="700" font-size="64" fill="#cfc6b8">Écris</text><text x="536" y="490" font-family="Bricolage" font-weight="700" font-size="64" fill="#cfc6b8">en commentaire</text></g>
+    <g id="fi-b"><text x="248" y="490" text-anchor="end" font-family="Bricolage" font-weight="700" font-size="64" fill="#cfc6b8">Écris</text><text x="546" y="490" font-family="Bricolage" font-weight="700" font-size="64" fill="#cfc6b8">en commentaire</text></g>
     <g id="fi-pill"><g id="fi-pillIn"><rect x="-120" y="-52" width="240" height="100" rx="28" fill="#e8b84a"/><text x="0" y="22" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="66" fill="#15181e">DEVIS</text></g></g>
     <g id="fi-logo"><image href="../../ep04/logo-aurea-media-clair.png" x="420" y="1810" width="240" height="84"/></g>
     <g id="fi-fx"></g>`);
@@ -244,7 +244,7 @@ function rendre(t) {
   ui += onomatopee(700, 1210, 'PLIC !', t, T.fuite + .25, .7, '#7cc4ef', 100, -8);
   ui += tampon(540, 880, 'FERMÉ', '#d23a3a', t, T.tap + .1, -8, 120, T.scroll[0] - T.tap - .05);
   ui += tampon(540, 760, 'PAS DE FORMULAIRE', '#d23a3a', t, T.pasForm, -6, 74, T.ferme[0] - T.pasForm) + tampon(540, 960, 'PAS DE DEVIS', '#d23a3a', t, T.pasDevis, 5, 84, T.ferme[0] - T.pasDevis);
-  ui += tampon(540, 330, 'CLIENTE PERDUE', '#d23a3a', t, T.perdue, -7, 92, T.cGa - T.perdue + .05);
+  ui += tampon(540, 330, 'CLIENTE PERDUE', '#d23a3a', t, T.perdue, -7, 72, T.cGa - T.perdue + .05);
   ui += question('LA SOLUTION', t, W(4, 0) - .1, T.telIn - W(4, 0) + .05, 300);
   ui += motCle(540, 1260, '3 QUESTIONS', t, T.blocs[0] - .05, W(5, 0) - T.blocs[0] - .05, '#ffd23f', 104, -4);
   ui += etape(1, 'PROBLÈME', t, W(5, 0) - .1, W(5, 2) - W(5, 0) - .05, 540, 1250) + etape(2, 'OÙ', t, W(5, 2) - .1, W(5, 3) - W(5, 2) - .05, 540, 1250)
@@ -430,7 +430,7 @@ function rFin(t) {
   const a = apparition(u, .35, .4), b = apparition(u, .8, .4);
   tr('fi-a', `translate(540,300) scale(${a}) translate(-540,-300)`);
   tr('fi-b', `translate(0,${(1 - b) * 40})`); op('fi-b', clamp(b));
-  tr('fi-pill', `translate(399,${470 - Math.abs(Math.sin(u * 4)) * 14 * clamp(u - 1.4)})`); tr('fi-pillIn', `scale(${b}) rotate(${(1 - b) * -12 + Math.sin(u * 3) * 3})`);
+  tr('fi-pill', `translate(397,${470 - Math.abs(Math.sin(u * 4)) * 14 * clamp(u - 1.4)})`); tr('fi-pillIn', `scale(${b}) rotate(${(1 - b) * -12 + Math.sin(u * 3) * 3})`);
   const s = saut(t, T.cFin + .1, .17, 120), arrive = apparition(u, 0, .4);
   PERS.gf.poser({ x: 540, y: 1440 + s.y + (1 - arrive) * 700, s: 1.1, sx: s.sx, sy: s.sy, bouche: u > 1 && Math.sin(u * 2.2) > .7 ? 'sourire' : 'rire', paup: 0, oeil: 1.05, sourcils: .8, queue: Math.sin(u * 8) * 18,
     mainD: { x: 230 + Math.sin(u * 12) * 30, y: -560 }, coudeD: 1, formeD: 'salut', mainG: { x: -230, y: -300 }, formeG: 'pointe', cligne: clignement(t, 1), ombre: .3, tourne: 0, regardX: 0, regardY: 0 });
