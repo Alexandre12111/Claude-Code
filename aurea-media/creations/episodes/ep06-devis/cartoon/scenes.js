@@ -193,7 +193,10 @@ function construireScenes() {
     <radialGradient id="gEcran" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".75"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient>
     <radialGradient id="gFond" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#f6b93b"/></radialGradient>
     <clipPath id="sa-clipSo"><rect x="-300" y="-300" width="1700" height="1720"/></clipPath>
-    <clipPath id="clipG"><rect x="0" y="0" width="540" height="1920"/></clipPath><clipPath id="clipD"><rect x="540" y="0" width="540" height="1920"/></clipPath>`;
+    <filter id="boil" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence id="boilT" type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="boilF" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence id="boilTF" type="fractalNoise" baseFrequency=".03" numOctaves="1" seed="1"/><feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <clipPath id="clipG"><rect id="clipGr" x="0" y="0" width="540" height="1920"/></clipPath><clipPath id="clipD"><rect id="clipDr" x="540" y="0" width="540" height="1920"/></clipPath>
+    <clipPath id="clipTear"><polygon id="clipTearP" points="0,0"/></clipPath><clipPath id="clipIris"><circle id="clipIrisC" cx="540" cy="960" r="0"/></clipPath>`;
   // CUISINE (nuit puis matin)
   calque('cu', `<g id="cu-cam">${decorCuisine()}<g id="cu-so"></g><g id="cu-fxM"></g>
       <rect id="cu-nuit" x="-300" y="-300" width="1700" height="2600" fill="#27306a" opacity=".72" style="mix-blend-mode:multiply"/>
@@ -227,17 +230,48 @@ function construireScenes() {
 }
 
 // ---------- rendu d'une image ----------
-function rendre(t) {
+// TEXTURE FAIT MAIN : les scènes sont animées « en deux » (12 images par seconde), le trait vibre à chaque nouvelle image,
+// le papier se décale légèrement ; les cartes, tampons et sous-titres restent fluides à 30 images par seconde.
+const BOIL = { cu: 'boil', sa: 'boil', ru: 'boil', ga: 'boil', fin: 'boil', te: 'boilF' };
+function texture(t, tq) {
+  const k = Math.round(tq * 12) % 3;
+  attr($('boilT'), 'seed', 1 + k); attr($('boilTF'), 'seed', 1 + k);
+  for (const id in BOIL) if (L[id]) attr(L[id], 'filter', `url(#${BOIL[id]})`);
+  $('papier').style.transform = `translate(${[0, -13, -27][k]}px,${[0, -21, -8][k]}px)`;
+  // étalonnage : nuit bleue, matin doré, ailleurs une chaleur légère
+  let c = '#f2c46b', o = .18;
+  if (t < T.cMatin) { c = '#2b4fa8'; o = t >= T.cTel && t < T.cRetour ? .35 : .55; }
+  else if (t < T.cGa) { c = '#ffb238'; o = .5; }
+  else if (t >= T.cSalon && t < T.cRue) { c = '#3a4fa0'; o = .38; }
+  else if (t >= T.cRue && t < T.cFin) { c = '#ffbb45'; o = .45; }
+  else if (t >= T.cFin) { o = 0; }
+  $('etalon').style.background = c; $('etalon').style.opacity = o;
+}
+function rendre(t0) {
+  let t = Math.floor(t0 * 12 + 1e-6) / 12;   // temps des scènes, en deux
   for (const id in L) { vis(L[id], false); L[id].removeAttribute('clip-path'); }
+  texture(t0, t);
   vis(L.ui, true);
   if (t < T.cTel) { vis(L.cu, true); rCuisine(t, 'nuit'); }
   else if (t < T.cRetour) { vis(L.te, true); rTel(t); }
   else if (t < T.cMatin) { vis(L.cu, true); rCuisine(t, 'nuit'); }
   else if (t < T.cGa) { vis(L.cu, true); rCuisine(t, 'matin'); }
-  else if (t < T.cSalon) { vis(L.ga, true); rGaspard(t); }
+  else if (t < T.cSalon) {
+    vis(L.ga, true); rGaspard(t);
+    if (t < T.cGa + DECH) { vis(L.cu, true); rCuisine(t, 'matin'); attr('clipTearP', 'points', dechirure(t)); attr(L.ga, 'clip-path', 'url(#clipTear)'); }
+  }
   else if (t < T.cRue) { vis(L.sa, true); rSalon(t); }
-  else if (t < T.cFin) { vis(L.ru, true); rRue(t); if (t >= T.split) { vis(L.cu, true); rCuisine(t, 'split'); } }
+  else if (t < T.cFin) {
+    vis(L.ru, true); rRue(t);
+    if (t < T.cRue + IRIS) { vis(L.sa, true); rSalon(t); attr('clipIrisC', 'r', 1400 * E.in(clamp((t - T.cRue) / IRIS))); attr(L.ru, 'clip-path', 'url(#clipIris)'); }
+    if (t >= T.split) {
+      vis(L.cu, true); rCuisine(t, 'split');
+      const xs = mix(1080, 540, E.out(clamp((t - T.split) / .35)));
+      attr('clipDr', 'x', xs); attr('clipDr', 'width', 1080 - xs); attr('clipGr', 'width', xs);
+    }
+  }
   else { vis(L.fin, true); rFin(t); }
+  const tq = t; t = t0;   // cartes, tampons, flash et sous-titres : fluides ; les bords de transition suivent tq
   // cartes et tampons
   let ui = '';
   ui += tampon(540, 300, '22 H', '#15181e', t, T.h22, -6, 120, T.fuite - T.h22 - .05);
@@ -251,9 +285,13 @@ function rendre(t) {
     + etape(3, 'QUAND', t, W(5, 3) - .1, T.bloc4 - W(5, 3), 540, 1250) + etape('+', 'PHOTO', t, T.bloc4, T.cSalon - T.bloc4 - .05, 540, 1250);
   ui += motCle(540, 330, '30 SECONDES', t, T.chrono, T.cRue - T.chrono - .05, '#ffd23f', 100, -4);
   ui += tampon(540, 300, 'EN PREMIER', '#1f9d55', t, T.premier, -6, 100, T.cFin - T.premier - .05);
+  if (tq >= T.cGa && tq < T.cGa + DECH) ui += bordsDechirure(tq);
+  if (tq >= T.cRue && tq < T.cRue + IRIS) { const r = 1400 * E.in(clamp((tq - T.cRue) / IRIS)); ui += `<circle cx="${IRIS_C.x}" cy="${IRIS_C.y}" r="${r}" fill="none" stroke="#15181e" stroke-width="14"/><circle cx="${IRIS_C.x}" cy="${IRIS_C.y}" r="${r + 9}" fill="none" stroke="#ffd23f" stroke-width="6"/>`; }
+  if (tq >= T.split && tq < T.cFin) { const xs = mix(1080, 540, E.out(clamp((tq - T.split) / .35))); ui += `<rect x="${xs - 7}" y="-10" width="14" height="1940" fill="#fffaf0" stroke="#15181e" stroke-width="5"/>`; }
+  ui += generique(t);
   $('ui-fx').innerHTML = ui;
   // flash et fondus
-  let fl = 0; for (const c of [T.cTel, T.cMatin, T.cGa, T.cSalon, T.cRue, T.split]) fl = Math.max(fl, .5 * (1 - Math.abs(t - c) / .08));
+  let fl = 0;
   fl = Math.max(fl, .7 * clamp(1 - Math.abs(t - T.photo - .3) / .08));
   $('flash').style.opacity = clamp(fl);
   $('fondu').style.opacity = clamp((t - CAL.duree + .35) / .35);
@@ -262,10 +300,38 @@ function rendre(t) {
   $('progression').firstElementChild.style.width = (clamp(t / CAL.duree) * 100) + '%';
 }
 
+// ---------------------------------- TRANSITIONS RACONTÉES ----------------------------------
+const DECH = .5, IRIS = .45, IRIS_C = { x: 540, y: 960 };
+// déchirure : le matin de Sophie se déchire comme une feuille, Gaspard apparaît dans la brèche
+function bordTear(t, cote) {
+  const u = E.in(clamp((t - T.cGa) / DECH)), w = 14 + u * 760, pts = [];
+  for (let i = 0; i <= 24; i++) { const y = -20 + i * 82, z = ((i * 37) % 5 - 2) * 16 + Math.sin(i * 1.7) * 10; pts.push([540 + cote * (w + z * (1 - u * .4)) + (y - 960) * .12 * cote * u, y]); }
+  return pts;
+}
+function dechirure(t) { const g = bordTear(t, -1), d = bordTear(t, 1).reverse(); return [...g, ...d].map(p => p.map(v => v.toFixed(1)).join(',')).join(' '); }
+function bordsDechirure(t) {
+  let o = '';
+  for (const c of [-1, 1]) { const p = bordTear(t, c); o += `<polyline points="${p.map(q => q.join(',')).join(' ')}" fill="none" stroke="#fffaf0" stroke-width="16" stroke-linejoin="round"/><polyline points="${p.map(q => q.join(',')).join(' ')}" fill="none" stroke="#15181e" stroke-width="4" stroke-linejoin="round" transform="translate(${c * 8},0)"/>`; }
+  // trois coups de griffe de Gaspard au moment où ça se déchire
+  const g = clamp((t - T.cGa) / .12), f = 1 - clamp((t - T.cGa - .25) / .2);
+  if (f > 0) for (let i = 0; i < 3; i++) o += `<path d="M${440 + i * 60},${700 + i * 20} L${560 + i * 60},${mix(700, 1240, g) + i * 20}" stroke="#fffaf0" stroke-width="22" stroke-linecap="round" opacity="${f}"/><path d="M${440 + i * 60},${700 + i * 20} L${560 + i * 60},${mix(700, 1240, g) + i * 20}" stroke="#15181e" stroke-width="7" stroke-linecap="round" opacity="${f}"/>`;
+  return o;
+}
+// générique de la série : un tampon « GASPARD » posé pendant la seconde d'ambiance avant la voix
+function generique(t) {
+  if (t > 1.0) return '';
+  const a = E.backS(clamp((t - .05) / .22)), b = E.in(clamp((t - .78) / .2)), r = -6 + Math.sin(t * 9) * 1.5;
+  return `<g transform="translate(540,${760 - b * 900}) rotate(${r}) scale(${a})">
+    <rect x="-330" y="-110" width="660" height="220" rx="44" fill="#ffd23f" stroke="#15181e" stroke-width="12"/>
+    <text y="34" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="128" fill="#15181e" letter-spacing="4">GASPARD</text>
+    <g transform="translate(0,150) rotate(4)"><rect x="-150" y="-40" width="300" height="80" rx="20" fill="#15181e"/><text y="16" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="48" fill="#fffaf0">ÉPISODE 6</text></g></g>`;
+}
+
 // ---------------------------------- CUISINE ----------------------------------
 function rCuisine(t, mode) {
   const nuit = mode === 'nuit', split = mode === 'split';
-  op('cu-nuit', nuit ? .72 : 0); vis('cu-vitreNuit', nuit); vis('cu-lumieres', nuit);
+  const aube = mode === 'matin' ? 1 - E.io(clamp((t - T.cMatin) / .6)) : 0;
+  op('cu-nuit', nuit ? .72 : .72 * aube); vis('cu-vitreNuit', nuit || aube > 0); op('cu-vitreNuit', nuit ? 1 : aube); vis('cu-lumieres', nuit || aube > 0); op('cu-lumieres', nuit ? 1 : aube);
   let fx = '', fxM = '', gt = '', cam;
   const s = { x: 330, y: 1650, s: .95, cligne: clignement(t, 3), tourne: .35, regardX: .6, regardY: .3, ombre: .25, bouche: 'o', sourcils: .7, mainD: { x: 62, y: -475 }, formeD: 'telMain', coudeD: -1, mainG: { x: -120, y: -320 } };
   // la fuite : gouttes du siphon, flaque qui grandit
@@ -275,7 +341,7 @@ function rCuisine(t, mode) {
   $('cu-gouttes').innerHTML = gt;
   if (nuit) {
     const avant = t < T.cTel;
-    cam = avant ? piste(t, [[0, { cx: 520, cy: 1060, z: 1.0 }], [T.fuite - .1, { cx: 520, cy: 1080, z: 1.05 }, E.sine], [T.fuite + .25, { cx: 600, cy: 1330, z: 1.9 }, E.io], [T.cTel, { cx: 470, cy: 1060, z: 1.35 }, E.io]])
+    cam = avant ? piste(t, [[0, { cx: 520, cy: 1060, z: 1.0 }], [T.fuite - .1, { cx: 520, cy: 1080, z: 1.05 }, E.sine], [T.fuite + .25, { cx: 600, cy: 1330, z: 1.9 }, E.io], [T.cTel - .45, { cx: 470, cy: 1060, z: 1.35 }, E.io], [T.cTel, { cx: 388, cy: 1128, z: 5.5 }, E.in]])
       : piste(t, [[T.cRetour, { cx: 380, cy: 960, z: 1.6 }], [T.cMatin, { cx: 380, cy: 980, z: 1.5 }, E.sine]]);
     if (avant) {
       Object.assign(s, { regardX: .9, regardY: .9, tourne: .5, bouche: t > T.fuite ? 'cri' : 'o', sueur: t > T.fuite ? .9 : 0 });
@@ -310,7 +376,7 @@ function rCuisine(t, mode) {
 // ---------------------------------- GROS PLAN DU TÉLÉPHONE ----------------------------------
 function rTel(t) {
   const a = apparition(t, T.cTel, .3);
-  tr('te-tel', `translate(540,700) scale(${.85 + .15 * a}) translate(-540,-700)`);
+  tr('te-tel', `translate(540,700) scale(${.45 + .55 * E.out(a)}) translate(-540,-700)`);
   const st = { ecran: 'nuit', grise: +clamp((t - T.grise) / .35).toFixed(2), scroll: +prog(t, T.scroll[0], T.scroll[1], E.io).toFixed(3), ferme: +clamp((t - T.ferme[0]) / (T.ferme[1] - T.ferme[0])).toFixed(3) };
   if (st.scroll >= 1) { st.ecran = 'bas'; st.scroll = 0; }
   majEcran('te-ecran', st);
@@ -326,7 +392,7 @@ function rTel(t) {
   if (t > T.ferme[1]) vers(900, 1500, T.ferme[1], .4);
   $('te-pouce').innerHTML = pouce(px, py, appui);
   const sh = tremble(t, T.tap + .1, 14, .3);
-  tr('te-tel', `translate(${sh.x},${sh.y}) translate(540,700) scale(${.85 + .15 * a}) translate(-540,-700)`);
+  tr('te-tel', `translate(${sh.x},${sh.y}) translate(540,700) scale(${.45 + .55 * E.out(a)}) translate(-540,-700)`);
   $('te-fxE').innerHTML = ondeTap(btn.x, btn.y, t, T.tap, '#e5484d');
   $('te-fx').innerHTML = '';
 }
@@ -336,7 +402,8 @@ function rGaspard(t) {
   const n = T.blocs.filter(x => t >= x).length + (t >= T.bloc4 ? 1 : 0);
   majEcran('ga-ecran', { ecran: 'form', n, sel1: t >= T.sel1, cp: +clamp((t - T.cp[0]) / (T.cp[1] - T.cp[0])).toFixed(2), sel3: t >= T.sel3, photo: +clamp((t - T.photo) / .35).toFixed(2) });
   const u = clamp((t - T.telIn) / .45);
-  tr('ga-tel', `translate(${(1 - E.backS(u)) * 700},0)`);
+  const zk = E.in(clamp((t - T.cSalon + .3) / .3)), zx = TG.x + TG.w / 2, zy = TG.y + TG.h / 2;
+  tr('ga-tel', `translate(${(1 - E.backS(u)) * 700},0) translate(${mix(zx, 540, zk)},${mix(zy, 960, zk)}) scale(${1 + zk * 3}) translate(${-zx},${-zy})`);
   // Gaspard : surgit, présente, montre chaque bloc
   const g = { x: 250, y: 1330, s: .9, cligne: clignement(t, 2), queue: Math.sin(t * 4) * 10, ombre: .25, bouche: 'sourire', tourne: 0, regardX: 0, regardY: 0 };
   const pop = apparition(t, T.gaPop, .4); g.y += (1 - pop) * 700;
@@ -344,6 +411,21 @@ function rGaspard(t) {
   if (t >= T.gaPop - .1 && t < T.gaPop + .5) { const s = squashImpact(t, T.gaPop + .25, .3); g.sx = s.sx; g.sy = s.sy; }
   if (t >= T.telIn) Object.assign(g, { tourne: .45, regardX: .9, regardY: -.2, bouche: Math.sin(t * 7) > 0 ? 'rire' : 'sourire', sourcils: .6, mainD: { x: 250, y: -470 + Math.sin(t * 6) * 10 }, formeD: 'pointe', coudeD: 1, mainG: { x: -210, y: -280 } });
   if (t >= T.photo + .2) Object.assign(g, { tourne: .1, regardX: 0, regardY: 0, bouche: 'rire', mainD: { x: 230, y: -330 }, formeD: 'pouce', mainG: { x: -220, y: -260 } });
+  // Gaspard acteur : il lance chaque bloc du formulaire dans le téléphone
+  const LANCE = [...T.blocs, T.bloc4], FENTE = [180, 290, 380, 516];
+  let cartes = '';
+  LANCE.forEach((b, i) => {
+    const u = (t - (b - .38)) / .38;
+    if (u < -.25 || u > 1) return;
+    if (u < 0) Object.assign(g, { mainD: { x: 120, y: -380 }, formeD: 'poing', tourne: .3, regardX: .8, bouche: 'malin' });   // il arme
+    else {
+      Object.assign(g, { mainD: { x: 260, y: -560 }, formeD: 'ouverte', tourne: .45, regardX: .9, regardY: -.2, bouche: 'rire' });
+      const k = E.out(u), dep = { x: g.x + 200 * g.s, y: g.y - 520 * g.s }, arr = ecranVersMonde(TG, 170, FENTE[i]);
+      const x = mix(dep.x, arr.x, k), y = mix(dep.y, arr.y, k) - Math.sin(Math.PI * k) * 220, sc = mix(.55, 1, k), rot = (1 - k) * -40;
+      cartes += `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><rect x="-150" y="-42" width="300" height="84" rx="18" fill="#fffaf0" stroke="#15181e" stroke-width="7"/>
+        <rect x="-126" y="-14" width="${[150, 90, 120, 70][i]}" height="12" rx="6" fill="#d6921f"/><rect x="-126" y="8" width="200" height="10" rx="5" fill="#cfc6b8"/></g>`;
+    }
+  });
   PERS.ga.poser(g);
   // effets : appuis sur l'écran, étincelles quand une réponse est validée
   const M = (sx, sy) => ecranVersMonde(TG, sx, sy);
@@ -354,12 +436,12 @@ function rGaspard(t) {
   fx += ondeTap(p3.x, p3.y, t, T.sel3, '#d6921f') + etincelles(p3.x, p3.y, t, T.sel3, 6, 110, '#ffd23f', .5);
   fx += etincelles(p4.x, p4.y, t, T.photo + .3, 9, 220, '#fff', .6);
   T.blocs.forEach((b, i) => { const q = M(170, [180, 290, 380][i]); fx += etincelles(q.x, q.y, t, b, 5, 120, '#ffd23f', .45); });
-  $('ga-fx').innerHTML = fx;
+  $('ga-fx').innerHTML = fx + cartes;
 }
 
 // ---------------------------------- SALON ----------------------------------
 function rSalon(t) {
-  const cam = piste(t, [[T.cSalon, { cx: 540, cy: 1060, z: 1.45 }], [T.canape - .1, { cx: 540, cy: 1080, z: 1.5 }, E.sine], [T.canape + .7, { cx: 540, cy: 1060, z: 1.0 }, E.io], [T.cRue, { cx: 540, cy: 1040, z: .98 }, E.sine]]);
+  const cam = piste(t, [[T.cSalon, { cx: 529, cy: 1009, z: 4.5 }], [T.cSalon + .5, { cx: 540, cy: 1060, z: 1.45 }, E.out], [T.canape - .1, { cx: 540, cy: 1080, z: 1.5 }, E.sine], [T.canape + .7, { cx: 540, cy: 1060, z: 1.0 }, E.io], [T.cRue, { cx: 540, cy: 1040, z: .98 }, E.sine]]);
   camera('sa-cam', cam);
   const envoye = t >= T.envoi;
   const s = { x: 470, y: 1460, s: .95, cligne: clignement(t, 5), tourne: .1, regardX: .3, regardY: .8, ombre: 0, bouche: 'ferme', sourcils: .2, paup: .2,

@@ -244,7 +244,6 @@ for p in T["plics"]:
     elif T["cTel"] < p + .32 < T["cRetour"]: ajoute(plic(.18), p + .32, pan=.15)
 ajoute(tampon_son(.5), T["h22"]); ajoute(whoosh(.4, 400, 2500, .35), T["fuite"]); ajoute(splat(.3), T["fuite"] + .3)
 # le téléphone
-ajoute(whoosh(.35, 500, 3000, .35), T["cTel"] - .2)
 ajoute(erreur(.5), T["grise"] + .05); ajoute(clic(.7), T["tap"]); ajoute(erreur(.7), T["tap"] + .05); ajoute(tampon_son(.8), T["tap"] + .1)
 ajoute(whoosh(.45, 2500, 800, .3), T["scroll"][0])
 ajoute(tampon_son(.7), T["pasForm"]); ajoute(tampon_son(.7), T["pasDevis"])
@@ -272,6 +271,25 @@ ajoute(sonnerie(.9, .5), T["oreille"] + .05, pan=.3); ajoute(whoosh(.45, 500, 30
 ajoute(tampon_son(.8), T["premier"])
 ajoute(whoosh(.5, 3500, 500, .4), T["cFin"] - .1); ajoute(impact(.6), T["cFin"] + .25)
 for i, t in enumerate(T["QT"]): ajoute(pop(1050 + 40 * i, .3), t, pan=.15)
+
+# ================= GÉNÉRIQUE ET TRANSITIONS RACONTÉES =================
+def dechire(d=.42, g=1.):
+    # papier qu'on déchire : bruit granuleux, crépitements irréguliers, du grave vers l'aigu
+    b = bruit(d); n = len(b); y = np.zeros(n); k = 12
+    for i in range(k):
+        a_, e_ = i * n // k, (i + 1) * n // k
+        y[a_:e_] = bp(b[max(0, a_ - 300):e_], 900 * (4.5 ** (i / k)), 1.2)[-(e_ - a_):] * (.5 + rng.random())
+    return y * env(n, .01, d * .6, 2) * 2.2 * g
+# le tampon GASPARD : deux notes de glockenspiel et un petit coup de grosse caisse
+ajoute(somme(grosse(.5), glock(84, .5)), .1); ajoute(glock(91, .55), .3); ajoute(whoosh(.25, 3000, 600, .25), .8)
+# la caméra plonge dans le téléphone (cTel), le matin se lève, Gaspard déchire la page, on entre et ressort d'un téléphone, iris, écran qui glisse
+ajoute(whoosh(.45, 300, 4500, .3), T["cTel"] - .45)
+ajoute(glissando(.6, .18), T["cMatin"])
+ajoute(dechire(.45, .9), T["cGa"]); ajoute(scratch(.35), T["cGa"] - .02)
+ajoute(whoosh(.35, 600, 5000, .35), T["cSalon"] - .3); ajoute(whoosh(.4, 5000, 700, .25), T["cSalon"] + .05)
+ajoute(whoosh(.45, 200, 1800, .35), T["cRue"])
+# Gaspard lance les blocs du formulaire
+for t_ in T["blocs"] + [T["bloc4"]]: ajoute(whoosh(.3, 700, 3500, .22), t_ - .38)
 
 # ================= VOIX ET MIXAGE =================
 with wave.open(str(ICI / "voix-mix.wav")) as w:

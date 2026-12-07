@@ -18,7 +18,7 @@ html,body{margin:0;background:#000}
 svg{position:absolute;left:0;top:0}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script><script type="module" src="../../../style-cartoon/marc3d-scene.js"></script></head>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script><script type="module" src="../../../style-cartoon/marc3d-scene.js"></script><script type="module" src="../../../style-cartoon/sophie3d-scene.js"></script></head>
 <body>
 <div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg>
 <div id="bandeau"></div>
@@ -46,9 +46,9 @@ function monter() {
   fond.innerHTML = `<g clip-path="url(#vg-ca)"><rect x="0" y="700" width="540" height="1220" fill="url(#vg-a)"/>${rayons(270, 1250, 18, '#ffffff', .04)}<circle cx="120" cy="1000" r="46" fill="#f4efd6"/><circle cx="104" cy="990" r="42" fill="#2e3566"/>${Array.from({length:18},(_,i)=>`<circle cx="${(i*97)%520+10}" cy="${760+(i*61)%420}" r="3" fill="#fff" opacity=".6"/>`).join('')}</g>
     <g clip-path="url(#vg-cb)"><rect x="540" y="700" width="540" height="1220" fill="url(#vg-b)"/>${rayons(810, 1250, 18, '#ffffff', .28)}</g>
     <rect x="0" y="1640" width="1080" height="280" fill="#15181e" opacity=".18"/>`;
-  const avant = new Pantin('sa', 'cliente'); perso.innerHTML += avant.svg();
+  const avant = new Sophie3D('sa'); perso.innerHTML += avant.svg();
   const apres = new Marc3D('mb'); perso.innerHTML += apres.svg();
-  avant.poser({ x: 270, y: 1700, s: .82, bouche: 'cri', tourne: .1, regardX: .2, regardY: .8, mainD: { x: 70, y: -440 }, formeD: 'tel', coudeD: -1, mainG: { x: -160, y: -600 }, formeG: 'ouverte', paup: 0, oeil: 1.1, sourcils: 1, sueur: .95, ombre: .25 });
+  avant.poser({ x: 270, y: 1700, s: .82, bouche: 'grimace', tourne: .1, regardX: .3, regardY: .8, mainD: { x: 62, y: -475 }, formeD: 'telMain', coudeD: -1, mainG: { x: -95, y: -690 }, formeG: 'ouverte', coudeG: 1, paup: 0, oeil: 1.1, sourcils: -.7, froncer: .7, sueur: .95, ombre: .25 });
   apres.poser({ x: 805, y: 1665, s: 1.0, bouche: 'rire', tourne: -.2, regardX: -.4, regardY: 0, mainD: { x: 95, y: -560 }, formeD: 'tel', mainG: { x: -210, y: -430 }, formeG: 'pouce', sourcils: .9, paup: .05, oeil: 1.06, ombre: .25 });
   const etiquette = (x, y, rot, txt, coul) => `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-150" y="-56" width="300" height="104" rx="26" fill="#fff" stroke="#15181e" stroke-width="8"/>
     <text y="24" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="66" fill="${coul}">${txt}</text></g>`;
@@ -62,6 +62,6 @@ function monter() {
     + `<g stroke="#15181e" stroke-width="9" stroke-linecap="round" fill="none"><path d="M965,1050 q22,20 0,40"/><path d="M990,1030 q38,40 0,80"/></g>`;
   window.pret = true;
 }
-const essai = () => { if (window.Marc3D && !window._monte) { window._monte = 1; monter(); } };
-addEventListener('g3d-pret', essai); addEventListener('m3d-pret', essai); essai();
+const essai = () => { if (window.Marc3D && window.Sophie3D && !window._monte) { window._monte = 1; monter(); } };
+addEventListener('g3d-pret', essai); addEventListener('m3d-pret', essai); addEventListener('s3d-pret', essai); essai();
 </script></body></html>

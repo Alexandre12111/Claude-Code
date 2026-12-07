@@ -38,6 +38,7 @@ function assemblage() {
   await p.goto('http://episode.local/episodes/ep06-devis/cartoon/episode.html');
   await p.waitForFunction(() => window.pret, null, { timeout: 120000 });
   if (apercu) {
+    fs.mkdirSync(dossier, { recursive: true }); fs.writeFileSync(dossier + '/T.json', JSON.stringify(await p.evaluate(() => T)));
     for (const t of args.slice(2).map(Number)) { await p.evaluate(t => window.rendre(t), t); await p.screenshot({ path: `${dossier}/t_${t.toFixed(2)}.jpg`, type: 'jpeg', quality: 88 }); }
     await b.close(); return;
   }

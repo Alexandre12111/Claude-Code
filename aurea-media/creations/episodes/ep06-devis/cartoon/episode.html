@@ -15,6 +15,10 @@ html,body{margin:0;background:#000}
 #st .m{font:800 70px/1.08 "Bricolage";letter-spacing:-.01em;color:#fff;display:inline-block;transform-origin:50% 90%;-webkit-text-stroke:12px #15181e;paint-order:stroke fill;text-shadow:0 8px 0 rgba(21,24,30,.9)}
 #st .m.cle{color:#ffd23f}
 #progression{position:absolute;left:0;right:0;top:0;height:10px;background:rgba(0,0,0,.18)}#progression i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8b84a,#ffd86b);box-shadow:0 0 12px rgba(232,184,74,.8)}
+#papier{position:absolute;inset:-40px;background:url(papier.jpg) 0 0/1080px 1920px;mix-blend-mode:multiply;opacity:.45;pointer-events:none}
+#trame{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.16;background:radial-gradient(circle,#2a1d10 1.3px,transparent 1.9px) 0 0/9px 9px;-webkit-mask:radial-gradient(ellipse 75% 62% at 50% 46%,transparent 55%,#000 100%);mask:radial-gradient(ellipse 75% 62% at 50% 46%,transparent 55%,#000 100%)}
+#etalon{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:0}
+#vignetage{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 65% at 50% 45%,transparent 60%,rgba(30,18,8,.38) 100%)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #fondu{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 </style>
@@ -27,6 +31,10 @@ html,body{margin:0;background:#000}
 <body>
 <div id="scene">
   <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg>
+  <div id="etalon"></div>
+  <div id="papier"></div>
+  <div id="trame"></div>
+  <div id="vignetage"></div>
   <div id="flash"></div>
   <div id="fondu"></div>
   <div id="st"></div>
