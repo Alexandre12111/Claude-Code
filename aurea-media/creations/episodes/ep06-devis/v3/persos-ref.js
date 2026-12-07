@@ -311,18 +311,31 @@ class PersoRef {
     // bras : traits noirs fins de longueur constante (bras 150, avant-bras 140), coude arrondi qui retombe naturellement
     // vers le bas et l'extérieur ; ils sortent de l'emmanchure du gilet, en haut de l'épaule
     const bras = (cote) => {
-      const S = rot(cote * 84, -350), cle = cote < 0 ? 'G' : 'D', forme = p['forme' + cle] || 'ouverte';
-      const m = p['main' + cle] || { x: cote * 120, y: -440 };
+      const S = rot(cote * 84, -350), cle = cote < 0 ? 'G' : 'D';
       // point d'attache du poignet : sur le côté de l'objet tenu, sinon la main elle-même
-      const W = forme === 'tel' ? { x: m.x + cote * 50, y: m.y + 8 } : forme === 'tasse' ? { x: m.x + cote * 52, y: m.y - 10 } : m;
-      // des deux coudes possibles on garde le plus bas (légèrement vers l'extérieur) ; s'il s'écarte trop du corps,
-      // on le rapproche : l'avant-bras part alors vers nous, en raccourci, comme sur la référence
-      const sols = [_ikR(S, W, 150, 140, 1), _ikR(S, W, 150, 140, -1)];
-      const note = e => e.y + .3 * cote * (e.x - S.x);
-      let E = note(sols[0]) >= note(sols[1]) ? sols[0] : sols[1];
-      const Wc = E.cible, d = Math.hypot(Wc.x - S.x, Wc.y - S.y) || 1, a = (150 * 150 - 140 * 140 + d * d) / (2 * d);
-      const base = { x: S.x + (Wc.x - S.x) * a / d, y: S.y + (Wc.y - S.y) * a / d }, h = Math.hypot(E.x - base.x, E.y - base.y), hMax = p.ecartCoude ?? 62;
-      if (h > hMax) E = { x: base.x + (E.x - base.x) * hMax / h, y: base.y + (E.y - base.y) * hMax / h + (h - hMax) * .35 };
+      const poignet = q => { const forme = q['forme' + cle] || 'ouverte', m = q['main' + cle] || { x: cote * 120, y: -440 };
+        return { forme, m, W: forme === 'tel' ? { x: m.x + cote * 50, y: m.y + 8 } : forme === 'tasse' ? { x: m.x + cote * 52, y: m.y - 10 } : m }; };
+      // coude d'une pose : tiré vers un pôle fixe, en bas et vers l'extérieur, il reste du même côté du bras ; près de la
+      // ligne où les deux solutions se valent, il se rapproche de l'axe épaule poignet au lieu de sauter. S'il s'écarte trop
+      // du corps, on le rapproche : l'avant-bras part alors vers nous, en raccourci, comme sur la référence
+      const coude = q => {
+        const sol = _ikR(S, poignet(q).W, 150, 140, 1), Wc = sol.cible, d = Math.hypot(Wc.x - S.x, Wc.y - S.y) || 1, a = (150 * 150 - 140 * 140 + d * d) / (2 * d);
+        const base = { x: S.x + (Wc.x - S.x) * a / d, y: S.y + (Wc.y - S.y) * a / d }, hMax = q.ecartCoude ?? 62, Dp = { x: cote, y: .8 };
+        let ox = sol.x - base.x, oy = sol.y - base.y, h = Math.hypot(ox, oy);
+        if (ox * Dp.x + oy * Dp.y < 0) { ox = -ox; oy = -oy; }
+        const wv = h > 1e-3 ? (ox * Dp.x + oy * Dp.y) / (h * Math.hypot(Dp.x, Dp.y)) : 1, lisse = wv >= .3 ? 1 : (wv / .3) * (wv / .3) * (3 - 2 * wv / .3);
+        ox *= lisse; oy *= lisse; h *= lisse;
+        const E = h > hMax ? { x: base.x + ox * hMax / h, y: base.y + oy * hMax / h + (h - hMax) * .35 } : { x: base.x + ox, y: base.y + oy };
+        return { E, Wc };
+      };
+      const { forme, m, W } = poignet(p);
+      let { E, Wc } = coude(p);
+      // pendant un geste, le coude glisse d'une pose clé à l'autre au lieu d'être recalculé à chaque image :
+      // le bras ne peut plus se retourner en route, même quand la main passe tout près de l'épaule
+      if (!p['coude' + cle + 'Pos'] && p._ga && p._gb) {
+        const A = coude(p._ga).E, B = coude(p._gb).E, k = p._gk;
+        E = { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k };
+      }
       if (p['coude' + cle + 'Pos']) E = p['coude' + cle + 'Pos'];
       const vers = (A, Bp, d) => { const l = Math.hypot(Bp.x - A.x, Bp.y - A.y) || 1; return { x: A.x + (Bp.x - A.x) * Math.min(.45, d / l), y: A.y + (Bp.y - A.y) * Math.min(.45, d / l) }; };
       const a1 = vers(E, S, 30), a2 = vers(E, Wc, 30);

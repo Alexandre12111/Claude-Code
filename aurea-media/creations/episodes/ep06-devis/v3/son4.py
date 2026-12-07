@@ -3,6 +3,7 @@
 Musique à 120 BPM : la nuit en la mineur, feutrée (marimba grave, pad, tic-tac de l'horloge), qui se tait quand la page se ferme ;
 « La solution ? » relance le groove en do majeur, une couche par question ; résolution lumineuse quand Marc rappelle Sophie.
 Bruitages calés sur les mêmes repères que cartoon/scenes.js (gouttes, clics, tampons, avion en papier, notification, sonnerie).
+V4.3 : accroche choc (le siphon cède, 22:00 claque), fouettés entre les plans et mots qui claquent sur la voix.
 Usage : python3 v3/son4.py  (lit calage.json et voix-mix.wav)  →  son-v4.wav
 Même musique que la V2 ; bruitages refaits pour les autocollants qui surgissent et les coupes franches (plus de générique ni de déchirures).
 """
@@ -174,7 +175,7 @@ def nuit(debut, fin, gain=1.):
         for k in range(8):
             if x0 + k * B / 2 < fin: ajoute(tic(.22 if k % 2 else .32), x0 + k * B / 2, pan=.3, mus=True)
         x0 += 4 * B; m += 1
-nuit(0., T["ferme"][1])
+nuit(.9, T["ferme"][1])   # V4.3 : la musique démarre avec le fouetté qui sort de l'accroche
 nuit(T["cMatin"] + .1, T["cGa"] - .3, .7)
 nouveau = T["gaPop"]
 for k in range(6):
@@ -255,7 +256,7 @@ for k in range(int(T["cMatin"] / 1.5)): ajoute(criquet(1.2, .5), .2 + k * 1.5, p
 for p in T["plics"]:
     if p + .32 < T["cTel"]: ajoute(plic(.55), p + .32, pan=.1)
     elif p + .32 < T["cRetour"]: ajoute(plic(.16), p + .32, pan=-.3)
-st(T["h22"], 640, 820); ajoute(tic(.6), T["h22"] + .05, pan=.4)
+st(1.14, 640, 820); ajoute(tic(.6), 1.19, pan=.4)   # l'horloge de l'accroche se pose dans la cuisine
 ajoute(whoosh(.4, 400, 2500, .35), T["fuite"]); ajoute(splat(.3), T["fuite"] + .3)
 st(T["fuite"] + .05, 470, 620); st(T["fuite"] + .1, 360, 760); st(T["fuite"] + .15, 690, 680); st(T["fuite"] + .25, 90, 880, .8)
 # le salon : la page, l'appel impossible, le formulaire et le devis absents
@@ -306,6 +307,62 @@ st(T["premier"], 548, 800); scintille(T["premier"] + .05)
 ajoute(impact(.35), T["cFin"]); scintille(T["cFin"] + .1)
 for dt, x, f in [(.1, 210, 760), (.2, 170, 980), (.25, 880, 820), (.35, 900, 700), (.4, 200, 900), (.45, 820, 1040)]: st(T["cFin"] + dt, x, f, .8)
 st(T["cFin"] + .55, 540, 560, 1.2); ajoute(carillon([84, 88], .25), T["cFin"] + .6)
+
+
+# ================= V4.3 : ACCROCHE CHOC ET EFFETS (repères identiques à effets.js) =================
+ACC = dict(fin=.93, eclate=.27, slam22=.45, atterrit=1.14)
+def montee(d, f0=300, f1=6000, g=1.):
+    # montée de tension : souffle filtré qui grimpe et enfle jusqu'à la coupure
+    b = bruit(d); n = len(b); y = np.zeros(n); blocs = 16
+    for i in range(blocs):
+        s_, e_ = i * n // blocs, (i + 1) * n // blocs
+        y[s_:e_] = bp(b[max(0, s_ - 300):e_], f0 * (f1 / f0) ** (i / blocs), 1.2)[-(e_ - s_):]
+    x = X(d)[:n]; return y * (x / d) ** 2.2 * np.minimum(1, (d - x) / .01) * g
+def grince(d, g=1.):
+    # le joint qui force : grincement de plastique sous pression
+    x = X(d); f = 170 + 60 * np.sin(2 * np.pi * 3.1 * x) + 40 * np.sin(2 * np.pi * 7.3 * x)
+    s_ = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .5 * (np.sin(2 * np.pi * 23 * x) > -.3)
+    return bp(s_ + .3 * bruit(d), 900, 1.5) * np.minimum(1, x / .03) * np.minimum(1, (d - x) / .04) * g
+def craque(g=1.):
+    b = bruit(.14); x = X(.14)
+    return (bp(b, 3200, .7) * np.exp(-x * 60) * 1.6 + bp(b, 700, 1.) * np.exp(-x * 35)) * g
+def grondement(d, g=1.):
+    x = X(d); return (pb(bruit(d), 110) * 3 + .5 * np.sin(2 * np.pi * 41 * x)) * np.minimum(1, x / .1) * np.minimum(1, (d - x) / .08) * g
+def braam(d=1.6, g=1.):
+    # gros cuivre grave de bande annonce, brillant à l'attaque puis qui s'assombrit
+    x = X(d); s_ = np.zeros(len(x))
+    for n, a in [(33, 1.), (45, .8), (52, .5), (57, .35)]:
+        f = NOTE(n) * (1 + .004 * np.sin(2 * np.pi * 5 * x)); s_ += a * (2 * ((np.cumsum(f) / SR) % 1) - 1)
+    s_ = np.tanh(s_ * 1.4); w_ = np.exp(-x * 3)
+    s_ = pb(s_, 650) * (1 - w_) + pb(s_, 2600) * w_
+    return s_ * np.minimum(1, x / .015) * np.exp(-x * 1.5) * np.minimum(1, (d - x) / .1) * g
+def frappe_mot(g=1.): return somme(kick(.9 * g), claque(.3 * g), grosse(.45 * g))
+tB = ACC["eclate"]
+# avant que ça cède : grondement, le joint qui grince, sifflement de pression, la tension qui monte
+ajoute(grondement(ACC["fin"] + .05, .5), 0.)
+ajoute(grince(tB + .02, .5), 0., pan=-.15)
+ajoute(bp(bruit(tB), 5200, 3) * np.linspace(.4, 1.2, int(tB * SR)) * .6, 0., pan=-.1)
+ajoute(montee(tB, 250, 7000, .8), 0.)
+for dt in (.04, .15): ajoute(plic(.5), dt, pan=-.1)
+# ça cède : craquement, gros impact, l'eau jaillit et arrose l'objectif
+ajoute(craque(1.), tB - .005); ajoute(impact(1.1), tB); ajoute(grosse(1.), tB)
+ajoute(jet_eau(ACC["fin"] - tB + .08, 1.) * np.exp(-X(ACC["fin"] - tB + .08) * 1.2), tB, pan=-.05)
+ajoute(splat(.5), tB + .02, pan=-.2)
+for dt, x in [(.06, 250), (.1, 820), (.13, 690), (.17, 160), (.2, 930), (.24, 420), (.3, 590)]:
+    ajoute(splat(.09), tB + dt, pan=(x - 540) / 700); ajoute(plic(.18), tB + dt, pan=(x - 540) / 700)
+# 22:00 claque en grand
+ajoute(braam(1.5, .55), ACC["slam22"] - .01); ajoute(frappe_mot(.9), ACC["slam22"])
+# fouetté vers la cuisine
+ajoute(whoosh(.24, 500, 6000, .55), ACC["fin"] - .13)
+# transitions : fouettés et traversées de l'image
+for c in (T["cRetour"], T["cGa"], T["cSalon"], T["cRue"]): ajoute(whoosh(.22, 400, 5500, .42), c - .11)
+for c in (T["cTel"], T["canape"] + .1, T["cFin"]): ajoute(whoosh(.26, 200, 7000, .36), c - .13); ajoute(grosse(.35), c)
+# chocs : un coup sourd sous la fuite et sous la notification
+ajoute(grosse(.7), T["fuite"]); ajoute(grosse(.5), T["notif"]); ajoute(grosse(.4), T["perdue"])
+# mots qui claquent, synchronisés sur la voix
+for t0, x in [(T["fuite"] + .02, 760), (T["tap"] + .02, 540), (T["pasForm"], 540), (T["pasDevis"], 540), (T["ferme"][0] + .12, 540), (T["perdue"], 540),
+              (T["solution"], 430), (T["blocs"][0] - .05, 270), (T["chrono"], 540), (T["premier"] + .05, 540)]:
+    ajoute(frappe_mot(.55), t0, pan=(x - 540) / 1200)
 
 # ================= VOIX ET MIXAGE =================
 with wave.open(str(ICI / "voix-mix.wav")) as w:

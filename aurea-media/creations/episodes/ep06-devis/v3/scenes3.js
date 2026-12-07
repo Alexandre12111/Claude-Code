@@ -55,58 +55,14 @@ function majEcran(id, st) {
   const x = CV[id].getContext('2d'); x.setTransform(3, 0, 0, 3, 0, 0); SITES.drawEcran(x, st);
   attr(id, 'href', CV[id].toDataURL('image/jpeg', .93));
 }
-// mains des gros plans : même peau et même contour que les personnages, mais dessinées comme de vraies mains.
-// Gélule cernée (doigt, pouce) ; la paume est posée en deux temps (contour puis aplat) pour fondre les racines des doigts.
-function gel(x1, y1, x2, y2, w, cx, cy, lw = 8) {
-  const d = cx === undefined ? `M${x1},${y1} L${x2},${y2}` : `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`;
-  return `<path d="${d}" stroke="${REF.trait}" stroke-width="${w + 2 * lw}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${REF.peau[1]}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
-}
-const aplat = (d, lw = 8) => [`<path d="${d}" fill="${REF.trait}" stroke="${REF.trait}" stroke-width="${2 * lw}" stroke-linejoin="round"/>`, `<path d="${d}" fill="${REF.peau[1]}"/>`];
-// main gauche qui tient le téléphone : paume et talon de la main sous l'appareil, pouce le long du bord gauche,
-// quatre doigts qui passent derrière et reviennent sur le bord droit (on voit le bout des doigts)
-function mainTient(R) {
-  const P = REF.peau, xr = R.x + R.w + 16, xl = R.x - 16, yb = R.y + R.h + 18;
-  const bras = aplat(`M-80,1990 C0,1760 90,1560 140,${yb + 90} L330,${yb + 150} C300,1600 250,1800 190,1990 Z`);
-  const paume = aplat(`M140,${yb + 90} C120,${yb - 60} 150,${yb - 220} 222,${yb - 300} C290,${yb - 370} 430,${yb - 360} 560,${yb - 300} L660,${yb - 10} C620,${yb + 130} 460,${yb + 190} 330,${yb + 150} Z`);
-  let dos = bras[0] + bras[1] + paume[0];
-  dos += gel(470, yb + 70, 700, yb - 6, 66, 610, yb + 70);   // auriculaire replié sous l'appareil
-  dos += paume[1] + `<path d="M170,${yb + 70} Q240,${yb + 110} 320,${yb + 132}" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M200,${yb - 180} C230,${yb - 60} 300,${yb + 10} 420,${yb + 40}" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
-    <ellipse cx="250" cy="${yb + 40}" rx="60" ry="34" fill="${P[0]}" opacity=".5" transform="rotate(-30 250 ${yb + 40})"/>`;
-  // bouts des doigts sur le bord droit, du plus haut (index) au plus bas (annulaire)
-  let doigts = '';
-  [[R.y + R.h * .46, 70], [R.y + R.h * .58, 74], [R.y + R.h * .7, 70]].forEach(([y, w], i) => {
-    doigts += gel(xr + 52, y + 6, xr - 26, y, w) + `<path d="M${xr + 14},${y - w * .32} q10,${w * .32} 0,${w * .64}" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <ellipse cx="${xr - 20}" cy="${y - 12}" rx="14" ry="9" fill="${P[0]}" opacity=".7"/>`;
-  });
-  // pouce posé le long du bord gauche, ongle visible
-  const xt = xl + 34, yt = R.y + R.h * .64;
-  doigts += gel(xl - 46, yb - 190, xt, yt, 76, xl - 30, yt + 150) + `<path d="M${xt - 20},${yt + 6} C${xt - 26},${yt - 30} ${xt + 14},${yt - 40} ${xt + 22},${yt - 8} C${xt + 26},${yt + 14} ${xt + 4},${yt + 28} ${xt - 20},${yt + 6} Z" fill="${P[0]}" stroke="${P[2]}" stroke-width="5"/>
-    <path d="M${xl - 40},${yt + 120} q26,-6 46,-30" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
-  return { dos, doigts };
-}
-// main droite qui tape : dos de la main vers nous, index tendu, majeur, annulaire et auriculaire repliés, pouce sur le côté.
-// (x, y) est le bout de l'index ; appui de 0 à 1 enfonce légèrement le doigt.
-function indexDroit(x, y, appui = 0, rot = -30) {
-  const P = REF.peau, k = .95;
-  const dosM = aplat('M-88,300 C-104,200 -104,96 -84,42 L98,42 C114,104 114,220 88,300 Z');
-  const bras = aplat('M-88,290 L88,290 C100,520 110,760 120,1000 L-130,1000 C-120,760 -100,520 -88,290 Z');
-  let o = gel(-70, 230, -136, 92, 62, -128, 180);   // pouce, sur le côté de la main
-  o += `<ellipse cx="-134" cy="104" rx="17" ry="22" transform="rotate(-24 -134 104)" fill="${P[0]}" stroke="${P[2]}" stroke-width="5"/>`;
-  o += bras[0] + bras[1] + dosM[0];
-  // doigts repliés : on ne voit que la première phalange, arrondie là où le doigt plonge vers la paume
-  for (const [fx, fy, w] of [[96, 22, 50], [52, 6, 58], [2, -4, 62]]) o += gel(fx, 78, fx + 2, fy, w)
-    + `<path d="M${fx - w / 2 + 2},${fy + 8} Q${fx + 2},${fy - w / 2 - 2} ${fx + w / 2 + 2},${fy + 8} Q${fx + 2},${fy + 18} ${fx - w / 2 + 2},${fy + 8} Z" fill="${P[2]}" opacity=".75"/>`;
-  const L = -262 + appui * 14;
-  o += gel(-50, 60, -56, L, 62);   // index tendu
-  o += dosM[1];
-  o += `<path d="M-30,60 Q0,74 32,62 M74,60 Q90,70 104,62" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M-60,250 C-20,262 40,262 70,248" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/>
-    <ellipse cx="0" cy="150" rx="56" ry="36" fill="${P[0]}" opacity=".45"/>
-    <path d="M-72,${L * .32} q18,8 34,0 M-74,${L * .66} q18,8 34,0" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M-74,${L + 4} C-74,${L - 22} -38,${L - 22} -38,${L + 4} L-40,${L + 30} C-48,${L + 38} -66,${L + 38} -72,${L + 30} Z" fill="${P[0]}" stroke="${P[2]}" stroke-width="5"/>
-    <path d="M-12,-6 q10,-12 22,-6 M40,-22 q10,-8 20,-2 M88,6 q8,-6 16,0" stroke="${P[2]}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot}) scale(${k}) translate(56,${(-L + 30).toFixed(1)})">${o}</g>`;
+// gros plans du téléphone : plus de mains, un indicateur de toucher comme l'option « Afficher les touchers » d'iOS.
+// Cercle gris translucide cerclé de blanc ; il apparaît au contact, s'enfonce à l'appui, laisse une traînée en glissant.
+function rondToucher(x, y, a, k = 1) {
+  if (a <= .01) return '';
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(3)})" opacity="${a.toFixed(3)}">
+    <circle r="50" fill="#1b1d24" opacity=".16" filter="url(#flou4)" cy="6"/>
+    <circle r="44" fill="#8e8e96" fill-opacity=".55" stroke="#fff" stroke-width="5" stroke-opacity=".95"/>
+    <circle r="30" fill="#fff" fill-opacity=".22"/></g>`;
 }
 function ondeTap(x, y, t, t0, coul = '#fff') {
   if (t < t0 || t > t0 + .5) return '';
@@ -139,13 +95,12 @@ async function construire() {
   // GROS PLAN DU TÉLÉPHONE : la cuisine de nuit très floue derrière, le téléphone tenu à deux mains
   const pc = PIECES.cuisineN;
   const fondTel = await figer(`<g transform="translate(540,960) scale(1.5) translate(-470,-900)"><g filter="url(#flou14)">${pc.fond}${pc.avant}</g>${lumiere(pc, 'nuit', 0)}</g>`, 1);
-  // mains modélisées en 3D (mains3d.js) : la gauche enveloppe l'appareil, la droite tape de l'index ; à défaut, mains 2D
-  const M3 = window.M3 = window.Mains3D ? { tient: Mains3D.mainTenant(TEL), index: Mains3D.mainIndex() } : null, M = mainTient(TEL);
-  const img = z => `<image href="${z.url}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}"/>`;
+  // le téléphone seul, plus grand et centré ; la barre d'accueil d'iOS en bas de l'écran montre d'où part le geste qui ferme la page
+  const barre = `<rect x="${TEL.x + TEL.w * .34}" y="${TEL.y + TEL.h - 22}" width="${TEL.w * .32}" height="9" rx="4.5" fill="#15161b" opacity=".85"/>`;
   const gt = el($('svg'), `<g id="tel-cam"><image href="${fondTel}" x="-60" y="-60" width="1200" height="2040" preserveAspectRatio="none"/><g id="tel-bokeh" filter="url(#flou4)"></g>
-      <ellipse cx="540" cy="760" rx="560" ry="760" fill="url(#dPoolFroid)" opacity=".35" style="mix-blend-mode:screen"/>
-      <g id="tel-tel" filter="url(#ombreTel)">${M3 ? '' : M.dos}${telephoneGros('tel-ecran', TEL)}${M3 ? img(M3.tient) : M.doigts}<g id="tel-fxE"></g></g>
-      <g id="tel-pouce" filter="url(#ombreTel)">${M3 ? `<g id="tel-index">${img(M3.index)}</g>` : ''}</g><g id="tel-fx"></g><g id="tel-st" filter="url(#ombreSt)"></g></g>`);
+      <ellipse cx="540" cy="900" rx="560" ry="760" fill="url(#dPoolFroid)" opacity=".35" style="mix-blend-mode:screen"/>
+      <g id="tel-tel" filter="url(#ombreTel)">${telephoneGros('tel-ecran', TEL)}${barre}<g id="tel-fxE"></g><g id="tel-touche"></g></g>
+      <g id="tel-fx"></g><g id="tel-st" filter="url(#ombreSt)"></g></g>`);
   gt.id = 'tel'; PIECES.tel = { g: gt };
   // personnages : Sophie et Marc construits comme le personnage de la référence ; Gaspard inchangé
   for (const nom of ['cuisineN', 'salonN', 'cuisineJ']) { const s = new PersoRef('so-' + nom, 'sophie'); $(nom + '-persos').innerHTML = s.svg(); PERS[nom] = s; }
@@ -156,6 +111,8 @@ async function construire() {
   tg.innerHTML = `${telephoneGros('ga-ecran', TG, true)}<g id="bureau-telFx"></g>`; $('bureau-insert').after(tg);
   el($('svg'), `<g id="haut" filter="url(#ombreSt)"></g><rect id="separation" x="532" y="0" width="16" height="1920" fill="${REF.trait}" style="display:none"/>
     <rect width="1080" height="1920" fill="url(#dVignette)"/><rect id="flash" width="1080" height="1920" fill="#fff" opacity="0"/>`);
+  // accroche et couche d'effets (effets.js) : siphon qui cède, secousses, fouettés, mots qui claquent
+  if (window.construireEffets) await construireEffets();
 }
 
 // ---------- outils ----------
@@ -189,7 +146,8 @@ function gestes(t, cles) {
   const pl = []; let acc = {};
   for (const [tc, p, e] of cles) { acc = Object.assign({}, acc, p); pl.push([tc, acc, e]); }
   if (t <= pl[0][0]) return Object.assign({}, pl[0][1]);
-  for (let i = 1; i < pl.length; i++) if (t <= pl[i][0]) { const [t0, p0] = pl[i - 1], [t1, p1, e] = pl[i]; return melange(p0, p1, (e || E.io)(clamp((t - t0) / (t1 - t0)))); }
+  // les deux poses clés et l'avancement sont gardés : poser() y fait glisser les coudes sans qu'ils se retournent
+  for (let i = 1; i < pl.length; i++) if (t <= pl[i][0]) { const [t0, p0] = pl[i - 1], [t1, p1, e] = pl[i], k = (e || E.io)(clamp((t - t0) / (t1 - t0))); return Object.assign(melange(p0, p1, k), { _ga: p0, _gb: p1, _gk: k }); }
   return Object.assign({}, pl[pl.length - 1][1]);
 }
 // petite vie permanente : les mains ne restent jamais figées
@@ -210,7 +168,7 @@ function pCuisineNuit(t) {
   const s = vie(gestes(t, [
     [0, { x: 210, y: 1730, s: 1.15, bouche: 'neutre', regardX: .2, regardY: .9, tourne: .2, paup: .25, mainD: { x: 40, y: -640 }, formeD: 'tel', mainG: { x: -112, y: -420 }, formeG: 'ouverte', rim: { cote: 1, couleur: '#ffd9a0', force: .4 } }],
     [.85, {}], [1.3, { mainG: { x: -26, y: -612 }, formeG: 'pointe' }],
-    [f - .07, {}], [f + .15, { bouche: 'cri', oeil: 1.12, paup: 0, sourcils: -1, sourcilsH: 1, sueur: 2, regardX: .9, regardY: .8, tourne: .45, inclin: 4, mainD: { x: 190, y: -800 }, mainG: { x: -165, y: -790 }, formeG: 'ouverte' }, E.back],
+    [f - .07, {}], [f + .03, { mainG: { x: -150, y: -610 }, formeG: 'ouverte' }, E.in], [f + .15, { bouche: 'cri', oeil: 1.12, paup: 0, sourcils: -1, sourcilsH: 1, sueur: 2, regardX: .9, regardY: .8, tourne: .45, inclin: 4, mainD: { x: 190, y: -800 }, mainG: { x: -165, y: -790 }, formeG: 'ouverte' }, E.back],
   ]), t, 2);
   if (t > 1.3 && t < f - .07) s.mainG.y += Math.max(0, Math.sin(t * 8)) * 7;   // le doigt fait défiler
   if (!avant) s.teteY = -8 * Math.max(0, Math.sin((t - f) * 9)) * Math.exp(-(t - f) * 2);
@@ -223,41 +181,59 @@ function pCuisineNuit(t) {
   for (const p of Q.plics) { const u = (t - p) / .32; if (u >= 0 && u < 1) fx += `<path d="M${px},${1192 + u * 230} c6,10 9,16 9,21 c0,6 -4,9 -9,9 c-5,0 -9,-3 -9,-9 c0,-5 3,-11 9,-21 z" fill="#8cd0f2" stroke="#2f6f96" stroke-width="2.5"/>`;
     const v = (t - p - .32) / .4; if (v >= 0 && v < 1) fx += `<ellipse cx="${px - 30}" cy="1430" rx="${20 + v * 50}" ry="${4 + v * 9}" fill="none" stroke="#fff" stroke-width="${4 * (1 - v)}" opacity="${1 - v}"/>`; }
   $(nom + '-ombres').innerHTML = om; $(nom + '-fxM').innerHTML = fx + (avant ? lueurEcran(270, 1150, .8) : '');
-  let st = sticker('horloge22', 640, 210, t, Q.h22, f + .4, { s: .9, rot: -6 });
+  // avec l'accroche, l'horloge de 22:00 arrive déjà en vol depuis le gros plan du siphon : elle se pose ici sans rebondir
+  const h22 = window.ACC ? ACC.atterrit : Q.h22;
+  let st = t >= h22 ? sticker('horloge22', 640, 210, t, window.ACC ? h22 - .28 : h22, f + .4, { s: .9, rot: -6 }) : '';
   st += sticker('goutte', 470, 1250, t, f + .05, 99, { s: .85, rot: -10 }) + sticker('goutte', 690, 1190, t, f + .15, 99, { s: .7, rot: 12 });
   st += sticker('alerte', 400, 640, t, f + .1, 99, { s: .95, rot: -8 }) + sticker('alerte', 90, 760, t, f + .25, 99, { s: .7, rot: 10 });
   $(nom + '-st').innerHTML = st;
+}
+// position, opacité et enfoncement du toucher à l'instant tt (dans le repère du téléphone)
+function etatToucher(tt) {
+  const btn = ecranVersMonde(TEL, 170, 678), bas = { x: TEL.x + TEL.w / 2, y: TEL.y + TEL.h - 18 };
+  const gestes = [
+    { t0: Q.tap - .1, t1: Q.tap + .16, de: btn, vers: btn, m0: Q.tap, m1: Q.tap + .01 },
+    { t0: Q.scroll[0] - .1, t1: Q.scroll[1] + .05, de: { x: 680, y: 1060 }, vers: { x: 668, y: 640 }, m0: Q.scroll[0], m1: Q.scroll[1], e: E.io },
+    { t0: Q.ferme[0] - .12, t1: Q.ferme[0] + .3, de: bas, vers: { x: 548, y: 700 }, m0: Q.ferme[0] - .03, m1: Q.ferme[0] + .26, e: E.in },
+  ];
+  for (const g of gestes) if (tt >= g.t0 && tt < g.t1 + .18) {
+    const u = (g.e || E.io)(clamp((tt - g.m0) / (g.m1 - g.m0))), x = mix(g.de.x, g.vers.x, u), y = mix(g.de.y, g.vers.y, u);
+    const pose = clamp((tt - g.t0) / .07), leve = clamp((tt - g.t1) / .18);
+    return { x, y, a: E.out(pose) * (1 - leve), k: (1.25 - .25 * E.out(pose)) * (1 + .35 * leve) * (g === gestes[0] ? 1 - .1 * Math.sin(Math.PI * clamp((tt - g.t0) / (g.t1 - g.t0))) : 1), contact: leve === 0 };
+  }
+  return null;
+}
+function toucherTel(t) {
+  const e = etatToucher(t); if (!e) return '';
+  let o = '';
+  // traînée effilée quand le doigt glisse, d'un seul ton pour que les segments ne se marquent pas entre eux
+  const pts = [e]; for (let i = 1; i <= 8; i++) { const p = etatToucher(t - i * .018); if (!p || !p.contact) break; pts.push(p); }
+  if (pts.length > 2 && Math.hypot(pts[pts.length - 1].x - e.x, pts[pts.length - 1].y - e.y) > 20) {
+    o += `<g opacity="${(.4 * e.a).toFixed(3)}">`;
+    for (let i = 1; i < pts.length; i++) o += `<line x1="${pts[i - 1].x.toFixed(1)}" y1="${pts[i - 1].y.toFixed(1)}" x2="${pts[i].x.toFixed(1)}" y2="${pts[i].y.toFixed(1)}" stroke="#d9dae0" stroke-width="${(80 * (1 - i / pts.length)).toFixed(1)}" stroke-linecap="round"/>`;
+    o += '</g>';
+  }
+  return o + rondToucher(e.x, e.y, e.a, e.k);
 }
 // GROS PLAN DU TÉLÉPHONE : le site de Marc, « Fermé », l'appel impossible, pas de formulaire, pas de devis, la page se ferme
 function pTel(t) {
   const u0 = clamp((t - Q.cTel) / .3), fin = clamp((t - Q.ferme[1]) / .3);
   const bob = Math.sin(t * 1.7) * 6, z = 1 + (t - Q.cTel) * .006;
   const sh = t >= Q.tap + .05 && t < Q.tap + .5 ? Math.sin((t - Q.tap) * 70) * 9 * (1 - (t - Q.tap) / .5) : 0;
-  tr('tel-tel', `translate(${sh},${bob + fin * 260}) translate(540,760) scale(${(.9 + .1 * E.out(u0)) * z}) rotate(${-1.5 + fin * 4}) translate(-540,-760)`);
+  tr('tel-tel', `translate(${sh},${bob + fin * 260 + 125}) translate(540,760) scale(${(.98 + .12 * E.out(u0)) * z}) rotate(${-1.5 + fin * 4}) translate(-540,-760)`);
   $('tel-bokeh').innerHTML = bokehFenetre({ fenetres: [[60, 120, 960, 700]] }, t);
   const st = { ecran: 'nuit', grise: +clamp((t - Q.grise) / .35).toFixed(2), scroll: +prog(t, Q.scroll[0], Q.scroll[1], E.io).toFixed(3), ferme: +clamp((t - Q.ferme[0]) / (Q.ferme[1] - Q.ferme[0])).toFixed(3) };
   if (st.scroll >= 1) { st.ecran = 'bas'; st.scroll = 0; }
   majEcran('tel-ecran', st);
-  // le pouce : au repos en bas à droite, appuie sur « Appeler », fait défiler, ferme la page, puis s'en va
+  // un seul doigt invisible : appui sur « Appeler », défilement vers le haut, puis balayage depuis la barre d'accueil qui ferme la page
   const btn = ecranVersMonde(TEL, 170, 678);
-  // le bout de l'index : il attend en bas à droite, appuie sur « Appeler », fait défiler, ferme la page puis s'en va
-  let px = 850, py = 1390, appui = 0;
-  const vers = (x, y, t0, d) => { const u = E.io(clamp((t - t0) / d)); px = mix(px, x, u); py = mix(py, y, u); };
-  px += Math.sin(t * 2.1) * 6; py += Math.cos(t * 1.7) * 5;
-  vers(btn.x + 10, btn.y - 4, Q.tap - .45, .38);
-  if (t >= Q.tap - .06 && t < Q.tap + .22) appui = Math.sin(Math.PI * clamp((t - Q.tap + .06) / .28));
-  vers(660, 1020, Q.scroll[0] - .25, .25); if (t > Q.scroll[0]) vers(660, 660, Q.scroll[0], Q.scroll[1] - Q.scroll[0]);
-  vers(640, 1150, Q.scroll[1] + .1, .4);
-  if (t > Q.ferme[0] - .1) { vers(560, 1268, Q.ferme[0] - .3, .2); vers(560, 620, Q.ferme[0], Q.ferme[1] - Q.ferme[0]); }
-  if (t > Q.ferme[1]) vers(1100, 1950, Q.ferme[1], .35);
-  if (window.M3) attr('tel-index', 'transform', `translate(${px.toFixed(1)},${(py + bob).toFixed(1)}) rotate(-30) translate(0,${(appui * 12).toFixed(1)}) scale(${(1 - appui * .03).toFixed(3)})`);
-  else $('tel-pouce').innerHTML = indexDroit(px, py + bob, appui);
+  $('tel-touche').innerHTML = toucherTel(t);
   $('tel-fxE').innerHTML = ondeTap(btn.x, btn.y, t, Q.tap, '#e5484d');
-  $('tel-fx').innerHTML = t >= Q.tap && t < Q.tap + .9 ? vibration(540, 640, t, 3.6) : '';
-  let s = sticker('ferme', 860, 300, t, Q.grise, Q.ferme[0], { s: 1.25, rot: 8 });
-  s += sticker('appel_x', 190, 1010, t, Q.tap + .05, Q.ferme[0], { s: 1.35, rot: -10 });
-  s += sticker('form_x', 520, 780, t, Q.pasForm, Q.ferme[0], { s: 1.7, rot: -6 }) + sticker('devis_x', 720, 1000, t, Q.pasDevis, Q.ferme[0], { s: 1.5, rot: 7 });
-  s += etincelles(560, 760, t, Q.ferme[0] + .05, 8, 300, .5);
+  $('tel-fx').innerHTML = t >= Q.tap && t < Q.tap + .9 ? vibration(540, 780, t, 3.6) : '';
+  let s = sticker('ferme', 850, 330, t, Q.grise, Q.ferme[0], { s: 1.25, rot: 8 });
+  s += sticker('appel_x', 205, 1290, t, Q.tap + .05, Q.ferme[0], { s: 1.35, rot: -10 });
+  s += sticker('form_x', 520, 900, t, Q.pasForm, Q.ferme[0], { s: 1.7, rot: -6 }) + sticker('devis_x', 720, 1130, t, Q.pasDevis, Q.ferme[0], { s: 1.5, rot: 7 });
+  s += etincelles(560, 880, t, Q.ferme[0] + .05, 8, 300, .5);
   $('tel-st').innerHTML = s;
 }
 function pHorloge(t) {
@@ -462,7 +438,7 @@ function pFin(t) {
 }
 
 const PLANS = () => [
-  [0, Q.cTel, 'cuisineN', pCuisineNuit], [Q.cTel, Q.cRetour, 'tel', pTel], [Q.cRetour, Q.cMatin, 'cuisineN', pHorloge],
+  ...(window.pAccroche ? [[0, ACC.fin, 'accroche', pAccroche], [ACC.fin, Q.cTel, 'cuisineN', pCuisineNuit]] : [[0, Q.cTel, 'cuisineN', pCuisineNuit]]), [Q.cTel, Q.cRetour, 'tel', pTel], [Q.cRetour, Q.cMatin, 'cuisineN', pHorloge],
   [Q.cMatin, Q.cGa, 'cuisineJ', pCuisineMatin], [Q.cGa, Q.telIn - .05, 'bureau', pGaspardA], [Q.telIn - .05, Q.cSalon, 'bureau', pGaspardForm],
   [Q.cSalon, Q.canape + .1, 'salonN', pSalonEnvoi], [Q.canape + .1, Q.cRue, 'salonN', pSalonThe],
   [Q.cRue, Q.split, 'atelier', pMarc], [Q.split, Q.cFin, 'atelier', pSplit], [Q.cFin, 999, 'bureau', pFin],
@@ -476,4 +452,5 @@ function rendre(t) {
   vis('separation', false); $('haut').innerHTML = '';
   op('flash', 0);
   f(t);
+  if (window.effets) effets(t);
 }
