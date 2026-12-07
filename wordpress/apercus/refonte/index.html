@@ -9,10 +9,10 @@
 @font-face{font-family:'Libre Baskerville';src:url(fonts/libre-baskerville.woff2) format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:'Libre Baskerville';font-style:italic;src:url(fonts/libre-baskerville-italic.woff2) format('woff2');font-weight:400 700;font-display:swap}
 :root{
-  --ivoire:#F6F1E9; --creme:#EFE7DA; --sable:#E6DACA; --encre:#2A1C12; --texte:#4A3A2C; --doux:#7A6A58;
-  --chocolat:#241911; --vert:#174633; --laiton:#A8895A; --filet:rgba(42,28,18,.14);
-  --serif:'EB Garamond',Garamond,'Times New Roman',serif; --texte-f:'Libre Baskerville',Georgia,serif;
-  --pad:clamp(22px,5vw,80px); --sec:clamp(110px,15vw,220px); --ease:cubic-bezier(.22,.61,.36,1);
+  --ivoire:#F6F1E9;--creme:#EFE7DA;--sable:#E6DACA;--encre:#2A1C12;--texte:#4A3A2C;--doux:#7A6A58;
+  --chocolat:#241911;--vert:#174633;--vert-f:#123829;--laiton:#A8895A;--filet:rgba(42,28,18,.14);--filet-c:rgba(246,241,233,.16);
+  --serif:'EB Garamond',Garamond,'Times New Roman',serif;--texte-f:'Libre Baskerville',Georgia,serif;
+  --pad:clamp(22px,5vw,80px);--sec:clamp(110px,14vw,200px);--ease:cubic-bezier(.22,.61,.36,1);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -22,14 +22,18 @@ img{display:block;max-width:100%}
 a{color:inherit}
 h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--encre);margin:0;letter-spacing:.005em}
 p{margin:0}
+figure{margin:0}
 .lbl{font-family:var(--serif);font-size:12.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--doux)}
-.lien{display:inline-flex;align-items:center;gap:14px;margin-top:34px;font-family:var(--serif);font-size:13px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;color:var(--encre)}
+.lien{display:inline-flex;align-items:center;gap:14px;font-family:var(--serif);font-size:13px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;color:var(--encre)}
 .lien::after{content:"";width:42px;height:1px;background:currentColor;transition:width .6s var(--ease)}
 .lien:hover::after,.lien:focus-visible::after{width:70px}
 :focus-visible{outline:1px solid var(--laiton);outline-offset:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.entete{text-align:center;max-width:760px;margin:0 auto clamp(54px,6vw,90px)}
+.entete h2{margin-top:16px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
+.entete .note{margin:20px auto 0;max-width:46ch;color:var(--doux);font-size:14.5px}
 
-/* ---------- En-tête : discret sur la photo, puis barre ivoire ---------- */
+/* ---------- En-tête ---------- */
 .tete{position:fixed;inset:0 0 auto;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:84px;padding:0 var(--pad);color:#F6F1E9;transition:background-color .6s var(--ease),color .6s var(--ease),height .6s var(--ease),box-shadow .6s}
 .tete.colle{background:rgba(246,241,233,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--encre);height:70px;box-shadow:0 1px 0 var(--filet)}
 .menu-btn{justify-self:start;display:inline-flex;align-items:center;gap:14px;background:none;border:0;padding:10px 0;color:inherit;font-family:var(--serif);font-size:13px;letter-spacing:.32em;text-transform:uppercase;cursor:pointer}
@@ -41,170 +45,117 @@ p{margin:0}
 .langues a{text-decoration:none;opacity:.6}.langues a[aria-current]{opacity:1;border-bottom:1px solid currentColor}
 
 /* ---------- Menu plein écran ---------- */
-.nav{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:1.1fr .9fr;background:var(--chocolat);color:#EFE7DA;opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility 0s .6s}
+.nav{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--chocolat);color:#EFE7DA;opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility 0s .6s}
 .nav.ouvert{opacity:1;visibility:visible;transition:opacity .6s var(--ease)}
-.nav-liste{align-self:center;padding:0 var(--pad) 0 calc(var(--pad) + 4vw);list-style:none;margin:0}
+.nav-corps{align-self:center;padding:0 var(--pad) 0 calc(var(--pad) + 4vw)}
+.nav-liste{list-style:none;margin:0;padding:0}
 .nav-liste li{overflow:hidden}
-.nav-liste a{display:block;padding:6px 0;font-family:var(--serif);font-size:clamp(34px,4.6vw,64px);line-height:1.15;text-decoration:none;color:#F6F1E9;transform:translateY(100%);transition:transform .9s var(--ease),color .3s}
+.nav-liste a{display:block;padding:4px 0;font-family:var(--serif);font-size:clamp(36px,4.8vw,66px);line-height:1.15;text-decoration:none;color:#F6F1E9;transform:translateY(100%);transition:transform .9s var(--ease),color .3s}
 .nav.ouvert .nav-liste a{transform:none}
-.nav-liste li:nth-child(2) a{transition-delay:.05s}.nav-liste li:nth-child(3) a{transition-delay:.1s}.nav-liste li:nth-child(4) a{transition-delay:.15s}.nav-liste li:nth-child(5) a{transition-delay:.2s}.nav-liste li:nth-child(6) a{transition-delay:.25s}.nav-liste li:nth-child(7) a{transition-delay:.3s}
+.nav-liste li:nth-child(2) a{transition-delay:.05s}.nav-liste li:nth-child(3) a{transition-delay:.1s}.nav-liste li:nth-child(4) a{transition-delay:.15s}.nav-liste li:nth-child(5) a{transition-delay:.2s}
 .nav-liste a:hover{color:var(--laiton)}
+.nav-second{display:flex;gap:26px;margin-top:40px;font-family:var(--serif);font-size:13px;letter-spacing:.28em;text-transform:uppercase}
+.nav-second a{text-decoration:none;opacity:.7}.nav-second a:hover{opacity:1}
 .nav-cote{position:relative;overflow:hidden}
 .nav-cote img{width:100%;height:100%;object-fit:cover;opacity:.75}
 .nav-infos{position:absolute;left:0;right:0;bottom:0;padding:40px var(--pad);background:linear-gradient(transparent,rgba(36,25,17,.85));font-size:14px;line-height:1.9}
 .nav-infos .lbl{color:var(--laiton)}
 .nav-fermer{position:absolute;top:24px;left:var(--pad);z-index:2;display:inline-flex;gap:14px;align-items:center;background:none;border:0;color:#EFE7DA;font-family:var(--serif);font-size:13px;letter-spacing:.32em;text-transform:uppercase;cursor:pointer;padding:10px 0}
 .nav-fermer::before{content:"×";font-size:26px;letter-spacing:0;line-height:1}
-@media(max-width:820px){.nav{grid-template-columns:1fr}.nav-cote{display:none}}
 
-/* ---------- Premier écran : une photo, le logo, une flèche ---------- */
+/* ---------- Hero : une photo, le logo, une flèche ---------- */
 .ouverture{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--chocolat);display:grid;place-items:center}
-.ouverture picture,.ouverture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ouverture img{animation:lent 22s var(--ease) both;transform-origin:50% 60%;object-position:52% 50%}
+.ouverture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 50%;animation:lent 22s var(--ease) both;transform-origin:50% 60%}
 @keyframes lent{from{transform:scale(1.08)}to{transform:scale(1)}}
 .ouverture::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(36,25,17,.18),rgba(36,25,17,.5) 75%),linear-gradient(rgba(36,25,17,.35),transparent 22%,transparent 70%,rgba(36,25,17,.45))}
-.ouverture .logo{position:relative;z-index:2;width:min(460px,64vw);color:#F6F1E9;opacity:0;animation:apparait 2.2s .4s var(--ease) forwards;filter:drop-shadow(0 4px 28px rgba(0,0,0,.25))}
+.ouverture .logo{position:relative;z-index:2;width:min(460px,64vw);margin:0;color:#F6F1E9;opacity:0;animation:apparait 2.2s .4s var(--ease) forwards;filter:drop-shadow(0 4px 28px rgba(0,0,0,.25))}
 .ouverture .logo svg{width:100%;height:auto}
 @keyframes apparait{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.fleche{position:absolute;bottom:34px;left:50%;z-index:2;transform:translateX(-50%);display:grid;place-items:center;width:52px;height:52px;color:#F6F1E9;text-decoration:none;opacity:0;animation:apparait 1.6s 1.8s var(--ease) forwards}
+.fleche{position:absolute;bottom:34px;left:50%;z-index:2;transform:translateX(-50%);display:grid;place-items:center;width:52px;height:52px;color:#F6F1E9;opacity:0;animation:apparait 1.6s 1.8s var(--ease) forwards}
 .fleche svg{animation:respire 2.8s 3s ease-in-out infinite}
 @keyframes respire{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
-@media(prefers-reduced-motion:reduce){.ouverture img,.fleche svg{animation:none}.ouverture .logo,.fleche{animation-duration:.01s}}
 
-/* ---------- Sections calmes ---------- */
-.intro{padding:var(--sec) var(--pad) calc(var(--sec)*.7);text-align:center}
-.intro p.grand{max-width:22ch;margin:26px auto 0;font-family:var(--serif);font-size:clamp(28px,3.4vw,46px);line-height:1.28;color:var(--encre)}
-.intro p.grand em{color:var(--vert)}
-.ornement{display:block;width:1px;height:70px;margin:54px auto 0;background:var(--laiton)}
+/* ---------- Le texte du hero, juste dessous ---------- */
+.accueil{padding:var(--sec) var(--pad) calc(var(--sec)*.75);text-align:center}
+.accueil .grand{max-width:24ch;margin:26px auto 0;font-family:var(--serif);font-size:clamp(28px,3.4vw,46px);line-height:1.28;color:var(--encre)}
+.accueil .lien{margin-top:44px}
 
-.duo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);align-items:center;padding:calc(var(--sec)*.6) var(--pad)}
-.duo .ph{grid-column:1 / span 6;position:relative;overflow:hidden}
-.duo .ph img{width:100%;aspect-ratio:4/5;object-fit:cover;transform:scale(1.06);transition:transform 2.4s var(--ease)}
-.duo.vu .ph img{transform:none}
-.duo .tx{grid-column:8 / span 4}
-.duo.inverse .ph{grid-column:7 / span 6;order:2}
-.duo.inverse .tx{grid-column:2 / span 4;order:1}
-.duo.paysage .ph img{aspect-ratio:3/2}
-.duo h2{margin:18px 0 26px;font-size:clamp(38px,4.2vw,62px);line-height:1.04}
-.duo h2 em{font-style:italic}
-.duo p{max-width:34ch;color:var(--texte)}
-.duo .chiffres{display:flex;gap:34px;margin-top:34px;padding-top:22px;border-top:1px solid var(--filet)}
-.duo .chiffres b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;color:var(--encre);line-height:1}
-.duo .chiffres span{font-size:12.5px;color:var(--doux)}
+/* ---------- 01 · Ein Haus. Zwei Etagen. ---------- */
+.etages{padding:0 var(--pad) calc(var(--sec)*.8)}
+.etages .grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,32px)}
+.etage{display:block;text-decoration:none;color:inherit}
+.etage .im{position:relative;overflow:hidden;aspect-ratio:4/5}
+.etage img{width:100%;height:100%;object-fit:cover;transition:transform 2s var(--ease)}
+.etage:hover img{transform:scale(1.04)}
+.etage .niveau{position:absolute;top:22px;left:24px;font-family:var(--serif);font-size:12.5px;letter-spacing:.34em;text-transform:uppercase;color:#F6F1E9;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.etage .tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 30px;align-items:end;padding:28px 2px 0}
+.etage h3{font-size:clamp(30px,2.8vw,40px);line-height:1.05}
+.etage p{grid-column:1;max-width:40ch;font-size:14.5px;color:var(--texte)}
+.etage .lien{grid-column:2;grid-row:1 / span 2;align-self:end}
+.etage.bas{margin-top:clamp(40px,8vw,120px)}
 
-.pause{position:relative;height:88vh;min-height:520px;overflow:hidden;margin:calc(var(--sec)*.4) 0}
-.pause img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pause::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(36,25,17,.6))}
-.pause figcaption{position:absolute;z-index:1;left:0;right:0;bottom:44px;text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(20px,2vw,26px);color:#F6F1E9;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+/* ---------- séparateur ---------- */
+.separateur{display:flex;justify-content:center;gap:14px;padding:10px 0}
+.separateur i{width:6px;height:6px;transform:rotate(45deg);background:var(--laiton);opacity:.7}
+.separateur i:nth-child(2){opacity:1}
 
-.creme{background:var(--creme)}
+/* ---------- 02 · Handwerk : la photo change au défilement ---------- */
+.handwerk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);padding:calc(var(--sec)*.8) var(--pad)}
+.handwerk .photos{grid-column:1 / span 6;position:sticky;top:110px;height:calc(100vh - 160px);max-height:820px;overflow:hidden}
+.handwerk .photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.2s var(--ease),transform 2.4s var(--ease)}
+.handwerk .photos img.actif{opacity:1;transform:none}
+.handwerk .etapes{grid-column:8 / span 4}
+.handwerk .tete-h{min-height:40vh;display:flex;flex-direction:column;justify-content:center}
+.handwerk h2{margin-top:16px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
+.etape{min-height:62vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--filet);opacity:.35;transition:opacity .8s var(--ease)}
+.etape.actif{opacity:1}
+.etape:last-child{min-height:calc(100vh - 100px)}
+.etape .num{font-family:var(--serif);font-size:16px;color:var(--laiton);letter-spacing:.2em}
+.etape h3{margin:12px 0 14px;font-size:clamp(28px,2.6vw,36px)}
+.etape p{max-width:34ch}
+.etape figure{display:none}
 
-/* ---------- En-tête de section centré ---------- */
-.entete{text-align:center;max-width:720px;margin:0 auto clamp(54px,6vw,90px)}
-.entete h2{margin-top:16px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
-.entete p{margin:22px auto 0;max-width:46ch}
+/* ---------- 03 · Die Zeitleiste ---------- */
+.zeitleiste{background:var(--creme);padding:var(--sec) 0 calc(var(--sec)*.85);overflow:hidden}
+.zeitleiste .haut{display:flex;justify-content:space-between;align-items:end;gap:30px;padding:0 var(--pad);margin-bottom:clamp(44px,5vw,70px)}
+.zeitleiste h2{margin-top:16px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
+.zeitleiste .ctrl{display:flex;align-items:center;gap:22px}
+.zeitleiste .indic{font-family:var(--serif);font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--doux)}
+.zeitleiste .ctrl button{width:52px;height:52px;border-radius:50%;border:1px solid var(--filet);background:transparent;color:var(--encre);font-size:18px;cursor:pointer;transition:background-color .4s,border-color .4s}
+.zeitleiste .ctrl button:hover{background:var(--ivoire);border-color:var(--laiton)}
+.piste{display:flex;gap:clamp(18px,2.4vw,40px);padding:0 var(--pad) 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none;cursor:grab}
+.piste::-webkit-scrollbar{display:none}
+.piste.tire{cursor:grabbing;scroll-snap-type:none}
+.date{flex:0 0 clamp(280px,30vw,420px);scroll-snap-align:start;user-select:none}
+.date .im{overflow:hidden;aspect-ratio:4/5;background:var(--sable)}
+.date img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.02);pointer-events:none}
+.date .annee{display:block;margin-top:26px;font-family:var(--serif);font-size:clamp(46px,4.4vw,66px);line-height:1;color:var(--vert)}
+.date h3{margin:14px 0 12px;font-size:24px;padding-top:14px;border-top:1px solid var(--filet)}
+.date p{font-size:14px;max-width:38ch}
+.date p a{color:var(--vert)}
 
-/* ---------- Grille de cases : spécialités ---------- */
-.cases{padding:calc(var(--sec)*.7) var(--pad)}
-.cases .grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6vw,26px)}
-.case{display:block;text-decoration:none;color:inherit}
-.case .im{overflow:hidden;background:var(--sable);aspect-ratio:3/4}
-.case img{width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease),filter 1.6s var(--ease)}
-.case:hover img{transform:scale(1.04)}
-.case .leg{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:20px 2px 0;border-bottom:1px solid var(--filet);padding-bottom:14px}
-.case h3{font-size:24px;line-height:1.1}
-.case .leg span{font-family:var(--serif);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--doux)}
-.case p{padding:12px 2px 0;font-size:13.5px;color:var(--doux);max-width:30ch}
-
-/* ---------- Cases texte : moments ---------- */
-.moments{background:var(--creme);padding:calc(var(--sec)*.75) var(--pad)}
-.moments .grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--filet);border-bottom:1px solid var(--filet)}
-.moment{padding:clamp(34px,3.4vw,54px) clamp(20px,2.2vw,36px) clamp(38px,3.6vw,58px);border-left:1px solid var(--filet);transition:background-color .6s var(--ease)}
-.moment:first-child{border-left:0}
-.moment:hover{background:rgba(255,255,255,.35)}
-.moment .heure{display:block;font-family:var(--serif);font-style:italic;font-size:clamp(40px,4vw,58px);line-height:1;color:var(--vert)}
-.moment h3{margin:26px 0 12px;font-size:23px}
-.moment p{font-size:13.5px;color:var(--texte);max-width:26ch}
-
-/* ---------- Mosaïque : la Backstube ---------- */
-.atelier{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);padding:calc(var(--sec)*.8) var(--pad);align-items:end}
-.atelier .tx{grid-column:1 / span 4;align-self:center;padding-right:clamp(0px,2vw,30px)}
-.atelier h2{margin:18px 0 34px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
-.atelier ol{list-style:none;margin:0;padding:0;counter-reset:e}
-.atelier li{counter-increment:e;display:grid;grid-template-columns:44px 1fr;padding:18px 0;border-top:1px solid var(--filet);font-size:14px}
-.atelier li:last-child{border-bottom:1px solid var(--filet)}
-.atelier li::before{content:counter(e,upper-roman);font-family:var(--serif);font-size:18px;color:var(--laiton)}
-.atelier li b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--encre);margin-bottom:2px}
-.atelier .m1{grid-column:6 / span 4}
-.atelier .m2{grid-column:10 / span 3;display:grid;gap:clamp(14px,1.6vw,24px)}
-.atelier figure{margin:0;overflow:hidden}
-.atelier figure{aspect-ratio:3/4}.atelier .m1{aspect-ratio:3/4.4}
-.atelier img{width:100%;height:100%;object-fit:cover}
-
-/* ---------- Frise : l'histoire ---------- */
-.histoire{position:relative;padding:var(--sec) var(--pad) calc(var(--sec)*.8);overflow:hidden;text-align:center}
-.histoire .fond-annee{position:absolute;left:50%;top:clamp(40px,6vw,90px);transform:translateX(-50%);font-family:var(--serif);font-size:clamp(160px,26vw,400px);line-height:1;color:rgba(168,137,90,.09);pointer-events:none;white-space:nowrap}
-.histoire .entete{position:relative}
-.histoire .large{margin:0 auto;max-width:1200px;overflow:hidden}
-.histoire .large img{width:100%;aspect-ratio:21/9;object-fit:cover}
-.frise{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:1200px;margin:clamp(50px,6vw,80px) auto 0;text-align:left}
-.frise::before{content:"";position:absolute;left:0;right:0;top:7px;height:1px;background:var(--filet)}
-.frise div{position:relative;padding:34px clamp(10px,1.4vw,22px) 0 0}
-.frise div::before{content:"";position:absolute;left:0;top:3px;width:9px;height:9px;border-radius:50%;background:var(--ivoire);border:1px solid var(--laiton)}
-.frise b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;color:var(--encre);line-height:1}
-.frise span{display:block;margin-top:12px;font-size:13px;line-height:1.7;color:var(--texte)}
-.histoire .lien{margin-top:54px}
-
-/* ---------- Bandeau photo et carte posée : cadeaux ---------- */
-.bandeau{position:relative;min-height:min(92vh,860px);display:flex;align-items:flex-end;padding:var(--pad)}
-.bandeau>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bandeau .carte-posee{position:relative;max-width:460px;padding:clamp(34px,3.6vw,56px);background:var(--ivoire)}
-.bandeau h2{margin:16px 0 20px;font-size:clamp(36px,3.6vw,52px);line-height:1.05}
-
-/* ---------- Instagram ---------- */
-.insta{padding:calc(var(--sec)*.7) 0 0;text-align:center}
-.insta .lbl a{text-decoration:none;border-bottom:1px solid var(--filet);padding-bottom:4px}
-.insta h2{margin:16px 0 50px;font-size:clamp(30px,3vw,42px)}
-.insta .rang{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.insta .rang a{display:block;overflow:hidden}
-.insta .rang img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform 1.4s var(--ease),opacity .6s}
-.insta .rang a:hover img{transform:scale(1.05);opacity:.85}
-
-@media(max-width:900px){
-  .cases .grille{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .moments .grille{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .moment:nth-child(3){border-left:0}.moment:nth-child(n+3){border-top:1px solid var(--filet)}
-  .atelier{grid-template-columns:repeat(2,minmax(0,1fr))}.atelier .tx{grid-column:1 / -1;margin-bottom:30px}.atelier .m1{grid-column:1}.atelier .m2{grid-column:2}
-  .frise{grid-template-columns:1fr;gap:0}.frise::before{left:4px;right:auto;top:0;bottom:0;width:1px;height:auto}
-  .frise div{padding:0 0 30px 34px}.frise div::before{top:6px}
-  .bandeau{padding:0;flex-direction:column;align-items:stretch;min-height:0}.bandeau>img{position:relative;height:62vh}.bandeau .carte-posee{max-width:none}
-  .insta .rang{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:520px){.moments .grille{grid-template-columns:1fr}.moment{border-left:0!important;border-top:1px solid var(--filet)}.moment:first-child{border-top:0}}
-
-/* ---------- Besuch : section sombre ---------- */
-.visite{background:var(--chocolat);color:#D9CDBC;padding:var(--sec) var(--pad)}
-.visite .grille{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);align-items:start}
-.visite h2{color:#F6F1E9;font-size:clamp(38px,4.2vw,62px);line-height:1.04;margin:18px 0 26px}
-.visite .lbl{color:var(--laiton)}
-.visite .col-a{grid-column:2 / span 4}
-.visite .col-b{grid-column:7 / span 6}
-.statut{display:inline-flex;align-items:center;gap:10px;margin-top:6px;font-size:13.5px}
+/* ---------- 04 · So finden Sie uns ---------- */
+.besuch{background:var(--chocolat);color:#D9CDBC;padding:var(--sec) var(--pad)}
+.besuch .entete h2{color:#F6F1E9}.besuch .entete .lbl{color:var(--laiton)}
+.besuch .grille{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);align-items:start}
+.besuch .fiche{grid-column:2 / span 4}
+.besuch .carte-col{grid-column:7 / span 6}
+.statut{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;color:#F6F1E9}
 .statut i{width:7px;height:7px;border-radius:50%;background:#8FB79D;box-shadow:0 0 0 5px rgba(143,183,157,.18)}
-.heures{margin:30px 0 0;border-top:1px solid rgba(246,241,233,.16)}
-.heures div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(246,241,233,.12);font-size:14px}
-.heures dt{font-family:var(--serif);font-size:17px;color:#F6F1E9}
-.heures dd{margin:0}
-.visite address{font-style:normal;margin-top:30px;line-height:1.9}
-.visite .lien{color:#F6F1E9}
-.carte{width:100%;aspect-ratio:4/3;background:#3a2c22;z-index:0}
+.lignes{margin:28px 0 0;border-top:1px solid var(--filet-c)}
+.ligne{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid var(--filet-c);font-size:14px;line-height:1.75}
+.ligne dt{font-family:var(--serif);font-size:12.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--laiton);padding-top:3px}
+.ligne dd{margin:0;color:#F6F1E9}
+.ligne small{display:block;color:#A8988A;font-size:12.5px}
+.semaine{display:grid;grid-template-columns:auto auto;gap:2px 20px;justify-content:start}
+.semaine .auj{color:var(--laiton)}
+.besuch .boutons{display:flex;flex-wrap:wrap;gap:30px;margin-top:38px}
+.besuch .lien{color:#F6F1E9}
+.carte{width:100%;aspect-ratio:4/5;max-height:640px;background:#3a2c22;z-index:0}
 .carte .leaflet-tile-pane{filter:grayscale(1) sepia(.45) brightness(.62) contrast(1.15)}
-.carte-legende{display:flex;justify-content:space-between;margin-top:14px;font-size:12.5px;color:#A8988A}
-.visite .photo-fenetre{margin-top:clamp(70px,9vw,130px);grid-column:2 / span 10}
-.visite .photo-fenetre img{width:100%;aspect-ratio:21/9;object-fit:cover;filter:grayscale(1) contrast(1.05)}
-.visite .photo-fenetre figcaption{margin-top:14px;font-size:12.5px;color:#A8988A;text-align:right}
+.carte-legende{display:flex;justify-content:space-between;gap:20px;margin-top:14px;font-size:12.5px;color:#A8988A}
 
-/* ---------- Questions ---------- */
+/* ---------- 06 · Häufige Fragen ---------- */
 .faq{padding:var(--sec) var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px)}
 .faq .tete-faq{grid-column:2 / span 3}
 .faq .liste{grid-column:6 / span 6;border-top:1px solid var(--filet)}
@@ -214,198 +165,169 @@ p{margin:0}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";font-size:26px;line-height:1;color:var(--laiton);transition:transform .4s var(--ease)}
 .faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{padding:0 0 28px;max-width:58ch;font-size:14.5px}
+.faq .rep{padding:0 0 28px;max-width:60ch;font-size:14.5px}
+.faq .rep a{color:var(--vert)}
+.faq .rep small{display:block;margin-top:8px;color:var(--doux);font-size:12.5px}
+
+/* ---------- Weiter im Haus ---------- */
+.weiter{background:var(--vert);color:#E8E0D2;padding:calc(var(--sec)*.75) var(--pad)}
+.weiter .entete h2{color:#F6F1E9}.weiter .entete .lbl{color:#C9B48C}
+.weiter .grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--filet-c);border-bottom:1px solid var(--filet-c)}
+.weiter a{display:flex;flex-direction:column;padding:clamp(34px,3.4vw,54px) clamp(22px,2.4vw,40px);border-left:1px solid var(--filet-c);text-decoration:none;transition:background-color .6s var(--ease)}
+.weiter a:first-child{border-left:0}
+.weiter a:hover{background:var(--vert-f)}
+.weiter .lbl{color:#C9B48C}
+.weiter h3{margin:16px 0 14px;font-size:clamp(26px,2.4vw,32px);color:#F6F1E9}
+.weiter p{font-size:14px;max-width:34ch}
+.weiter .fl{display:inline-block;margin-top:auto;padding-top:24px;font-size:20px;color:#C9B48C;transition:transform .5s var(--ease)}
+.weiter a:hover .fl{transform:translateX(8px)}
 
 /* ---------- Pied de page ---------- */
-.pied{background:var(--creme);padding:clamp(80px,10vw,140px) var(--pad) 34px;text-align:center}
-.pied .logo-pied{width:170px;margin:0 auto;color:var(--encre)}
+.pied{background:var(--creme);padding:clamp(80px,10vw,130px) var(--pad) 34px}
+.pied .grille{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:40px;max-width:1240px;margin:0 auto}
+.pied .logo-pied{width:170px;color:var(--encre)}
 .pied .logo-pied svg{width:100%;height:auto}
-.pied .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;max-width:980px;margin:64px auto 0;font-size:13.5px;line-height:2}
-.pied .cols .lbl{display:block;margin-bottom:10px}
-.pied .cols a{text-decoration:none}
-.pied .cols a:hover{color:var(--vert)}
-.pied .bas{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin-top:80px;padding-top:26px;border-top:1px solid var(--filet);font-size:12px;color:var(--doux)}
-.pied .bas a{text-decoration:none}
+.pied .presentation{margin-top:26px;font-size:13.5px;max-width:42ch}
+.pied .reseaux{display:flex;gap:18px;margin-top:22px;font-family:var(--serif);font-size:12.5px;letter-spacing:.28em;text-transform:uppercase}
+.pied .reseaux a{text-decoration:none;border-bottom:1px solid var(--filet);padding-bottom:3px}
+.pied h2{font-size:12.5px;font-family:var(--serif);letter-spacing:.34em;text-transform:uppercase;color:var(--doux);margin-bottom:16px}
+.pied ul{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:2.1}
+.pied a{text-decoration:none}
+.pied ul a:hover{color:var(--vert)}
+.pied .bas{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 22px;max-width:1240px;margin:80px auto 0;padding-top:26px;border-top:1px solid var(--filet);font-size:12px;color:var(--doux)}
+.pied .legal{display:flex;flex-wrap:wrap;gap:8px 22px}
 .pied .agence{opacity:.6;font-size:11px}
 
-/* ---------- Apparition au défilement ---------- */
+/* ---------- Apparition ---------- */
 .rv{opacity:0;transform:translateY(26px);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
 .rv.vu{opacity:1;transform:none}
 .d1{transition-delay:.12s}.d2{transition-delay:.24s}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.duo .ph img{transform:none}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.ouverture>img,.fleche svg{animation:none}.ouverture .logo,.fleche{animation-duration:.01s}}
 
-/* ---------- Mobile ---------- */
+/* ---------- Tablette et mobile ---------- */
 @media(max-width:900px){
-  .duo,.visite .grille,.faq{grid-template-columns:1fr;gap:0}
-  .duo .ph,.duo.inverse .ph,.duo .tx,.duo.inverse .tx,.visite .col-a,.visite .col-b,.visite .photo-fenetre,.faq .tete-faq,.faq .liste{grid-column:1 / -1;order:0}
-  .duo .tx{margin-top:44px;padding:0 4px}
-  .visite .col-b{margin-top:60px}
-  .faq .liste{margin-top:40px}
-  .pied .cols{grid-template-columns:1fr}
-  .menu-btn span{display:none}
-  .langues{gap:12px;font-size:12px}
+  .nav{grid-template-columns:1fr}.nav-cote{display:none}
+  .etages .grille{grid-template-columns:1fr;gap:70px}.etage.bas{margin-top:0}
+  .etage .tx{grid-template-columns:1fr}.etage .lien{grid-column:1;grid-row:auto;margin-top:18px}
+  .handwerk{grid-template-columns:1fr}.handwerk .photos{display:none}.handwerk .etapes{grid-column:1}
+  .handwerk .tete-h{min-height:0;margin-bottom:40px}
+  .etape,.etape:last-child{min-height:0;padding:34px 0 46px;opacity:1}.etape figure{display:block;margin-bottom:26px}.etape figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+  .zeitleiste .haut{flex-direction:column;align-items:start}
+  .besuch .grille,.faq{grid-template-columns:1fr}
+  .besuch .fiche,.besuch .carte-col,.faq .tete-faq,.faq .liste{grid-column:1}
+  .besuch .carte-col{margin-top:60px}.faq .liste{margin-top:40px}
+  .weiter .grille{grid-template-columns:1fr}.weiter a{border-left:0;border-top:1px solid var(--filet-c)}.weiter a:first-child{border-top:0}
+  .pied .grille{grid-template-columns:repeat(2,minmax(0,1fr))}.pied .marque{grid-column:1 / -1}
+  .menu-btn span{display:none}.langues{gap:12px;font-size:12px}
 }
+@media(max-width:520px){.pied .grille{grid-template-columns:1fr}.ligne{grid-template-columns:1fr;gap:4px}}
 </style></head><body>
 
 <header class="tete">
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><i aria-hidden="true"></i><span>Menü</span></button>
-  <a class="mini" href="#" aria-label="Confiserie Schiesser, Startseite"><svg role="img" aria-label="Confiserie Schiesser · seit 1870 · Basel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 988 341"><path fill="currentColor" d="M79 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-10-4-16-4c-6 0-12 2-16 5c-4 4-6 9-6 14c0 3 1 7 4 10c4 4 13 10 27 18c11 6 19 11 23 14c5 3 8 7 10 12c2 4 4 9 4 14c0 9-4 17-11 24c-8 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 6 8 12 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3 0-6-2-9c-2-3-4-6-8-9c-2-2-9-6-19-11c-11-6-18-11-23-15c-4-3-8-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 5 2 7 2c1 0 3 0 4-1c1-1 1-3 2-6zm0 0M208 106l3 42l-3 0c-4-12-9-21-16-27c-7-5-15-8-25-8c-8 0-15 2-22 6c-7 4-12 11-16 20c-3 9-5 20-5 34c0 11 1 21 5 29c4 8 9 14 16 19c7 4 16 6 25 6c8 0 15-2 21-5c6-3 13-10 20-20l3 1c-6 11-13 19-22 25c-8 5-18 7-29 7c-20 0-36-7-47-23c-9-11-13-24-13-39c0-13 3-24 8-34c6-11 13-18 23-24c10-6 20-9 32-9c9 0 17 3 26 7c3 1 4 2 5 2c2 0 3-1 5-2c1-1 2-4 3-7zm0 0M263 166l58 0l0-35c0-6-1-10-2-12c0-2-1-3-3-4c-3-2-6-2-9-2l-4 0l0-4l53 0l0 4l-5 0c-3 0-5 0-8 2c-2 1-3 2-4 4c-1 2-1 6-1 12l0 80c0 6 0 10 1 12c1 1 2 3 4 4c3 1 5 2 8 2l5 0l0 3l-53 0l0-3l4 0c5 0 9-2 11-4c2-2 3-7 3-14l0-38l-58 0l0 38c0 6 1 10 2 12c0 1 1 3 3 4c3 1 6 2 9 2l4 0l0 3l-53 0l0-3l5 0c5 0 8-1 11-4c1-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-3-2-5-2-8-2l-5 0l0-4l53 0l0 4l-4 0c-3 0-6 0-9 2c-1 1-3 2-4 4c0 2-1 6-1 12zm0 0M421 229l0 3l-52 0l0-3l4 0c5 0 9-1 11-4c2-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-2-2-5-2-8-2l-4 0l0-4l52 0l0 4l-4 0c-5 0-9 1-11 4c-2 2-2 7-2 14l0 80c0 6 0 10 1 12c0 1 2 3 4 4c2 1 5 2 8 2zm0 0M469 116l0 49l27 0c7 0 12-1 14-4c4-2 5-7 6-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-3-4-5-5c-3-1-6-2-12-2l-27 0l0 41c0 5 1 9 1 10c1 1 1 2 3 3c1 0 3 1 7 1l20 0c7 0 12-1 16-2c3-1 6-3 9-6c3-3 7-9 11-17l4 0l-11 31l-95 0l0-3l5 0c3 0 5-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-3-2-6-3-11-3l-5 0l0-4l95 0l2 27l-4 0c-1-6-3-11-4-13c-2-3-4-4-7-6c-3-1-7-1-13-1zm0 0M629 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-11-4-16-4c-7 0-12 2-16 5c-4 4-6 9-6 13c0 4 1 8 4 11c4 4 12 10 27 18c11 6 19 11 23 14c4 3 8 7 10 12c2 4 3 9 3 14c0 9-3 17-11 24c-7 7-16 10-27 10c-4 0-7 0-11-1c-1 0-5-1-11-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-2 2-2 5l-3 0l0-42l3 0c2 9 4 15 6 20c3 4 7 8 13 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3-1-6-2-9c-2-3-5-6-8-9c-3-2-9-6-20-11c-10-6-18-11-22-15c-4-3-8-7-10-11c-2-4-4-9-4-14c0-9 4-17 11-23c6-6 15-10 26-10c6 0 13 2 20 5c4 2 6 2 7 2c2 0 3 0 4-1c1-1 2-3 3-6zm0 0M728 106l0 43l-4 0c-1-8-3-15-6-20c-2-4-6-8-12-11c-5-3-10-4-16-4c-6 0-11 2-15 5c-5 4-7 9-7 13c0 4 2 8 4 11c4 4 13 10 27 18c12 6 19 11 24 14c4 3 7 7 9 12c3 4 4 9 4 14c0 9-4 17-11 24c-7 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-9-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 7 8 12 11c5 3 11 4 18 4c8 0 14-2 18-6c4-4 7-9 7-14c0-3-1-6-3-9c-2-3-4-6-8-9c-2-2-9-6-19-12c-11-5-18-10-23-14c-4-3-7-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 6 2 7 2c1 0 3 0 4-1c1-1 2-3 2-6zm0 0M782 116l0 49l27 0c7 0 11-1 14-4c3-2 5-7 5-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-2-4-5-5c-2-1-6-2-11-2l-27 0l0 41c0 5 0 9 0 10c1 1 2 2 3 3c1 0 3 1 7 1l21 0c7 0 12-1 15-2c3-1 6-3 9-6c4-3 8-9 11-17l4 0l-11 31l-94 0l0-3l4 0c3 0 6-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-2-2-6-3-11-3l-4 0l0-4l94 0l2 27l-4 0c-1-6-2-11-4-13c-1-3-4-4-7-6c-2-1-7-1-13-1zm0 0M895 169c1 0 2 0 3 0c1 0 1 0 2 0c12 0 21-2 26-8c6-5 9-11 9-19c0-8-2-14-7-19c-5-5-11-7-19-7c-3 0-8 1-14 2zm87 63l-33 0l-41-57c-3 0-6 0-8 0c-1 0-1 0-2 0c-1 0-2 0-3 0l0 36c0 7 1 12 2 14c3 3 6 4 11 4l5 0l0 3l-53 0l0-3l4 0c6 0 9-2 12-5c1-2 1-6 1-13l0-80c0-8 0-13-2-14c-2-3-6-4-11-4l-4 0l0-4l45 0c13 0 22 1 29 3c6 2 11 5 15 11c5 5 7 11 7 18c0 7-3 14-8 20c-4 5-12 9-22 11l25 36c6 8 11 13 15 16c4 3 10 4 16 5zm0 0M353 324l14 0c5 0 9-2 9-8c0-6-4-8-9-8l-14 0zm0-25l13 0c4 0 8-2 8-7c0-5-5-6-9-6l-12 0zm-12-23l27 0c10 0 18 4 18 14c0 6-3 10-8 12c7 2 11 8 11 15c0 11-10 16-21 16l-27 0zm0 0M422 311l15 0l-8-21l0 0zm1-35l13 0l21 57l-13 0l-4-12l-21 0l-5 12l-13 0zm0 0M481 314c0 8 6 11 13 11c5 0 11-1 11-7c0-6-8-7-17-10c-8-2-17-5-17-16c0-12 11-17 22-17c12 0 23 5 23 18l-13 0c0-7-5-8-11-8c-4 0-9 1-9 6c0 4 3 5 17 9c5 1 17 3 17 16c0 11-8 19-23 19c-13 0-25-7-25-21zm0 0M536 276l43 0l0 11l-30 0l0 12l28 0l0 10l-28 0l0 14l31 0l0 10l-44 0zm0 0M600 276l13 0l-1 47l28 0l0 10l-40 0zm0 0M288 46c0 8 6 11 13 11c4 0 11-2 11-8c0-6-9-7-17-9c-9-2-17-6-17-16c0-12 11-18 21-18c12 0 23 5 23 19l-12 0c0-7-5-9-11-9c-4 0-9 2-9 7c0 4 3 5 17 8c4 1 17 4 17 17c0 10-8 18-24 18c-12 0-24-6-24-20zm0 0M334 8l43 0l0 10l-30 0l0 13l27-1l0 10l-27 0l0 14l30 0l0 11l-43 0zm0 0M389 8l12 0l0 57l-12 0zm0 0M426 18l-17 0l0-10l47 0l0 10l-17 0l0 47l-13 0zm0 0M559 65l-12 0l0-37l-14 0l0-8c8 0 15-3 17-11l9 0zm0 0M593 31c5 0 9-2 9-7c0-3-2-8-9-8c-4 0-8 3-8 8c0 5 4 7 8 7m0 26c6 0 10-3 10-9c0-5-4-9-10-9c-5 0-10 3-10 9c0 6 5 9 10 9m0-49c14 0 19 9 19 15c0 5-3 10-8 11l0 1c7 1 10 6 10 13c0 12-10 18-21 18c-11 0-21-5-21-18c0-7 4-12 11-13l0 0c-6-2-9-7-9-12c0-10 10-15 19-15M658 19c-12 10-18 31-18 46l-12 0c1-17 8-33 18-46l-26 0l0-10l38 0zm0 0M684 57c10 0 10-14 10-20c0-6 0-20-10-20c-9 0-9 14-9 20c0 6 0 20 9 20m0-49c12 0 21 7 21 29c0 22-9 29-21 29c-11 0-20-7-20-29c0-22 9-29 20-29"/></svg>
+  <a class="mini" href="#" aria-label="Confiserie Schiesser, Startseite"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 988 341"><path fill="currentColor" d="M79 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-10-4-16-4c-6 0-12 2-16 5c-4 4-6 9-6 14c0 3 1 7 4 10c4 4 13 10 27 18c11 6 19 11 23 14c5 3 8 7 10 12c2 4 4 9 4 14c0 9-4 17-11 24c-8 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 6 8 12 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3 0-6-2-9c-2-3-4-6-8-9c-2-2-9-6-19-11c-11-6-18-11-23-15c-4-3-8-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 5 2 7 2c1 0 3 0 4-1c1-1 1-3 2-6zm0 0M208 106l3 42l-3 0c-4-12-9-21-16-27c-7-5-15-8-25-8c-8 0-15 2-22 6c-7 4-12 11-16 20c-3 9-5 20-5 34c0 11 1 21 5 29c4 8 9 14 16 19c7 4 16 6 25 6c8 0 15-2 21-5c6-3 13-10 20-20l3 1c-6 11-13 19-22 25c-8 5-18 7-29 7c-20 0-36-7-47-23c-9-11-13-24-13-39c0-13 3-24 8-34c6-11 13-18 23-24c10-6 20-9 32-9c9 0 17 3 26 7c3 1 4 2 5 2c2 0 3-1 5-2c1-1 2-4 3-7zm0 0M263 166l58 0l0-35c0-6-1-10-2-12c0-2-1-3-3-4c-3-2-6-2-9-2l-4 0l0-4l53 0l0 4l-5 0c-3 0-5 0-8 2c-2 1-3 2-4 4c-1 2-1 6-1 12l0 80c0 6 0 10 1 12c1 1 2 3 4 4c3 1 5 2 8 2l5 0l0 3l-53 0l0-3l4 0c5 0 9-2 11-4c2-2 3-7 3-14l0-38l-58 0l0 38c0 6 1 10 2 12c0 1 1 3 3 4c3 1 6 2 9 2l4 0l0 3l-53 0l0-3l5 0c5 0 8-1 11-4c1-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-3-2-5-2-8-2l-5 0l0-4l53 0l0 4l-4 0c-3 0-6 0-9 2c-1 1-3 2-4 4c0 2-1 6-1 12zm0 0M421 229l0 3l-52 0l0-3l4 0c5 0 9-1 11-4c2-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-2-2-5-2-8-2l-4 0l0-4l52 0l0 4l-4 0c-5 0-9 1-11 4c-2 2-2 7-2 14l0 80c0 6 0 10 1 12c0 1 2 3 4 4c2 1 5 2 8 2zm0 0M469 116l0 49l27 0c7 0 12-1 14-4c4-2 5-7 6-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-3-4-5-5c-3-1-6-2-12-2l-27 0l0 41c0 5 1 9 1 10c1 1 1 2 3 3c1 0 3 1 7 1l20 0c7 0 12-1 16-2c3-1 6-3 9-6c3-3 7-9 11-17l4 0l-11 31l-95 0l0-3l5 0c3 0 5-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-3-2-6-3-11-3l-5 0l0-4l95 0l2 27l-4 0c-1-6-3-11-4-13c-2-3-4-4-7-6c-3-1-7-1-13-1zm0 0M629 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-11-4-16-4c-7 0-12 2-16 5c-4 4-6 9-6 13c0 4 1 8 4 11c4 4 12 10 27 18c11 6 19 11 23 14c4 3 8 7 10 12c2 4 3 9 3 14c0 9-3 17-11 24c-7 7-16 10-27 10c-4 0-7 0-11-1c-1 0-5-1-11-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-2 2-2 5l-3 0l0-42l3 0c2 9 4 15 6 20c3 4 7 8 13 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3-1-6-2-9c-2-3-5-6-8-9c-3-2-9-6-20-11c-10-6-18-11-22-15c-4-3-8-7-10-11c-2-4-4-9-4-14c0-9 4-17 11-23c6-6 15-10 26-10c6 0 13 2 20 5c4 2 6 2 7 2c2 0 3 0 4-1c1-1 2-3 3-6zm0 0M728 106l0 43l-4 0c-1-8-3-15-6-20c-2-4-6-8-12-11c-5-3-10-4-16-4c-6 0-11 2-15 5c-5 4-7 9-7 13c0 4 2 8 4 11c4 4 13 10 27 18c12 6 19 11 24 14c4 3 7 7 9 12c3 4 4 9 4 14c0 9-4 17-11 24c-7 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-9-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 7 8 12 11c5 3 11 4 18 4c8 0 14-2 18-6c4-4 7-9 7-14c0-3-1-6-3-9c-2-3-4-6-8-9c-2-2-9-6-19-12c-11-5-18-10-23-14c-4-3-7-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 6 2 7 2c1 0 3 0 4-1c1-1 2-3 2-6zm0 0M782 116l0 49l27 0c7 0 11-1 14-4c3-2 5-7 5-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-2-4-5-5c-2-1-6-2-11-2l-27 0l0 41c0 5 0 9 0 10c1 1 2 2 3 3c1 0 3 1 7 1l21 0c7 0 12-1 15-2c3-1 6-3 9-6c4-3 8-9 11-17l4 0l-11 31l-94 0l0-3l4 0c3 0 6-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-2-2-6-3-11-3l-4 0l0-4l94 0l2 27l-4 0c-1-6-2-11-4-13c-1-3-4-4-7-6c-2-1-7-1-13-1zm0 0M895 169c1 0 2 0 3 0c1 0 1 0 2 0c12 0 21-2 26-8c6-5 9-11 9-19c0-8-2-14-7-19c-5-5-11-7-19-7c-3 0-8 1-14 2zm87 63l-33 0l-41-57c-3 0-6 0-8 0c-1 0-1 0-2 0c-1 0-2 0-3 0l0 36c0 7 1 12 2 14c3 3 6 4 11 4l5 0l0 3l-53 0l0-3l4 0c6 0 9-2 12-5c1-2 1-6 1-13l0-80c0-8 0-13-2-14c-2-3-6-4-11-4l-4 0l0-4l45 0c13 0 22 1 29 3c6 2 11 5 15 11c5 5 7 11 7 18c0 7-3 14-8 20c-4 5-12 9-22 11l25 36c6 8 11 13 15 16c4 3 10 4 16 5zm0 0M353 324l14 0c5 0 9-2 9-8c0-6-4-8-9-8l-14 0zm0-25l13 0c4 0 8-2 8-7c0-5-5-6-9-6l-12 0zm-12-23l27 0c10 0 18 4 18 14c0 6-3 10-8 12c7 2 11 8 11 15c0 11-10 16-21 16l-27 0zm0 0M422 311l15 0l-8-21l0 0zm1-35l13 0l21 57l-13 0l-4-12l-21 0l-5 12l-13 0zm0 0M481 314c0 8 6 11 13 11c5 0 11-1 11-7c0-6-8-7-17-10c-8-2-17-5-17-16c0-12 11-17 22-17c12 0 23 5 23 18l-13 0c0-7-5-8-11-8c-4 0-9 1-9 6c0 4 3 5 17 9c5 1 17 3 17 16c0 11-8 19-23 19c-13 0-25-7-25-21zm0 0M536 276l43 0l0 11l-30 0l0 12l28 0l0 10l-28 0l0 14l31 0l0 10l-44 0zm0 0M600 276l13 0l-1 47l28 0l0 10l-40 0zm0 0M288 46c0 8 6 11 13 11c4 0 11-2 11-8c0-6-9-7-17-9c-9-2-17-6-17-16c0-12 11-18 21-18c12 0 23 5 23 19l-12 0c0-7-5-9-11-9c-4 0-9 2-9 7c0 4 3 5 17 8c4 1 17 4 17 17c0 10-8 18-24 18c-12 0-24-6-24-20zm0 0M334 8l43 0l0 10l-30 0l0 13l27-1l0 10l-27 0l0 14l30 0l0 11l-43 0zm0 0M389 8l12 0l0 57l-12 0zm0 0M426 18l-17 0l0-10l47 0l0 10l-17 0l0 47l-13 0zm0 0M559 65l-12 0l0-37l-14 0l0-8c8 0 15-3 17-11l9 0zm0 0M593 31c5 0 9-2 9-7c0-3-2-8-9-8c-4 0-8 3-8 8c0 5 4 7 8 7m0 26c6 0 10-3 10-9c0-5-4-9-10-9c-5 0-10 3-10 9c0 6 5 9 10 9m0-49c14 0 19 9 19 15c0 5-3 10-8 11l0 1c7 1 10 6 10 13c0 12-10 18-21 18c-11 0-21-5-21-18c0-7 4-12 11-13l0 0c-6-2-9-7-9-12c0-10 10-15 19-15M658 19c-12 10-18 31-18 46l-12 0c1-17 8-33 18-46l-26 0l0-10l38 0zm0 0M684 57c10 0 10-14 10-20c0-6 0-20-10-20c-9 0-9 14-9 20c0 6 0 20 9 20m0-49c12 0 21 7 21 29c0 22-9 29-21 29c-11 0-20-7-20-29c0-22 9-29 20-29"/></svg>
 </a>
   <nav class="langues" aria-label="Sprache"><a href="#" aria-current="true" lang="de">DE</a><a href="#" lang="en">EN</a><a href="#" lang="fr">FR</a></nav>
 </header>
 
 <div class="nav" id="nav" role="dialog" aria-modal="true" aria-label="Menü">
   <button class="nav-fermer" type="button">Schliessen</button>
-  <ul class="nav-liste">
-    <li><a href="#confiserie">Confiserie</a></li>
-    <li><a href="#tea-room">Tea Room</a></li>
-    <li><a href="#anlaesse">Private Anlässe</a></li>
-    <li><a href="#geschichte">Geschichte</a></li>
-    <li><a href="#geschenke">Firmengeschenke</a></li>
-    <li><a href="#besuch">Besuch</a></li>
-    <li><a href="#fragen">Kontakt</a></li>
-  </ul>
+  <div class="nav-corps">
+    <ul class="nav-liste"><li><a href="#">Confiserie</a></li><li><a href="#">Tea Room</a></li><li><a href="#">Geschichte</a></li><li><a href="#besuch">Besuch</a></li><li><a href="#">Kontakt</a></li></ul>
+    <div class="nav-second"><a href="#">Firmengeschenke</a><a href="https://www.instagram.com/confiserie_schiesser/">Instagram</a></div>
+  </div>
   <div class="nav-cote"><img src="img/the.jpg" alt="" loading="lazy">
     <div class="nav-infos"><span class="lbl">Marktplatz 19 · Basel</span><br><span class="js-statut statut"><i></i>Heute geöffnet bis 18 Uhr</span><br><a href="tel:+41612616077">+41 61 261 60 77</a></div></div>
 </div>
 
 <main>
-<section class="ouverture" aria-label="Confiserie Schiesser">
-  <picture><img src="img/tea-room-salle.jpg" alt="Der Tea Room der Confiserie Schiesser im ersten Stock, am Marktplatz Basel" fetchpriority="high"></picture>
-  <h1 class="logo"><span class="sr">Confiserie Schiesser, seit 1870 am Basler Marktplatz</span><svg role="img" aria-label="Confiserie Schiesser · seit 1870 · Basel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 988 341"><path fill="currentColor" d="M79 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-10-4-16-4c-6 0-12 2-16 5c-4 4-6 9-6 14c0 3 1 7 4 10c4 4 13 10 27 18c11 6 19 11 23 14c5 3 8 7 10 12c2 4 4 9 4 14c0 9-4 17-11 24c-8 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 6 8 12 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3 0-6-2-9c-2-3-4-6-8-9c-2-2-9-6-19-11c-11-6-18-11-23-15c-4-3-8-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 5 2 7 2c1 0 3 0 4-1c1-1 1-3 2-6zm0 0M208 106l3 42l-3 0c-4-12-9-21-16-27c-7-5-15-8-25-8c-8 0-15 2-22 6c-7 4-12 11-16 20c-3 9-5 20-5 34c0 11 1 21 5 29c4 8 9 14 16 19c7 4 16 6 25 6c8 0 15-2 21-5c6-3 13-10 20-20l3 1c-6 11-13 19-22 25c-8 5-18 7-29 7c-20 0-36-7-47-23c-9-11-13-24-13-39c0-13 3-24 8-34c6-11 13-18 23-24c10-6 20-9 32-9c9 0 17 3 26 7c3 1 4 2 5 2c2 0 3-1 5-2c1-1 2-4 3-7zm0 0M263 166l58 0l0-35c0-6-1-10-2-12c0-2-1-3-3-4c-3-2-6-2-9-2l-4 0l0-4l53 0l0 4l-5 0c-3 0-5 0-8 2c-2 1-3 2-4 4c-1 2-1 6-1 12l0 80c0 6 0 10 1 12c1 1 2 3 4 4c3 1 5 2 8 2l5 0l0 3l-53 0l0-3l4 0c5 0 9-2 11-4c2-2 3-7 3-14l0-38l-58 0l0 38c0 6 1 10 2 12c0 1 1 3 3 4c3 1 6 2 9 2l4 0l0 3l-53 0l0-3l5 0c5 0 8-1 11-4c1-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-3-2-5-2-8-2l-5 0l0-4l53 0l0 4l-4 0c-3 0-6 0-9 2c-1 1-3 2-4 4c0 2-1 6-1 12zm0 0M421 229l0 3l-52 0l0-3l4 0c5 0 9-1 11-4c2-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-2-2-5-2-8-2l-4 0l0-4l52 0l0 4l-4 0c-5 0-9 1-11 4c-2 2-2 7-2 14l0 80c0 6 0 10 1 12c0 1 2 3 4 4c2 1 5 2 8 2zm0 0M469 116l0 49l27 0c7 0 12-1 14-4c4-2 5-7 6-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-3-4-5-5c-3-1-6-2-12-2l-27 0l0 41c0 5 1 9 1 10c1 1 1 2 3 3c1 0 3 1 7 1l20 0c7 0 12-1 16-2c3-1 6-3 9-6c3-3 7-9 11-17l4 0l-11 31l-95 0l0-3l5 0c3 0 5-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-3-2-6-3-11-3l-5 0l0-4l95 0l2 27l-4 0c-1-6-3-11-4-13c-2-3-4-4-7-6c-3-1-7-1-13-1zm0 0M629 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-11-4-16-4c-7 0-12 2-16 5c-4 4-6 9-6 13c0 4 1 8 4 11c4 4 12 10 27 18c11 6 19 11 23 14c4 3 8 7 10 12c2 4 3 9 3 14c0 9-3 17-11 24c-7 7-16 10-27 10c-4 0-7 0-11-1c-1 0-5-1-11-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-2 2-2 5l-3 0l0-42l3 0c2 9 4 15 6 20c3 4 7 8 13 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3-1-6-2-9c-2-3-5-6-8-9c-3-2-9-6-20-11c-10-6-18-11-22-15c-4-3-8-7-10-11c-2-4-4-9-4-14c0-9 4-17 11-23c6-6 15-10 26-10c6 0 13 2 20 5c4 2 6 2 7 2c2 0 3 0 4-1c1-1 2-3 3-6zm0 0M728 106l0 43l-4 0c-1-8-3-15-6-20c-2-4-6-8-12-11c-5-3-10-4-16-4c-6 0-11 2-15 5c-5 4-7 9-7 13c0 4 2 8 4 11c4 4 13 10 27 18c12 6 19 11 24 14c4 3 7 7 9 12c3 4 4 9 4 14c0 9-4 17-11 24c-7 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-9-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 7 8 12 11c5 3 11 4 18 4c8 0 14-2 18-6c4-4 7-9 7-14c0-3-1-6-3-9c-2-3-4-6-8-9c-2-2-9-6-19-12c-11-5-18-10-23-14c-4-3-7-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 6 2 7 2c1 0 3 0 4-1c1-1 2-3 2-6zm0 0M782 116l0 49l27 0c7 0 11-1 14-4c3-2 5-7 5-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-2-4-5-5c-2-1-6-2-11-2l-27 0l0 41c0 5 0 9 0 10c1 1 2 2 3 3c1 0 3 1 7 1l21 0c7 0 12-1 15-2c3-1 6-3 9-6c4-3 8-9 11-17l4 0l-11 31l-94 0l0-3l4 0c3 0 6-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-2-2-6-3-11-3l-4 0l0-4l94 0l2 27l-4 0c-1-6-2-11-4-13c-1-3-4-4-7-6c-2-1-7-1-13-1zm0 0M895 169c1 0 2 0 3 0c1 0 1 0 2 0c12 0 21-2 26-8c6-5 9-11 9-19c0-8-2-14-7-19c-5-5-11-7-19-7c-3 0-8 1-14 2zm87 63l-33 0l-41-57c-3 0-6 0-8 0c-1 0-1 0-2 0c-1 0-2 0-3 0l0 36c0 7 1 12 2 14c3 3 6 4 11 4l5 0l0 3l-53 0l0-3l4 0c6 0 9-2 12-5c1-2 1-6 1-13l0-80c0-8 0-13-2-14c-2-3-6-4-11-4l-4 0l0-4l45 0c13 0 22 1 29 3c6 2 11 5 15 11c5 5 7 11 7 18c0 7-3 14-8 20c-4 5-12 9-22 11l25 36c6 8 11 13 15 16c4 3 10 4 16 5zm0 0M353 324l14 0c5 0 9-2 9-8c0-6-4-8-9-8l-14 0zm0-25l13 0c4 0 8-2 8-7c0-5-5-6-9-6l-12 0zm-12-23l27 0c10 0 18 4 18 14c0 6-3 10-8 12c7 2 11 8 11 15c0 11-10 16-21 16l-27 0zm0 0M422 311l15 0l-8-21l0 0zm1-35l13 0l21 57l-13 0l-4-12l-21 0l-5 12l-13 0zm0 0M481 314c0 8 6 11 13 11c5 0 11-1 11-7c0-6-8-7-17-10c-8-2-17-5-17-16c0-12 11-17 22-17c12 0 23 5 23 18l-13 0c0-7-5-8-11-8c-4 0-9 1-9 6c0 4 3 5 17 9c5 1 17 3 17 16c0 11-8 19-23 19c-13 0-25-7-25-21zm0 0M536 276l43 0l0 11l-30 0l0 12l28 0l0 10l-28 0l0 14l31 0l0 10l-44 0zm0 0M600 276l13 0l-1 47l28 0l0 10l-40 0zm0 0M288 46c0 8 6 11 13 11c4 0 11-2 11-8c0-6-9-7-17-9c-9-2-17-6-17-16c0-12 11-18 21-18c12 0 23 5 23 19l-12 0c0-7-5-9-11-9c-4 0-9 2-9 7c0 4 3 5 17 8c4 1 17 4 17 17c0 10-8 18-24 18c-12 0-24-6-24-20zm0 0M334 8l43 0l0 10l-30 0l0 13l27-1l0 10l-27 0l0 14l30 0l0 11l-43 0zm0 0M389 8l12 0l0 57l-12 0zm0 0M426 18l-17 0l0-10l47 0l0 10l-17 0l0 47l-13 0zm0 0M559 65l-12 0l0-37l-14 0l0-8c8 0 15-3 17-11l9 0zm0 0M593 31c5 0 9-2 9-7c0-3-2-8-9-8c-4 0-8 3-8 8c0 5 4 7 8 7m0 26c6 0 10-3 10-9c0-5-4-9-10-9c-5 0-10 3-10 9c0 6 5 9 10 9m0-49c14 0 19 9 19 15c0 5-3 10-8 11l0 1c7 1 10 6 10 13c0 12-10 18-21 18c-11 0-21-5-21-18c0-7 4-12 11-13l0 0c-6-2-9-7-9-12c0-10 10-15 19-15M658 19c-12 10-18 31-18 46l-12 0c1-17 8-33 18-46l-26 0l0-10l38 0zm0 0M684 57c10 0 10-14 10-20c0-6 0-20-10-20c-9 0-9 14-9 20c0 6 0 20 9 20m0-49c12 0 21 7 21 29c0 22-9 29-21 29c-11 0-20-7-20-29c0-22 9-29 20-29"/></svg>
+<!-- Hero : une photo, le logo, une flèche -->
+<section class="ouverture" aria-labelledby="titre-page">
+  <img src="img/tea-room-salle.jpg" alt="Der Tea Room der Confiserie Schiesser im ersten Stock, am Marktplatz Basel" fetchpriority="high">
+  <h1 class="logo" id="titre-page"><span class="sr">Confiserie und Tea Room seit 1870 am Basler Marktplatz</span><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 988 341"><path fill="currentColor" d="M79 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-10-4-16-4c-6 0-12 2-16 5c-4 4-6 9-6 14c0 3 1 7 4 10c4 4 13 10 27 18c11 6 19 11 23 14c5 3 8 7 10 12c2 4 4 9 4 14c0 9-4 17-11 24c-8 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 6 8 12 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3 0-6-2-9c-2-3-4-6-8-9c-2-2-9-6-19-11c-11-6-18-11-23-15c-4-3-8-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 5 2 7 2c1 0 3 0 4-1c1-1 1-3 2-6zm0 0M208 106l3 42l-3 0c-4-12-9-21-16-27c-7-5-15-8-25-8c-8 0-15 2-22 6c-7 4-12 11-16 20c-3 9-5 20-5 34c0 11 1 21 5 29c4 8 9 14 16 19c7 4 16 6 25 6c8 0 15-2 21-5c6-3 13-10 20-20l3 1c-6 11-13 19-22 25c-8 5-18 7-29 7c-20 0-36-7-47-23c-9-11-13-24-13-39c0-13 3-24 8-34c6-11 13-18 23-24c10-6 20-9 32-9c9 0 17 3 26 7c3 1 4 2 5 2c2 0 3-1 5-2c1-1 2-4 3-7zm0 0M263 166l58 0l0-35c0-6-1-10-2-12c0-2-1-3-3-4c-3-2-6-2-9-2l-4 0l0-4l53 0l0 4l-5 0c-3 0-5 0-8 2c-2 1-3 2-4 4c-1 2-1 6-1 12l0 80c0 6 0 10 1 12c1 1 2 3 4 4c3 1 5 2 8 2l5 0l0 3l-53 0l0-3l4 0c5 0 9-2 11-4c2-2 3-7 3-14l0-38l-58 0l0 38c0 6 1 10 2 12c0 1 1 3 3 4c3 1 6 2 9 2l4 0l0 3l-53 0l0-3l5 0c5 0 8-1 11-4c1-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-3-2-5-2-8-2l-5 0l0-4l53 0l0 4l-4 0c-3 0-6 0-9 2c-1 1-3 2-4 4c0 2-1 6-1 12zm0 0M421 229l0 3l-52 0l0-3l4 0c5 0 9-1 11-4c2-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-2-2-5-2-8-2l-4 0l0-4l52 0l0 4l-4 0c-5 0-9 1-11 4c-2 2-2 7-2 14l0 80c0 6 0 10 1 12c0 1 2 3 4 4c2 1 5 2 8 2zm0 0M469 116l0 49l27 0c7 0 12-1 14-4c4-2 5-7 6-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-3-4-5-5c-3-1-6-2-12-2l-27 0l0 41c0 5 1 9 1 10c1 1 1 2 3 3c1 0 3 1 7 1l20 0c7 0 12-1 16-2c3-1 6-3 9-6c3-3 7-9 11-17l4 0l-11 31l-95 0l0-3l5 0c3 0 5-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-3-2-6-3-11-3l-5 0l0-4l95 0l2 27l-4 0c-1-6-3-11-4-13c-2-3-4-4-7-6c-3-1-7-1-13-1zm0 0M629 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-11-4-16-4c-7 0-12 2-16 5c-4 4-6 9-6 13c0 4 1 8 4 11c4 4 12 10 27 18c11 6 19 11 23 14c4 3 8 7 10 12c2 4 3 9 3 14c0 9-3 17-11 24c-7 7-16 10-27 10c-4 0-7 0-11-1c-1 0-5-1-11-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-2 2-2 5l-3 0l0-42l3 0c2 9 4 15 6 20c3 4 7 8 13 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3-1-6-2-9c-2-3-5-6-8-9c-3-2-9-6-20-11c-10-6-18-11-22-15c-4-3-8-7-10-11c-2-4-4-9-4-14c0-9 4-17 11-23c6-6 15-10 26-10c6 0 13 2 20 5c4 2 6 2 7 2c2 0 3 0 4-1c1-1 2-3 3-6zm0 0M728 106l0 43l-4 0c-1-8-3-15-6-20c-2-4-6-8-12-11c-5-3-10-4-16-4c-6 0-11 2-15 5c-5 4-7 9-7 13c0 4 2 8 4 11c4 4 13 10 27 18c12 6 19 11 24 14c4 3 7 7 9 12c3 4 4 9 4 14c0 9-4 17-11 24c-7 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-9-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 7 8 12 11c5 3 11 4 18 4c8 0 14-2 18-6c4-4 7-9 7-14c0-3-1-6-3-9c-2-3-4-6-8-9c-2-2-9-6-19-12c-11-5-18-10-23-14c-4-3-7-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 6 2 7 2c1 0 3 0 4-1c1-1 2-3 2-6zm0 0M782 116l0 49l27 0c7 0 11-1 14-4c3-2 5-7 5-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-2-4-5-5c-2-1-6-2-11-2l-27 0l0 41c0 5 0 9 0 10c1 1 2 2 3 3c1 0 3 1 7 1l21 0c7 0 12-1 15-2c3-1 6-3 9-6c4-3 8-9 11-17l4 0l-11 31l-94 0l0-3l4 0c3 0 6-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-2-2-6-3-11-3l-4 0l0-4l94 0l2 27l-4 0c-1-6-2-11-4-13c-1-3-4-4-7-6c-2-1-7-1-13-1zm0 0M895 169c1 0 2 0 3 0c1 0 1 0 2 0c12 0 21-2 26-8c6-5 9-11 9-19c0-8-2-14-7-19c-5-5-11-7-19-7c-3 0-8 1-14 2zm87 63l-33 0l-41-57c-3 0-6 0-8 0c-1 0-1 0-2 0c-1 0-2 0-3 0l0 36c0 7 1 12 2 14c3 3 6 4 11 4l5 0l0 3l-53 0l0-3l4 0c6 0 9-2 12-5c1-2 1-6 1-13l0-80c0-8 0-13-2-14c-2-3-6-4-11-4l-4 0l0-4l45 0c13 0 22 1 29 3c6 2 11 5 15 11c5 5 7 11 7 18c0 7-3 14-8 20c-4 5-12 9-22 11l25 36c6 8 11 13 15 16c4 3 10 4 16 5zm0 0M353 324l14 0c5 0 9-2 9-8c0-6-4-8-9-8l-14 0zm0-25l13 0c4 0 8-2 8-7c0-5-5-6-9-6l-12 0zm-12-23l27 0c10 0 18 4 18 14c0 6-3 10-8 12c7 2 11 8 11 15c0 11-10 16-21 16l-27 0zm0 0M422 311l15 0l-8-21l0 0zm1-35l13 0l21 57l-13 0l-4-12l-21 0l-5 12l-13 0zm0 0M481 314c0 8 6 11 13 11c5 0 11-1 11-7c0-6-8-7-17-10c-8-2-17-5-17-16c0-12 11-17 22-17c12 0 23 5 23 18l-13 0c0-7-5-8-11-8c-4 0-9 1-9 6c0 4 3 5 17 9c5 1 17 3 17 16c0 11-8 19-23 19c-13 0-25-7-25-21zm0 0M536 276l43 0l0 11l-30 0l0 12l28 0l0 10l-28 0l0 14l31 0l0 10l-44 0zm0 0M600 276l13 0l-1 47l28 0l0 10l-40 0zm0 0M288 46c0 8 6 11 13 11c4 0 11-2 11-8c0-6-9-7-17-9c-9-2-17-6-17-16c0-12 11-18 21-18c12 0 23 5 23 19l-12 0c0-7-5-9-11-9c-4 0-9 2-9 7c0 4 3 5 17 8c4 1 17 4 17 17c0 10-8 18-24 18c-12 0-24-6-24-20zm0 0M334 8l43 0l0 10l-30 0l0 13l27-1l0 10l-27 0l0 14l30 0l0 11l-43 0zm0 0M389 8l12 0l0 57l-12 0zm0 0M426 18l-17 0l0-10l47 0l0 10l-17 0l0 47l-13 0zm0 0M559 65l-12 0l0-37l-14 0l0-8c8 0 15-3 17-11l9 0zm0 0M593 31c5 0 9-2 9-7c0-3-2-8-9-8c-4 0-8 3-8 8c0 5 4 7 8 7m0 26c6 0 10-3 10-9c0-5-4-9-10-9c-5 0-10 3-10 9c0 6 5 9 10 9m0-49c14 0 19 9 19 15c0 5-3 10-8 11l0 1c7 1 10 6 10 13c0 12-10 18-21 18c-11 0-21-5-21-18c0-7 4-12 11-13l0 0c-6-2-9-7-9-12c0-10 10-15 19-15M658 19c-12 10-18 31-18 46l-12 0c1-17 8-33 18-46l-26 0l0-10l38 0zm0 0M684 57c10 0 10-14 10-20c0-6 0-20-10-20c-9 0-9 14-9 20c0 6 0 20 9 20m0-49c12 0 21 7 21 29c0 22-9 29-21 29c-11 0-20-7-20-29c0-22 9-29 20-29"/></svg>
 </h1>
-  <a class="fleche" href="#willkommen" aria-label="Nach unten"><svg width="22" height="40" viewBox="0 0 22 40" fill="none" stroke="currentColor" stroke-width="1"><path d="M11 0v38M1 28l10 10 10-10"/></svg></a>
+  <a class="fleche" href="#willkommen" aria-label="Nach unten"><svg width="22" height="40" viewBox="0 0 22 40" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M11 0v38M1 28l10 10 10-10"/></svg></a>
 </section>
 
-<section class="intro" id="willkommen">
-  <p class="lbl rv">Seit 1870 am Basler Marktplatz</p>
-  <p class="grand rv d1">Eine Confiserie mit eigener Backstube, ein Tea Room im ersten Stock, <em>gegenüber dem Rathaus.</em></p>
-  <span class="ornement rv d2" aria-hidden="true"></span>
+<!-- Textes du hero -->
+<section class="accueil" id="willkommen">
+  <p class="lbl rv">Confiserie und Tea Room · seit 1870</p>
+  <p class="grand rv d1">Feine Confiserie aus eigener Herstellung und ein Tea Room mit Blick aufs Rathaus.</p>
+  <a class="lien rv d2" href="#besuch">Besuchen Sie uns</a>
 </section>
 
-<section class="duo" id="confiserie">
-  <figure class="ph" style="margin:0"><img src="img/boites-orange.jpg" alt="Die orangen Bonbonnièren der Confiserie Schiesser in weissen Handschuhen" loading="lazy"></figure>
-  <div class="tx rv"><p class="lbl">Erdgeschoss</p><h2>Die Confiserie</h2>
-    <p>Pralinés, Basler Läckerli, Torten und feines Gebäck, jeden Tag von Hand gemacht, wie seit Generationen.</p>
-    <a class="lien" href="#">Zur Confiserie</a></div>
-</section>
-
-<section class="cases" id="spezialitaeten">
-  <div class="entete rv"><p class="lbl">Aus unserer Backstube</p><h2>Unsere Spezialitäten</h2></div>
+<!-- 01 · Ein Haus. Zwei Etagen. Eine Geschichte. -->
+<section class="etages" aria-labelledby="t-etages">
+  <div class="entete rv"><p class="lbl">Marktplatz 19</p><h2 id="t-etages">Ein Haus. Zwei Etagen.<br>Eine Geschichte.</h2></div>
   <div class="grille">
-    <a class="case rv" href="#"><div class="im"><img src="img/pralines.jpg" alt="Pralinés werden von Hand vollendet" loading="lazy"></div><div class="leg"><h3>Pralinés</h3><span>I</span></div><p>In der 9er- und 16er-Box oder einzeln aus der Vitrine.</p></a>
-    <a class="case rv d1" href="#"><div class="im"><img src="img/torte.jpg" alt="Eine Kirschtorte wird glasiert" loading="lazy"></div><div class="leg"><h3>Torten</h3><span>II</span></div><p>Für jeden Anlass, auf Bestellung in wenigen Tagen.</p></a>
-    <a class="case rv d2" href="#"><div class="im"><img src="img/gebaeck.jpg" alt="Gebäck in der Vitrine, mit weissen Handschuhen serviert" loading="lazy"></div><div class="leg"><h3>Gebäck</h3><span>III</span></div><p>Gipfeli, Wähen und Feingebäck, jeden Morgen frisch.</p></a>
-    <a class="case rv" href="#"><div class="im"><img src="img/boite-chocolats.jpg" alt="Eine geöffnete Schachtel mit Pralinés" loading="lazy"></div><div class="leg"><h3>Geschenkboxen</h3><span>IV</span></div><p>Pralinés und Basler Läckerli, bis zur Bonbonnière von 850 g.</p></a>
+    <a class="etage rv" href="#"><div class="im"><img src="img/boutique.jpg" alt="Der Laden der Confiserie Schiesser im Erdgeschoss" loading="lazy"><span class="niveau">Erdgeschoss</span></div>
+      <div class="tx"><h3>Die Confiserie</h3><p>Pralinés, Läckerli, Torten und feines Gebäck, mit Sorgfalt von Hand gemacht, wie seit Generationen.</p><span class="lien">Zur Confiserie</span></div></a>
+    <a class="etage bas rv d1" href="#"><div class="im"><img src="img/the.jpg" alt="Der Tea Room im ersten Stock mit Fenstern zum Marktplatz" loading="lazy"><span class="niveau">Erster Stock</span></div>
+      <div class="tx"><h3>Der Tea Room</h3><p>Vom Frühstück bis zum Zvieri, süss wie salzig, mit Blick auf Marktplatz und Rathaus.</p><span class="lien">Zum Tea Room</span></div></a>
   </div>
 </section>
 
-<section class="duo inverse" id="tea-room">
-  <figure class="ph" style="margin:0"><img src="img/the.jpg" alt="Tee wird im Tea Room eingeschenkt" loading="lazy"></figure>
-  <div class="tx rv"><p class="lbl">Erster Stock</p><h2>Der Tea Room</h2>
-    <p>Vom Frühstück bis zum Zvieri, süss wie salzig. Ein Stockwerk über dem Alltag, mit Blick auf Marktplatz und Rathaus.</p>
-    <a class="lien" href="#">Zum Tea Room</a></div>
-</section>
+<div class="separateur" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<section class="moments" id="momente">
-  <div class="entete rv"><p class="lbl">Im Tea Room</p><h2>Ihr Moment bei uns</h2></div>
-  <div class="grille rv d1">
-    <div class="moment"><span class="heure">08:00</span><h3>Frühstück</h3><p>«Marktplatz», «Schiesser» oder «Rathaus», mit Buttergipfeli und frischem Orangensaft.</p></div>
-    <div class="moment"><span class="heure">11:00</span><h3>Am Vormittag</h3><p>Ein Kaffee am Fenster, während unten der Markt lebt.</p></div>
-    <div class="moment"><span class="heure">14:00</span><h3>Kaffee und Kuchen</h3><p>Torten und Gebäck aus der eigenen Backstube.</p></div>
-    <div class="moment"><span class="heure">16:30</span><h3>Zum Zvieri</h3><p>Heisse Schokolade nach Hausrezept oder der Schiesser Eiscafé.</p></div>
+<!-- 02 · Handwerk, das man sieht -->
+<section class="handwerk" id="handwerk" aria-labelledby="t-handwerk">
+  <div class="photos" aria-hidden="false"><img src="img/zutaten.jpg" alt="Bäckerin wiegt Mehl in der Backstube ab" class="actif"><img src="img/spritzbeutel.jpg" alt="Gebäck wird von Hand mit dem Spritzbeutel dressiert" loading="lazy"><img src="img/glacage.jpg" alt="Eine Torte wird glasiert" loading="lazy"><img src="img/vitrine-hand.jpg" alt="Gebäck wird mit weissen Handschuhen in die Vitrine gelegt" loading="lazy"></div>
+  <div class="etapes">
+    <div class="tete-h rv"><p class="lbl">Die Backstube</p><h2 id="t-handwerk">Handwerk, <em>das man sieht</em></h2></div>
+    <div class="etape" data-n="0"><figure><img src="img/zutaten.jpg" alt="Bäckerin wiegt Mehl in der Backstube ab" loading="lazy"></figure><span class="num">I</span><h3>Die Zutaten</h3><p>Es beginnt mit den besten Zutaten, von Mandeln über Honig bis zur Schokolade.</p></div><div class="etape" data-n="1"><figure><img src="img/spritzbeutel.jpg" alt="Gebäck wird von Hand mit dem Spritzbeutel dressiert" loading="lazy"></figure><span class="num">II</span><h3>Das Handwerk</h3><p>Rollen, schneiden, formen: Was zählt, machen wir bis heute von Hand.</p></div><div class="etape" data-n="2"><figure><img src="img/glacage.jpg" alt="Eine Torte wird glasiert" loading="lazy"></figure><span class="num">III</span><h3>Der Feinschliff</h3><p>Glasur, Dekor und Kontrolle: der letzte Schliff macht den Unterschied.</p></div><div class="etape" data-n="3"><figure><img src="img/vitrine-hand.jpg" alt="Gebäck wird mit weissen Handschuhen in die Vitrine gelegt" loading="lazy"></figure><span class="num">IV</span><h3>Das Schaufenster</h3><p>Frühmorgens wandert alles ins Schaufenster und hinauf in den Tea Room.</p></div>
   </div>
 </section>
 
-<figure class="pause" style="margin-left:0;margin-right:0"><img src="img/vitrine-pralines.jpg" alt="Die Pralinés-Vitrine der Confiserie Schiesser" loading="lazy"><figcaption>Jeden Morgen frisch in der Vitrine.</figcaption></figure>
-
-<section class="atelier" id="backstube">
-  <div class="tx rv"><p class="lbl">Die Backstube</p><h2>Handwerk, <em>das man sieht</em></h2>
-    <ol><li><span><b>Die Zutaten</b>Von Mandeln über Honig bis zur Schokolade.</span></li>
-        <li><span><b>Das Handwerk</b>Rollen, schneiden, formen, bis heute von Hand.</span></li>
-        <li><span><b>Der Feinschliff</b>Glasur und Dekor machen den Unterschied.</span></li></ol></div>
-  <figure class="m1 rv d1"><img src="img/glacage.jpg" alt="Eine Torte wird in der Backstube glasiert" loading="lazy"></figure>
-  <div class="m2"><figure class="rv d2"><img src="img/spritzbeutel.jpg" alt="Gebäck wird mit dem Spritzbeutel dressiert" loading="lazy"></figure>
-    <figure class="rv"><img src="img/schokolade.jpg" alt="Pralinés werden in Schokolade getaucht" loading="lazy"></figure></div>
+<!-- 03 · Die Zeitleiste -->
+<section class="zeitleiste" id="geschichte" aria-labelledby="t-zeit">
+  <div class="haut rv"><div><p class="lbl">Seit 1870</p><h2 id="t-zeit">Die Zeitleiste</h2></div>
+    <div class="ctrl"><span class="indic">Zum Entdecken ziehen →</span><button type="button" class="js-prec" aria-label="Vorheriges Datum">←</button><button type="button" class="js-suiv" aria-label="Nächstes Datum">→</button></div></div>
+  <div class="piste" tabindex="0" aria-label="Zeitleiste, horizontal scrollbar"><article class="date"><div class="im"><img src="img/archiv-1870.jpg" alt="Drei Konditoren der Confiserie Schiesser dekorieren Torten in der Backstube" loading="lazy" draggable="false"></div><span class="annee">1870</span><h3>Die Gründung</h3><p>1870 schliesst Rudolf Schiesser aus dem Glarnerland seine Ausbildung zum Konditor ab. 1873 kauft er das Haus am Basler Marktplatz, gegenüber dem Rathaus, und eröffnet seine Confiserie.</p></article><article class="date"><div class="im"><img src="img/archiv-1889.jpg" alt="Fassade der Confiserie Schiesser um 1889 mit den Schriftzügen Patisserie, Leckerly und Schiesser Confiseur" loading="lazy" draggable="false"></div><span class="annee">1889</span><h3>Patisserie, Leckerly</h3><p>Auf der Fassade steht schon, wofür das Haus bekannt ist: «Patisserie», «Leckerly», «Schiesser Confiseur».</p></article><article class="date"><div class="im"><img src="img/archiv-1900.jpg" alt="Das Schiesserhaus am Marktplatz mit Café, Tea-Room und Confiserie, davor der Markt" loading="lazy" draggable="false"></div><span class="annee">1900</span><h3>Mitten im Markt</h3><p>Vor dem Haus die Marktstände, im Haus die Confiserie. Der Markt findet bis heute vor unseren Fenstern statt.</p></article><article class="date"><div class="im"><img src="img/archiv-nach-1900.jpg" alt="Historische Verkaufstheke der Confiserie Schiesser mit Pralinen in der Vitrine" loading="lazy" draggable="false"></div><span class="annee">Nach 1900</span><h3>Tea Room und Rathstübli</h3><p>Hans Schiesser lässt das Haus neu bauen, mit neugotischer Fassade nach dem Vorbild des Rathauses. Unter ihm entstehen im ersten Stock auch der Tea Room und das «Rathstübli».</p></article><article class="date"><div class="im"><img src="img/escalier-boutique.jpg" alt="Die Confiserie Schiesser heute" loading="lazy" draggable="false"></div><span class="annee">Heute</span><h3>Immer noch am Marktplatz</h3><p>Tea Room und Confiserie mit eigener Backstube unter einem Dach. <a href="#">Unsere Geschichte lesen</a>.</p></article></div>
 </section>
 
-<div class="creme">
-<section class="duo inverse" id="anlaesse">
-  <figure class="ph" style="margin:0"><img src="img/rathstuebli.jpg" alt="Das holzgetäfelte Rathstübli mit Kronleuchtern" loading="lazy"></figure>
-  <div class="tx rv"><p class="lbl">Tea Room · Rathstübli · Zweiter Stock</p><h2>Private Anlässe</h2>
-    <p>Geburtstag, Familienfest, Apéro oder Geschäftsessen: der Tea Room und das Rathstübli gehören Ihnen. Für Workshops wartet ein ruhiger Raum im zweiten Stock.</p>
-    <a class="lien" href="mailto:info@confiserie-schiesser.ch">Anlass anfragen</a></div>
-</section>
-
-
-</div>
-
-<section class="histoire" id="geschichte">
-  <span class="fond-annee" aria-hidden="true">1870</span>
-  <div class="entete rv"><p class="lbl">Unsere Geschichte</p><h2>Seit 1870 am Marktplatz</h2><p>Ein Haus, eine Familie, ein Handwerk: Kaffeehaus, Tea Room und Confiserie unter einem Dach, bis heute im Original erhalten.</p></div>
-  <figure class="large rv"><img src="img/escalier-boutique.jpg" alt="Der Laden mit der alten Holztreppe zum Tea Room" loading="lazy"></figure>
-  <div class="frise rv d1">
-    <div><b>1870</b><span>Rudolf Schiesser wird Konditor und eröffnet bald seine Confiserie am Marktplatz.</span></div>
-    <div><b>1889</b><span>«Patisserie, Leckerly» steht schon auf der Fassade.</span></div>
-    <div><b>1900</b><span>Vor dem Haus der Markt, im Haus die Confiserie.</span></div>
-    <div><b>Nach 1900</b><span>Neubau nach dem Vorbild des Rathauses, mit Tea Room und Rathstübli.</span></div>
-    <div><b>Heute</b><span>Confiserie und Tea Room mit eigener Backstube, wie damals.</span></div>
-  </div>
-  <a class="lien" href="#">Unsere Geschichte lesen</a>
-</section>
-
-<section class="bandeau" id="geschenke">
-  <img src="img/geschenke-bande.jpg" alt="Orange Bonbonnièren der Confiserie Schiesser, mit weissen Handschuhen getragen" loading="lazy">
-  <div class="carte-posee rv"><p class="lbl">Für Ihre Kundschaft und Ihr Team</p><h2>Firmengeschenke</h2>
-    <p>Pralinés und Läckerli in der klassischen Schiesser-Verpackung, auf Wunsch mit Ihrer Karte.</p>
-    <a class="lien" href="#">Geschenke ansehen</a></div>
-</section>
-
-<section class="visite" id="besuch">
+<!-- 04 · So finden Sie uns -->
+<section class="besuch" id="besuch" aria-labelledby="t-besuch">
+  <div class="entete rv"><p class="lbl">Besuch</p><h2 id="t-besuch">So finden Sie uns</h2></div>
   <div class="grille">
-    <div class="col-a rv"><p class="lbl">Besuch</p><h2>Am Marktplatz, gegenüber dem Rathaus</h2>
+    <div class="fiche rv">
       <span class="js-statut statut"><i></i>Heute geöffnet bis 18 Uhr</span>
-      <dl class="heures"><div><dt>Montag bis Samstag</dt><dd>8–18 Uhr</dd></div><div><dt>Sonntag</dt><dd>11.30–18 Uhr</dd></div></dl>
-      <address>Marktplatz 19, 4051 Basel<br><a href="tel:+41612616077">+41 61 261 60 77</a><br><a href="mailto:info@confiserie-schiesser.ch">info@confiserie-schiesser.ch</a></address>
-      <a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=Confiserie+Schiesser+Marktplatz+19+Basel">Route planen</a></div>
-    <div class="col-b rv d1"><div id="carte" class="carte" role="img" aria-label="Karte: Confiserie Schiesser am Marktplatz 19, Basel"></div>
-      <div class="carte-legende"><span>Tram 6, 8, 11, 14, 15, 16 · Haltestelle Marktplatz</span><span>An Feiertagen abweichend</span></div></div>
-    <figure class="photo-fenetre rv"><img src="img/fenetre-rathaus.jpg" alt="Blick aus dem Tea Room auf das Basler Rathaus" loading="lazy"><figcaption>Der Blick aus dem Tea Room auf das Rathaus.</figcaption></figure>
+      <dl class="lignes">
+        <div class="ligne"><dt>Adresse</dt><dd>Marktplatz 19<br>4051 Basel, Schweiz<small>Gegenüber dem Rathaus · Tram Marktplatz</small></dd></div>
+        <div class="ligne"><dt>Öffnungs&shy;zeiten</dt><dd><span class="semaine"><span class="j">Montag bis Samstag</span><span>8–18 Uhr</span><span class="j">Sonntag</span><span>11.30–18 Uhr</span></span><small>An Feiertagen können die Öffnungszeiten abweichen. Im Zweifel genügt ein Anruf.</small></dd></div>
+        <div class="ligne"><dt>Gruppen</dt><dd>Auf Reservation<small>Kaffee, Degustationen, Geschenkboxen</small></dd></div>
+        <div class="ligne"><dt>Kontakt</dt><dd><a href="tel:+41612616077">+41 61 261 60 77</a><br><a href="mailto:info@confiserie-schiesser.ch">info@confiserie-schiesser.ch</a></dd></div>
+      </dl>
+      <div class="boutons"><a class="lien" href="#">Schreiben Sie uns</a><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=Confiserie+Schiesser+Marktplatz+19+Basel">Route</a></div>
+    </div>
+    <div class="carte-col rv d1"><div id="carte" class="carte" role="img" aria-label="Karte: Confiserie Schiesser, Marktplatz 19, Basel"></div>
+      <div class="carte-legende"><span>Tram 6, 8, 11, 14, 15, 16 · Haltestelle Marktplatz</span><span>Marktplatz 19</span></div></div>
   </div>
 </section>
 
-<section class="faq" id="fragen">
-  <div class="tete-faq rv"><p class="lbl">Gut zu wissen</p><h2>Häufige Fragen</h2></div>
-  <div class="liste rv d1">
-    <details><summary>Wo kauft man Basler Läckerli in Basel?</summary><p>In der Confiserie Schiesser am Marktplatz, gegenüber dem Rathaus. Unsere Läckerli gibt es zu 100 g, 200 g und 500 g sowie in der Geschenkbox.</p></details>
-    <details><summary>Wann ist die Confiserie geöffnet?</summary><p>Montag bis Samstag von 8 bis 18 Uhr, Sonntag von 11.30 bis 18 Uhr. An Feiertagen können die Zeiten abweichen.</p></details>
-    <details><summary>Was ist das Besondere an diesem Haus?</summary><p>Kaffeehaus, Tea Room und Confiserie mit eigener Backstube unter einem Dach: eine Verbindung, die in der Schweiz wohl nirgends sonst so weitgehend im Original erhalten ist.</p></details>
-    <details><summary>Was bringt man aus Basel als süsses Souvenir mit?</summary><p>Basler Läckerli, die mehrere Wochen halten, oder unsere Pralinés in der 9er- oder 16er-Box. Für grössere Geschenke gibt es die Bonbonnière bis 850 g.</p></details>
-  </div>
+<!-- 06 · Häufige Fragen zur Confiserie -->
+<section class="faq" aria-labelledby="t-faq">
+  <div class="tete-faq rv"><p class="lbl">Gut zu wissen</p><h2 id="t-faq">Häufige Fragen zur Confiserie</h2></div>
+  <div class="liste rv d1"><details><summary>Wo kauft man Basler Läckerli in Basel?</summary><div class="rep">In der <a href="#">Confiserie Schiesser am Marktplatz</a>, gegenüber dem Rathaus. Unsere Basler Läckerli gibt es zu 100 g, 200 g und 500 g sowie in der Geschenkbox. Sie halten mehrere Wochen* und eignen sich gut zum Mitnehmen.<small>* Je nach Mindesthaltbarkeitsdatum auf der Verpackung.</small></div></details><details><summary>Wann ist die Confiserie geöffnet?</summary><div class="rep">Wir sind täglich für Sie da: Montag bis Samstag von 8 bis 18 Uhr und Sonntag von 11.30 bis 18 Uhr. An Feiertagen können die Zeiten abweichen: siehe <a href="#">Besuch</a>, oder rufen Sie uns an.</div></details><details><summary>Was ist das Besondere an diesem Haus?</summary><div class="rep">Das Haus geht auf das Jahr 1870 zurück und vereint Kaffeehaus, Tea Room und Confiserie mit eigener Backstube unter einem Dach: eine Verbindung, die in der Schweiz wohl nirgends sonst so weitgehend im Original erhalten ist. Mehr dazu in unserer <a href="#">Geschichte</a>.</div></details><details><summary>Was bringt man aus Basel als süsses Souvenir mit?</summary><div class="rep">Basler Läckerli, die mehrere Wochen halten*, oder unsere Pralinés in der 9er- oder 16er-Box. Für grössere Geschenke gibt es die Bonbonnière bis 850 g.<small>* Je nach Mindesthaltbarkeitsdatum auf der Verpackung.</small></div></details></div>
 </section>
-<section class="insta">
-  <p class="lbl"><a href="https://www.instagram.com/confiserie_schiesser/">@confiserie_schiesser</a></p>
-  <h2>Ein Blick in unser Haus</h2>
-  <div class="rang">
-    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/laden-advent.jpg" alt="Der Laden in der Adventszeit" loading="lazy"></a>
-    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/tee-tisch.jpg" alt="Tee am Tisch im Tea Room" loading="lazy"></a>
-    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/vitrine-hand.jpg" alt="Gebäck wird aus der Vitrine genommen" loading="lazy"></a>
-    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/kuchen.jpg" alt="Kakao wird über einen Kuchen gestäubt" loading="lazy"></a>
-    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/fruehstueck.jpg" alt="Ein Tisch am Fenster im Tea Room" loading="lazy"></a>
-    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/vitrine-detail.jpg" alt="Pralinés in der Vitrine" loading="lazy"></a>
-  </div>
+
+<!-- Weiter im Haus -->
+<section class="weiter" aria-labelledby="t-weiter">
+  <div class="entete rv"><p class="lbl">Weiter im Haus</p><h2 id="t-weiter">Confiserie, Tea Room <em>und mehr</em></h2></div>
+  <div class="grille rv d1"><a href="#"><span class="lbl">Erster Stock</span><h3>Tea Room am Marktplatz</h3><p>Frühstück, Kaffee, Tee und hausgemachte heisse Schokolade in einem der ältesten Kaffeehäuser der Schweiz.</p><span class="fl" aria-hidden="true">→</span></a><a href="#"><span class="lbl">Seit 1870</span><h3>Geschichte des Hauses</h3><p>Vom Glarner Konditor Rudolf Schiesser bis heute, mit Bildern aus dem Archiv.</p><span class="fl" aria-hidden="true">→</span></a><a href="#"><span class="lbl">Für Firmen</span><h3>Firmengeschenke aus Basel</h3><p>Pralinen- und Läckerli-Boxen für Ihre Kundschaft und Ihr Team.</p><span class="fl" aria-hidden="true">→</span></a></div>
 </section>
 </main>
 
 <footer class="pied">
-  <div class="logo-pied"><svg role="img" aria-label="Confiserie Schiesser · seit 1870 · Basel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 988 341"><path fill="currentColor" d="M79 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-10-4-16-4c-6 0-12 2-16 5c-4 4-6 9-6 14c0 3 1 7 4 10c4 4 13 10 27 18c11 6 19 11 23 14c5 3 8 7 10 12c2 4 4 9 4 14c0 9-4 17-11 24c-8 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 6 8 12 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3 0-6-2-9c-2-3-4-6-8-9c-2-2-9-6-19-11c-11-6-18-11-23-15c-4-3-8-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 5 2 7 2c1 0 3 0 4-1c1-1 1-3 2-6zm0 0M208 106l3 42l-3 0c-4-12-9-21-16-27c-7-5-15-8-25-8c-8 0-15 2-22 6c-7 4-12 11-16 20c-3 9-5 20-5 34c0 11 1 21 5 29c4 8 9 14 16 19c7 4 16 6 25 6c8 0 15-2 21-5c6-3 13-10 20-20l3 1c-6 11-13 19-22 25c-8 5-18 7-29 7c-20 0-36-7-47-23c-9-11-13-24-13-39c0-13 3-24 8-34c6-11 13-18 23-24c10-6 20-9 32-9c9 0 17 3 26 7c3 1 4 2 5 2c2 0 3-1 5-2c1-1 2-4 3-7zm0 0M263 166l58 0l0-35c0-6-1-10-2-12c0-2-1-3-3-4c-3-2-6-2-9-2l-4 0l0-4l53 0l0 4l-5 0c-3 0-5 0-8 2c-2 1-3 2-4 4c-1 2-1 6-1 12l0 80c0 6 0 10 1 12c1 1 2 3 4 4c3 1 5 2 8 2l5 0l0 3l-53 0l0-3l4 0c5 0 9-2 11-4c2-2 3-7 3-14l0-38l-58 0l0 38c0 6 1 10 2 12c0 1 1 3 3 4c3 1 6 2 9 2l4 0l0 3l-53 0l0-3l5 0c5 0 8-1 11-4c1-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-3-2-5-2-8-2l-5 0l0-4l53 0l0 4l-4 0c-3 0-6 0-9 2c-1 1-3 2-4 4c0 2-1 6-1 12zm0 0M421 229l0 3l-52 0l0-3l4 0c5 0 9-1 11-4c2-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-2-2-5-2-8-2l-4 0l0-4l52 0l0 4l-4 0c-5 0-9 1-11 4c-2 2-2 7-2 14l0 80c0 6 0 10 1 12c0 1 2 3 4 4c2 1 5 2 8 2zm0 0M469 116l0 49l27 0c7 0 12-1 14-4c4-2 5-7 6-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-3-4-5-5c-3-1-6-2-12-2l-27 0l0 41c0 5 1 9 1 10c1 1 1 2 3 3c1 0 3 1 7 1l20 0c7 0 12-1 16-2c3-1 6-3 9-6c3-3 7-9 11-17l4 0l-11 31l-95 0l0-3l5 0c3 0 5-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-3-2-6-3-11-3l-5 0l0-4l95 0l2 27l-4 0c-1-6-3-11-4-13c-2-3-4-4-7-6c-3-1-7-1-13-1zm0 0M629 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-11-4-16-4c-7 0-12 2-16 5c-4 4-6 9-6 13c0 4 1 8 4 11c4 4 12 10 27 18c11 6 19 11 23 14c4 3 8 7 10 12c2 4 3 9 3 14c0 9-3 17-11 24c-7 7-16 10-27 10c-4 0-7 0-11-1c-1 0-5-1-11-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-2 2-2 5l-3 0l0-42l3 0c2 9 4 15 6 20c3 4 7 8 13 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3-1-6-2-9c-2-3-5-6-8-9c-3-2-9-6-20-11c-10-6-18-11-22-15c-4-3-8-7-10-11c-2-4-4-9-4-14c0-9 4-17 11-23c6-6 15-10 26-10c6 0 13 2 20 5c4 2 6 2 7 2c2 0 3 0 4-1c1-1 2-3 3-6zm0 0M728 106l0 43l-4 0c-1-8-3-15-6-20c-2-4-6-8-12-11c-5-3-10-4-16-4c-6 0-11 2-15 5c-5 4-7 9-7 13c0 4 2 8 4 11c4 4 13 10 27 18c12 6 19 11 24 14c4 3 7 7 9 12c3 4 4 9 4 14c0 9-4 17-11 24c-7 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-9-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 7 8 12 11c5 3 11 4 18 4c8 0 14-2 18-6c4-4 7-9 7-14c0-3-1-6-3-9c-2-3-4-6-8-9c-2-2-9-6-19-12c-11-5-18-10-23-14c-4-3-7-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 6 2 7 2c1 0 3 0 4-1c1-1 2-3 2-6zm0 0M782 116l0 49l27 0c7 0 11-1 14-4c3-2 5-7 5-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-2-4-5-5c-2-1-6-2-11-2l-27 0l0 41c0 5 0 9 0 10c1 1 2 2 3 3c1 0 3 1 7 1l21 0c7 0 12-1 15-2c3-1 6-3 9-6c4-3 8-9 11-17l4 0l-11 31l-94 0l0-3l4 0c3 0 6-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-2-2-6-3-11-3l-4 0l0-4l94 0l2 27l-4 0c-1-6-2-11-4-13c-1-3-4-4-7-6c-2-1-7-1-13-1zm0 0M895 169c1 0 2 0 3 0c1 0 1 0 2 0c12 0 21-2 26-8c6-5 9-11 9-19c0-8-2-14-7-19c-5-5-11-7-19-7c-3 0-8 1-14 2zm87 63l-33 0l-41-57c-3 0-6 0-8 0c-1 0-1 0-2 0c-1 0-2 0-3 0l0 36c0 7 1 12 2 14c3 3 6 4 11 4l5 0l0 3l-53 0l0-3l4 0c6 0 9-2 12-5c1-2 1-6 1-13l0-80c0-8 0-13-2-14c-2-3-6-4-11-4l-4 0l0-4l45 0c13 0 22 1 29 3c6 2 11 5 15 11c5 5 7 11 7 18c0 7-3 14-8 20c-4 5-12 9-22 11l25 36c6 8 11 13 15 16c4 3 10 4 16 5zm0 0M353 324l14 0c5 0 9-2 9-8c0-6-4-8-9-8l-14 0zm0-25l13 0c4 0 8-2 8-7c0-5-5-6-9-6l-12 0zm-12-23l27 0c10 0 18 4 18 14c0 6-3 10-8 12c7 2 11 8 11 15c0 11-10 16-21 16l-27 0zm0 0M422 311l15 0l-8-21l0 0zm1-35l13 0l21 57l-13 0l-4-12l-21 0l-5 12l-13 0zm0 0M481 314c0 8 6 11 13 11c5 0 11-1 11-7c0-6-8-7-17-10c-8-2-17-5-17-16c0-12 11-17 22-17c12 0 23 5 23 18l-13 0c0-7-5-8-11-8c-4 0-9 1-9 6c0 4 3 5 17 9c5 1 17 3 17 16c0 11-8 19-23 19c-13 0-25-7-25-21zm0 0M536 276l43 0l0 11l-30 0l0 12l28 0l0 10l-28 0l0 14l31 0l0 10l-44 0zm0 0M600 276l13 0l-1 47l28 0l0 10l-40 0zm0 0M288 46c0 8 6 11 13 11c4 0 11-2 11-8c0-6-9-7-17-9c-9-2-17-6-17-16c0-12 11-18 21-18c12 0 23 5 23 19l-12 0c0-7-5-9-11-9c-4 0-9 2-9 7c0 4 3 5 17 8c4 1 17 4 17 17c0 10-8 18-24 18c-12 0-24-6-24-20zm0 0M334 8l43 0l0 10l-30 0l0 13l27-1l0 10l-27 0l0 14l30 0l0 11l-43 0zm0 0M389 8l12 0l0 57l-12 0zm0 0M426 18l-17 0l0-10l47 0l0 10l-17 0l0 47l-13 0zm0 0M559 65l-12 0l0-37l-14 0l0-8c8 0 15-3 17-11l9 0zm0 0M593 31c5 0 9-2 9-7c0-3-2-8-9-8c-4 0-8 3-8 8c0 5 4 7 8 7m0 26c6 0 10-3 10-9c0-5-4-9-10-9c-5 0-10 3-10 9c0 6 5 9 10 9m0-49c14 0 19 9 19 15c0 5-3 10-8 11l0 1c7 1 10 6 10 13c0 12-10 18-21 18c-11 0-21-5-21-18c0-7 4-12 11-13l0 0c-6-2-9-7-9-12c0-10 10-15 19-15M658 19c-12 10-18 31-18 46l-12 0c1-17 8-33 18-46l-26 0l0-10l38 0zm0 0M684 57c10 0 10-14 10-20c0-6 0-20-10-20c-9 0-9 14-9 20c0 6 0 20 9 20m0-49c12 0 21 7 21 29c0 22-9 29-21 29c-11 0-20-7-20-29c0-22 9-29 20-29"/></svg>
+  <div class="grille">
+    <div class="marque"><div class="logo-pied"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 988 341"><path fill="currentColor" d="M79 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-10-4-16-4c-6 0-12 2-16 5c-4 4-6 9-6 14c0 3 1 7 4 10c4 4 13 10 27 18c11 6 19 11 23 14c5 3 8 7 10 12c2 4 4 9 4 14c0 9-4 17-11 24c-8 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 6 8 12 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3 0-6-2-9c-2-3-4-6-8-9c-2-2-9-6-19-11c-11-6-18-11-23-15c-4-3-8-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 5 2 7 2c1 0 3 0 4-1c1-1 1-3 2-6zm0 0M208 106l3 42l-3 0c-4-12-9-21-16-27c-7-5-15-8-25-8c-8 0-15 2-22 6c-7 4-12 11-16 20c-3 9-5 20-5 34c0 11 1 21 5 29c4 8 9 14 16 19c7 4 16 6 25 6c8 0 15-2 21-5c6-3 13-10 20-20l3 1c-6 11-13 19-22 25c-8 5-18 7-29 7c-20 0-36-7-47-23c-9-11-13-24-13-39c0-13 3-24 8-34c6-11 13-18 23-24c10-6 20-9 32-9c9 0 17 3 26 7c3 1 4 2 5 2c2 0 3-1 5-2c1-1 2-4 3-7zm0 0M263 166l58 0l0-35c0-6-1-10-2-12c0-2-1-3-3-4c-3-2-6-2-9-2l-4 0l0-4l53 0l0 4l-5 0c-3 0-5 0-8 2c-2 1-3 2-4 4c-1 2-1 6-1 12l0 80c0 6 0 10 1 12c1 1 2 3 4 4c3 1 5 2 8 2l5 0l0 3l-53 0l0-3l4 0c5 0 9-2 11-4c2-2 3-7 3-14l0-38l-58 0l0 38c0 6 1 10 2 12c0 1 1 3 3 4c3 1 6 2 9 2l4 0l0 3l-53 0l0-3l5 0c5 0 8-1 11-4c1-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-3-2-5-2-8-2l-5 0l0-4l53 0l0 4l-4 0c-3 0-6 0-9 2c-1 1-3 2-4 4c0 2-1 6-1 12zm0 0M421 229l0 3l-52 0l0-3l4 0c5 0 9-1 11-4c2-2 2-7 2-14l0-80c0-6 0-10-1-12c-1-2-2-3-4-4c-2-2-5-2-8-2l-4 0l0-4l52 0l0 4l-4 0c-5 0-9 1-11 4c-2 2-2 7-2 14l0 80c0 6 0 10 1 12c0 1 2 3 4 4c2 1 5 2 8 2zm0 0M469 116l0 49l27 0c7 0 12-1 14-4c4-2 5-7 6-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-3-4-5-5c-3-1-6-2-12-2l-27 0l0 41c0 5 1 9 1 10c1 1 1 2 3 3c1 0 3 1 7 1l20 0c7 0 12-1 16-2c3-1 6-3 9-6c3-3 7-9 11-17l4 0l-11 31l-95 0l0-3l5 0c3 0 5-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-3-2-6-3-11-3l-5 0l0-4l95 0l2 27l-4 0c-1-6-3-11-4-13c-2-3-4-4-7-6c-3-1-7-1-13-1zm0 0M629 106l0 43l-3 0c-1-8-3-15-6-20c-3-4-7-8-12-11c-5-3-11-4-16-4c-7 0-12 2-16 5c-4 4-6 9-6 13c0 4 1 8 4 11c4 4 12 10 27 18c11 6 19 11 23 14c4 3 8 7 10 12c2 4 3 9 3 14c0 9-3 17-11 24c-7 7-16 10-27 10c-4 0-7 0-11-1c-1 0-5-1-11-3c-6-2-10-3-11-3c-2 0-3 1-4 2c-1 0-2 2-2 5l-3 0l0-42l3 0c2 9 4 15 6 20c3 4 7 8 13 11c5 3 11 4 18 4c7 0 13-2 18-6c4-4 6-9 6-14c0-3-1-6-2-9c-2-3-5-6-8-9c-3-2-9-6-20-11c-10-6-18-11-22-15c-4-3-8-7-10-11c-2-4-4-9-4-14c0-9 4-17 11-23c6-6 15-10 26-10c6 0 13 2 20 5c4 2 6 2 7 2c2 0 3 0 4-1c1-1 2-3 3-6zm0 0M728 106l0 43l-4 0c-1-8-3-15-6-20c-2-4-6-8-12-11c-5-3-10-4-16-4c-6 0-11 2-15 5c-5 4-7 9-7 13c0 4 2 8 4 11c4 4 13 10 27 18c12 6 19 11 24 14c4 3 7 7 9 12c3 4 4 9 4 14c0 9-4 17-11 24c-7 7-17 10-28 10c-4 0-7 0-10-1c-2 0-6-1-12-3c-6-2-9-3-11-3c-2 0-3 1-4 2c-1 0-1 2-2 5l-3 0l0-42l3 0c2 9 4 15 7 20c2 4 7 8 12 11c5 3 11 4 18 4c8 0 14-2 18-6c4-4 7-9 7-14c0-3-1-6-3-9c-2-3-4-6-8-9c-2-2-9-6-19-12c-11-5-18-10-23-14c-4-3-7-7-10-11c-2-4-3-9-3-14c0-9 3-17 10-23c7-6 15-10 26-10c6 0 13 2 21 5c3 2 6 2 7 2c1 0 3 0 4-1c1-1 2-3 2-6zm0 0M782 116l0 49l27 0c7 0 11-1 14-4c3-2 5-7 5-14l3 0l0 43l-3 0c-1-6-2-10-3-12c-1-2-2-4-5-5c-2-1-6-2-11-2l-27 0l0 41c0 5 0 9 0 10c1 1 2 2 3 3c1 0 3 1 7 1l21 0c7 0 12-1 15-2c3-1 6-3 9-6c4-3 8-9 11-17l4 0l-11 31l-94 0l0-3l4 0c3 0 6-1 8-2c2-1 3-3 4-4c1-2 1-6 1-12l0-80c0-8-1-13-2-15c-2-2-6-3-11-3l-4 0l0-4l94 0l2 27l-4 0c-1-6-2-11-4-13c-1-3-4-4-7-6c-2-1-7-1-13-1zm0 0M895 169c1 0 2 0 3 0c1 0 1 0 2 0c12 0 21-2 26-8c6-5 9-11 9-19c0-8-2-14-7-19c-5-5-11-7-19-7c-3 0-8 1-14 2zm87 63l-33 0l-41-57c-3 0-6 0-8 0c-1 0-1 0-2 0c-1 0-2 0-3 0l0 36c0 7 1 12 2 14c3 3 6 4 11 4l5 0l0 3l-53 0l0-3l4 0c6 0 9-2 12-5c1-2 1-6 1-13l0-80c0-8 0-13-2-14c-2-3-6-4-11-4l-4 0l0-4l45 0c13 0 22 1 29 3c6 2 11 5 15 11c5 5 7 11 7 18c0 7-3 14-8 20c-4 5-12 9-22 11l25 36c6 8 11 13 15 16c4 3 10 4 16 5zm0 0M353 324l14 0c5 0 9-2 9-8c0-6-4-8-9-8l-14 0zm0-25l13 0c4 0 8-2 8-7c0-5-5-6-9-6l-12 0zm-12-23l27 0c10 0 18 4 18 14c0 6-3 10-8 12c7 2 11 8 11 15c0 11-10 16-21 16l-27 0zm0 0M422 311l15 0l-8-21l0 0zm1-35l13 0l21 57l-13 0l-4-12l-21 0l-5 12l-13 0zm0 0M481 314c0 8 6 11 13 11c5 0 11-1 11-7c0-6-8-7-17-10c-8-2-17-5-17-16c0-12 11-17 22-17c12 0 23 5 23 18l-13 0c0-7-5-8-11-8c-4 0-9 1-9 6c0 4 3 5 17 9c5 1 17 3 17 16c0 11-8 19-23 19c-13 0-25-7-25-21zm0 0M536 276l43 0l0 11l-30 0l0 12l28 0l0 10l-28 0l0 14l31 0l0 10l-44 0zm0 0M600 276l13 0l-1 47l28 0l0 10l-40 0zm0 0M288 46c0 8 6 11 13 11c4 0 11-2 11-8c0-6-9-7-17-9c-9-2-17-6-17-16c0-12 11-18 21-18c12 0 23 5 23 19l-12 0c0-7-5-9-11-9c-4 0-9 2-9 7c0 4 3 5 17 8c4 1 17 4 17 17c0 10-8 18-24 18c-12 0-24-6-24-20zm0 0M334 8l43 0l0 10l-30 0l0 13l27-1l0 10l-27 0l0 14l30 0l0 11l-43 0zm0 0M389 8l12 0l0 57l-12 0zm0 0M426 18l-17 0l0-10l47 0l0 10l-17 0l0 47l-13 0zm0 0M559 65l-12 0l0-37l-14 0l0-8c8 0 15-3 17-11l9 0zm0 0M593 31c5 0 9-2 9-7c0-3-2-8-9-8c-4 0-8 3-8 8c0 5 4 7 8 7m0 26c6 0 10-3 10-9c0-5-4-9-10-9c-5 0-10 3-10 9c0 6 5 9 10 9m0-49c14 0 19 9 19 15c0 5-3 10-8 11l0 1c7 1 10 6 10 13c0 12-10 18-21 18c-11 0-21-5-21-18c0-7 4-12 11-13l0 0c-6-2-9-7-9-12c0-10 10-15 19-15M658 19c-12 10-18 31-18 46l-12 0c1-17 8-33 18-46l-26 0l0-10l38 0zm0 0M684 57c10 0 10-14 10-20c0-6 0-20-10-20c-9 0-9 14-9 20c0 6 0 20 9 20m0-49c12 0 21 7 21 29c0 22-9 29-21 29c-11 0-20-7-20-29c0-22 9-29 20-29"/></svg>
 </div>
-  <div class="cols">
-    <div><span class="lbl">Besuch</span>Marktplatz 19<br>4051 Basel<br>Mo–Sa 8–18 · So 11.30–18</div>
-    <div><span class="lbl">Kontakt</span><a href="tel:+41612616077">+41 61 261 60 77</a><br><a href="mailto:info@confiserie-schiesser.ch">info@confiserie-schiesser.ch</a><br><a href="https://www.instagram.com/confiserie_schiesser/">Instagram</a></div>
-    <div><span class="lbl">Entdecken</span><a href="#confiserie">Confiserie</a> · <a href="#tea-room">Tea Room</a><br><a href="#geschichte">Geschichte</a> · <a href="#geschenke">Firmengeschenke</a><br><a href="#anlaesse">Private Anlässe</a></div>
+      <p class="presentation">Die Confiserie Schiesser geht auf das Jahr 1870 zurück. Am Basler Marktplatz entstehen Läckerli, Pralinés, Torten und Gebäck in der eigenen Backstube; im ersten Stock liegt der Tea Room, eines der ältesten Kaffeehäuser der Schweiz.</p>
+      <div class="reseaux"><a href="https://www.instagram.com/confiserie_schiesser/">Instagram</a><a href="https://www.facebook.com/confiserie.schiesser/">Facebook</a></div></div>
+    <div><h2>Adresse &amp; Kontakt</h2><ul><li>Marktplatz 19, 4051 Basel, Schweiz</li><li>Mo–Sa 8–18 · So 11.30–18</li><li><a href="mailto:info@confiserie-schiesser.ch">info@confiserie-schiesser.ch</a></li><li><a href="tel:+41612616077">+41 61 261 60 77</a></li></ul></div>
+    <div><h2>Auf dieser Seite</h2><ul><li><a href="#handwerk">Handwerk, das man sieht</a></li><li><a href="#geschichte">Die Zeitleiste</a></li><li><a href="#besuch">So finden Sie uns</a></li></ul></div>
+    <div><h2>Entdecken</h2><ul><li><a href="#">Confiserie</a></li><li><a href="#">Tea Room</a></li><li><a href="#">Firmengeschenke</a></li><li><a href="#">Geschichte</a></li><li><a href="#besuch">Besuch</a></li><li><a href="#">Kontakt</a></li></ul></div>
   </div>
-  <div class="bas"><span>© 2026 Confiserie Schiesser</span><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Cookie-Einstellungen</a><span class="agence">Website erstellt von <a href="https://aurea-media.fr/realisations/confiserie-schiesser/">Aurea Media</a></span></div>
+  <div class="bas"><span>© 2026 Confiserie Schiesser</span><span class="legal"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Cookie-Einstellungen</a><span class="agence">Website erstellt von <a href="https://aurea-media.fr/realisations/confiserie-schiesser/">Aurea Media</a></span></span><span>Marktplatz 19 · Basel</span></div>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -420,17 +342,31 @@ p{margin:0}
   nav.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ ouvrir(false); }); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && nav.classList.contains('ouvert')) ouvrir(false); });
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('vu'); io.unobserve(e.target); } }); }, {rootMargin:'0px 0px -12% 0px'});
-  document.querySelectorAll('.rv,.duo').forEach(function(el){ io.observe(el); });
-  // ouvert / fermé (heure de Bâle)
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  // Handwerk : l'étape au centre de l'écran choisit la photo
+  var photos=document.querySelectorAll('.handwerk .photos img'), etapes=document.querySelectorAll('.etape');
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; var n=+e.target.getAttribute('data-n');
+    etapes.forEach(function(x){ x.classList.toggle('actif', x===e.target); }); photos.forEach(function(p,i){ p.classList.toggle('actif', i===n); }); }); }, {rootMargin:'-45% 0px -45% 0px'});
+  etapes.forEach(function(e){ io2.observe(e); });
+  // Zeitleiste : glisser à la souris, flèches
+  var piste=document.querySelector('.piste'), x0=0, s0=0, tire=false;
+  piste.addEventListener('pointerdown', function(e){ if(e.pointerType!=='mouse') return; tire=true; x0=e.clientX; s0=piste.scrollLeft; piste.classList.add('tire'); });
+  window.addEventListener('pointermove', function(e){ if(tire) piste.scrollLeft = s0-(e.clientX-x0); });
+  window.addEventListener('pointerup', function(){ tire=false; piste.classList.remove('tire'); });
+  var pas=function(){ var d=piste.querySelector('.date'); return d.getBoundingClientRect().width+parseFloat(getComputedStyle(piste).columnGap||0); };
+  document.querySelector('.js-prec').addEventListener('click', function(){ piste.scrollBy({left:-pas(), behavior:'smooth'}); });
+  document.querySelector('.js-suiv').addEventListener('click', function(){ piste.scrollBy({left:pas(), behavior:'smooth'}); });
+  // Ouvert / fermé et jour du jour (heure de Bâle)
   try{
     var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
     var j=f.find(function(x){return x.type==='weekday';}).value, h=+f.find(function(x){return x.type==='hour';}).value + f.find(function(x){return x.type==='minute';}).value/60;
     var ouv = j==='Sun' ? [11.5,18] : [8,18], ok = h>=ouv[0] && h<ouv[1];
-    document.querySelectorAll('.js-statut').forEach(function(s){ s.innerHTML = ok ? '<i></i>Heute geöffnet bis 18 Uhr' : '<i style="background:#B58A6A;box-shadow:0 0 0 5px rgba(181,138,106,.18)"></i>Geschlossen · öffnet '+(j==='Sat'?'morgen um 11.30 Uhr':'um 8 Uhr'); });
+    var demain = j==='Sat' ? '11.30' : '8';
+    document.querySelectorAll('.js-statut').forEach(function(s){ s.innerHTML = ok ? '<i></i>Heute geöffnet bis 18 Uhr' : (h<ouv[0] ? '<i style="background:#B58A6A;box-shadow:0 0 0 5px rgba(181,138,106,.18)"></i>Geschlossen · öffnet um '+(j==='Sun'?'11.30':'8')+' Uhr' : '<i style="background:#B58A6A;box-shadow:0 0 0 5px rgba(181,138,106,.18)"></i>Geschlossen · öffnet morgen um '+demain+' Uhr'); });
+    var idx={Mon:0,Tue:0,Wed:0,Thu:0,Fri:0,Sat:0,Sun:1}[j]; var r=document.querySelectorAll('.semaine .j'); if(r[idx]){ r[idx].classList.add('auj'); r[idx].nextElementSibling.classList.add('auj'); }
   }catch(e){}
-  // carte
   if(window.L){
-    var m=L.map('carte',{scrollWheelZoom:false,zoomControl:false,attributionControl:true}).setView([47.5584,7.5878],17);
+    var m=L.map('carte',{scrollWheelZoom:false,zoomControl:false}).setView([47.5584,7.5878],17);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
     L.circleMarker([47.5584,7.5878],{radius:7,color:'#F6F1E9',weight:2,fillColor:'#A8895A',fillOpacity:1}).addTo(m);
   }
