@@ -1,0 +1,243 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>window.BD = { dot: 2.4 };</script>
+<script src="fontdata.js"></script><script src="engine.js"></script><script src="gaspard.js"></script><script src="human.js"></script>
+<script src="ui.js"></script><script src="stickers.js"></script><script src="bg_kitchen.js"></script><script src="bg_atelier.js"></script><script src="bg_sets.js"></script>
+<script src="ep_common.js"></script><script src="ep_scenes.js"></script><script src="bd.js"></script><script src="bd_panels.js"></script>
+<script>
+const out = document.getElementById('c'), X = out.getContext('2d');
+const PS = {}; // panel state
+async function init() {
+  for (const f of ['800 40px "Shantell"', '700 40px "Bricolage"', '800 40px "Bricolage"', '600 30px "Geist Mono"', '700 30px "Geist Mono"', '600 30px Geist', '100px Bangers', `800 60px "Plus Jakarta Sans"`, `700 30px "Plus Jakarta Sans"`, `600 30px "Plus Jakarta Sans"`]) await document.fonts.load(f);
+  const P = PANELS;
+  A.bgA1 = await BDK.layer(KitchenBG('night') + KitchenMid('night'), P.A1.vb, P.A1.w * P.A1.k, P.A1.h * P.A1.k, bdNight);
+  A.bgA2 = (() => { const w = P.A2.w * P.A2.k, h = P.A2.h * P.A2.k, c = E.canvas(w, h), g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#24325A'); gr.addColorStop(1, '#141C36'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.globalAlpha = 0.5; g.fillStyle = '#2E3E6E'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc((i * 337) % w, (i * 611) % h, 60 + (i % 4) * 40, 0, 7); g.fill(); } g.globalAlpha = 1;
+    BDK.halftone(g, w, h, { color: '#0D1330', step: 14, alpha: 0.6, fn: (x, y) => 0.1 + 0.9 * Math.max(0, Math.hypot(x - 0.5, y - 0.52) - 0.18) * 1.6 });
+    return c; })();
+  A.bgB1 = await BDK.layer(KitchenBG('morning') + KitchenMid('morning'), P.B1.vb, P.B1.w * P.B1.k, P.B1.h * P.B1.k, (c, w, h) => bdDay(c, w, h));
+  A.bgB2 = await BDK.layer(AtelierBG(), P.B2.vb, P.B2.w * P.B2.k, P.B2.h * P.B2.k, (c, w, h) => bdDay(c, w, h, '#9A5A20'));
+  A.bgC1 = await BDK.layer(LivingBG() + Sofa(), P.C1.vb, P.C1.w * P.C1.k, P.C1.h * P.C1.k, (c, w, h) => { c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(60,80,140,.12)'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; BDK.halftone(c, w, h, { color: '#141C40', step: 16, alpha: 0.5, fn: (x, y) => 0.2 + 0.5 * y + 0.4 * Math.max(0, Math.hypot(x - 0.5, y - 0.4) - 0.3) }); });
+  A.bgC2 = await BDK.layer(StreetBG(), P.C2.vb, P.C2.w * P.C2.k, P.C2.h * P.C2.k, (c, w, h) => bdDay(c, w, h, '#8A6A40'));
+  A.bgC2b = await BDK.layer(KitchenBG('morning') + KitchenMid('morning'), [-60, 470, 1240, 1360], P.C2.w * P.C2.k, P.C2.h * P.C2.k, (c, w, h) => bdDay(c, w, h));
+  A.hours = await loadImg('assets/s2_hours.png'); A.lock = await loadImg('assets/s2_lock.png'); A.strip = await loadImg('assets/s5_strip.png'); A.logo = await loadImg('assets/aurea_logo_hd.png');
+  A.paper = BDK.paper(1120, 2200);
+  A.grain = E.grain();
+  A.marcInset = E.canvas(640, 640);
+  for (const id in PANELS) PS[id] = { cv: E.canvas(PANELS[id].w * PANELS[id].k, PANELS[id].h * PANELS[id].k) };
+  return true;
+}
+async function renderPanel(id, t, o2) {
+  const P = PANELS[id], c = E.canvas(P.w * P.k, P.h * P.k), g = c.getContext('2d');
+  await RENDER[id](g, t, P, o2 || {});
+  return c;
+}
+async function panelImage(id, t) {
+  const P = PANELS[id], S = PS[id];
+  if (id === 'B2' && t >= 34.04) { if (!S.empty) S.empty = await renderPanel('B2', P.live[1], { noGaspard: true }); return S.empty; }
+  if (t < P.live[0]) { if (!S.pre) S.pre = await renderPanel(id, P.live[0]); return S.pre; }
+  if (t > P.live[1]) { if (!S.post) S.post = await renderPanel(id, P.live[1]); return S.post; }
+  const g = S.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+  await RENDER[id](g, t, P, {});
+  return S.cv;
+}
+
+// ---------------- camera ----------------
+const SHOTS = [
+  { t0: 0, t1: 3.40, c: [650, 800], z0: 0.86, z1: 0.98 },
+  { t0: 4.40, t1: 11.86, c: [1760, 720], z0: 1.19, z1: 1.25 },
+  { t0: 12.86, t1: 15.65, c: [480, 2180], z0: 1.19, z1: 1.24 },
+  { t0: 16.65, t1: 23.87, c: [1560, 2240], z0: 0.83, z1: 0.87 },
+  { t0: 24.87, t1: 28.69, c: [480, 3600], z0: 1.19, z1: 1.24 },
+  { t0: 29.69, t1: 32.74, c: [1560, 3660], z0: 0.83, z1: 0.87 },
+  { t0: 33.95, t1: 99, c: [1120, 2200], z0: 0.405, z1: 0.41 }];
+function camAt(t) {
+  for (let i = 0; i < SHOTS.length; i++) {
+    const S = SHOTS[i];
+    if (t <= S.t1 || i === SHOTS.length - 1) {
+      if (t >= S.t0) { const u = ease.sine(clamp((t - S.t0) / (S.t1 - S.t0))); return { x: S.c[0], y: S.c[1], z: lerp(S.z0, S.z1, u) }; }
+      const A0 = SHOTS[i - 1], u = clamp((t - A0.t1) / (S.t0 - A0.t1)), e = ease.io(u);
+      const dip = i === SHOTS.length - 1 ? 0 : 0.2 * Math.sin(Math.PI * u);
+      const z = Math.exp(lerp(Math.log(A0.z1), Math.log(S.z0), e)) * (1 - dip);
+      return { x: lerp(A0.c[0], S.c[0], e), y: lerp(A0.c[1], S.c[1], e), z };
+    }
+  }
+}
+const toS = (cam, x, y) => ({ x: 540 + (x - cam.x) * cam.z, y: 960 + (y - cam.y) * cam.z });
+
+// ---------------- page overlays ----------------
+function W_(text, t0, t1, hl = []) {
+  const ws = text.split(' '), tot = ws.reduce((a, w) => a + w.length + 1, 0); let acc = 0;
+  return ws.map((w) => { const r = { w, t0: t0 + (t1 - t0) * 0.85 * (acc / tot), hl: hl.includes(w) }; acc += w.length + 1; return r; });
+}
+const R = {
+  r1: W_('22 heures.', 1.0, 1.6, ['22', 'heures.']),
+  r2: W_("Sophie a une fuite sous l'évier.", 1.95, 3.15, ['fuite']),
+  r3: W_('Elle trouve le site de Marc.', nt(3.58), nt(4.85), ['Marc.']),
+  r4: W_("Mais à cette heure-ci,", nt(5.05), nt(5.88)).concat(W_("impossible d'appeler.", nt(5.95), nt(6.88), ['impossible'])),
+  r5: W_('Pas de formulaire, pas de devis.', nt(7.40), nt(8.70), ['formulaire,', 'devis.']),
+  r6: W_('Elle ferme la page.', nt(8.95), nt(9.75)),
+  r7: W_('Le lendemain matin,', nt(10.45), nt(11.62)),
+  r8: W_('elle appelle un autre plombier.', nt(11.85), nt(12.95), ['autre']),
+  r9: W_('Une demande de devis en 3 questions.', nt(14.85), nt(16.62), ['3', 'questions.']),
+  r10: W_('Sophie envoie sa demande en 30 secondes,', nt(20.10), nt(22.60), ['30', 'secondes,']),
+  r11: W_('depuis son canapé.', nt(22.80), nt(23.75), ['canapé.']),
+  r12: W_('Le matin, Marc la rappelle en premier.', nt(24.40), nt(26.80), ['en', 'premier.'])
+};
+function stack(g, x, y, list, t, o = {}) { let yy = y; list.forEach(([ws, oo]) => { const r = BDK.recitatif(g, x, yy, ws, t, Object.assign({ fs: 40, maxW: o.maxW || 620 }, oo || {})); if (r) yy += r.h + 16; }); }
+function inset(g, x, y, w, h, t, t0, t1, drawFn, o = {}) {
+  const P = ST.pop(t, t0, t1, { freq: 2.4, damp: 7, rot0: o.rot0 ?? -0.3, tilt: o.tilt ?? 0, outDur: 0.2 }); if (!P) return;
+  g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(P.rot); g.scale(P.s, P.s); g.globalAlpha = P.a;
+  g.fillStyle = INKC; if (o.round) { g.beginPath(); g.arc(8, 10, w / 2, 0, 7); g.fill(); } else g.fillRect(-w / 2 + 8, -h / 2 + 10, w, h);
+  g.save(); g.beginPath(); if (o.round) g.arc(0, 0, w / 2, 0, 7); else g.rect(-w / 2, -h / 2, w, h); g.clip(); g.translate(-w / 2, -h / 2); drawFn(g, w, h); g.restore();
+  g.lineWidth = 7; g.strokeStyle = INKC; g.beginPath(); if (o.round) g.arc(0, 0, w / 2, 0, 7); else g.rect(-w / 2, -h / 2, w, h); g.stroke();
+  g.restore();
+}
+async function overlays(g, t) {
+  const OR = BDK.OR;
+  const goldSfx = { c1: '#F6E3B0', c2: '#C9A961' }, creamSfx = { c1: '#FFFFFF', c2: '#E6E2D6' };
+  // A1
+  stack(g, 100, 96, [[R.r1, { fs: 46, label: '22:00' }], [R.r2, { fs: 44 }]], t, { maxW: 600 });
+  inset(g, 1060, 110, 300, 300, t, 0.92, 1e9, (c, w, h) => {
+    c.fillStyle = '#F5F2EA'; c.fillRect(0, 0, w, h); BDK.halftone(c, w, h, { color: OR, step: 12, alpha: 0.4, fn: (x, y) => Math.hypot(x - .5, y - .5) * 1.4 });
+    const spin = ease.out(prog(t, 0.92, 1.8)); c.translate(w / 2, h / 2); ST.icon.clock(c, 4.9, { h: (-90 + 300 * spin) * Math.PI / 180, m: (-90 + 720 * spin) * Math.PI / 180, face: OR });
+  }, { round: true, rot0: -0.5 });
+  ST.ring(g, t, 0.95, 1210, 260, OR, 200);
+  BDK.sfx(g, 'PLIC !', 905, 1130, t, 2.56, { fs: 140, c1: '#CFE9FF', c2: '#5B9BE8', rot: -0.14, tOut: 3.3 });
+  BDK.sfx(g, 'PLIC !', 1010, 1210, t, 3.32, { fs: 100, c1: '#CFE9FF', c2: '#5B9BE8', rot: 0.1 });
+  // A2
+  stack(g, 1370, 92, [[R.r3, { tOut: nt(7.25), label: '22:04' }], [R.r4, { tOut: nt(7.25) }]], t, { maxW: 700 });
+  stack(g, 1370, 92, [[R.r5, { label: '22:05' }], [R.r6, {}]], t, { maxW: 700 });
+  BDK.sfx(g, 'TAP', 1960, 1205, t, nt(6.25), Object.assign({ fs: 70, rot: 0.18, tOut: nt(6.7) }, creamSfx));
+  BDK.sfx(g, 'FERMÉ !', 1760, 1020, t, nt(6.32), { fs: 150, c1: '#FF8A6A', c2: '#C9371F', rot: -0.16, tOut: nt(6.93), freq: 2.2, damp: 5.5 });
+  const crossInset = (icon, label) => (c, w, h) => { c.fillStyle = '#F5F2EA'; c.fillRect(0, 0, w, h); BDK.halftone(c, w, h, { color: '#D9573F', step: 12, alpha: .3, fn: () => .5 }); c.translate(w / 2, h / 2 - 16); icon(c); c.font = `700 30px ${BDK.TITLE}`; c.textAlign = 'center'; c.fillStyle = '#141412'; c.fillText(label, 0, 104); };
+  inset(g, 1365, 640, 250, 250, t, nt(7.62), nt(8.9), crossInset((c) => ST.icon.formX(c, 3.6, ease.out(prog(t, nt(7.7), nt(8.1)))), 'Formulaire'), { rot0: -0.4, tilt: -0.06 });
+  inset(g, 1840, 880, 250, 250, t, nt(8.3), nt(8.9), crossInset((c) => ST.icon.devisX(c, 3.6, ease.out(prog(t, nt(8.38), nt(8.75)))), 'Devis'), { rot0: 0.4, tilt: 0.05 });
+  BDK.sfx(g, 'PFFF…', 1760, 1150, t, nt(9.82), { fs: 96, c1: '#DCE6FF', c2: '#8FA6D8', rot: -0.06, freq: 1.8, damp: 6 });
+  // B1
+  stack(g, 100, 1576, [[R.r7, { label: '08:00' }], [R.r8, {}]], t, { maxW: 700 });
+  BDK.sfx(g, 'VROUM', 420, 1830, t, nt(12.15), Object.assign({ fs: 84, rot: -0.08, tOut: nt(13.2) }, creamSfx));
+  BDK.balloon(g, 560, 2050, "Plomberie Express, j'arrive !", { x: 540, y: 2215 }, t, nt(12.02), { phone: true, fs: 34, maxW: 420 });
+  if (t > nt(12.5) && t < 16.7) await renderMarcInset(A.marcInset.getContext('2d'), Math.min(t, 16.7), 640, 640);
+  else if (!A.marcInsetDone && t >= 16.7) { await renderMarcInset(A.marcInset.getContext('2d'), 16.7, 640, 640); A.marcInsetDone = 1; }
+  inset(g, 554, 2262, 255, 255, t, nt(12.55), 1e9, (c, w, h) => { c.drawImage(A.marcInset, 0, 0, w, h); }, { rot0: 0.3, tilt: 0.03 });
+  BDK.pill(g, 665, 2250, 'Cliente perdue', t, nt(12.86), { fs: 30, dot: '#E0553D', rot0: -0.5, tilt: -0.05 });
+  // B2
+  BDK.balloon(g, 1290, 1890, 'La solution ?', { x: 1300, y: 2280 }, t, nt(13.42), { fs: 64, weight: 800, tOut: nt(14.8), rot0: -0.4, maxW: 700 });
+  BDK.sfx(g, 'HOP !', 1500, 2800, t, nt(13.3) + 0.5, Object.assign({ fs: 90, rot: 0.12, tOut: nt(13.3) + 1.6 }, goldSfx));
+  stack(g, 980, 1576, [[R.r9, { tIn: nt(14.82), label: 'LA SOLUTION', fs: 46 }]], t, { maxW: 700 });
+  const tags = [['1', 'Quel problème ?', nt(17.05)], ['2', 'Où ?', nt(17.85)], ['3', 'Pour quand ?', nt(18.30)], ['+', 'Une photo', nt(19.05)]];
+  const rowsY = B2ROWS.map((r) => 1540 + (B2PH.y - 585 * B2PH.sc + r * B2PH.sc - 300)), rowX = 940 + (B2PH.x - 270 * B2PH.sc + 80) + 80;
+  tags.forEach(([n, lab, t0], i) => {
+    if (t < t0) return;
+    const ty = 1880 + i * 112;
+    g.save(); g.font = `700 38px ${BDK.TITLE}`; const pw = g.measureText(lab).width + 38 * 1.5 + 38 * 1.4; g.restore();
+    const tx = 1005 + pw / 2;
+    const dp = ease.out(prog(t, t0 + 0.08, t0 + 0.4));
+    g.save(); g.strokeStyle = OR; g.lineWidth = 4; g.setLineDash([2, 11]); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(tx + pw / 2 + 6, ty); g.lineTo(lerp(tx + pw / 2 + 6, rowX - 70, dp), lerp(ty, rowsY[i], dp)); g.stroke();
+    if (dp >= 1) { g.setLineDash([]); g.fillStyle = OR; g.strokeStyle = '#0E0D0B'; g.lineWidth = 3; g.beginPath(); g.arc(rowX - 70, rowsY[i], 10, 0, 7); g.fill(); g.stroke(); }
+    g.restore();
+    BDK.pill(g, tx, ty, lab, t, t0, { fs: 38, rot0: -0.4, tilt: [-0.02, 0.015, -0.01, 0.02][i], icon: (c, fs) => { c.fillStyle = OR; c.beginPath(); c.arc(0, 0, fs * 0.5, 0, 7); c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#0E0D0B'; c.stroke(); c.fillStyle = '#141412'; c.font = `700 ${fs * 0.58}px ${BDK.MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, 0, 1); c.textAlign = 'left'; } });
+  });
+  // C1
+  stack(g, 100, 3016, [[R.r10, { label: '22:41' }], [R.r11, {}]], t, { maxW: 700 });
+  const pl = (() => { const u = clamp((t - nt(20.32)) / 1.0); if (u <= 0 || u >= 1) return null; const e = ease.io(u); const p0 = [780, 4330], p1 = [880, 3700], p2 = [1120, 3040]; return { x: (1 - e) ** 2 * p0[0] + 2 * (1 - e) * e * p1[0] + e * e * p2[0], y: (1 - e) ** 2 * p0[1] + 2 * (1 - e) * e * p1[1] + e * e * p2[1], a: Math.atan2(2 * (1 - e) * (p1[1] - p0[1]) + 2 * e * (p2[1] - p1[1]), 2 * (1 - e) * (p1[0] - p0[0]) + 2 * e * (p2[0] - p1[0])) + 0.35, u }; })();
+  if (pl) { g.save(); g.translate(pl.x, pl.y); g.rotate(pl.a); ST.icon.plane(g, 3.6); g.restore(); }
+  BDK.sfx(g, 'FIOUUU !', 700, 3900, t, nt(20.4), Object.assign({ fs: 92, rot: -0.3, tOut: nt(21.6) }, creamSfx));
+  BDK.pill(g, 480, 4010, 'Demande envoyée', t, nt(20.18), { fs: 34, tOut: nt(21.7), icon: (c, fs) => { c.scale(fs / 46, fs / 46); ST.icon.check(c, 0.95, ease.out(prog(t, nt(20.25), nt(20.5))), '#3FA56B'); } });
+  inset(g, 594, 3868, 210, 210, t, nt(21.78), 1e9, (c, w, h) => { c.fillStyle = '#F5F2EA'; c.fillRect(0, 0, w, h); BDK.halftone(c, w, h, { color: OR, step: 12, alpha: .4, fn: (x, y) => Math.hypot(x - .5, y - .5) * 1.4 }); c.translate(w / 2, h / 2 - 10); ST.icon.stopwatch(c, 2.98, ease.io(prog(t, nt(21.85), nt(22.6)))); c.font = `700 30px ${BDK.MONO}`; c.textAlign = 'center'; c.fillStyle = '#141412'; c.fillText('30 s', 0, 96); }, { round: true, rot0: 0.4 });
+  BDK.sfx(g, 'AAAH…', 250, 3330, t, nt(22.95), Object.assign({ fs: 70, rot: -0.1, freq: 1.6, damp: 6 }, goldSfx));
+  // C2
+  stack(g, 980, 3016, [[R.r12, { label: '08:01', fs: 46 }]], t, { maxW: 780 });
+  if (t > nt(24.55) && t < nt(25.95)) { g.save(); g.translate(1560 - 540 * 0.85, 3260 - 330 * 0.85); g.scale(0.85, 0.85); drawNotif(g, ot(t)); g.restore(); }
+  BDK.sfx(g, 'DING !', 2030, 3350, t, nt(24.62), Object.assign({ fs: 84, rot: 0.14, tOut: nt(25.8) }, goldSfx));
+  BDK.balloon(g, 1290, 3420, 'Bonjour Sophie !', { x: 1400, y: 3640 }, t, nt(26.0), { fs: 42, weight: 800, maxW: 600 });
+  ST.ring(g, t, nt(26.24), 1760, 3330, OR, 200);
+  BDK.pill(g, 1760, 3330, 'En premier', t, nt(26.22), { fs: 44, gold: true, rot0: -0.6, tilt: -0.06, icon: (c, fs) => ST.icon.medal(c, fs / 40, prog(t, nt(26.5), nt(26.9))) });
+}
+
+// ---------------- final: Gaspard leaps out of the page ----------------
+function gaspFinal(t) {
+  const t0 = 34.04, tl = t0 + 0.62;
+  const wv = SM(t, [[tl + 0.25, 0], [tl + 0.5, 1], [35.9, 1], [36.2, 0.6]]);
+  const wave = t > tl + 0.5 ? Math.sin((t - tl - 0.5) * 2 * Math.PI * 2.2) : 0;
+  let sq = 1;
+  if (t < tl) sq = 1.12; else { const v = t - tl; sq = 1 - 0.16 * Math.exp(-v * 9) * Math.cos(v * 26); }
+  const lid = Math.max(0.06, blinkAt(t, 35.5));
+  return { x: 0, y: 0, s: 1, squash: sq, lean: t < tl ? -6 : SM(t, [[tl, 4], [tl + 0.3, -1], [36.5, -2]]), bob: t > tl ? Math.sin(t * 2.6) * 2 : 0,
+    head: { turn: 0.12, rot: (t < tl ? 6 : -3) + wave * 3 },
+    face: { mouth: 'open', mouthOpen: t > 34.7 && t < 35.3 ? 0.3 + 0.5 * Math.abs(Math.sin(t * 12)) : 0.6, lidL: lid, lidR: lid, px: .2, browL: { dy: -8, rot: 2 }, browR: { dy: -10, rot: 4 } },
+    armR: t < tl ? { sh: 150, el: 15, hand: 'open' } : { sh: lerp(20, 150, wv), el: lerp(-10, -18 + wave * 24, E.smooth(t - 0.04, [[tl + 0.25, 0], [tl + 0.5, 1], [35.9, 1], [36.2, 0.6]])), hand: wv > 0.3 ? 'open' : 'relax', hrot: wave * 10 },
+    armL: t < tl ? { sh: 70, el: 20, hand: 'open' } : { sh: SM(t, [[tl, 60], [tl + 0.35, 18], [tl + 0.7, 26]]), el: E.lag(t, [[tl, 10], [tl + 0.35, -8], [tl + 0.7, -108]], 0.05), hand: t > tl + 0.5 ? 'fist' : 'open' },
+    tail: 14 + Math.sin(t * 2 * Math.PI * 1.1) * 9, legs: t < tl ? { l: 18, r: 10 } : {}, shadow: false };
+}
+function finalPose(t, cam) {
+  const t0 = 34.04, tl = t0 + 0.62, u = clamp((t - t0) / (tl - t0));
+  const start = toS(cam, 940 + (gaspB2(24.9).x + 80) * 1, 1540 + (1600 - 300)), sc0 = 1.0 * cam.z;
+  const end = { x: 540, y: 1700 }, sc1 = 1.28;
+  const e = ease.out(u);
+  const x = lerp(start.x, end.x, e), base = lerp(start.y, end.y, e), arc = Math.sin(u * Math.PI) * 520;
+  return { x, y: base - arc, s: lerp(sc0, sc1, ease.io(u)) };
+}
+async function drawFinal(g, t, cam) {
+  if (t < 34.0) return;
+  const dim = clamp((t - 34.0) / 0.45);
+  g.fillStyle = `rgba(10,10,10,${0.74 * dim})`; g.fillRect(0, 0, 1080, 1920);
+  const gl = g.createRadialGradient(560, 1300, 30, 540, 1250, 900); gl.addColorStop(0, `rgba(201,169,97,${0.34 * dim})`); gl.addColorStop(1, 'rgba(201,169,97,0)'); g.fillStyle = gl; g.fillRect(0, 0, 1080, 1920);
+  if (t > 34.6) { g.save(); g.globalAlpha = clamp((t - 34.6) / 0.3); BDK.burstLines(g, 540, 1350, 260, 700, 46, t, { color: BDK.OR, alpha: 0.45 }); g.restore(); }
+  ST.ring(g, t, 34.66, 540, 1600, BDK.OR, 320);
+  const fp = (tt) => { const p = gaspFinal(tt), q = finalPose(tt, cam); p.x = q.x; p.y = q.y; p.s = q.s; return p; };
+  const spr = await E.blurredSprite((tt) => Gaspard(fp(tt)), t, t < 34.7 ? 6 : (t > 35.1 && t < 36.1 ? 3 : 1), 0.35 / 30, Gaspard.defs);
+  g.drawImage(spr, 0, 0);
+  BDK.sfx(g, 'POP !', 830, 1180, t, 34.06, { fs: 110, c1: '#F6E3B0', c2: '#C9A961', rot: 0.16, tOut: 34.9 });
+  BDK.balloon(g, 400, 700, 'Toi aussi ?', { x: 480, y: 1010 }, t, 34.72, { fs: 84, weight: 800, rot0: -0.4, maxW: 700 });
+  // CTA as Aurea gold button
+  const C = ST.pop(t, 35.0, 1e9, { freq: 2.2, damp: 7, rot0: -0.15, tilt: 0 });
+  if (C) {
+    g.save(); g.translate(540, 330); g.scale(C.s, C.s); g.globalAlpha = C.a;
+    g.font = `600 30px ${BDK.MONO}`; g.letterSpacing = '5px'; g.textAlign = 'center'; g.fillStyle = BDK.OR;
+    g.fillText('●  À TOI DE JOUER', 0, -96); g.letterSpacing = '0px';
+    g.font = `700 50px ${BDK.TITLE}`;
+    const t1 = 'Écris ', t2 = '« DEVIS »', t3 = ' en commentaire';
+    const w1 = g.measureText(t1).width, w2 = g.measureText(t2).width, w3 = g.measureText(t3).width, ar = 64;
+    const bw = w1 + w2 + w3 + ar + 80, bh = 112;
+    g.save(); g.shadowColor = 'rgba(201,169,97,.45)'; g.shadowBlur = 40; g.fillStyle = BDK.OR; ST.rr(g, -bw / 2, -bh / 2, bw, bh, bh / 2); g.fill(); g.restore();
+    const sh = g.createLinearGradient(0, -bh / 2, 0, bh / 2); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); g.fillStyle = sh; ST.rr(g, -bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
+    g.textAlign = 'left'; g.textBaseline = 'middle'; let x = -bw / 2 + 40;
+    g.fillStyle = '#141412'; g.fillText(t1, x, 3); x += w1; g.fillStyle = '#0A0A0A'; g.font = `800 50px ${BDK.TITLE}`; g.fillText(t2, x, 3); x += w2; g.font = `700 50px ${BDK.TITLE}`; g.fillStyle = '#141412'; g.fillText(t3, x, 3); x += w3 + 18;
+    const nudge = Math.sin(t * 6) * 4;
+    g.strokeStyle = '#141412'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x + nudge, 0); g.lineTo(x + 34 + nudge, 0); g.moveTo(x + 20 + nudge, -14); g.lineTo(x + 34 + nudge, 0); g.lineTo(x + 20 + nudge, 14); g.stroke();
+    g.restore();
+  }
+  const la = ease.out(prog(t, 35.35, 35.8));
+  if (la > 0) { g.save(); g.globalAlpha = la; const lw = 430 * 0.7, lh = 142 * 0.7; g.drawImage(A.logo, 540 - lw / 2, 505 - lh / 2 + (1 - la) * 16, lw, lh); g.restore(); }
+}
+
+window.renderFrame = async function (t) {
+  const cam = camAt(t);
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; X.filter = 'none';
+  X.fillStyle = '#0A0A0A'; X.fillRect(0, 0, 1080, 1920); { const gg = X.createRadialGradient(780, 260, 40, 700, 500, 1300); gg.addColorStop(0, 'rgba(201,169,97,.28)'); gg.addColorStop(1, 'rgba(201,169,97,0)'); X.fillStyle = gg; X.fillRect(0, 0, 1080, 1920); }
+  X.save(); X.translate(540, 960); X.scale(cam.z, cam.z); X.translate(-cam.x, -cam.y);
+  // page + shadow
+  X.save(); X.shadowColor = 'rgba(0,0,0,.7)'; X.shadowBlur = 70; X.shadowOffsetY = 24; X.fillStyle = BDK.PAPER; X.fillRect(0, 0, PAGE.w, PAGE.h); X.restore();
+  X.drawImage(A.paper, 0, 0, PAGE.w, PAGE.h);
+  // visible panels only
+  const vx0 = cam.x - 540 / cam.z, vx1 = cam.x + 540 / cam.z, vy0 = cam.y - 960 / cam.z, vy1 = cam.y + 960 / cam.z;
+  for (const id in PANELS) {
+    const P = PANELS[id];
+    if (P.x > vx1 || P.x + P.w < vx0 || P.y > vy1 || P.y + P.h < vy0) continue;
+    const img = await panelImage(id, t);
+    X.drawImage(img, P.x, P.y, P.w, P.h);
+    BDK.frame(X, P.x, P.y, P.w, P.h, 8);
+  }
+  await overlays(X, t);
+  X.restore();
+  await drawFinal(X, t, cam);
+  const fo = prog(t, 36.15, 36.47); if (fo > 0) { X.fillStyle = `rgba(0,0,0,${fo})`; X.fillRect(0, 0, 1080, 1920); }
+  E.drawGrain(X, A.grain, t, 0.05);
+  return out.toDataURL('image/jpeg', 0.92);
+};
+window.ready = init();
+</script></body></html>

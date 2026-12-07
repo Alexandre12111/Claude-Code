@@ -1,0 +1,64 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="fontdata.js"></script><script src="engine.js"></script><script src="gaspard.js"></script><script src="human.js"></script>
+<script src="ui.js"></script><script src="stickers.js"></script><script src="bg_kitchen.js"></script><script src="bg_atelier.js"></script><script src="bg_sets.js"></script>
+<script src="ep_common.js"></script><script src="ep_scenes.js"></script>
+<script>
+const out = document.getElementById('c'), octx = out.getContext('2d');
+const bufA = E.canvas(), bufB = E.canvas();
+async function init() {
+  for (const f of [`800 60px "Plus Jakarta Sans"`, `700 30px "Plus Jakarta Sans"`, `600 30px "Plus Jakarta Sans"`, `800 120px Fraunces`, `italic 800 60px Fraunces`, `italic 700 60px Fraunces`]) await document.fonts.load(f);
+  const nightPost = (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(10,14,34,.15)'); gr.addColorStop(1, 'rgba(10,14,34,.35)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); };
+  A.kNightFar = await E.layer(KitchenBG('night'), -160, -160, 1400, 2240, 5.5, '', nightPost);
+  A.kNightMid = await E.layer(KitchenMid('night'), -160, -160, 1400, 2240, 2.2, '', (g, w, h) => { g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, 1100, 0, h); gr.addColorStop(0, 'rgba(10,14,34,.18)'); gr.addColorStop(1, 'rgba(6,8,20,.5)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  A.kNightBlur = await E.layer(KitchenBG('night') + KitchenMid('night'), -160, -160, 1400, 2240, 22, '', nightPost);
+  A.kDayFar = await E.layer(KitchenBG('morning'), -160, -160, 1400, 2240, 5.5, '', (g, w, h) => { g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,200,120,.25)'; g.fillRect(0, 0, w, h); });
+  A.kDayMid = await E.layer(KitchenMid('morning'), -160, -160, 1400, 2240, 2.2);
+  A.atelier = await E.layer(AtelierBG(), -160, -160, 1400, 2240, 9, '', (g, w, h) => { g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,190,90,.35)'; g.fillRect(0, 0, w, h); });
+  A.living = await E.layer(LivingBG(), -160, -160, 1400, 2240, 9, '', (g, w, h) => { g.fillStyle = 'rgba(10,14,34,.18)'; g.fillRect(0, 0, w, h); });
+  A.sofa = await E.layer(Sofa(), -160, -160, 1400, 2240, 1.6, '', (g, w, h) => { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,20,50,.32)'; g.fillRect(0, 0, w, h); });
+  A.street = await E.layer(StreetBG(), -160, -160, 1400, 2240, 6, '', (g, w, h) => { g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,214,150,.3)'; g.fillRect(0, 0, w, h); });
+  A.stool = (await E.layer(`<g fill="#0A0E1C"><rect x="830" y="1640" width="300" height="46" rx="20"/><rect x="860" y="1680" width="30" height="400"/><rect x="1060" y="1680" width="30" height="400"/><rect x="850" y="1800" width="260" height="18"/></g>`, 0, 0, 1080, 1920, 16)).c;
+  A.table = (await E.layer(`<g><ellipse cx="560" cy="1880" rx="620" ry="120" fill="#5A3A26"/><ellipse cx="560" cy="1860" rx="600" ry="100" fill="#7A5236"/><rect x="820" y="1700" width="90" height="100" rx="18" fill="#F1E2CC"/><path d="M 910 1730 q 40 10 0 50" fill="none" stroke="#F1E2CC" stroke-width="16"/></g>`, 0, 0, 1080, 1920, 10)).c;
+  A.hours = await loadImg('assets/s2_hours.png'); A.lock = await loadImg('assets/s2_lock.png'); A.strip = await loadImg('assets/s5_strip.png'); A.logo = await loadImg('assets/aurea_logo_hd.png');
+  A.grain = E.grain();
+  return true;
+}
+const SCENES = [[CUT.s1, scene1], [CUT.s2, scene2], [CUT.s3, scene34], [CUT.s5, scene5], [CUT.s6, scene6], [CUT.s7, scene7], [CUT.s8, scene8]];
+function sceneAt(t) { let s = SCENES[0][1]; for (const [t0, f] of SCENES) if (t >= t0) s = f; return s; }
+const TR = [ // [t0, t1, kind, fromScene, toScene]
+  [3.38, 3.56, 'zoom', scene1, scene2], [9.7, 9.9, 'zoom', scene2, scene34], [13.3, 13.52, 'wipe', scene34, scene5],
+  [19.7, 19.86, 'flash', scene5, scene6], [24.4, 24.74, 'iris', scene6, scene7], [27.1, 27.28, 'zoom', scene7, scene8]];
+async function drawInto(c, fn, t) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; await fn(g, t); }
+window.renderFrame = async function (t) {
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalAlpha = 1; octx.filter = 'none'; octx.globalCompositeOperation = 'source-over';
+  const tr = TR.find(([a, b]) => t >= a && t < b);
+  if (!tr) { await drawInto(bufA, sceneAt(t), t); octx.drawImage(bufA, 0, 0); }
+  else {
+    const [a, b, kind, fA, fB] = tr; const u = (t - a) / (b - a), e = ease.io(u);
+    await drawInto(bufA, fA, t); await drawInto(bufB, fB, t);
+    if (kind === 'zoom' || kind === 'flash') {
+      octx.save(); octx.translate(540, 960); octx.scale(1 + 0.12 * e, 1 + 0.12 * e); octx.translate(-540, -960); octx.filter = `blur(${e * 14}px)`; octx.drawImage(bufA, 0, 0); octx.restore();
+      octx.save(); octx.globalAlpha = e; octx.translate(540, 960); octx.scale(0.92 + 0.08 * e, 0.92 + 0.08 * e); octx.translate(-540, -960); octx.filter = `blur(${(1 - e) * 14}px)`; octx.drawImage(bufB, 0, 0); octx.restore();
+      if (kind === 'flash') { octx.fillStyle = `rgba(255,246,220,${Math.sin(u * Math.PI) * 0.32})`; octx.fillRect(0, 0, 1080, 1920); }
+    } else if (kind === 'wipe') {
+      octx.drawImage(bufA, 0, 0);
+      const x = lerp(-500, 1700, e);
+      octx.save(); octx.beginPath(); octx.moveTo(x - 400, 0); octx.lineTo(-600, 0); octx.lineTo(-600, 1920); octx.lineTo(x - 900, 1920); octx.closePath(); octx.clip(); octx.drawImage(bufB, 0, 0); octx.restore();
+      octx.save(); octx.lineWidth = 120; octx.strokeStyle = '#F5C451'; octx.beginPath(); octx.moveTo(x - 340, -20); octx.lineTo(x - 840, 1940); octx.stroke();
+      octx.lineWidth = 8; octx.strokeStyle = '#2A1810'; [-60, 60].forEach((d) => { octx.beginPath(); octx.moveTo(x - 340 + d, -20); octx.lineTo(x - 840 + d, 1940); octx.stroke(); }); octx.restore();
+    } else if (kind === 'iris') {
+      octx.drawImage(bufA, 0, 0);
+      const R = 2300 * Math.pow(e, 1.6); const cx = 520, cy = 1160;
+      octx.save(); octx.beginPath(); octx.arc(cx, cy, R, 0, 7); octx.clip(); octx.drawImage(bufB, 0, 0); octx.restore();
+      octx.save(); octx.lineWidth = 22; octx.strokeStyle = '#F5C451'; octx.beginPath(); octx.arc(cx, cy, R, 0, 7); octx.stroke(); octx.lineWidth = 6; octx.strokeStyle = '#2A1810'; octx.beginPath(); octx.arc(cx, cy, R + 13, 0, 7); octx.stroke(); octx.beginPath(); octx.arc(cx, cy, Math.max(0, R - 13), 0, 7); octx.stroke(); octx.restore();
+    }
+  }
+  octx.save(); drawSubs(octx, t); octx.restore();
+  // final fade
+  const fo = prog(t, 29.18, 29.48); if (fo > 0) { octx.fillStyle = `rgba(0,0,0,${fo})`; octx.fillRect(0, 0, 1080, 1920); }
+  E.drawGrain(octx, A.grain, t, 0.06);
+  return out.toDataURL('image/jpeg', 0.92);
+};
+window.ready = init();
+</script></body></html>

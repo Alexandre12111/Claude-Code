@@ -2,6 +2,13 @@
 
 Règles données par Alexandre, à appliquer à chaque nouvelle vidéo sans qu'il ait à le redemander.
 
+## Format de la série (décision d'Alexandre, 07/12)
+- **Toutes les prochaines vidéos se font au format « BD animée »** : planche de BD de 6 cases parcourue par la caméra,
+  narration mot à mot dans des encadrés aux couleurs d'Aurea, Gaspard qui sort de la planche à la fin.
+  Modèle, règles et commandes : `episodes/ep06-devis/bd/README.md` (copier le dossier `bd/` pour chaque nouvel épisode).
+- **Zones de sécurité Instagram** : aucun texte dans les 220 px du haut, les 380 px du bas, ni sous la colonne d'icônes
+  à droite (x > 950 entre y 1000 et 1540). Vérifier avec une planche d'images superposées avant chaque livraison.
+
 ## Images et interfaces
 - **Toujours de vraies images.** Les sites montrés à l'écran sont de vraies pages web, codées puis capturées dans un vrai navigateur
   (émulation iPhone pour le mobile), avec de vraies photos (Unsplash, crédits notés dans un CREDITS.txt). Jamais de site dessiné en vectoriel.
