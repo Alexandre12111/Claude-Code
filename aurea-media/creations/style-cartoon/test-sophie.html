@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sophie 3D</title>
+<style>@font-face{font-family:"Bricolage";src:url(../episodes/ep04/polices/bricolage-grotesque.woff2) format("woff2");font-weight:200 800}html,body{margin:0;background:#f3ead9}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { creerSophie as creerMarc } from '../mascotte-3d/sophie3d.js';
+await document.fonts.load('800 40px Bricolage').catch(() => {});
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0xf3ead9); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xfff0d8, 0x7a6a9a, 1.15)); const k = new THREE.DirectionalLight(0xfff3e0, 1.6); k.position.set(3, 6, 6); s.add(k);
+const modele = (await new GLTFLoader().loadAsync('../mascotte-3d/sophie-sculpt/sophie-v1.glb')).scene;
+const M = creerMarc(THREE, { modele }); s.add(M.racine);
+window.M = M;
+const cam = new THREE.PerspectiveCamera(24, 1, .1, 100);
+const P = {
+  repos: { visage: { bouche: 'sourire' } },
+  salut: { visage: { bouche: 'rire', sourcils: .6 }, brasD: { main: [1.85, 6.1, .5], coude: -1 }, mainD: { forme: 'salut' } },
+  tel: { visage: { bouche: 'moue', froncer: .7, paupieres: .35, regardX: .4 }, brasD: { main: [1.12, 5.3, .3] }, mainD: { forme: 'tient', objet: 'tel', doigtsVers: [-.25, .9, -.3], paumeVers: [-1, 0, .15] } },
+  pouce: { visage: { bouche: 'sourire', sourcils: .3 }, brasD: { main: [1.95, 3.8, .9] }, mainD: { forme: 'pouce' }, brasG: { main: [-1.2, 2.55, .95], coude: 1 }, mainG: { forme: 'poing' } },
+};
+const gros = location.search.includes('gros'), mains = location.search.includes('mains');
+const vues = mains ? [['repos', 0], ['repos', 60], ['repos', 120], ['repos', -60], ['pouce', 0], ['pouce', -40]] : gros ? [['repos', 0], ['repos', 90], ['repos', -150], ['salut', 15], ['tel', 20], ['pouce', -15]] : [['repos', 0], ['repos', 40], ['repos', 100], ['salut', 15], ['tel', 20], ['pouce', -15]];
+const cols = 3, rows = 2, cw = W / cols, ch = H / rows; r.setScissorTest(true); r.clear();
+vues.forEach(([p, az], i) => { M.poser(P[p]); const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
+  r.setViewport(x, y, cw, ch); r.setScissor(x, y, cw, ch); cam.aspect = cw / ch; cam.updateProjectionMatrix();
+  const a = az * Math.PI / 180, d = mains ? 7 : gros ? 11 : 24, ly = mains ? 2.4 : gros ? (i < 3 ? 5.3 : 4.6) : 3.75; cam.position.set(Math.sin(a) * d, ly + .6, Math.cos(a) * d); cam.lookAt(0, ly, 0); r.render(s, cam); });
+window.pret = true;
+</script></body></html>

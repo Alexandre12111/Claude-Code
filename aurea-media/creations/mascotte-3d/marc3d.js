@@ -6,7 +6,7 @@
 // un seul volume lisse pour le tronc et la tête, bras et jambes articulés. Nouveau look : veste de travail verte ouverte sur un tee-shirt
 // crème, pantalon bleu ardoise, ceinture, bonnet orange de docker, barbe courte, chaussures de chantier.
 // Le modèle chargé doit être passé dans options.modele (scène du glTF), voir style-cartoon/marc3d-scene.js.
-// FICHIER GÉNÉRÉ par construire-marc.py : modifier marc3d-corps.js (corps) ou gaspard3d.js (mécanique), puis relancer le script.
+// FICHIER GÉNÉRÉ par construire-marc.py : modifier le fichier -corps.js (corps) ou gaspard3d.js (mécanique), puis relancer le script.
 export const COULEURS_MARC = {
   peau: 0xf0b48f, peauOmbre: 0xd9966f, peauClair: 0xf8cfae, nez: 0xf29a7c, joue: 0xff8a6b, barbe: 0x6b3f26, barbeClair: 0x84522f,
   bonnet: 0xe2703a, veste: 0x3f7d5c, vesteOmbre: 0x2f634a, tshirt: 0xf1e6d2, pantalon: 0x4a5d7e, pantalonOmbre: 0x3a4a66,
