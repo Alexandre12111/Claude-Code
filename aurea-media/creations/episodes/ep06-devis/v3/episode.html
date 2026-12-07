@@ -8,8 +8,9 @@ html,body{margin:0;background:#000}
 #grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
 </style>
 <script>window.GASPARD_OPTS = { epaisseurContour: .05 }; window.GASPARD_LUMIERE = { soleil: '#fff0d6', dir: [-5, 6, 6], force: 1.5, ciel: '#ffe9cf', sol: '#8a6a7a', ambiance: 1.1 };</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script>
+<script type="module" src="canape3d.js"></script>
 </head><body>
 <div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg><canvas id="grain" width="540" height="960"></canvas></div>
 <script src="../../ep04/anim.js"></script>
@@ -20,6 +21,7 @@ html,body{margin:0;background:#000}
 (async () => {
   if (!window.Gaspard3D) await new Promise(r => addEventListener('g3d-pret', r, { once: true }));
   if (!window.SITES) await new Promise(r => addEventListener('sites-pret', r, { once: true }));
+  if (!window.Canape3D) await new Promise(r => addEventListener('canape3d-pret', r, { once: true }));
   const script = await (await fetch('../cartoon/script.json')).json();
   const calage = await (await fetch('../cartoon/calage.json', { cache: 'no-store' })).json();
   window.CAL = construireCalage(script, calage);

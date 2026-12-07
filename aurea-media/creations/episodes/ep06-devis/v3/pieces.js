@@ -1,13 +1,15 @@
 // Les pièces de l'épisode, découpées en plans de profondeur (fond, milieu, avant) + leur lumière animée.
 // Cadre de référence : 1080 x 1920. Le fond est flouté (profondeur de champ), l'avant encore plus, les personnages restent nets.
 function ombreSol(x, y, rx, ry) { return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#dOmbreSol)"/>`; }
-function salonSophie() {
+// c3d : le canapé est modélisé en 3D (canape3d.js) avec Sophie assise dedans ; il n'est alors pas dessiné ici
+function salonSophie(c3d = false) {
   const fond = murFond(0, 0, 1080, 1330) + fenetre(80, 330, 280, 470, 'nuit', '#b5786e') + cadre(640, 470, 190, 240, 'courbe')
     + etagere(860, 470, 260, 860, 4, 8, true) + plante(938, 470, .55, 4, '#e8dccb')
-    + `<rect x="740" y="1020" width="120" height="310" fill="${PAL.bois[1]}" ${T(3)}/><path d="M760,1020 L800,900 L840,1020 Z" fill="#f0dfc0" ${T(3)}/><rect x="796" y="900" width="8" height="120" fill="${PAL.metal[1]}"/>`
-    + plinthe(0, 1330, 1080) + parquet(0, 1330, 1080, 590) + tapis(540, 1600, 500, 150, '#b98a74', '#d9b08e') + ombreSol(540, 1372, 470, 40) + ombreSol(990, 1334, 170, 22) + plante(90, 1320, 1.05, 2, '#d88a62') + suspension(540, 170);
-  const milieu = canape(120, 920, 840, 450) + `<path d="M120,1090 C150,1060 200,1060 214,1100 L230,1300 C190,1320 140,1310 128,1290 Z" fill="#c9776a" ${T(3)}/><path d="M140,1120 L150,1280 M170,1110 L182,1296 M200,1100 L210,1300" stroke="#e8a08f" stroke-width="7"/>`;
-  const avant = tableBasse(540, 1690, 700, true) + `<rect x="700" y="1610" width="44" height="60" rx="6" fill="#e9f1f2" fill-opacity=".8" ${T(2.5)}/><rect x="704" y="1632" width="36" height="34" rx="4" fill="#9fd2ea"/>`;
+    + (c3d ? '' : `<rect x="740" y="1020" width="120" height="310" fill="${PAL.bois[1]}" ${T(3)}/><path d="M760,1020 L800,900 L840,1020 Z" fill="#f0dfc0" ${T(3)}/><rect x="796" y="900" width="8" height="120" fill="${PAL.metal[1]}"/>`)
+    + plinthe(0, 1330, 1080) + parquet(0, 1330, 1080, 590) + tapis(540, 1600, 500, 150, '#b98a74', '#d9b08e') + (c3d ? '' : ombreSol(540, 1372, 470, 40) + plante(90, 1320, 1.05, 2, '#d88a62')) + ombreSol(990, 1334, 170, 22) + suspension(540, 170);
+  const milieu = c3d ? '' : canape(120, 920, 840, 450) + `<path d="M120,1090 C150,1060 200,1060 214,1100 L230,1300 C190,1320 140,1310 128,1290 Z" fill="#c9776a" ${T(3)}/><path d="M140,1120 L150,1280 M170,1110 L182,1296 M200,1100 L210,1300" stroke="#e8a08f" stroke-width="7"/>`;
+  const ty = c3d ? 1790 : 1690;   // avec le canapé 3D, la table basse recule vers nous : on voit les baskets posées au sol
+  const avant = tableBasse(540, ty, 700, true) + `<rect x="700" y="${ty - 80}" width="44" height="60" rx="6" fill="#e9f1f2" fill-opacity=".8" ${T(2.5)}/><rect x="704" y="${ty - 58}" width="36" height="34" rx="4" fill="#9fd2ea"/>`;
   return { fond, milieu, avant, lampes: [[540, 250, 520], [800, 960, 300]], fenetres: [[80, 330, 280, 470]], horloge: { id: 'hS', x: 560, y: 330, r: 88 } };
 }
 function cuisineSophie(mode) {

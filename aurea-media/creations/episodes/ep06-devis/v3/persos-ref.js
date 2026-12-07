@@ -276,14 +276,17 @@ class PersoRef {
 
   poser(p) {
     const st = this.st, T = REF.trait, id = this.id, B = st.bas;
-    const pench = (p.pench || 0) * _rd, cs = Math.cos(pench), sn = Math.sin(pench), face = p.assis === 'face';
-    const H0 = p.hanche || { x: 0, y: -380 }, resp = 1 + Math.sin((p.t || 0) * 2.4) * .006;
+    const pench = (p.pench || 0) * _rd, cs = Math.cos(pench), sn = Math.sin(pench), face = p.assis === 'face', j3d = !!p.jambes3d;
+    // jambes3d : le bassin et les jambes sont modélisés en 3D (canape3d.js) ; on ne dessine que le haut du corps, posé dessus.
+    // busteSy raccourcit légèrement le buste quand on le voit d'en haut (assise, dos calé dans le dossier)
+    const H0 = p.hanche || { x: 0, y: -380 }, resp = (1 + Math.sin((p.t || 0) * 2.4) * .006) * (p.busteSy || 1);
     const rot = (x, y) => ({ x: H0.x + x * cs - y * resp * sn, y: H0.y + x * sn + y * resp * cs });
     const X = H0.x, Y = H0.y;
     // jambes
     const pG = p.piedG || { x: -56, y: 0 }, pD = p.piedD || { x: 58, y: 0 };
     let jambes = '', cuisses = '', bassin;
-    if (face) {
+    if (j3d) bassin = '';
+    else if (face) {
       const hG = { x: X - 52, y: Y + 22 }, hD = { x: X + 52, y: Y + 22 }, kG = p.genouG || { x: X - 112, y: Y + 50 }, kD = p.genouD || { x: X + 114, y: Y + 50 };
       jambes = this.tibiaFace({ x: kG.x * .94 + pG.x * .06, y: kG.y + 46 }, pG, -1) + this.tibiaFace({ x: kD.x * .94 + pD.x * .06, y: kD.y + 46 }, pD, 1);
       cuisses = this.cuisseFace(hG, kG, -1) + this.cuisseFace(hD, kD, 1);
@@ -332,7 +335,8 @@ class PersoRef {
     };
     const devant = p.brasDevant ?? true, BR = bras(-1) + bras(1);
     let o;
-    if (face) o = jambes + bassin + (devant ? '' : BR) + buste + cuisses + tete + (devant ? BR : '');
+    if (j3d) o = (devant ? '' : BR) + buste + tete + (devant ? BR : '');
+    else if (face) o = jambes + bassin + (devant ? '' : BR) + buste + cuisses + tete + (devant ? BR : '');
     else if (p.assis) o = bassin + (devant ? '' : BR) + buste + jambes + tete + (devant ? BR : '');
     else o = jambes + bassin + (devant ? '' : BR) + buste + tete + (devant ? BR : '');
     const g = document.getElementById(id);

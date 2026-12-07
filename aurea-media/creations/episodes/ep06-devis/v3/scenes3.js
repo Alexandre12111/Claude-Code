@@ -119,7 +119,9 @@ async function construire() {
     <filter id="ombreTel" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="26" stdDeviation="22" flood-color="#2a160e" flood-opacity=".45"/></filter>
     <filter id="tonGaspard"><feColorMatrix type="matrix" values=".93 .05 .02 0 .01  .03 .9 .02 0 .005  .02 .04 .84 0 0  0 0 0 1 0"/></filter>
     <clipPath id="clipG"><rect x="0" y="0" width="536" height="1920"/></clipPath><clipPath id="clipD"><rect x="544" y="0" width="536" height="1920"/></clipPath>`;
-  const def = { cuisineN: () => cuisineSophie('nuit'), salonN: salonSophie, cuisineJ: () => cuisineSophie('jour'), bureau: bureauGaspard, atelier: atelierMarc };
+  // le canapé du salon est modélisé en 3D avec le bas du corps de Sophie assise dedans (canape3d.js), rendu une fois
+  const C3D = window.C3D = window.Canape3D ? await Canape3D.rendre() : null;
+  const def = { cuisineN: () => cuisineSophie('nuit'), salonN: () => Object.assign(salonSophie(!!C3D), { img3d: C3D }), cuisineJ: () => cuisineSophie('jour'), bureau: bureauGaspard, atelier: atelierMarc };
   for (const [nom, f] of Object.entries(def)) {
     const pc = f(); PIECES[nom] = pc;
     const [fond, milieu, avant] = await Promise.all([figer(`<g filter="url(#flou2)">${pc.fond}</g>`), pc.milieu ? figer(`<g filter="url(#flou1)">${pc.milieu}</g>`) : null, figer(`<g filter="url(#flou8)">${pc.avant}</g>`, 1)]);
@@ -128,7 +130,7 @@ async function construire() {
         <image href="${fond}" width="1080" height="1920"/>
         <g filter="url(#flou2)">${horloge(h.id + nom, h.x, h.y, h.r)}</g>
         <g id="${nom}-bokeh" filter="url(#flou4)"></g><g id="${nom}-decorFx"></g>
-        ${milieu ? `<image href="${milieu}" width="1080" height="1920"/>` : ''}
+        ${milieu ? `<image href="${milieu}" width="1080" height="1920"/>` : ''}${pc.img3d ? `<image href="${pc.img3d.url}" x="${pc.img3d.x}" y="${pc.img3d.y}" width="${pc.img3d.w}" height="${pc.img3d.h}"/>` : ''}
         <g id="${nom}-ombres"></g><g id="${nom}-persos"></g><g id="${nom}-fxM"></g>
         <image href="${avant}" width="1080" height="1920"/>
         <g id="${nom}-lum"></g><g id="${nom}-insert"></g><g id="${nom}-st" filter="url(#ombreSt)"></g></g>`);
@@ -165,8 +167,6 @@ function horlogeVivante(nom, h, m, s) { const id = PIECES[nom].horloge.id + nom;
 function lumPiece(nom, t, mode = MODES[nom]) { $(nom + '-lum').innerHTML = lumiere(PIECES[nom], mode, t); $(nom + '-bokeh').innerHTML = mode === 'nuit' ? bokehFenetre(PIECES[nom], t) : ''; }
 function clignement(t, graine = 0) { const periode = 2.6 + (graine % 3) * .7, u = ((t + graine * 1.37) % periode) / periode, d = .055; return u < d ? Math.sin((u / d) * Math.PI) : 0; }
 const parle = (t, f = 11) => Math.sin(t * f) > .3 ? 'a' : Math.sin(t * f * .7) > 0 ? 'e' : 'sourire';
-// Sophie assise de face au milieu du canapé, genoux écartés et pieds au sol, comme la référence assise au bord du canapé
-const ASSISE = { assis: 'face', hanche: { x: 0, y: -228 }, genouG: { x: -112, y: -178 }, genouD: { x: 114, y: -178 }, piedG: { x: -100, y: 0 }, piedD: { x: 102, y: 0 } };
 // ---------- gestes enchaînés : les poses se fondent les unes dans les autres au lieu de sauter ----------
 const NEUTRE = { oeil: 1, sourcils: 0, sourcilsH: 0, joues: 0, paup: 0, sueur: 0, inclin: 0, pench: 0, teteY: 0, teteX: 0, tourne: 0, regardX: 0, regardY: 0, telRot: 0, tasseRot: 0, leve: 0, ecartCoude: 62 };
 function melange(a, b, k) {
@@ -344,20 +344,25 @@ function pGaspardForm(t) {
   $(nom + '-fxM').innerHTML = '';
   op('flash', t >= Q.photo && t < Q.photo + .14 ? .55 * (1 - (t - Q.photo) / .14) : 0);
 }
-const CANAPE = Object.assign({ x: 540, y: 1490, s: 1.2, rim: { cote: -1, couleur: '#ffd9a0', force: .45 } }, ASSISE);
+// Sophie assise au fond du canapé 3D : le haut du corps 2D se pose exactement sur le bassin modélisé (ceinture projetée).
+// Repère local à la hanche ; le buste est un peu raccourci car on la voit d'au-dessus, le dos calé dans le dossier.
+const canapeSophie = () => { const C = window.C3D || { ceinture: { x: 540, y: 1160 }, s: 1 };
+  return { x: C.ceinture.x, y: C.ceinture.y + 34 * C.s, s: C.s, hanche: { x: 0, y: 0 }, jambes3d: !!window.C3D, busteSy: .92, rim: { cote: -1, couleur: '#ffd9a0', force: .45 } }; };
+// ombre douce du buste sur les cuisses, juste sous le bas du tee shirt
+const giron = () => { const C = window.C3D; return C ? `<ellipse cx="${C.ceinture.x}" cy="${(C.ceinture.y + 16 * C.s).toFixed(1)}" rx="${(118 * C.s).toFixed(1)}" ry="${(24 * C.s).toFixed(1)}" fill="#1a1020" opacity=".4" filter="url(#flou4)"/>` : ''; };
 function pSalonEnvoi(t) {
   const nom = 'salonN', e = Q.envoi;
   cam(nom, piste(t, [[Q.cSalon, { cx: 540, cy: 1000, z: 1.1 }], [Q.canape, { cx: 540, cy: 980, z: 1.15 }, E.sine]]));
   horlogeVivante(nom, 22, 41, t); lumPiece(nom, t);
   // assise de face, téléphone dans une main, l'index de l'autre main appuie sur « Envoyer » puis elle se détend
   const s = vie(gestes(t, [
-    [Q.cSalon, Object.assign({ bouche: 'malin', sourcils: .3, regardY: .9, tourne: .05, paup: .2, mainD: { x: 30, y: -540 }, formeD: 'tel', mainG: { x: -60, y: -500 }, formeG: 'pointe' }, CANAPE)],
-    [e - .4, {}], [e - .08, { mainG: { x: -24, y: -548 } }], [e + .08, { mainG: { x: -60, y: -500 } }],
-    [e + .2, {}], [e + .65, { bouche: 'grand', sourcils: .6, joues: .8, regardY: .2, regardX: .3, oeil: 1.05, paup: 0, mainD: { x: 50, y: -500 }, mainG: { x: -100, y: -190 }, formeG: 'genou' }],
+    [Q.cSalon, Object.assign({ bouche: 'malin', sourcils: .3, regardY: .9, tourne: .05, paup: .2, mainD: { x: 30, y: -300 }, formeD: 'tel', mainG: { x: -60, y: -262 }, formeG: 'pointe' }, canapeSophie())],
+    [e - .4, {}], [e - .08, { mainG: { x: -26, y: -304 } }], [e + .08, { mainG: { x: -60, y: -262 } }],
+    [e + .2, {}], [e + .65, { bouche: 'grand', sourcils: .6, joues: .8, regardY: .2, regardX: .3, oeil: 1.05, paup: 0, inclin: -3, mainD: { x: 44, y: -266 }, mainG: { x: -78, y: -26 }, formeG: 'genou' }],
   ]), t, 4);
   s.cligne = clignement(t, 4);
   PERS[nom].poser(s);
-  $(nom + '-ombres').innerHTML = ombre(540, 1494, 230);
+  $(nom + '-ombres').innerHTML = giron();
   const { x: tx, y: ty } = objetTenu(s);
   $(nom + '-fxM').innerHTML = lueurEcran(tx, ty + 200, 1) + etincelles(tx, ty, t, e, 8, 160, .6);
   // l'avion en papier part du téléphone et s'envole
@@ -370,16 +375,17 @@ function pSalonEnvoi(t) {
 }
 function pSalonThe(t) {
   const nom = 'salonN', u = t - (Q.canape + .1);
-  cam(nom, { cx: 545, cy: 770 + u * 6, z: 1.6 - u * .02 });
+  cam(nom, { cx: 545, cy: 830 + u * 6, z: 1.6 - u * .02 });
   horlogeVivante(nom, 22, 42, t); lumPiece(nom, t);
   // elle souffle sur son thé puis le porte à ses lèvres : la tasse monte, s'incline, la tête part un peu en arrière
   const t0 = Q.canape + .1;
   const s = vie(gestes(t, [
-    [t0, Object.assign({ yeux: 'heureux', bouche: 'souffle', joues: 1, sourcils: .4, tourne: .05, mainD: { x: 64, y: -470 }, formeD: 'tasse', mainG: { x: -100, y: -190 }, formeG: 'genou' }, CANAPE)],
-    [t0 + .3, {}], [t0 + .8, { mainD: { x: 46, y: -660 }, tasseRot: -26, inclin: -6, bouche: 'neutre' }], [t0 + 1.6, { tasseRot: -34, inclin: -8 }, E.lin],
+    [t0, Object.assign({ yeux: 'heureux', bouche: 'souffle', joues: 1, sourcils: .4, tourne: .05, mainD: { x: 64, y: -242 }, coudeDPos: { x: 130, y: -206 }, formeD: 'tasse', mainG: { x: -78, y: -26 }, formeG: 'genou' }, canapeSophie())],
+    // pour boire, le bras part vers nous : coude juste sous l'épaule (bras en raccourci), avant-bras qui remonte vers la bouche
+    [t0 + .3, {}], [t0 + .8, { mainD: { x: 40, y: -420 }, coudeDPos: { x: 150, y: -292 }, tasseRot: -26, inclin: -6, bouche: 'neutre' }], [t0 + 1.6, { tasseRot: -34, inclin: -8 }, E.lin],
   ]), t, 6);
   PERS[nom].poser(s);
-  $(nom + '-ombres').innerHTML = ombre(540, 1494, 230);
+  $(nom + '-ombres').innerHTML = giron();
   // vapeur du thé, au dessus de la tasse
   let v = ''; const { x: tx, y: ty0 } = objetTenu(s), ty = ty0 - 70;
   for (let i = 0; i < 3; i++) { const k = (u * .8 + i / 3) % 1; v += `<path d="M${tx - 20 + i * 20},${ty - k * 120} q-14,-20 0,-40 q14,-20 0,-40" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${.5 * Math.sin(k * 3.14)}" filter="url(#flou1)"/>`; }

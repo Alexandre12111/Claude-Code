@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Canapé 3D</title>
+<!-- Contrôle du canapé 3D et de l'assise de Sophie dans le salon (sans animation). -->
+<style>@font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden;filter:saturate(.92) contrast(1.04)}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="canape3d.js"></script>
+</head><body><div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs id="defs"></defs></svg></div>
+<script src="../../ep04/anim.js"></script>
+<script src="decor-ref.js"></script><script src="persos-ref.js"></script><script src="pieces.js"></script>
+<script>
+(async () => {
+  if (!window.Canape3D) await new Promise(r => addEventListener('canape3d-pret', r, { once: true }));
+  const q = new URLSearchParams(location.search), z = +(q.get('z') || 1), cx = +(q.get('cx') || 540), cy = +(q.get('cy') || 1000), lum = q.get('lum') !== '0', perso = q.get('perso') !== '0';
+  $('defs').innerHTML = defsDecor3();
+  const pc = salonSophie(true), C = await Canape3D.rendre();
+  const svg = $('svg');
+  svg.insertAdjacentHTML('beforeend', `<g id="cam" transform="translate(540,960) scale(${z}) translate(${-cx},${-cy})"><g filter="url(#flou2)">${pc.fond}</g>
+    <image href="${C.url}" x="${C.x}" y="${C.y}" width="${C.w}" height="${C.h}"/><g id="persos"><g id="giron"></g><g id="so"></g></g><g filter="url(#flou8)">${pc.avant}</g><g id="lum"></g></g><rect width="1080" height="1920" fill="url(#dVignette)"/>`);
+  reglerHorloge(pc.horloge.id, 22, 41, 20);
+  const x = C.ceinture.x, y = C.ceinture.y + 34 * C.s, s = C.s, loc = P => ({ x: (P.x - x) / s, y: (P.y - y) / s });
+  if (perso) new PersoRef('so', 'sophie').poser({ x, y, s, hanche: { x: 0, y: 0 }, jambes3d: true, busteSy: +(q.get('sy') || .92), bouche: 'sourire', regardY: .9,
+    mainD: { x: 30, y: -300 }, formeD: 'tel', mainG: { x: -100, y: -30 }, formeG: 'genou', rim: { cote: -1, couleur: '#ffd9a0', force: .45 } });
+  // ombre douce du buste sur les cuisses, juste sous le bas du tee shirt
+  $('giron').innerHTML = `<ellipse cx="${x}" cy="${C.ceinture.y + 16 * s}" rx="${118 * s}" ry="${24 * s}" fill="#1a1020" opacity=".4" filter="url(#flou4)"/>`;
+  if (lum) $('lum').innerHTML = lumiere(pc, 'nuit', 1);
+  window.pret = true;
+})();
+</script></body></html>
