@@ -1,6 +1,6 @@
 # Épisode 6 « Sophie ne peut pas appeler à 22 h » : légendes
 
-Statut : **proposition, en attente de validation d'Alexandre**. Publication prévue le mercredi 9 décembre à 18 h 30 (Facebook et Instagram), seulement après validation. Vignette : `cartoon/ep06-cartoon-vignette.jpg`.
+Statut : **proposition, en attente de validation d'Alexandre**. Publication prévue le mercredi 9 décembre à 18 h 30 (Facebook et Instagram), seulement après validation. Version proposée : **V3** (refonte au style de la vidéo de référence), vidéo `v3/ep06-v3-1080x1920.mp4` (non versionnée), vignette `v3/ep06-v3-vignette.jpg`. Pas de sous titres incrustés, comme dans la référence : activer les sous titres automatiques d'Instagram, ou joindre `v3/voix_off_ep06.srt` sur Facebook.
 
 ## Instagram et Facebook (Reels)
 

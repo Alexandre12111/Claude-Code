@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Vignette ép. 6 V3</title>
+<!-- Couverture du Reel au style V3 : la grille Instagram ne montre que le centre en 3:4 (y de 240 à 1680), titre et visage y tiennent. -->
+<style>
+@font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden;background:#d9b9a0}
+#svg{position:absolute;inset:0;filter:saturate(.92) contrast(1.04)}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+</style>
+<script>window.GASPARD_OPTS = { epaisseurContour: .05 }; window.GASPARD_LUMIERE = { soleil: '#fff0d6', dir: [-5, 6, 6], force: 1.5, ciel: '#ffe9cf', sol: '#8a6a7a', ambiance: 1.1 };</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script>
+</head><body>
+<div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg><canvas id="grain" width="540" height="960"></canvas></div>
+<script src="../../ep04/anim.js"></script>
+<script src="decor-ref.js"></script><script src="persos-rond.js"></script><script src="pieces.js"></script><script src="stickers.js"></script>
+<script src="scenes3.js"></script>
+<script>
+(async () => {
+  if (!window.Gaspard3D) await new Promise(r => addEventListener('g3d-pret', r, { once: true }));
+  const script = await (await fetch('../cartoon/script.json')).json();
+  const calage = await (await fetch('../cartoon/calage.json', { cache: 'no-store' })).json();
+  window.CAL = construireCalage(script, calage);
+  await document.fonts.load('700 20px IS'); await document.fonts.ready;
+  await construire();
+  // grain fixe très léger, comme la texture de la référence
+  const c = $('grain').getContext('2d'), d = c.createImageData(540, 960);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 110 + Math.random() * 40; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  c.putImageData(d, 0, 0);
+
+  // couverture : Sophie paniquée devant la fuite, titre en autocollants blancs comme dans l'épisode
+  rendre(Q.fuite + .75);
+  cam('cuisineN', { cx: 540, cy: 1010, z: 1.0 });
+  // Sophie passe devant le frigo pour laisser voir l'évier qui fuit
+  PERS.cuisineN.poser({ x: 800, y: 1800, s: 1.15, flip: -1, t: 3, bouche: 'cri', oeil: 1.12, paup: 0, sourcils: -1, sourcilsH: 1, sueur: 2, regardX: .9, regardY: .7, tourne: .45, inclin: 4,
+    mainD: { x: 210, y: -860 }, formeD: 'tel', mainG: { x: -165, y: -800 }, formeG: 'ouverte', coudeG: 1, coudeD: 1, rim: { cote: 1, couleur: '#ffd9a0', force: .4 } });
+  $('cuisineN-ombres').innerHTML = ombre(800, 1802, 190) + `<ellipse cx="560" cy="1432" rx="200" ry="30" fill="#8cc6e6" opacity=".85" stroke="#4d86a8" stroke-width="3"/><ellipse cx="520" cy="1426" rx="70" ry="5" fill="#fff" opacity=".55"/>`;
+  $('cuisineN-fxM').innerHTML = `<path d="M595,1250 c6,10 9,16 9,21 c0,6 -4,9 -9,9 c-5,0 -9,-3 -9,-9 c0,-5 3,-11 9,-21 z" fill="#8cd0f2" stroke="#2f6f96" stroke-width="2.5"/>`;
+  $('cuisineN-st').innerHTML = sticker('alerte', 330, 800, 9, 0, 99, { s: 1.15, rot: -10, flotte: 0 }) + sticker('goutte', 420, 1230, 9, 0, 99, { s: 1, rot: -10, flotte: 0 })
+    + sticker('goutte', 130, 1330, 9, 0, 99, { s: .75, rot: 12, flotte: 0 }) + sticker('appel_x', 170, 1100, 9, 0, 99, { s: 1, rot: -8, flotte: 0 });
+  const titre = `<g filter="url(#ombreSt)">
+    <g transform="translate(540,330) rotate(-2)"><rect x="-470" y="-92" width="940" height="184" rx="46" fill="#fff"/>
+      <text x="-428" y="36" font-family="IS" font-weight="800" font-size="104" fill="#2a1d18">Un client à</text>
+      <rect x="110" y="-66" width="246" height="132" rx="34" fill="#e8b84a"/><text x="233" y="36" text-anchor="middle" font-family="IS" font-weight="800" font-size="104" fill="#fff">22 h</text>
+      <text x="380" y="36" font-family="IS" font-weight="800" font-size="104" fill="#2a1d18">?</text></g>
+    <g transform="translate(540,530) rotate(1.5)"><rect x="-360" y="-74" width="720" height="148" rx="40" fill="#22b35e"/>
+      <text y="30" text-anchor="middle" font-family="IS" font-weight="800" font-size="84" fill="#fff">Ne le perds plus.</text></g>
+    <g transform="translate(540,1590) rotate(-1)"><rect x="-300" y="-58" width="600" height="116" rx="58" fill="#fff"/>
+      <text y="22" text-anchor="middle" font-family="IS" font-weight="800" font-size="60" fill="#2a1d18">Voici la solution 👇</text></g></g>`;
+  el($('svg'), titre);
+  window.pret = true;
+})();
+</script>
+</body></html>

@@ -14,7 +14,10 @@ const soleil = new THREE.DirectionalLight(0xffffff, 1.55); soleil.position.set(3
 // caméra orthographique de face : 1 unité 3D = 100 px du dessin 2D, aucune déformation de perspective
 const cam = new THREE.OrthographicCamera(Z.x / 100, (Z.x + Z.w) / 100, -Z.y / 100, -(Z.y + Z.h) / 100, .1, 100);
 cam.position.set(0, 0, 30); cam.lookAt(0, 0, 0);
-const G = creerGaspard(THREE, { epaisseurContour: .03, finition: 2 }); scene.add(G.racine);
+const G = creerGaspard(THREE, Object.assign({ epaisseurContour: .03, finition: 2 }, window.GASPARD_OPTS || {})); scene.add(G.racine);
+// réglage optionnel de la lumière par la page (couleur et direction du soleil, ciel et sol)
+if (window.GASPARD_LUMIERE) { const L = window.GASPARD_LUMIERE; if (L.soleil) soleil.color.set(L.soleil); if (L.dir) soleil.position.set(...L.dir); if (L.force) soleil.intensity = L.force;
+  scene.children.filter(o => o.isHemisphereLight).forEach(h => { if (L.ciel) h.color.set(L.ciel); if (L.sol) h.groundColor.set(L.sol); if (L.ambiance) h.intensity = L.ambiance; }); }
 
 const deg = Math.PI / 180;
 const versBras = (m, cote, defaut) => {

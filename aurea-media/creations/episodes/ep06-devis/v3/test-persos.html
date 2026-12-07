@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#d9b89a}</style></head><body>
+<svg id="s" width="2160" height="1200" viewBox="0 0 2160 1200"><rect width="2160" height="1200" fill="#cfa98b"/><rect y="1020" width="2160" height="180" fill="#9b6f57"/></svg>
+<script src="persos-rond.js"></script>
+<script>
+const s = document.getElementById('s');
+const poses = [
+ ['sophie', { x: 200, y: 1060, s: .85, bouche: 'sourire', regardX: .2 }],
+ ['sophie', { x: 560, y: 1060, s: .85, bouche: 'triste', cernes: 1, sourcils: -1, regardY: .8, regardX: -.3, mainD: { x: 40, y: -520 }, formeD: 'tel', mainG: { x: -30, y: -470 }, formeG: 'poing', coudeG: -1, coudeD: -1, ecranLumiere: 1, lueur: .5, paup: .35 }],
+ ['sophie', { x: 920, y: 1060, s: .85, bouche: 'cri', oeil: 1.15, sourcils: -1, sourcilsH: 1, sueur: 2, mainD: { x: 230, y: -900 }, formeD: 'ouverte', mainG: { x: -230, y: -900 }, formeG: 'ouverte', regardY: .6 }],
+ ['sophie', { x: 1280, y: 1060, s: .85, assis: true, hanche: { x: 0, y: -330 }, genouG: { x: -80, y: -300 }, genouD: { x: 80, y: -300 }, piedG: { x: -90, y: 0 }, piedD: { x: 90, y: 0 }, yeux: 'heureux', bouche: 'grand', joues: 1, mainD: { x: 150, y: -760 }, formeD: 'tasse', mainG: { x: -160, y: -420 }, formeG: 'ouverte' }],
+ ['marc', { x: 1640, y: 1060, s: .85, bouche: 'grand', yeux: 'ouverts', regardX: .4, mainD: { x: 110, y: -900 }, formeD: 'tel', coudeD: 1, mainG: { x: -150, y: -420 }, formeG: 'hanche', joues: .6 }],
+ ['marc', { x: 1990, y: 1060, s: .85, bouche: 'sourire', mainD: { x: 170, y: -700 }, formeD: 'pouce', mainG: { x: -130, y: -470 }, formeG: 'hanche', coudeG: -1, sourcilsH: .5 }],
+];
+poses.forEach(([st, p], i) => { const r = new Rond('p' + i, st); s.insertAdjacentHTML('beforeend', r.svg()); r.poser(p); });
+window.pret = true;
+</script></body></html>

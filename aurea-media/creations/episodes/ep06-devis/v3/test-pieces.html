@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden;filter:saturate(.9) contrast(1.03)}
+</style>
+<script>window.GASPARD_OPTS = { epaisseurContour: .05 }; window.GASPARD_LUMIERE = { soleil: '#fff0d6', dir: [-5, 6, 6], force: 1.5, ciel: '#ffe9cf', sol: '#8a6a7a', ambiance: 1.1 };</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script>
+</head><body><div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs id="defs"></defs></svg></div>
+<script src="../../ep04/anim.js"></script>
+<script src="decor-ref.js"></script><script src="persos-rond.js"></script><script src="pieces.js"></script>
+<script>
+const q = new URLSearchParams(location.search).get('p') || 'salon';
+async function go() {
+  await document.fonts.load('600 20px IS');
+  if (q === 'bureau') await new Promise(r => window.Gaspard3D ? r() : addEventListener('g3d-pret', r, { once: true }));
+  const svg = $('svg'); $('defs').innerHTML = defsDecor3();
+  const P = { salon: salonSophie, cuisine: () => cuisineSophie(q2), bureau: bureauGaspard, atelier: atelierMarc }[q] ;
+  var q2 = new URLSearchParams(location.search).get('m') || 'nuit';
+  const piece = P(), mode = { salon: 'nuit', cuisine: q2, bureau: 'jour', atelier: 'matin' }[q];
+  svg.insertAdjacentHTML('beforeend', `<g filter="url(#flou2)">${piece.fond}</g><g id="bokeh" filter="url(#flou4)"></g><g filter="url(#flou1)">${piece.milieu}</g><g id="ombres"></g><g id="persos"></g><g filter="url(#flou8)">${piece.avant}</g><g id="lum"></g><rect width="1080" height="1920" fill="url(#dVignette)"/>`);
+  reglerHorloge(piece.horloge.id, mode === 'nuit' ? 10 : 8, mode === 'nuit' ? 2 : 4, 20);
+  $('bokeh').innerHTML = mode === 'nuit' ? bokehFenetre(piece, 1) : '';
+  const per = $('persos');
+  const ombre = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * .18}" fill="url(#dOmbreSol)"/>`;
+  if (q === 'salon') {
+    const s = new Rond('so', 'sophie'); per.innerHTML = s.svg();
+    s.poser({ x: 560, y: 1560, s: 1.2, assis: true, hanche: { x: 0, y: -330 }, genouG: { x: -80, y: -300 }, genouD: { x: 80, y: -300 }, piedG: { x: -90, y: 0 }, piedD: { x: 90, y: 0 },
+      bouche: 'triste', cernes: 1, sourcils: -1, regardY: .9, regardX: .1, paup: .3, mainD: { x: 30, y: -560 }, formeD: 'tel', mainG: { x: -40, y: -520 }, formeG: 'poing', coudeG: 1, coudeD: -1, ecranLumiere: 1, lueur: .6 });
+    $('ombres').innerHTML = ombre(560, 1340, 300);
+  } else if (q === 'cuisine') {
+    const s = new Rond('so', 'sophie'); per.innerHTML = s.svg();
+    s.poser({ x: 200, y: 1730, s: 1.15, bouche: 'cri', oeil: 1.1, sourcils: -1, sourcilsH: 1, sueur: 2, regardX: .9, regardY: .7, tourne: .4, mainD: { x: 200, y: -840 }, formeD: 'ouverte', mainG: { x: -160, y: -820 }, formeG: 'ouverte' });
+    $('ombres').innerHTML = ombre(200, 1730, 190) + `<ellipse cx="560" cy="1430" rx="200" ry="34" fill="#8cc6e6" opacity=".8" stroke="#4d86a8" stroke-width="3"/><ellipse cx="520" cy="1422" rx="80" ry="10" fill="#fff" opacity=".5"/>`;
+  } else if (q === 'bureau') {
+    const g = new Gaspard3D('ga'); per.innerHTML = g.svg();
+    g.poser({ x: 540, y: 1660, s: 1.55, bouche: 'sourire', mainG: { x: -190, y: -300 }, mainD: { x: 190, y: -300 }, formeG: 'poing', formeD: 'poing', ombre: 0 });
+    $('ombres').innerHTML = ombre(540, 1662, 330);
+  } else {
+    const m = new Rond('mr', 'marc'); per.innerHTML = m.svg();
+    m.poser({ x: 470, y: 1720, s: 1.25, bouche: 'grand', regardX: .4, mainD: { x: 110, y: -900 }, formeD: 'tel', mainG: { x: -150, y: -440 }, formeG: 'hanche', joues: .6, rim: { cote: -1, couleur: '#fff1c8' } });
+    $('ombres').innerHTML = ombre(470, 1720, 220);
+  }
+  $('lum').innerHTML = lumiere(piece, mode, 1);
+  window.pret = true;
+}
+go();
+</script></body></html>

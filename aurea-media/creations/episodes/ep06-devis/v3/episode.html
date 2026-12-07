@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Épisode 6 V3 · Aurea Media</title>
+<style>
+@font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden;background:#d9b9a0}
+#svg{position:absolute;inset:0;filter:saturate(.92) contrast(1.04)}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+</style>
+<script>window.GASPARD_OPTS = { epaisseurContour: .05 }; window.GASPARD_LUMIERE = { soleil: '#fff0d6', dir: [-5, 6, 6], force: 1.5, ciel: '#ffe9cf', sol: '#8a6a7a', ambiance: 1.1 };</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script>
+</head><body>
+<div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg><canvas id="grain" width="540" height="960"></canvas></div>
+<script src="../../ep04/anim.js"></script>
+<script src="decor-ref.js"></script><script src="persos-rond.js"></script><script src="pieces.js"></script><script src="stickers.js"></script>
+<script src="scenes3.js"></script>
+<script>
+(async () => {
+  if (!window.Gaspard3D) await new Promise(r => addEventListener('g3d-pret', r, { once: true }));
+  const script = await (await fetch('../cartoon/script.json')).json();
+  const calage = await (await fetch('../cartoon/calage.json', { cache: 'no-store' })).json();
+  window.CAL = construireCalage(script, calage);
+  await document.fonts.load('700 20px IS'); await document.fonts.ready;
+  await construire();
+  // grain fixe très léger, comme la texture de la référence
+  const c = $('grain').getContext('2d'), d = c.createImageData(540, 960);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 110 + Math.random() * 40; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  c.putImageData(d, 0, 0);
+  window.rendre = rendre;
+  window.duree = Q.cFin + 2.4;
+  window.pret = true;
+})();
+</script>
+</body></html>
