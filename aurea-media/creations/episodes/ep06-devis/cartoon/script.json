@@ -1,0 +1,81 @@
+{
+ "titre": "Épisode 6 cartoon : Sophie ne peut pas appeler à 22 h",
+ "fin": {
+  "texte_ecran": "Écris DEVIS en commentaire.",
+  "duree": 2.4
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Vingt deux heures. Sophie a une fuite sous l'évier.",
+   "sous_titre": "22 heures. Sophie a une *fuite* sous l'évier.",
+   "source": [
+    "sortie_ep06",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Elle trouve le site de Marc. Mais à cette heure ci, impossible d'appeler.",
+   "sous_titre": "Elle trouve le site de Marc. Mais à cette heure-ci, *impossible d'appeler.*",
+   "source": [
+    "sortie_ep06",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "Pas de formulaire, pas de devis. Elle ferme la page.",
+   "sous_titre": "Pas de *formulaire,* pas de *devis.* Elle ferme la page.",
+   "source": [
+    "sortie_ep06",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "Le lendemain matin, elle appelle un autre plombier.",
+   "sous_titre": "Le lendemain matin, elle appelle *un autre plombier.*",
+   "source": [
+    "sortie_ep06",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "La solution ? Une demande de devis en trois questions.",
+   "sous_titre": "La solution ? Une *demande de devis* en *3 questions.*",
+   "source": [
+    "sortie_ep06",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Quel problème ? Où ? Pour quand ? Et une photo.",
+   "sous_titre": "Quel problème ? Où ? Pour quand ? Et une *photo.*",
+   "source": [
+    "sortie_ep06",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Sophie envoie sa demande en trente secondes, depuis son canapé.",
+   "sous_titre": "Sophie envoie sa demande en *30 secondes,* depuis son canapé.",
+   "source": [
+    "sortie_ep06",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Le matin, Marc la rappelle en premier.",
+   "sous_titre": "Le matin, Marc la rappelle *en premier.*",
+   "source": [
+    "sortie_ep06",
+    7
+   ]
+  }
+ ]
+}

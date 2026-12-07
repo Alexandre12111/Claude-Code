@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Vignette ép. 6</title>
+<!-- Couverture du Reel (1080 x 1920). La grille du profil Instagram n'affiche que le centre en 3:4 (y de 240 à 1680) :
+     titre, avant / après et personnages tiennent dans cette zone. ?grille=1 dessine le cadre de contrôle.
+     Principe des vignettes qui marchent : une promesse lisible en une seconde, fort contraste, visages expressifs,
+     un gabarit reconnaissable d'un épisode à l'autre (bandeau sombre, titre blanc et jaune, pastille de série). -->
+<style>
+@font-face{font-family:"Bricolage";src:url(../../ep04/polices/bricolage-grotesque.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"Geist";src:url(../../ep04/polices/geist.woff2) format("woff2");font-weight:100 900}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden;background:#15181e}
+#bandeau{position:absolute;left:0;right:0;top:0;height:700px;background:#15181e}
+.titre{position:absolute;left:0;right:0;text-align:center;font:800 112px/1.0 "Bricolage";color:#fff;letter-spacing:-2px}
+.titre .cle{color:#ffd23f}
+#serie{position:absolute;left:50%;top:282px;transform:translateX(-50%);color:#ffd23f;font:700 34px/1 "Geist";letter-spacing:7px;white-space:nowrap}
+#ruban{position:absolute;left:50%;top:612px;transform:translateX(-50%) rotate(-2.5deg);background:#ffd23f;color:#15181e;font:800 62px/1 "Bricolage";padding:20px 44px 24px;border-radius:18px;border:7px solid #15181e;white-space:nowrap;box-shadow:0 10px 0 #15181e;z-index:3}
+#cadre{position:absolute;left:0;top:240px;width:1080px;height:1440px;box-sizing:border-box;border:6px dashed #f0f;display:none;z-index:9}
+svg{position:absolute;left:0;top:0}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script><script type="module" src="../../../style-cartoon/marc3d-scene.js"></script></head>
+<body>
+<div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg>
+<div id="bandeau"></div>
+<div id="serie">GASPARD · ÉPISODE 6</div>
+<div class="titre" style="top:346px">Un client à <span class="cle">22 h</span> ?</div>
+<div class="titre" style="top:458px">Ne le perds plus.</div>
+<div id="ruban">Voici la solution</div>
+<div id="cadre"></div></div>
+<script src="../../ep04/anim.js"></script>
+<script src="../../../style-cartoon/personnages.js"></script>
+<script src="../../../style-cartoon/decors.js"></script>
+<script>
+const svg = $('svg');
+$('defs').innerHTML = defsDecor() + `
+  <radialGradient id="vg-a" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#3b4478"/><stop offset="1" stop-color="#1b2140"/></radialGradient>
+  <radialGradient id="vg-b" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#f6b93b"/></radialGradient>
+  <clipPath id="vg-ca"><rect x="0" y="700" width="540" height="1220"/></clipPath><clipPath id="vg-cb"><rect x="540" y="700" width="540" height="1220"/></clipPath>`;
+if (location.search.includes('grille')) $('cadre').style.display = 'block';
+const rayons = (cx, cy, n, coul, op) => { let s = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n;
+  s += `<path d="M${cx},${cy} L${cx + Math.cos(a) * 1400},${cy + Math.sin(a) * 1400} L${cx + Math.cos(b) * 1400},${cy + Math.sin(b) * 1400} Z" fill="${coul}" opacity="${op}"/>`; } return s; };
+const gouttes = () => { let s = '', r = 7; for (let i = 0; i < 70; i++) { r = (r * 9301 + 49297) % 233280; const x = r / 233280 * 560; r = (r * 9301 + 49297) % 233280; const y = 700 + r / 233280 * 1000;
+  s += `<line x1="${x}" y1="${y}" x2="${x - 10}" y2="${y + 42}" stroke="#dfe7f2" stroke-width="4" stroke-linecap="round" opacity=".45"/>`; } return s; };
+function monter() {
+  const fond = el(svg, ''), perso = el(svg, ''), dessus = el(svg, '');
+  fond.innerHTML = `<g clip-path="url(#vg-ca)"><rect x="0" y="700" width="540" height="1220" fill="url(#vg-a)"/>${rayons(270, 1250, 18, '#ffffff', .04)}<circle cx="120" cy="1000" r="46" fill="#f4efd6"/><circle cx="104" cy="990" r="42" fill="#2e3566"/>${Array.from({length:18},(_,i)=>`<circle cx="${(i*97)%520+10}" cy="${760+(i*61)%420}" r="3" fill="#fff" opacity=".6"/>`).join('')}</g>
+    <g clip-path="url(#vg-cb)"><rect x="540" y="700" width="540" height="1220" fill="url(#vg-b)"/>${rayons(810, 1250, 18, '#ffffff', .28)}</g>
+    <rect x="0" y="1640" width="1080" height="280" fill="#15181e" opacity=".18"/>`;
+  const avant = new Pantin('sa', 'cliente'); perso.innerHTML += avant.svg();
+  const apres = new Marc3D('mb'); perso.innerHTML += apres.svg();
+  avant.poser({ x: 270, y: 1700, s: .82, bouche: 'cri', tourne: .1, regardX: .2, regardY: .8, mainD: { x: 70, y: -440 }, formeD: 'tel', coudeD: -1, mainG: { x: -160, y: -600 }, formeG: 'ouverte', paup: 0, oeil: 1.1, sourcils: 1, sueur: .95, ombre: .25 });
+  apres.poser({ x: 805, y: 1665, s: 1.0, bouche: 'rire', tourne: -.2, regardX: -.4, regardY: 0, mainD: { x: 95, y: -560 }, formeD: 'tel', mainG: { x: -210, y: -430 }, formeG: 'pouce', sourcils: .9, paup: .05, oeil: 1.06, ombre: .25 });
+  const etiquette = (x, y, rot, txt, coul) => `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-150" y="-56" width="300" height="104" rx="26" fill="#fff" stroke="#15181e" stroke-width="8"/>
+    <text y="24" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="66" fill="${coul}">${txt}</text></g>`;
+  const bulle = (x, y, rot, txt, fond, coul, qx) => `<g transform="translate(${x},${y}) rotate(${rot})"><path d="M${qx - 26},30 L${qx},92 L${qx + 34},30 Z" fill="${fond}" stroke="#15181e" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="-128" y="-48" width="256" height="92" rx="46" fill="${fond}" stroke="#15181e" stroke-width="8"/><rect x="${qx - 22}" y="22" width="52" height="16" fill="${fond}"/>
+    <text y="18" text-anchor="middle" font-family="Bricolage" font-weight="800" font-size="52" fill="${coul}">${txt}</text></g>`;
+  dessus.innerHTML = `<rect x="532" y="700" width="16" height="1220" fill="#15181e"/>`
+    + etiquette(270, 1585, -4, 'AVANT', '#d23a3a') + etiquette(810, 1585, 4, 'APRÈS', '#1f9d55')
+    + bulle(290, 880, -4, 'Fermé', '#e5484d', '#fff', 40)
+    + bulle(790, 874, 3, 'Devis ✓', '#22a05a', '#fff', 60)
+    + `<g stroke="#15181e" stroke-width="9" stroke-linecap="round" fill="none"><path d="M965,1050 q22,20 0,40"/><path d="M990,1030 q38,40 0,80"/></g>`;
+  window.pret = true;
+}
+const essai = () => { if (window.Marc3D && !window._monte) { window._monte = 1; monter(); } };
+addEventListener('g3d-pret', essai); addEventListener('m3d-pret', essai); essai();
+</script></body></html>

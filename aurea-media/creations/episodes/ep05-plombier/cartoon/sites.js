@@ -22,7 +22,7 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 // ── photos de chantiers (Unsplash, voir CREDITS) ──
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-const IMG = await Promise.all(['../film/img/plomb-1.webp', '../film/img/plomb-2.webp', '../film/img/plomb-3.webp', '../film/img/plomb-hero.webp'].map(loadImg));
+const IMG = await Promise.all(['../film/img/plomb-1.webp', '../film/img/plomb-2.webp', '../film/img/plomb-3.webp', '../film/img/plomb-hero.webp'].map(u => new URL(u, import.meta.url).href).map(loadImg));
 const cover = (c, im, x, y, w2, h2, r = 10) => { if (!im) { c.fillStyle = '#cfd6de'; K.rr(c, x, y, w2, h2, r); c.fill(); return; }
   const s = Math.max(w2 / im.width, h2 / im.height), sw = w2 / s, sh = h2 / s; c.save(); K.rr(c, x, y, w2, h2, r); c.clip();
   c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w2, h2); c.restore(); };
@@ -253,4 +253,4 @@ function drawTel(c, st) {
 }
 
 
-export { drawTel, drawPC, drawOldPage, ZT, PCW, PCH, TW, TH };
+export { drawTel, drawPC, drawOldPage, ZT, PCW, PCH, TW, TH, K, IMG, cover, icone, pilule, logoM, googleG, photoArt, heroArt, btnArt, dash, ss, clamp };

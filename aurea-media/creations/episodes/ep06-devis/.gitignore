@@ -1,0 +1,8 @@
+voix/
+son.wav
+voix-mix.wav
+calage.json
+*.mp4
+*.wav
+film/out/
+ep05-couverture.jpg
