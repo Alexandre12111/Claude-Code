@@ -77,7 +77,7 @@ p{margin:0}
 .intro p.grand em{color:var(--vert)}
 .ornement{display:block;width:1px;height:70px;margin:54px auto 0;background:var(--laiton)}
 
-.duo{display:grid;grid-template-columns:repeat(12,1fr);gap:0 clamp(20px,3vw,48px);align-items:center;padding:calc(var(--sec)*.6) var(--pad)}
+.duo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);align-items:center;padding:calc(var(--sec)*.6) var(--pad)}
 .duo .ph{grid-column:1 / span 6;position:relative;overflow:hidden}
 .duo .ph img{width:100%;aspect-ratio:4/5;object-fit:cover;transform:scale(1.06);transition:transform 2.4s var(--ease)}
 .duo.vu .ph img{transform:none}
@@ -99,9 +99,92 @@ p{margin:0}
 
 .creme{background:var(--creme)}
 
+/* ---------- En-tête de section centré ---------- */
+.entete{text-align:center;max-width:720px;margin:0 auto clamp(54px,6vw,90px)}
+.entete h2{margin-top:16px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
+.entete p{margin:22px auto 0;max-width:46ch}
+
+/* ---------- Grille de cases : spécialités ---------- */
+.cases{padding:calc(var(--sec)*.7) var(--pad)}
+.cases .grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6vw,26px)}
+.case{display:block;text-decoration:none;color:inherit}
+.case .im{overflow:hidden;background:var(--sable);aspect-ratio:3/4}
+.case img{width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease),filter 1.6s var(--ease)}
+.case:hover img{transform:scale(1.04)}
+.case .leg{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:20px 2px 0;border-bottom:1px solid var(--filet);padding-bottom:14px}
+.case h3{font-size:24px;line-height:1.1}
+.case .leg span{font-family:var(--serif);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--doux)}
+.case p{padding:12px 2px 0;font-size:13.5px;color:var(--doux);max-width:30ch}
+
+/* ---------- Cases texte : moments ---------- */
+.moments{background:var(--creme);padding:calc(var(--sec)*.75) var(--pad)}
+.moments .grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--filet);border-bottom:1px solid var(--filet)}
+.moment{padding:clamp(34px,3.4vw,54px) clamp(20px,2.2vw,36px) clamp(38px,3.6vw,58px);border-left:1px solid var(--filet);transition:background-color .6s var(--ease)}
+.moment:first-child{border-left:0}
+.moment:hover{background:rgba(255,255,255,.35)}
+.moment .heure{display:block;font-family:var(--serif);font-style:italic;font-size:clamp(40px,4vw,58px);line-height:1;color:var(--vert)}
+.moment h3{margin:26px 0 12px;font-size:23px}
+.moment p{font-size:13.5px;color:var(--texte);max-width:26ch}
+
+/* ---------- Mosaïque : la Backstube ---------- */
+.atelier{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);padding:calc(var(--sec)*.8) var(--pad);align-items:end}
+.atelier .tx{grid-column:1 / span 4;align-self:center;padding-right:clamp(0px,2vw,30px)}
+.atelier h2{margin:18px 0 34px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
+.atelier ol{list-style:none;margin:0;padding:0;counter-reset:e}
+.atelier li{counter-increment:e;display:grid;grid-template-columns:44px 1fr;padding:18px 0;border-top:1px solid var(--filet);font-size:14px}
+.atelier li:last-child{border-bottom:1px solid var(--filet)}
+.atelier li::before{content:counter(e,upper-roman);font-family:var(--serif);font-size:18px;color:var(--laiton)}
+.atelier li b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--encre);margin-bottom:2px}
+.atelier .m1{grid-column:6 / span 4}
+.atelier .m2{grid-column:10 / span 3;display:grid;gap:clamp(14px,1.6vw,24px)}
+.atelier figure{margin:0;overflow:hidden}
+.atelier figure{aspect-ratio:3/4}.atelier .m1{aspect-ratio:3/4.4}
+.atelier img{width:100%;height:100%;object-fit:cover}
+
+/* ---------- Frise : l'histoire ---------- */
+.histoire{position:relative;padding:var(--sec) var(--pad) calc(var(--sec)*.8);overflow:hidden;text-align:center}
+.histoire .fond-annee{position:absolute;left:50%;top:clamp(40px,6vw,90px);transform:translateX(-50%);font-family:var(--serif);font-size:clamp(160px,26vw,400px);line-height:1;color:rgba(168,137,90,.09);pointer-events:none;white-space:nowrap}
+.histoire .entete{position:relative}
+.histoire .large{margin:0 auto;max-width:1200px;overflow:hidden}
+.histoire .large img{width:100%;aspect-ratio:21/9;object-fit:cover}
+.frise{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:1200px;margin:clamp(50px,6vw,80px) auto 0;text-align:left}
+.frise::before{content:"";position:absolute;left:0;right:0;top:7px;height:1px;background:var(--filet)}
+.frise div{position:relative;padding:34px clamp(10px,1.4vw,22px) 0 0}
+.frise div::before{content:"";position:absolute;left:0;top:3px;width:9px;height:9px;border-radius:50%;background:var(--ivoire);border:1px solid var(--laiton)}
+.frise b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;color:var(--encre);line-height:1}
+.frise span{display:block;margin-top:12px;font-size:13px;line-height:1.7;color:var(--texte)}
+.histoire .lien{margin-top:54px}
+
+/* ---------- Bandeau photo et carte posée : cadeaux ---------- */
+.bandeau{position:relative;min-height:min(92vh,860px);display:flex;align-items:flex-end;padding:var(--pad)}
+.bandeau>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bandeau .carte-posee{position:relative;max-width:460px;padding:clamp(34px,3.6vw,56px);background:var(--ivoire)}
+.bandeau h2{margin:16px 0 20px;font-size:clamp(36px,3.6vw,52px);line-height:1.05}
+
+/* ---------- Instagram ---------- */
+.insta{padding:calc(var(--sec)*.7) 0 0;text-align:center}
+.insta .lbl a{text-decoration:none;border-bottom:1px solid var(--filet);padding-bottom:4px}
+.insta h2{margin:16px 0 50px;font-size:clamp(30px,3vw,42px)}
+.insta .rang{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.insta .rang a{display:block;overflow:hidden}
+.insta .rang img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform 1.4s var(--ease),opacity .6s}
+.insta .rang a:hover img{transform:scale(1.05);opacity:.85}
+
+@media(max-width:900px){
+  .cases .grille{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .moments .grille{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .moment:nth-child(3){border-left:0}.moment:nth-child(n+3){border-top:1px solid var(--filet)}
+  .atelier{grid-template-columns:repeat(2,minmax(0,1fr))}.atelier .tx{grid-column:1 / -1;margin-bottom:30px}.atelier .m1{grid-column:1}.atelier .m2{grid-column:2}
+  .frise{grid-template-columns:1fr;gap:0}.frise::before{left:4px;right:auto;top:0;bottom:0;width:1px;height:auto}
+  .frise div{padding:0 0 30px 34px}.frise div::before{top:6px}
+  .bandeau{padding:0;flex-direction:column;align-items:stretch;min-height:0}.bandeau>img{position:relative;height:62vh}.bandeau .carte-posee{max-width:none}
+  .insta .rang{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){.moments .grille{grid-template-columns:1fr}.moment{border-left:0!important;border-top:1px solid var(--filet)}.moment:first-child{border-top:0}}
+
 /* ---------- Besuch : section sombre ---------- */
 .visite{background:var(--chocolat);color:#D9CDBC;padding:var(--sec) var(--pad)}
-.visite .grille{display:grid;grid-template-columns:repeat(12,1fr);gap:0 clamp(20px,3vw,48px);align-items:start}
+.visite .grille{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);align-items:start}
 .visite h2{color:#F6F1E9;font-size:clamp(38px,4.2vw,62px);line-height:1.04;margin:18px 0 26px}
 .visite .lbl{color:var(--laiton)}
 .visite .col-a{grid-column:2 / span 4}
@@ -122,7 +205,7 @@ p{margin:0}
 .visite .photo-fenetre figcaption{margin-top:14px;font-size:12.5px;color:#A8988A;text-align:right}
 
 /* ---------- Questions ---------- */
-.faq{padding:var(--sec) var(--pad);display:grid;grid-template-columns:repeat(12,1fr);gap:0 clamp(20px,3vw,48px)}
+.faq{padding:var(--sec) var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px)}
 .faq .tete-faq{grid-column:2 / span 3}
 .faq .liste{grid-column:6 / span 6;border-top:1px solid var(--filet)}
 .faq h2{font-size:clamp(34px,3.4vw,50px);line-height:1.08;margin-top:18px}
@@ -137,7 +220,7 @@ p{margin:0}
 .pied{background:var(--creme);padding:clamp(80px,10vw,140px) var(--pad) 34px;text-align:center}
 .pied .logo-pied{width:170px;margin:0 auto;color:var(--encre)}
 .pied .logo-pied svg{width:100%;height:auto}
-.pied .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;max-width:980px;margin:64px auto 0;font-size:13.5px;line-height:2}
+.pied .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;max-width:980px;margin:64px auto 0;font-size:13.5px;line-height:2}
 .pied .cols .lbl{display:block;margin-bottom:10px}
 .pied .cols a{text-decoration:none}
 .pied .cols a:hover{color:var(--vert)}
@@ -207,6 +290,16 @@ p{margin:0}
     <a class="lien" href="#">Zur Confiserie</a></div>
 </section>
 
+<section class="cases" id="spezialitaeten">
+  <div class="entete rv"><p class="lbl">Aus unserer Backstube</p><h2>Unsere Spezialitäten</h2></div>
+  <div class="grille">
+    <a class="case rv" href="#"><div class="im"><img src="img/pralines.jpg" alt="Pralinés werden von Hand vollendet" loading="lazy"></div><div class="leg"><h3>Pralinés</h3><span>I</span></div><p>In der 9er- und 16er-Box oder einzeln aus der Vitrine.</p></a>
+    <a class="case rv d1" href="#"><div class="im"><img src="img/torte.jpg" alt="Eine Kirschtorte wird glasiert" loading="lazy"></div><div class="leg"><h3>Torten</h3><span>II</span></div><p>Für jeden Anlass, auf Bestellung in wenigen Tagen.</p></a>
+    <a class="case rv d2" href="#"><div class="im"><img src="img/gebaeck.jpg" alt="Gebäck in der Vitrine, mit weissen Handschuhen serviert" loading="lazy"></div><div class="leg"><h3>Gebäck</h3><span>III</span></div><p>Gipfeli, Wähen und Feingebäck, jeden Morgen frisch.</p></a>
+    <a class="case rv" href="#"><div class="im"><img src="img/boite-chocolats.jpg" alt="Eine geöffnete Schachtel mit Pralinés" loading="lazy"></div><div class="leg"><h3>Geschenkboxen</h3><span>IV</span></div><p>Pralinés und Basler Läckerli, bis zur Bonbonnière von 850 g.</p></a>
+  </div>
+</section>
+
 <section class="duo inverse" id="tea-room">
   <figure class="ph" style="margin:0"><img src="img/the.jpg" alt="Tee wird im Tea Room eingeschenkt" loading="lazy"></figure>
   <div class="tx rv"><p class="lbl">Erster Stock</p><h2>Der Tea Room</h2>
@@ -214,12 +307,26 @@ p{margin:0}
     <a class="lien" href="#">Zum Tea Room</a></div>
 </section>
 
+<section class="moments" id="momente">
+  <div class="entete rv"><p class="lbl">Im Tea Room</p><h2>Ihr Moment bei uns</h2></div>
+  <div class="grille rv d1">
+    <div class="moment"><span class="heure">08:00</span><h3>Frühstück</h3><p>«Marktplatz», «Schiesser» oder «Rathaus», mit Buttergipfeli und frischem Orangensaft.</p></div>
+    <div class="moment"><span class="heure">11:00</span><h3>Am Vormittag</h3><p>Ein Kaffee am Fenster, während unten der Markt lebt.</p></div>
+    <div class="moment"><span class="heure">14:00</span><h3>Kaffee und Kuchen</h3><p>Torten und Gebäck aus der eigenen Backstube.</p></div>
+    <div class="moment"><span class="heure">16:30</span><h3>Zum Zvieri</h3><p>Heisse Schokolade nach Hausrezept oder der Schiesser Eiscafé.</p></div>
+  </div>
+</section>
+
 <figure class="pause" style="margin-left:0;margin-right:0"><img src="img/vitrine-pralines.jpg" alt="Die Pralinés-Vitrine der Confiserie Schiesser" loading="lazy"><figcaption>Jeden Morgen frisch in der Vitrine.</figcaption></figure>
 
-<section class="duo" id="backstube">
-  <figure class="ph" style="margin:0"><img src="img/glacage.jpg" alt="Eine Torte wird in der Backstube glasiert" loading="lazy"></figure>
+<section class="atelier" id="backstube">
   <div class="tx rv"><p class="lbl">Die Backstube</p><h2>Handwerk, <em>das man sieht</em></h2>
-    <p>Die besten Zutaten, von Mandeln über Honig bis zur Schokolade. Rollen, formen, glasieren: was zählt, machen wir bis heute von Hand.</p></div>
+    <ol><li><span><b>Die Zutaten</b>Von Mandeln über Honig bis zur Schokolade.</span></li>
+        <li><span><b>Das Handwerk</b>Rollen, schneiden, formen, bis heute von Hand.</span></li>
+        <li><span><b>Der Feinschliff</b>Glasur und Dekor machen den Unterschied.</span></li></ol></div>
+  <figure class="m1 rv d1"><img src="img/glacage.jpg" alt="Eine Torte wird in der Backstube glasiert" loading="lazy"></figure>
+  <div class="m2"><figure class="rv d2"><img src="img/spritzbeutel.jpg" alt="Gebäck wird mit dem Spritzbeutel dressiert" loading="lazy"></figure>
+    <figure class="rv"><img src="img/schokolade.jpg" alt="Pralinés werden in Schokolade getaucht" loading="lazy"></figure></div>
 </section>
 
 <div class="creme">
@@ -230,18 +337,26 @@ p{margin:0}
     <a class="lien" href="mailto:info@confiserie-schiesser.ch">Anlass anfragen</a></div>
 </section>
 
-<section class="duo paysage" id="geschichte">
-  <figure class="ph" style="margin:0"><img src="img/escalier-boutique.jpg" alt="Der Laden mit der alten Holztreppe zum Tea Room" loading="lazy"></figure>
-  <div class="tx rv"><p class="lbl">Unsere Geschichte</p><h2>Seit 1870</h2>
-    <p>Rudolf Schiesser eröffnet seine Confiserie am Marktplatz. Nach 1900 entstehen der Tea Room und das Rathstübli, bis heute im Original erhalten.</p>
-    <div class="chiffres"><div><b>1870</b><span>Gründung</span></div><div><b>1.</b><span>Stock: Tea Room</span></div><div><b>100+</b><span>Jahre Kaffeehaus</span></div></div>
-    <a class="lien" href="#">Unsere Geschichte</a></div>
-</section>
+
 </div>
 
-<section class="duo inverse" id="geschenke">
-  <figure class="ph" style="margin:0"><img src="img/cadeaux.jpg" alt="Geschenkboxen der Confiserie Schiesser" loading="lazy"></figure>
-  <div class="tx rv"><p class="lbl">Für Ihre Kundschaft und Ihr Team</p><h2>Firmen&shy;geschenke</h2>
+<section class="histoire" id="geschichte">
+  <span class="fond-annee" aria-hidden="true">1870</span>
+  <div class="entete rv"><p class="lbl">Unsere Geschichte</p><h2>Seit 1870 am Marktplatz</h2><p>Ein Haus, eine Familie, ein Handwerk: Kaffeehaus, Tea Room und Confiserie unter einem Dach, bis heute im Original erhalten.</p></div>
+  <figure class="large rv"><img src="img/escalier-boutique.jpg" alt="Der Laden mit der alten Holztreppe zum Tea Room" loading="lazy"></figure>
+  <div class="frise rv d1">
+    <div><b>1870</b><span>Rudolf Schiesser wird Konditor und eröffnet bald seine Confiserie am Marktplatz.</span></div>
+    <div><b>1889</b><span>«Patisserie, Leckerly» steht schon auf der Fassade.</span></div>
+    <div><b>1900</b><span>Vor dem Haus der Markt, im Haus die Confiserie.</span></div>
+    <div><b>Nach 1900</b><span>Neubau nach dem Vorbild des Rathauses, mit Tea Room und Rathstübli.</span></div>
+    <div><b>Heute</b><span>Confiserie und Tea Room mit eigener Backstube, wie damals.</span></div>
+  </div>
+  <a class="lien" href="#">Unsere Geschichte lesen</a>
+</section>
+
+<section class="bandeau" id="geschenke">
+  <img src="img/geschenke-bande.jpg" alt="Orange Bonbonnièren der Confiserie Schiesser, mit weissen Handschuhen getragen" loading="lazy">
+  <div class="carte-posee rv"><p class="lbl">Für Ihre Kundschaft und Ihr Team</p><h2>Firmengeschenke</h2>
     <p>Pralinés und Läckerli in der klassischen Schiesser-Verpackung, auf Wunsch mit Ihrer Karte.</p>
     <a class="lien" href="#">Geschenke ansehen</a></div>
 </section>
@@ -266,6 +381,18 @@ p{margin:0}
     <details><summary>Wann ist die Confiserie geöffnet?</summary><p>Montag bis Samstag von 8 bis 18 Uhr, Sonntag von 11.30 bis 18 Uhr. An Feiertagen können die Zeiten abweichen.</p></details>
     <details><summary>Was ist das Besondere an diesem Haus?</summary><p>Kaffeehaus, Tea Room und Confiserie mit eigener Backstube unter einem Dach: eine Verbindung, die in der Schweiz wohl nirgends sonst so weitgehend im Original erhalten ist.</p></details>
     <details><summary>Was bringt man aus Basel als süsses Souvenir mit?</summary><p>Basler Läckerli, die mehrere Wochen halten, oder unsere Pralinés in der 9er- oder 16er-Box. Für grössere Geschenke gibt es die Bonbonnière bis 850 g.</p></details>
+  </div>
+</section>
+<section class="insta">
+  <p class="lbl"><a href="https://www.instagram.com/confiserie_schiesser/">@confiserie_schiesser</a></p>
+  <h2>Ein Blick in unser Haus</h2>
+  <div class="rang">
+    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/laden-advent.jpg" alt="Der Laden in der Adventszeit" loading="lazy"></a>
+    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/tee-tisch.jpg" alt="Tee am Tisch im Tea Room" loading="lazy"></a>
+    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/vitrine-hand.jpg" alt="Gebäck wird aus der Vitrine genommen" loading="lazy"></a>
+    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/kuchen.jpg" alt="Kakao wird über einen Kuchen gestäubt" loading="lazy"></a>
+    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/fruehstueck.jpg" alt="Ein Tisch am Fenster im Tea Room" loading="lazy"></a>
+    <a href="https://www.instagram.com/confiserie_schiesser/"><img src="img/vitrine-detail.jpg" alt="Pralinés in der Vitrine" loading="lazy"></a>
   </div>
 </section>
 </main>
