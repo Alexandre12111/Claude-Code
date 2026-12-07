@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Gestes Sophie et Marc</title>
+<!-- Planche de contrôle des bras, des mains et de la position assise de face (V4.1). -->
+<style>@font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}html,body{margin:0;background:#e8d2bd}</style></head>
+<body><svg id="svg" width="2400" height="1300" viewBox="0 0 2400 1300"><rect x="1180" y="700" width="1220" height="420" rx="40" fill="#7b8f8a"/></svg>
+<script src="persos-ref.js"></script>
+<script>
+const svg = document.getElementById('svg');
+const FACE = { assis: 'face', hanche: { x: 0, y: -228 }, genouG: { x: -112, y: -178 }, genouD: { x: 114, y: -178 }, piedG: { x: -100, y: 0 }, piedD: { x: 102, y: 0 } };
+const poses = [
+  ['sophie', { x: 150, y: 1250, s: .8, bouche: 'neutre', regardY: .9, tourne: .2, mainD: { x: 40, y: -640 }, formeD: 'tel', mainG: { x: -112, y: -420 }, formeG: 'ouverte' }],
+  ['sophie', { x: 450, y: 1250, s: .8, bouche: 'cri', oeil: 1.12, sourcils: -1, sourcilsH: 1, sueur: 2, mainD: { x: 200, y: -820 }, formeD: 'tel', mainG: { x: -170, y: -800 }, formeG: 'ouverte' }],
+  ['sophie', { x: 750, y: 1250, s: .8, bouche: 'a', tourne: .3, mainD: { x: 128, y: -855 }, formeD: 'tel', ecartCoude: 120, mainG: { x: -140, y: -450 }, formeG: 'hanche' }],
+  ['marc', { x: 1040, y: 1250, s: .8, bouche: 'o', oeil: 1.1, mainD: { x: 50, y: -630 }, formeD: 'tel', mainG: { x: -70, y: -600 }, formeG: 'tasse' }],
+  ['sophie', { x: 1330, y: 1250, s: .8, ...FACE, bouche: 'malin', regardY: .9, mainD: { x: 30, y: -540 }, formeD: 'tel', mainG: { x: -50, y: -500 }, formeG: 'pointe' }],
+  ['sophie', { x: 1640, y: 1250, s: .8, ...FACE, yeux: 'heureux', bouche: 'souffle', inclin: -6, mainD: { x: 46, y: -660 }, formeD: 'tasse', tasseRot: -28, mainG: { x: -100, y: -190 }, formeG: 'genou' }],
+  ['sophie', { x: 1950, y: 1250, s: .8, ...FACE, yeux: 'heureux', bouche: 'sourire', mainD: { x: 70, y: -400 }, formeD: 'tasse', mainG: { x: -100, y: -190 }, formeG: 'genou' }],
+  ['marc', { x: 2240, y: 1250, s: .8, bouche: 'grand', mainD: { x: 128, y: -855 }, formeD: 'tel', ecartCoude: 120, mainG: { x: -200, y: -700 }, formeG: 'pouce' }],
+];
+poses.forEach(([st, p], i) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'p' + i; svg.appendChild(g); new PersoRef('p' + i, st).poser(p); });
+window.pret = true;
+</script></body></html>

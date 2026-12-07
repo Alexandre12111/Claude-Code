@@ -55,24 +55,58 @@ function majEcran(id, st) {
   const x = CV[id].getContext('2d'); x.setTransform(3, 0, 0, 3, 0, 0); SITES.drawEcran(x, st);
   attr(id, 'href', CV[id].toDataURL('image/jpeg', .93));
 }
-// mains des gros plans, au style des personnages (peau, contour noir, bras en trait noir épais)
+// mains des gros plans : même peau et même contour que les personnages, mais dessinées comme de vraies mains.
+// Gélule cernée (doigt, pouce) ; la paume est posée en deux temps (contour puis aplat) pour fondre les racines des doigts.
+function gel(x1, y1, x2, y2, w, cx, cy, lw = 8) {
+  const d = cx === undefined ? `M${x1},${y1} L${x2},${y2}` : `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`;
+  return `<path d="${d}" stroke="${REF.trait}" stroke-width="${w + 2 * lw}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${REF.peau[1]}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+}
+const aplat = (d, lw = 8) => [`<path d="${d}" fill="${REF.trait}" stroke="${REF.trait}" stroke-width="${2 * lw}" stroke-linejoin="round"/>`, `<path d="${d}" fill="${REF.peau[1]}"/>`];
+// main gauche qui tient le téléphone : paume et talon de la main sous l'appareil, pouce le long du bord gauche,
+// quatre doigts qui passent derrière et reviennent sur le bord droit (on voit le bout des doigts)
 function mainTient(R) {
-  const T = REF.trait, P = REF.peau[1], x = R.x, y = R.y + R.h;
-  const dos = `<path d="M120,1990 C150,1800 230,1620 ${x + 40},${y - 70}" stroke="${T}" stroke-width="50" fill="none" stroke-linecap="round"/>
-    <path d="M${x - 70},${y - 300} C${x - 90},${y - 120} ${x - 20},${y + 60} ${x + 120},${y + 70} C${x + 220},${y + 74} ${x + 250},${y - 40} ${x + 200},${y - 120} Z" fill="${P}" stroke="${T}" stroke-width="9" stroke-linejoin="round"/>`;
+  const P = REF.peau, xr = R.x + R.w + 16, xl = R.x - 16, yb = R.y + R.h + 18;
+  const bras = aplat(`M-80,1990 C0,1760 90,1560 140,${yb + 90} L330,${yb + 150} C300,1600 250,1800 190,1990 Z`);
+  const paume = aplat(`M140,${yb + 90} C120,${yb - 60} 150,${yb - 220} 222,${yb - 300} C290,${yb - 370} 430,${yb - 360} 560,${yb - 300} L660,${yb - 10} C620,${yb + 130} 460,${yb + 190} 330,${yb + 150} Z`);
+  let dos = bras[0] + bras[1] + paume[0];
+  dos += gel(470, yb + 70, 700, yb - 6, 66, 610, yb + 70);   // auriculaire replié sous l'appareil
+  dos += paume[1] + `<path d="M170,${yb + 70} Q240,${yb + 110} 320,${yb + 132}" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M200,${yb - 180} C230,${yb - 60} 300,${yb + 10} 420,${yb + 40}" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="250" cy="${yb + 40}" rx="60" ry="34" fill="${P[0]}" opacity=".5" transform="rotate(-30 250 ${yb + 40})"/>`;
+  // bouts des doigts sur le bord droit, du plus haut (index) au plus bas (annulaire)
   let doigts = '';
-  for (let i = 0; i < 4; i++) { const yy = y - 330 + i * 76; doigts += `<rect x="${x - 54}" y="${yy}" width="84" height="64" rx="32" fill="${P}" stroke="${T}" stroke-width="8"/><path d="M${x + 4},${yy + 16} q12,16 0,32" stroke="${REF.peau[2]}" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+  [[R.y + R.h * .46, 70], [R.y + R.h * .58, 74], [R.y + R.h * .7, 70]].forEach(([y, w], i) => {
+    doigts += gel(xr + 52, y + 6, xr - 26, y, w) + `<path d="M${xr + 14},${y - w * .32} q10,${w * .32} 0,${w * .64}" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="${xr - 20}" cy="${y - 12}" rx="14" ry="9" fill="${P[0]}" opacity=".7"/>`;
+  });
+  // pouce posé le long du bord gauche, ongle visible
+  const xt = xl + 34, yt = R.y + R.h * .64;
+  doigts += gel(xl - 46, yb - 190, xt, yt, 76, xl - 30, yt + 150) + `<path d="M${xt - 20},${yt + 6} C${xt - 26},${yt - 30} ${xt + 14},${yt - 40} ${xt + 22},${yt - 8} C${xt + 26},${yt + 14} ${xt + 4},${yt + 28} ${xt - 20},${yt + 6} Z" fill="${P[0]}" stroke="${P[2]}" stroke-width="5"/>
+    <path d="M${xl - 40},${yt + 120} q26,-6 46,-30" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   return { dos, doigts };
 }
-function pouceGros(x, y, appui = 0, rot = -28) {
-  const T = REF.trait, P = REF.peau;
-  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${.82 * (1 - .06 * appui)})">
-    <path d="M30,380 C60,520 90,640 120,760" stroke="${T}" stroke-width="62" fill="none" stroke-linecap="round"/>
-    <path d="M-46,10 C-50,-30 -30,-58 0,-58 C30,-58 50,-30 46,10 L58,300 L-76,300 Z" fill="${P[1]}" stroke="${T}" stroke-width="10" stroke-linejoin="round"/>
-    <path d="M-28,-24 C-26,-44 -12,-50 0,-50 C14,-50 28,-44 28,-24 C28,-10 18,-4 0,-4 C-18,-4 -28,-10 -28,-24 Z" fill="${P[0]}" stroke="${P[2]}" stroke-width="5"/>
-    <path d="M-40,90 q40,16 86,0" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M-110,300 C-130,240 -80,200 -20,214 L90,230 C150,250 160,330 120,400 C80,460 -60,470 -110,400 Z" fill="${P[1]}" stroke="${T}" stroke-width="10" stroke-linejoin="round"/>
-    <path d="M-70,300 q40,14 90,6 M-60,360 q40,12 100,2" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`;
+// main droite qui tape : dos de la main vers nous, index tendu, majeur, annulaire et auriculaire repliés, pouce sur le côté.
+// (x, y) est le bout de l'index ; appui de 0 à 1 enfonce légèrement le doigt.
+function indexDroit(x, y, appui = 0, rot = -30) {
+  const P = REF.peau, k = .95;
+  const dosM = aplat('M-88,300 C-104,200 -104,96 -84,42 L98,42 C114,104 114,220 88,300 Z');
+  const bras = aplat('M-88,290 L88,290 C100,520 110,760 120,1000 L-130,1000 C-120,760 -100,520 -88,290 Z');
+  let o = gel(-70, 230, -136, 92, 62, -128, 180);   // pouce, sur le côté de la main
+  o += `<ellipse cx="-134" cy="104" rx="17" ry="22" transform="rotate(-24 -134 104)" fill="${P[0]}" stroke="${P[2]}" stroke-width="5"/>`;
+  o += bras[0] + bras[1] + dosM[0];
+  // doigts repliés : on ne voit que la première phalange, arrondie là où le doigt plonge vers la paume
+  for (const [fx, fy, w] of [[96, 22, 50], [52, 6, 58], [2, -4, 62]]) o += gel(fx, 78, fx + 2, fy, w)
+    + `<path d="M${fx - w / 2 + 2},${fy + 8} Q${fx + 2},${fy - w / 2 - 2} ${fx + w / 2 + 2},${fy + 8} Q${fx + 2},${fy + 18} ${fx - w / 2 + 2},${fy + 8} Z" fill="${P[2]}" opacity=".75"/>`;
+  const L = -262 + appui * 14;
+  o += gel(-50, 60, -56, L, 62);   // index tendu
+  o += dosM[1];
+  o += `<path d="M-30,60 Q0,74 32,62 M74,60 Q90,70 104,62" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M-60,250 C-20,262 40,262 70,248" stroke="${P[2]}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="0" cy="150" rx="56" ry="36" fill="${P[0]}" opacity=".45"/>
+    <path d="M-72,${L * .32} q18,8 34,0 M-74,${L * .66} q18,8 34,0" stroke="${P[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M-74,${L + 4} C-74,${L - 22} -38,${L - 22} -38,${L + 4} L-40,${L + 30} C-48,${L + 38} -66,${L + 38} -72,${L + 30} Z" fill="${P[0]}" stroke="${P[2]}" stroke-width="5"/>
+    <path d="M-12,-6 q10,-12 22,-6 M40,-22 q10,-8 20,-2 M88,6 q8,-6 16,0" stroke="${P[2]}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot}) scale(${k}) translate(56,${(-L + 30).toFixed(1)})">${o}</g>`;
 }
 function ondeTap(x, y, t, t0, coul = '#fff') {
   if (t < t0 || t > t0 + .5) return '';
@@ -131,8 +165,37 @@ function horlogeVivante(nom, h, m, s) { const id = PIECES[nom].horloge.id + nom;
 function lumPiece(nom, t, mode = MODES[nom]) { $(nom + '-lum').innerHTML = lumiere(PIECES[nom], mode, t); $(nom + '-bokeh').innerHTML = mode === 'nuit' ? bokehFenetre(PIECES[nom], t) : ''; }
 function clignement(t, graine = 0) { const periode = 2.6 + (graine % 3) * .7, u = ((t + graine * 1.37) % periode) / periode, d = .055; return u < d ? Math.sin((u / d) * Math.PI) : 0; }
 const parle = (t, f = 11) => Math.sin(t * f) > .3 ? 'a' : Math.sin(t * f * .7) > 0 ? 'e' : 'sourire';
-// Sophie assise sur le canapé de trois quarts, jambes vers la gauche, comme le personnage de la référence
-const ASSISE = { assis: true, pench: -5, hanche: { x: 40, y: -230 }, genouG: { x: -150, y: -262 }, piedG: { x: -190, y: -14 }, genouD: { x: -120, y: -222 }, piedD: { x: -150, y: 0 } };
+// Sophie assise de face au milieu du canapé, genoux écartés et pieds au sol, comme la référence assise au bord du canapé
+const ASSISE = { assis: 'face', hanche: { x: 0, y: -228 }, genouG: { x: -112, y: -178 }, genouD: { x: 114, y: -178 }, piedG: { x: -100, y: 0 }, piedD: { x: 102, y: 0 } };
+// ---------- gestes enchaînés : les poses se fondent les unes dans les autres au lieu de sauter ----------
+const NEUTRE = { oeil: 1, sourcils: 0, sourcilsH: 0, joues: 0, paup: 0, sueur: 0, inclin: 0, pench: 0, teteY: 0, teteX: 0, tourne: 0, regardX: 0, regardY: 0, telRot: 0, tasseRot: 0, leve: 0, ecartCoude: 62 };
+function melange(a, b, k) {
+  const o = {};
+  for (const c of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    let va = a[c], vb = b[c];
+    if (va === undefined) va = typeof vb === 'number' ? NEUTRE[c] ?? vb : vb;
+    if (vb === undefined) vb = typeof va === 'number' ? NEUTRE[c] ?? va : va;
+    if (typeof va === 'number' && typeof vb === 'number') o[c] = va + (vb - va) * k;
+    else if (va && vb && typeof va === 'object' && typeof vb === 'object') o[c] = melange(va, vb, k);
+    else o[c] = k < .5 ? va : vb;
+  }
+  return o;
+}
+// cles : [[temps, changements, courbe pour y arriver]] ; chaque clé complète la précédente, une clé vide tient la pose
+function gestes(t, cles) {
+  const pl = []; let acc = {};
+  for (const [tc, p, e] of cles) { acc = Object.assign({}, acc, p); pl.push([tc, acc, e]); }
+  if (t <= pl[0][0]) return Object.assign({}, pl[0][1]);
+  for (let i = 1; i < pl.length; i++) if (t <= pl[i][0]) { const [t0, p0] = pl[i - 1], [t1, p1, e] = pl[i]; return melange(p0, p1, (e || E.io)(clamp((t - t0) / (t1 - t0)))); }
+  return Object.assign({}, pl[pl.length - 1][1]);
+}
+// petite vie permanente : les mains ne restent jamais figées
+function vie(p, t, g = 0) {
+  for (const [c, k] of [['mainD', 1], ['mainG', -1]]) if (p[c]) p[c] = { x: p[c].x + Math.sin(t * 1.3 + g + k) * 3, y: p[c].y + Math.sin(t * 1.7 + g * 2 + k) * 4 };
+  p.t = t; return p;
+}
+// position à l'écran de l'objet tenu (téléphone, tasse) pour y accrocher lueurs, étincelles et vapeur
+const objetTenu = (p, c = 'mainD') => ({ x: p.x + p[c].x * p.s, y: p.y + (p[c].y - 30) * p.s });
 
 // ---------- les plans ----------
 function pCuisineNuit(t) {
@@ -140,10 +203,15 @@ function pCuisineNuit(t) {
   cam(nom, piste(t, [[0, { cx: 540, cy: 1000, z: 1.0 }], [f - .05, { cx: 540, cy: 1000, z: 1.02 }, E.sine], [f + .35, { cx: 420, cy: 1080, z: 1.16 }, E.out]]));
   horlogeVivante(nom, 22, 0, 4 + t); lumPiece(nom, t);
   const avant = t < f + .1;
-  const s = { x: 210, y: 1730, s: 1.15, t, cligne: clignement(t, 2), bouche: 'neutre', regardX: .2, regardY: .9, tourne: .2, paup: .25,
-    mainD: { x: 50, y: -560 }, formeD: 'tel', mainG: { x: -10, y: -530 }, formeG: 'ouverte', coudeG: -1, coudeD: -1, rim: { cote: 1, couleur: '#ffd9a0', force: .4 } };
-  if (!avant) Object.assign(s, { bouche: 'cri', oeil: 1.12, paup: 0, sourcils: -1, sourcilsH: 1, sueur: 2, regardX: .9, regardY: .8, tourne: .45, inclin: 4,
-    mainD: { x: 200, y: -820 }, formeD: 'tel', mainG: { x: -170, y: -800 }, formeG: 'ouverte', coudeG: 1, coudeD: 1, teteY: -8 * Math.max(0, Math.sin((t - f) * 9)) });
+  // elle lit sur son téléphone, l'autre main vient faire défiler l'écran ; la fuite la fait sursauter, bras levés
+  const s = vie(gestes(t, [
+    [0, { x: 210, y: 1730, s: 1.15, bouche: 'neutre', regardX: .2, regardY: .9, tourne: .2, paup: .25, mainD: { x: 40, y: -640 }, formeD: 'tel', mainG: { x: -112, y: -420 }, formeG: 'ouverte', rim: { cote: 1, couleur: '#ffd9a0', force: .4 } }],
+    [.85, {}], [1.3, { mainG: { x: -26, y: -612 }, formeG: 'pointe' }],
+    [f - .07, {}], [f + .15, { bouche: 'cri', oeil: 1.12, paup: 0, sourcils: -1, sourcilsH: 1, sueur: 2, regardX: .9, regardY: .8, tourne: .45, inclin: 4, mainD: { x: 190, y: -800 }, mainG: { x: -165, y: -790 }, formeG: 'ouverte' }, E.back],
+  ]), t, 2);
+  if (t > 1.3 && t < f - .07) s.mainG.y += Math.max(0, Math.sin(t * 8)) * 7;   // le doigt fait défiler
+  if (!avant) s.teteY = -8 * Math.max(0, Math.sin((t - f) * 9)) * Math.exp(-(t - f) * 2);
+  s.cligne = clignement(t, 2);
   PERS[nom].poser(s);
   // gouttes du siphon et flaque qui s'agrandit
   let fx = '', om = ombre(210, 1732, 190);
@@ -169,15 +237,17 @@ function pTel(t) {
   majEcran('tel-ecran', st);
   // le pouce : au repos en bas à droite, appuie sur « Appeler », fait défiler, ferme la page, puis s'en va
   const btn = ecranVersMonde(TEL, 170, 678);
-  let px = 880, py = 1330, appui = 0;
+  // le bout de l'index : il attend en bas à droite, appuie sur « Appeler », fait défiler, ferme la page puis s'en va
+  let px = 850, py = 1390, appui = 0;
   const vers = (x, y, t0, d) => { const u = E.io(clamp((t - t0) / d)); px = mix(px, x, u); py = mix(py, y, u); };
-  vers(btn.x + 22, btn.y + 42, Q.tap - .45, .35);
-  if (t >= Q.tap - .05 && t < Q.tap + .2) appui = Math.sin(Math.PI * clamp((t - Q.tap + .05) / .25));
-  vers(700, 1000, Q.scroll[0] - .25, .25); if (t > Q.scroll[0]) vers(700, 640, Q.scroll[0], Q.scroll[1] - Q.scroll[0]);
-  vers(620, 1220, Q.scroll[1] + .1, .4);
-  if (t > Q.ferme[0] - .1) { vers(560, 1250, Q.ferme[0] - .3, .2); vers(560, 600, Q.ferme[0], Q.ferme[1] - Q.ferme[0]); }
-  if (t > Q.ferme[1]) vers(1000, 1800, Q.ferme[1], .35);
-  $('tel-pouce').innerHTML = pouceGros(px, py + bob, appui);
+  px += Math.sin(t * 2.1) * 6; py += Math.cos(t * 1.7) * 5;
+  vers(btn.x + 10, btn.y - 4, Q.tap - .45, .38);
+  if (t >= Q.tap - .06 && t < Q.tap + .22) appui = Math.sin(Math.PI * clamp((t - Q.tap + .06) / .28));
+  vers(660, 1020, Q.scroll[0] - .25, .25); if (t > Q.scroll[0]) vers(660, 660, Q.scroll[0], Q.scroll[1] - Q.scroll[0]);
+  vers(640, 1150, Q.scroll[1] + .1, .4);
+  if (t > Q.ferme[0] - .1) { vers(560, 1268, Q.ferme[0] - .3, .2); vers(560, 620, Q.ferme[0], Q.ferme[1] - Q.ferme[0]); }
+  if (t > Q.ferme[1]) vers(1100, 1950, Q.ferme[1], .35);
+  $('tel-pouce').innerHTML = indexDroit(px, py + bob, appui);
   $('tel-fxE').innerHTML = ondeTap(btn.x, btn.y, t, Q.tap, '#e5484d');
   $('tel-fx').innerHTML = t >= Q.tap && t < Q.tap + .9 ? vibration(540, 640, t, 3.6) : '';
   let s = sticker('ferme', 860, 300, t, Q.grise, Q.ferme[0], { s: 1.25, rot: 8 });
@@ -202,9 +272,14 @@ function pCuisineMatin(t) {
   cam(nom, piste(t, [[Q.cMatin, { cx: 520, cy: 1000, z: 1.04 }], [Q.cGa, { cx: 500, cy: 990, z: 1.09 }, E.sine]]));
   horlogeVivante(nom, 8, 2, t); lumPiece(nom, t);
   const tel = t >= Q.appel;
-  const s = { x: 210, y: 1730, s: 1.15, t, cligne: clignement(t, 5), bouche: tel ? parle(t, 9) : 'neutre', regardX: .5, regardY: .1, tourne: .3, sourcils: .2,
-    mainD: tel ? { x: 115, y: -905 } : { x: 50, y: -560 }, formeD: 'tel', coudeD: tel ? 1 : -1, mainG: { x: -140, y: -460 }, formeG: 'hanche', coudeG: -1, rim: { cote: 1, couleur: '#fff1c8', force: .55 } };
-  if (t >= Q.express + .3) Object.assign(s, { bouche: t < Q.perdue - .2 ? parle(t, 9) : 'sourire', sourcils: .5, joues: .6 });
+  // elle porte le téléphone à l'oreille d'un geste continu, l'autre main se pose sur la hanche
+  const s = vie(gestes(t, [
+    [Q.cMatin, { x: 210, y: 1730, s: 1.15, bouche: 'neutre', regardX: .3, regardY: .7, tourne: .3, sourcils: .2, mainD: { x: 40, y: -640 }, formeD: 'tel', mainG: { x: -112, y: -420 }, formeG: 'ouverte', rim: { cote: 1, couleur: '#fff1c8', force: .55 } }],
+    [Q.appel - .5, {}], [Q.appel - .02, { regardX: .5, regardY: .1, mainD: { x: 128, y: -855 }, ecartCoude: 120, mainG: { x: -140, y: -450 }, formeG: 'hanche' }],
+    [Q.express + .1, {}], [Q.express + .45, { sourcils: .5, joues: .6 }],
+  ]), t, 5);
+  s.bouche = !tel ? 'neutre' : t < Q.perdue - .2 ? parle(t, 9) : 'sourire';
+  s.cligne = clignement(t, 5);
   PERS[nom].poser(s);
   $(nom + '-ombres').innerHTML = ombre(210, 1732, 190) + `<ellipse cx="560" cy="1432" rx="240" ry="34" fill="#8cc6e6" opacity=".85" stroke="#4d86a8" stroke-width="3"/><ellipse cx="500" cy="1426" rx="90" ry="5" fill="#fff" opacity=".55"/>`;
   $(nom + '-fxM').innerHTML = tel && t < Q.appel + .9 ? vibration(370, 620, t, .7) : '';
@@ -269,22 +344,21 @@ function pGaspardForm(t) {
   $(nom + '-fxM').innerHTML = '';
   op('flash', t >= Q.photo && t < Q.photo + .14 ? .55 * (1 - (t - Q.photo) / .14) : 0);
 }
-function sophieCanape(nom, t, extra) {
-  const s = Object.assign({ x: 600, y: 1520, s: 1.2, t, cligne: clignement(t, 4), bouche: 'neutre', regardX: -.1, regardY: .9, paup: .2, tourne: -.2,
-    mainD: { x: 10, y: -470 }, formeD: 'tel', mainG: { x: -40, y: -440 }, formeG: 'ouverte', coudeG: -1, coudeD: -1, rim: { cote: -1, couleur: '#ffd9a0', force: .45 } }, ASSISE, extra);
-  PERS[nom].poser(s);
-  return s;
-}
+const CANAPE = Object.assign({ x: 540, y: 1490, s: 1.2, rim: { cote: -1, couleur: '#ffd9a0', force: .45 } }, ASSISE);
 function pSalonEnvoi(t) {
   const nom = 'salonN', e = Q.envoi;
   cam(nom, piste(t, [[Q.cSalon, { cx: 540, cy: 1000, z: 1.1 }], [Q.canape, { cx: 540, cy: 980, z: 1.15 }, E.sine]]));
   horlogeVivante(nom, 22, 41, t); lumPiece(nom, t);
-  const x = { bouche: 'malin', sourcils: .3 };
-  if (t >= e - .3 && t < e + .05) Object.assign(x, { mainG: { x: -10, y: -500 }, formeG: 'pointe' });
-  if (t >= e + .1) Object.assign(x, { bouche: 'grand', sourcils: .6, joues: .8, regardY: .2, regardX: .4, oeil: 1.05 });
-  sophieCanape(nom, t, x);
-  $(nom + '-ombres').innerHTML = ombre(470, 1522, 260);
-  const tx = 600 + 10 * 1.2, ty = 1520 - 520 * 1.2;
+  // assise de face, téléphone dans une main, l'index de l'autre main appuie sur « Envoyer » puis elle se détend
+  const s = vie(gestes(t, [
+    [Q.cSalon, Object.assign({ bouche: 'malin', sourcils: .3, regardY: .9, tourne: .05, paup: .2, mainD: { x: 30, y: -540 }, formeD: 'tel', mainG: { x: -60, y: -500 }, formeG: 'pointe' }, CANAPE)],
+    [e - .4, {}], [e - .08, { mainG: { x: -24, y: -548 } }], [e + .08, { mainG: { x: -60, y: -500 } }],
+    [e + .2, {}], [e + .65, { bouche: 'grand', sourcils: .6, joues: .8, regardY: .2, regardX: .3, oeil: 1.05, paup: 0, mainD: { x: 50, y: -500 }, mainG: { x: -100, y: -190 }, formeG: 'genou' }],
+  ]), t, 4);
+  s.cligne = clignement(t, 4);
+  PERS[nom].poser(s);
+  $(nom + '-ombres').innerHTML = ombre(540, 1494, 230);
+  const { x: tx, y: ty } = objetTenu(s);
   $(nom + '-fxM').innerHTML = lueurEcran(tx, ty + 200, 1) + etincelles(tx, ty, t, e, 8, 160, .6);
   // l'avion en papier part du téléphone et s'envole
   let st = '';
@@ -296,25 +370,33 @@ function pSalonEnvoi(t) {
 }
 function pSalonThe(t) {
   const nom = 'salonN', u = t - (Q.canape + .1);
-  cam(nom, { cx: 580, cy: 780 + u * 6, z: 1.6 - u * .02 });
+  cam(nom, { cx: 545, cy: 770 + u * 6, z: 1.6 - u * .02 });
   horlogeVivante(nom, 22, 42, t); lumPiece(nom, t);
-  const boit = Math.sin(u * 2.2) > .2;
-  sophieCanape(nom, t, { pench: -9, inclin: -5, yeux: 'heureux', bouche: boit ? 'souffle' : 'sourire', joues: 1, sourcils: .4, tourne: .1,
-    mainD: { x: boit ? 95 : 125, y: boit ? -700 : -590 }, formeD: 'tasse', coudeD: -1, mainG: { x: -150, y: -400 }, formeG: 'ouverte', coudeG: -1 });
-  $(nom + '-ombres').innerHTML = ombre(470, 1522, 260);
-  // vapeur du thé
-  let v = ''; const tx = 600 + (boit ? 95 : 125) * 1.2, ty = 1520 - (boit ? 700 : 590) * 1.2 - 110;
+  // elle souffle sur son thé puis le porte à ses lèvres : la tasse monte, s'incline, la tête part un peu en arrière
+  const t0 = Q.canape + .1;
+  const s = vie(gestes(t, [
+    [t0, Object.assign({ yeux: 'heureux', bouche: 'souffle', joues: 1, sourcils: .4, tourne: .05, mainD: { x: 64, y: -470 }, formeD: 'tasse', mainG: { x: -100, y: -190 }, formeG: 'genou' }, CANAPE)],
+    [t0 + .3, {}], [t0 + .8, { mainD: { x: 46, y: -660 }, tasseRot: -26, inclin: -6, bouche: 'neutre' }], [t0 + 1.6, { tasseRot: -34, inclin: -8 }, E.lin],
+  ]), t, 6);
+  PERS[nom].poser(s);
+  $(nom + '-ombres').innerHTML = ombre(540, 1494, 230);
+  // vapeur du thé, au dessus de la tasse
+  let v = ''; const { x: tx, y: ty0 } = objetTenu(s), ty = ty0 - 70;
   for (let i = 0; i < 3; i++) { const k = (u * .8 + i / 3) % 1; v += `<path d="M${tx - 20 + i * 20},${ty - k * 120} q-14,-20 0,-40 q14,-20 0,-40" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="${.5 * Math.sin(k * 3.14)}" filter="url(#flou1)"/>`; }
   $(nom + '-fxM').innerHTML = v;
   $(nom + '-st').innerHTML = sticker('coeur', 860, 560, t, Q.canape + .4, 99, { s: .6, rot: 12 }) + sticker('etoile', 330, 520, t, Q.canape + .55, 99, { s: .45, rot: -10 });
 }
 function poseMarc(t) {
   const n = Q.notif, oreille = t >= Q.oreille;
-  const m = { x: 450, y: 1720, s: 1.25, t, cligne: clignement(t, 3), bouche: 'neutre', regardX: .3, regardY: .8, tourne: .2,
-    mainD: oreille ? { x: 110, y: -905 } : { x: 60, y: -570 }, formeD: 'tel', coudeD: oreille ? 1 : -1, mainG: { x: -130, y: -640 }, formeG: 'tasse', coudeG: -1, rim: { cote: -1, couleur: '#fff1c8', force: .6 } };
-  if (t >= n + .25) Object.assign(m, { bouche: 'o', oeil: 1.15, sourcilsH: 1, paup: 0 });
-  if (t >= n + .9) Object.assign(m, { bouche: 'grand', oeil: 1.05, joues: .7, sourcils: .5 });
-  if (oreille) Object.assign(m, { bouche: parle(t, 10), regardX: -.3, regardY: 0, tourne: -.1 });
+  // café dans une main, téléphone dans l'autre ; la notification le fait sursauter, puis il porte le téléphone à l'oreille
+  const m = vie(gestes(t, [
+    [Q.cRue, { x: 450, y: 1720, s: 1.25, bouche: 'neutre', regardX: .3, regardY: .8, tourne: .2, mainD: { x: 50, y: -630 }, formeD: 'tel', mainG: { x: -70, y: -600 }, formeG: 'tasse', rim: { cote: -1, couleur: '#fff1c8', force: .6 } }],
+    [n + .2, {}], [n + .36, { bouche: 'o', oeil: 1.15, sourcilsH: 1, paup: 0, teteY: -12, mainD: { x: 56, y: -660 } }, E.back], [n + .7, { teteY: 0 }],
+    [n + .85, {}], [n + 1.05, { bouche: 'grand', oeil: 1.05, joues: .7, sourcils: .5, sourcilsH: 0 }],
+    [Q.oreille - .45, {}], [Q.oreille, { mainD: { x: 128, y: -855 }, ecartCoude: 120, regardX: -.3, regardY: 0, tourne: -.1 }],
+  ]), t, 3);
+  if (oreille) m.bouche = parle(t, 10);
+  m.cligne = clignement(t, 3);
   PERS.marc.poser(m);
   $('atelier-ombres').innerHTML = ombre(450, 1722, 210);
 }
@@ -338,8 +420,12 @@ function pSplit(t) {
   horlogeVivante(a, 8, 9, t); lumPiece(a, t); horlogeVivante(b, 8, 9, t); lumPiece(b, t);
   poseMarc(Math.max(t, Q.oreille + .01));
   $(a + '-fxM').innerHTML = ''; $(a + '-st').innerHTML = '';
-  PERS[b].poser({ x: 300, y: 1730, s: 1.15, t, cligne: clignement(t, 5), bouche: t < Q.premier + .2 ? 'o' : 'grand', oeil: 1.08, regardX: -.5, regardY: 0, tourne: -.3, sourcils: .6, sourcilsH: .6, joues: .9,
-    mainD: { x: 115, y: -905 }, formeD: 'tel', coudeD: 1, mainG: { x: -110, y: -650 }, formeG: 'pouce', coudeG: 1, rim: { cote: 1, couleur: '#fff1c8', force: .55 } });
+  const so = vie(gestes(t, [
+    [Q.split, { x: 300, y: 1730, s: 1.15, bouche: 'o', oeil: 1.08, regardX: -.5, regardY: 0, tourne: -.3, sourcils: .6, sourcilsH: .6, joues: .9, mainD: { x: 128, y: -855 }, formeD: 'tel', ecartCoude: 120, mainG: { x: -140, y: -450 }, formeG: 'hanche', rim: { cote: 1, couleur: '#fff1c8', force: .55 } }],
+    [Q.premier - .1, {}], [Q.premier + .25, { bouche: 'grand', mainG: { x: -150, y: -700 }, formeG: 'pouce' }, E.back],
+  ]), t, 5);
+  so.cligne = clignement(t, 5);
+  PERS[b].poser(so);
   $(b + '-ombres').innerHTML = ombre(300, 1732, 190) + `<ellipse cx="560" cy="1432" rx="240" ry="34" fill="#8cc6e6" opacity=".85" stroke="#4d86a8" stroke-width="3"/>`;
   $(b + '-fxM').innerHTML = ''; $(b + '-st').innerHTML = '';
   let h = sticker('texte', 270, 200, t, Q.split + .2, 99, { s: .9, rot: -3, txt: 'Bonjour Sophie !', w: 400, queue: -1 });

@@ -37,10 +37,10 @@ html,body{margin:0;background:#000}
   cam(A, { cx: 300, cy: 835, z }, 268); cam(B, { cx: 450, cy: 835, z }, 812);
   lumPiece(A, 2); lumPiece(B, 2); horlogeVivante(A, 22, 6, 0); horlogeVivante(B, 8, 1, 0);
   PERS[A].poser({ x: 275, y: 1900, s: 1.15, t: 3, bouche: 'inquiet', oeil: 1.06, paup: .05, sourcils: -.8, sourcilsH: .6, sueur: 1, regardX: .3, regardY: .9, tourne: .25, inclin: 3,
-    mainD: { x: 55, y: -560 }, formeD: 'tel', coudeD: -1, mainG: { x: -95, y: -760 }, formeG: 'ouverte', coudeG: 1, rim: { cote: 1, couleur: '#ffd9a0', force: .4 } });
+    mainD: { x: 40, y: -640 }, formeD: 'tel', mainG: { x: -92, y: -770 }, formeG: 'ouverte', ecartCoude: 90, rim: { cote: 1, couleur: '#ffd9a0', force: .4 } });
   $(A + '-ombres').innerHTML = ''; $(A + '-fxM').innerHTML = lueurEcran(340, 1450, .9); $(A + '-st').innerHTML = '';
   PERS.marc.poser({ x: 450, y: 1900, s: 1.15, t: 3, bouche: 'grand', joues: .7, oeil: 1.04, sourcils: .5, regardX: -.3, regardY: 0, tourne: -.1,
-    mainD: { x: 110, y: -905 }, formeD: 'tel', coudeD: 1, mainG: { x: -190, y: -700 }, formeG: 'pouce', coudeG: 1, rim: { cote: -1, couleur: '#fff1c8', force: .6 } });
+    mainD: { x: 128, y: -855 }, formeD: 'tel', ecartCoude: 120, mainG: { x: -190, y: -700 }, formeG: 'pouce', rim: { cote: -1, couleur: '#fff1c8', force: .6 } });
   $(B + '-ombres').innerHTML = ''; $(B + '-fxM').innerHTML = ''; $(B + '-st').innerHTML = '';
 
   // autocollants : le site fermé et l'appel impossible à gauche, le devis reçu et l'appel à droite

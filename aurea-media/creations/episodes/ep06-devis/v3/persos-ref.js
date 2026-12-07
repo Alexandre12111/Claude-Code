@@ -119,32 +119,71 @@ class PersoRef {
     }
   }
 
-  // ---------------- mains (peau, contour noir), téléphone, tasse ----------------
-  main(H, ang, forme) {
-    const T = REF.trait, P = REF.peau[1], a = ang / _rd;
-    if (forme === 'hanche') return `<g transform="translate(${_r(H.x)},${_r(H.y)}) rotate(${_r(a)})"><ellipse cx="8" cy="0" rx="20" ry="15" fill="${T}"/><ellipse cx="4" cy="-12" rx="10" ry="7" fill="${T}" transform="rotate(-30 4 -12)"/></g>`;
-    let o = `<g transform="translate(${_r(H.x)},${_r(H.y)}) rotate(${_r(a)}) scale(.92)">`;
-    if (forme === 'ouverte' || forme === 'salut') o += `<path d="M-6,-16 C10,-24 30,-22 44,-14 C52,-10 52,-4 44,-3 L30,-4 C40,-2 50,2 48,8 C46,13 38,12 30,10 C36,14 40,20 34,23 C28,26 18,20 12,18 C4,22 -8,18 -10,6 C-12,-4 -12,-12 -6,-16 Z" fill="${P}" stroke="${T}" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M2,-18 C-2,-30 6,-38 14,-32 C18,-28 16,-22 12,-18" fill="${P}" stroke="${T}" stroke-width="5" stroke-linejoin="round"/>`;
-    else if (forme === 'pointe') o += `<path d="M-8,-14 C6,-22 22,-20 30,-12 L58,-10 C66,-10 66,0 58,0 L30,0 C34,6 32,16 22,18 C8,20 -8,16 -12,4 C-14,-4 -12,-10 -8,-14 Z" fill="${P}" stroke="${T}" stroke-width="5" stroke-linejoin="round"/><path d="M8,2 Q18,4 24,10" stroke="${T}" stroke-width="3" fill="none"/>`;
-    else if (forme === 'pouce') o += `<g transform="rotate(${_r(-a)})"><path d="M-18,-6 C-18,-20 -4,-24 4,-20 L6,-46 C6,-56 18,-56 20,-46 L22,-18 C34,-18 36,-6 30,-2 C36,4 32,12 26,14 C30,20 24,28 14,26 L-8,24 C-18,22 -20,10 -18,-6 Z" fill="${P}" stroke="${T}" stroke-width="5" stroke-linejoin="round"/><path d="M-4,4 L26,2 M-4,14 L22,14" stroke="${T}" stroke-width="3"/></g>`;
-    else o += `<circle cx="10" cy="0" r="21" fill="${P}" stroke="${T}" stroke-width="5"/><path d="M18,-14 Q24,-6 18,2 M18,2 Q24,10 16,16" stroke="${T}" stroke-width="3" fill="none"/>`;
-    return o + `</g>`;
+  // ---------------- mains : peau, contour sombre, doigts distincts (longueur ≈ 0,34 tête, comme la référence) ----------------
+  // Repère local de la main : poignet en (0,0), doigts vers +x, pouce du côté -y. Chaque doigt est une gélule cernée,
+  // dessinée du plus lointain au plus proche pour que les séparations restent lisibles ; la paume recouvre les racines.
+  _gelule(x1, y1, x2, y2, w, cx, cy) {
+    const T = REF.trait, P = REF.peau[1], d = cx === undefined ? `M${_r(x1)},${_r(y1)} L${_r(x2)},${_r(y2)}` : `M${_r(x1)},${_r(y1)} Q${_r(cx)},${_r(cy)} ${_r(x2)},${_r(y2)}`;
+    return `<path d="${d}" stroke="${T}" stroke-width="${w + 9}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${P}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
   }
-  // téléphone vu de dos (bloc photo visible), tenu comme dans la référence
-  telephone(H, p) {
-    const T = REF.trait, r = p.telRot || 0;
-    const glow = p.ecranLumiere ? `<ellipse cx="0" cy="-90" rx="70" ry="80" fill="#cfe6ff" opacity="${.25 * p.ecranLumiere}"/>` : '';
-    return `<g transform="translate(${_r(H.x)},${_r(H.y - 40)}) rotate(${r})">${glow}
-      <rect x="-32" y="-60" width="64" height="118" rx="13" fill="#2f3542" stroke="${T}" stroke-width="5"/>
-      <rect x="-24" y="-52" width="28" height="32" rx="8" fill="#3d4453"/><circle cx="-16" cy="-44" r="6" fill="#151820" stroke="#5c6475" stroke-width="2"/><circle cx="-5" cy="-31" r="5" fill="#151820" stroke="#5c6475" stroke-width="2"/>
-      <path d="M24,-52 L24,44" stroke="#59627a" stroke-width="3" opacity=".7"/></g>
-      ${this.main({ x: H.x, y: H.y - 8 }, -Math.PI / 2, 'poing')}`;
+  _paume(d, bord = true) {
+    const T = REF.trait, P = REF.peau[1];
+    return bord ? `<path d="${d}" fill="${T}" stroke="${T}" stroke-width="9" stroke-linejoin="round"/>` : `<path d="${d}" fill="${P}"/>`;
   }
-  tasse(H) {
-    const T = REF.trait;
-    return `<g transform="translate(${_r(H.x)},${_r(H.y - 30)})"><path d="M-28,-32 L28,-32 L24,32 Q0,40 -24,32 Z" fill="#f1e9dc" stroke="${T}" stroke-width="5" stroke-linejoin="round"/><path d="M26,-16 C48,-16 48,14 24,14" stroke="${T}" stroke-width="6" fill="none"/>
-      <path d="M-20,-22 L-18,22" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><path d="M-28,-6 L28,-6" stroke="#c96a4a" stroke-width="7"/></g>${this.main({ x: H.x, y: H.y }, -Math.PI / 2, 'poing')}`;
+  formeMain(forme) {
+    const G = (a, b, c, d, w, e, f) => this._gelule(a, b, c, d, w, e, f), T = REF.trait, P2 = REF.peau[2];
+    const paume = 'M0,-19 C16,-25 36,-26 46,-19 C52,-7 52,9 46,19 C32,26 12,25 0,19 Z';
+    const pli = `<path d="M10,-6 Q24,-2 34,-8" stroke="${P2}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (forme === 'ouverte' || forme === 'salut' || forme === 'genou') {
+      // main détendue : doigts légèrement repliés, pouce relevé
+      return this._paume(paume) + G(36, 18, 66, 24, 12, 54, 24) + G(40, 7, 78, 13, 13.5, 62, 11) + G(42, -4, 82, -1, 14, 64, -3) + G(40, -14, 78, -14, 13.5, 60, -16)
+        + this._paume(paume, false) + pli + G(12, -16, 42, -36, 14, 24, -32);
+    }
+    if (forme === 'pointe') {
+      // poing fermé, index tendu
+      return this._paume(paume) + G(38, 16, 52, 18, 13) + G(42, 6, 56, 8, 14) + G(44, -4, 58, -3, 14) + G(40, -14, 88, -16, 13.5)
+        + this._paume(paume, false) + `<path d="M50,13 L50,-6" stroke="${T}" stroke-width="3.5" opacity=".7"/>` + G(14, -14, 40, -4, 14, 30, -18);
+    }
+    if (forme === 'pouce') {
+      // poing vu de face, pouce levé vers le haut de l'écran (le repère est redressé par l'appelant)
+      return `<path d="M-22,-4 C-24,-24 -6,-30 14,-28 L30,-26 C40,-24 42,-10 36,-4 C44,2 42,14 34,16 C40,22 34,32 24,32 L-6,32 C-20,32 -24,18 -22,-4 Z" fill="${REF.peau[1]}" stroke="${T}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M-6,4 L30,2 M-6,16 L30,16" stroke="${T}" stroke-width="3.5" stroke-linecap="round"/>` + G(-10, -20, -12, -62, 15, -4, -44);
+    }
+    // poing (aussi pour la main sur la hanche)
+    return this._paume(paume) + G(40, 16, 52, 17, 13) + G(44, 6, 57, 7, 14) + G(45, -4, 58, -3, 14) + G(42, -14, 54, -14, 13.5)
+      + this._paume(paume, false) + G(14, -14, 40, -6, 14, 30, -18);
+  }
+  // main au bout de l'avant-bras ; le pouce est retourné vers l'intérieur et le haut, comme une vraie main
+  main(H, ang, forme, cote = 1) {
+    const a = ang / _rd, th = { x: Math.sin(ang), y: -Math.cos(ang) }, pref = { x: -cote, y: -1 };
+    const flip = th.x * pref.x + th.y * pref.y < 0 ? -1 : 1;
+    if (forme === 'pouce') return `<g transform="translate(${_r(H.x)},${_r(H.y)}) scale(${cote < 0 ? -1 : 1},1)">${this.formeMain('pouce')}</g>`;
+    return `<g transform="translate(${_r(H.x)},${_r(H.y)}) rotate(${_r(a)}) scale(1,${flip})">${this.formeMain(forme)}</g>`;
+  }
+  // téléphone vu de dos (bloc photo visible) ; la main le saisit par le bas, doigts repliés sur le dos de l'appareil
+  telephone(C, p, cote) {
+    const T = REF.trait, r = p.telRot || 0, c = p.telCote || cote, G = (a, b, x, y, w, e, f) => this._gelule(a, b, x, y, w, e, f);
+    const glow = p.ecranLumiere ? `<ellipse cx="0" cy="-30" rx="70" ry="80" fill="#cfe6ff" opacity="${.25 * p.ecranLumiere}"/>` : '';
+    const paume = `M${46 * c},4 C${58 * c},12 ${60 * c},52 ${48 * c},70 C${36 * c},80 ${14 * c},78 ${6 * c},66 L${24 * c},10 Z`;
+    return `<g transform="translate(${_r(C.x)},${_r(C.y)}) rotate(${r})">${glow}
+      ${this._paume(paume)}
+      <rect x="-34" y="-64" width="68" height="124" rx="14" fill="#2f3542" stroke="${T}" stroke-width="5"/>
+      <rect x="${c > 0 ? -26 : -2}" y="-56" width="28" height="32" rx="8" fill="#3d4453"/><circle cx="${c > 0 ? -18 : 6}" cy="-48" r="6" fill="#151820" stroke="#5c6475" stroke-width="2"/><circle cx="${c > 0 ? -7 : 17}" cy="-35" r="5" fill="#151820" stroke="#5c6475" stroke-width="2"/>
+      <path d="M${-26 * c},-12 L${-26 * c},48" stroke="#59627a" stroke-width="3" opacity=".7"/>
+      ${G(44 * c, 52, -10 * c, 52, 13)}${G(46 * c, 34, -20 * c, 34, 14)}${G(46 * c, 16, -24 * c, 16, 14)}${G(44 * c, -2, -20 * c, -2, 13.5)}
+      ${this._paume(paume, false)}<path d="M${36 * c},20 Q${44 * c},40 ${36 * c},60" stroke="${REF.peau[2]}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${G(-30 * c, -30, -38 * c, -8, 13)}</g>`;
+  }
+  // tasse tenue à pleine main (doigts autour du corps de la tasse), inclinable pour boire
+  tasse(C, p, cote) {
+    const T = REF.trait, r = p.tasseRot || 0, c = cote, G = (a, b, x, y, w) => this._gelule(a, b, x, y, w);
+    const paume = `M${44 * c},-14 C${58 * c},-6 ${60 * c},30 ${48 * c},44 C${36 * c},52 ${18 * c},50 ${12 * c},40 L${26 * c},-10 Z`;
+    return `<g transform="translate(${_r(C.x)},${_r(C.y)}) rotate(${_r(r * c)})">${this._paume(paume)}
+      <path d="M${-30 * c},-30 C${-52 * c},-30 ${-54 * c},6 ${-30 * c},8" stroke="${T}" stroke-width="12" fill="none"/><path d="M${-30 * c},-30 C${-52 * c},-30 ${-54 * c},6 ${-30 * c},8" stroke="#f1e9dc" stroke-width="5" fill="none"/>
+      <path d="M-32,-42 L32,-42 L28,38 Q0,46 -28,38 Z" fill="#f1e9dc" stroke="${T}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="0" cy="-42" rx="32" ry="7" fill="#7a4a2e" stroke="${T}" stroke-width="4"/>
+      <path d="M-32,-18 L31,-18" stroke="#c96a4a" stroke-width="8"/><path d="M${-22 * c},-30 L${-20 * c},28" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+      ${G(46 * c, 32, -2 * c, 32, 12.5)}${G(48 * c, 15, -10 * c, 15, 13.5)}${G(48 * c, -2, -12 * c, -2, 13.5)}
+      ${this._paume(paume, false)}${G(30 * c, -16, 4 * c, -36, 13)}</g>`;
   }
 
   // ---------------- jambes : pantalon droit et large, baskets en toile ----------------
@@ -163,8 +202,12 @@ class PersoRef {
     }
     // plis du bas du pantalon
     s += `<path d="M${_r(ank.x - 30)},${_r(ank.y - 34)} q14,8 26,2 M${_r(ank.x + 4)},${_r(ank.y - 18)} q12,6 22,0" stroke="${B[2]}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-    // chaussure vue de face, légèrement tournée vers l'extérieur
-    const C = st.chaussure, x = pied.x + cote * 18, y = pied.y;
+    return s + this.chaussure(pied, cote);
+  }
+  // chaussure vue de face, légèrement tournée vers l'extérieur
+  chaussure(pied, cote) {
+    const st = this.st, T = REF.trait, C = st.chaussure, x = pied.x + cote * 18, y = pied.y;
+    let s = '';
     if (st.bottes) s += `<g transform="translate(${_r(x)},${_r(y)})"><path d="M-56,-4 C-58,-44 -36,-62 0,-62 C36,-62 58,-44 56,-4 Z" fill="${C[0]}" stroke="${T}" stroke-width="6" stroke-linejoin="round"/>
         <path d="M-20,-52 L20,-52 M-22,-40 L22,-40" stroke="${st.lacets}" stroke-width="5" stroke-linecap="round"/><path d="M-38,-26 Q0,-36 38,-26" stroke="${C[1]}" stroke-width="5" fill="none"/>
         <path d="M-60,-12 L60,-12 L60,4 Q0,10 -60,4 Z" fill="${st.semelle}" stroke="${T}" stroke-width="5" stroke-linejoin="round"/></g>`;
@@ -172,6 +215,27 @@ class PersoRef {
         <path d="M-34,-22 C-34,-36 -18,-42 0,-42 C18,-42 34,-36 34,-22 Z" fill="${st.semelle}" stroke="${T}" stroke-width="4"/>
         <path d="M-18,-50 L18,-50 M-20,-44 L20,-44" stroke="${st.lacets}" stroke-width="4" stroke-linecap="round"/>
         <path d="M-63,-16 L63,-16 L63,2 Q0,9 -63,2 Z" fill="${st.semelle}" stroke="${T}" stroke-width="5" stroke-linejoin="round"/><path d="M-60,-8 L60,-8" stroke="${C[1]}" stroke-width="3" opacity=".5"/></g>`;
+    return s;
+  }
+
+  // jambes assises vues de face (comme la référence assise au bord du canapé) : cuisses raccourcies par la perspective
+  // qui avancent vers nous et s'écartent, genoux ronds, tibias qui descendent droit jusqu'aux pieds posés au sol
+  tibiaFace(k, pied, cote) {
+    const st = this.st, T = REF.trait, B = st.bas, W = 100, ank = { x: pied.x, y: pied.y - 40 };
+    const d = `M${_r(k.x)},${_r(k.y)} L${_r(ank.x)},${_r(ank.y)}`;
+    let s = `<path d="${d}" stroke="${T}" stroke-width="${W + 14}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${B[1]}" stroke-width="${W}" fill="none" stroke-linecap="round"/>
+      <path d="${d}" transform="translate(${cote * 30},4)" stroke="${B[2]}" stroke-width="28" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M${_r(ank.x - 30)},${_r(ank.y - 34)} q14,8 26,2 M${_r(ank.x + 4)},${_r(ank.y - 18)} q12,6 22,0" stroke="${B[2]}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    return s + this.chaussure(pied, cote);
+  }
+  cuisseFace(h, k, cote) {
+    const st = this.st, T = REF.trait, B = st.bas, w0 = 52, w1 = 64;
+    const d = `M${_r(h.x - w0)},${_r(h.y - 6)} L${_r(h.x + w0)},${_r(h.y - 6)} L${_r(k.x + w1)},${_r(k.y)} Q${_r(k.x + w1 + 4)},${_r(k.y + 46)} ${_r(k.x)},${_r(k.y + 50)} Q${_r(k.x - w1 - 4)},${_r(k.y + 46)} ${_r(k.x - w1)},${_r(k.y)} Z`;
+    let s = `<path d="${d}" fill="${B[1]}" stroke="${T}" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M${_r(h.x - cote * 40)},${_r(h.y)} L${_r(k.x - cote * 48)},${_r(k.y + 10)}" stroke="${B[2]}" stroke-width="18" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="${_r(k.x + cote * 6)}" cy="${_r(k.y + 18)}" rx="40" ry="22" fill="${B[0]}" opacity=".5"/>
+      <path d="M${_r(k.x - 30)},${_r(k.y + 34)} Q${_r(k.x)},${_r(k.y + 42)} ${_r(k.x + 30)},${_r(k.y + 34)}" stroke="${B[2]}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (st.cargo) s += `<g transform="translate(${_r((h.x + k.x) / 2 + cote * 40)},${_r((h.y + k.y) / 2 + 4)})"><rect x="-16" y="-20" width="32" height="40" rx="5" fill="${B[1]}" stroke="${T}" stroke-width="4"/><path d="M-18,-20 L18,-20 L16,-6 L-16,-6 Z" fill="${B[0]}" stroke="${T}" stroke-width="4" stroke-linejoin="round"/></g>`;
     return s;
   }
 
@@ -212,45 +276,65 @@ class PersoRef {
 
   poser(p) {
     const st = this.st, T = REF.trait, id = this.id, B = st.bas;
-    const pench = (p.pench || 0) * _rd, cs = Math.cos(pench), sn = Math.sin(pench);
+    const pench = (p.pench || 0) * _rd, cs = Math.cos(pench), sn = Math.sin(pench), face = p.assis === 'face';
     const H0 = p.hanche || { x: 0, y: -380 }, resp = 1 + Math.sin((p.t || 0) * 2.4) * .006;
     const rot = (x, y) => ({ x: H0.x + x * cs - y * resp * sn, y: H0.y + x * sn + y * resp * cs });
-    // jambes (la plus lointaine d'abord quand il est assis de trois quarts)
-    const pG = p.piedG || { x: -56, y: 0 }, pD = p.piedD || { x: 58, y: 0 };
-    const hipG = { x: H0.x - 54, y: H0.y + 34 }, hipD = { x: H0.x + 54, y: H0.y + 34 };
-    const kG = p.genouG || _ikR(hipG, { x: pG.x, y: pG.y - 40 }, 172, 172, -.05), kD = p.genouD || _ikR(hipD, { x: pD.x, y: pD.y - 40 }, 172, 172, .05);
-    const jG = this.jambe(hipG, kG, pG, -1), jD = this.jambe(hipD, kD, pD, 1);
-    const jambes = jG + jD;
-    // bassin : haut du pantalon (ceinture, braguette, poches avant)
     const X = H0.x, Y = H0.y;
-    const bassin = p.assis
-      ? `<ellipse cx="${X - 10}" cy="${Y + 20}" rx="104" ry="50" fill="${B[1]}" stroke="${T}" stroke-width="7"/>`
-      : `<path d="M${X - 112},${Y - 38} L${X + 114},${Y - 38} L${X + 113},${Y + 44} L${X + 8},${Y + 64} L${X - 6},${Y + 64} L${X - 111},${Y + 44} Z" fill="${B[1]}"/>
-      <path d="M${X - 111},${Y + 44} L${X - 112},${Y - 38} L${X + 114},${Y - 38} L${X + 113},${Y + 44}" stroke="${T}" stroke-width="7" fill="none" stroke-linejoin="round"/>
-      <path d="M${X - 86},${Y - 34} Q${X - 70},${Y + 4} ${X - 96},${Y + 22} M${X + 88},${Y - 34} Q${X + 72},${Y + 4} ${X + 98},${Y + 22}" stroke="${B[2]}" stroke-width="4" fill="none"/>
-      <path d="M${X + 4},${Y - 30} L${X + 4},${Y + 48}" stroke="${B[2]}" stroke-width="4"/>`;
-    // buste (gilet, tee shirt) dans le repère tourné de la hanche
-    const buste = `<g transform="translate(${_r(H0.x)},${_r(H0.y)}) rotate(${_r(p.pench || 0)}) scale(1,${resp.toFixed(4)})">${this.buste(p)}</g>`;
+    // jambes
+    const pG = p.piedG || { x: -56, y: 0 }, pD = p.piedD || { x: 58, y: 0 };
+    let jambes = '', cuisses = '', bassin;
+    if (face) {
+      const hG = { x: X - 52, y: Y + 22 }, hD = { x: X + 52, y: Y + 22 }, kG = p.genouG || { x: X - 112, y: Y + 50 }, kD = p.genouD || { x: X + 114, y: Y + 50 };
+      jambes = this.tibiaFace({ x: kG.x * .94 + pG.x * .06, y: kG.y + 46 }, pG, -1) + this.tibiaFace({ x: kD.x * .94 + pD.x * .06, y: kD.y + 46 }, pD, 1);
+      cuisses = this.cuisseFace(hG, kG, -1) + this.cuisseFace(hD, kD, 1);
+      bassin = `<path d="M${X - 112},${Y - 38} L${X + 114},${Y - 38} L${X + 112},${Y + 26} L${X - 110},${Y + 26} Z" fill="${B[1]}" stroke="${T}" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M${X + 4},${Y - 30} L${X + 4},${Y + 22}" stroke="${B[2]}" stroke-width="4"/>`;
+    } else {
+      const hipG = { x: X - 54, y: Y + 34 }, hipD = { x: X + 54, y: Y + 34 };
+      const kG = p.genouG || _ikR(hipG, { x: pG.x, y: pG.y - 40 }, 172, 172, -.05), kD = p.genouD || _ikR(hipD, { x: pD.x, y: pD.y - 40 }, 172, 172, .05);
+      jambes = this.jambe(hipG, kG, pG, -1) + this.jambe(hipD, kD, pD, 1);
+      bassin = p.assis
+        ? `<ellipse cx="${X - 10}" cy="${Y + 20}" rx="104" ry="50" fill="${B[1]}" stroke="${T}" stroke-width="7"/>`
+        : `<path d="M${X - 112},${Y - 38} L${X + 114},${Y - 38} L${X + 113},${Y + 44} L${X + 8},${Y + 64} L${X - 6},${Y + 64} L${X - 111},${Y + 44} Z" fill="${B[1]}"/>
+        <path d="M${X - 111},${Y + 44} L${X - 112},${Y - 38} L${X + 114},${Y - 38} L${X + 113},${Y + 44}" stroke="${T}" stroke-width="7" fill="none" stroke-linejoin="round"/>
+        <path d="M${X - 86},${Y - 34} Q${X - 70},${Y + 4} ${X - 96},${Y + 22} M${X + 88},${Y - 34} Q${X + 72},${Y + 4} ${X + 98},${Y + 22}" stroke="${B[2]}" stroke-width="4" fill="none"/>
+        <path d="M${X + 4},${Y - 30} L${X + 4},${Y + 48}" stroke="${B[2]}" stroke-width="4"/>`;
+    }
+    const buste = `<g transform="translate(${_r(X)},${_r(Y)}) rotate(${_r(p.pench || 0)}) scale(1,${resp.toFixed(4)})">${this.buste(p)}</g>`;
     // tête : posée directement sur le col, pivote autour du cou
     const inc = (p.inclin || 0) * _rd + pench, cou = rot(0, -380);
     const tc = { x: cou.x + Math.sin(inc) * 134 + (p.teteX || 0), y: cou.y - Math.cos(inc) * 134 + (p.teteY || 0) };
     const tete = `<g transform="translate(${_r(tc.x)},${_r(tc.y)}) rotate(${_r(inc / _rd)})">${this.tete(p)}</g>`;
-    // bras : traits noirs épais et souples qui partent du haut du gilet
+    // bras : traits noirs fins de longueur constante (bras 150, avant-bras 140), coude arrondi qui retombe naturellement
+    // vers le bas et l'extérieur ; ils sortent de l'emmanchure du gilet, en haut de l'épaule
     const bras = (cote) => {
-      const S = rot(cote * 80, -338), cle = cote < 0 ? 'G' : 'D', m = p['main' + cle] || { x: cote * 132, y: -470 };
-      const forme = p['forme' + cle] || 'ouverte', dir = (p['coude' + cle] ?? 1) * cote;
-      const E = _ikR(S, m, 152, 140, dir), Hm = E.cible;
-      const mx = (S.x + Hm.x) / 2, my = (S.y + Hm.y) / 2, c = { x: mx + (E.x - mx) * 1.6, y: my + (E.y - my) * 1.6 };
-      let s = `<path d="M${_r(S.x)},${_r(S.y)} Q${_r(c.x)},${_r(c.y)} ${_r(Hm.x)},${_r(Hm.y)}" stroke="${T}" stroke-width="14" fill="none" stroke-linecap="round"/>`;
-      if (forme === 'tel') s += this.telephone(Hm, p);
-      else if (forme === 'tasse') s += this.tasse(Hm);
-      else s += this.main(Hm, Math.atan2(Hm.y - E.y, Hm.x - E.x), forme);
+      const S = rot(cote * 84, -350), cle = cote < 0 ? 'G' : 'D', forme = p['forme' + cle] || 'ouverte';
+      const m = p['main' + cle] || { x: cote * 120, y: -440 };
+      // point d'attache du poignet : sur le côté de l'objet tenu, sinon la main elle-même
+      const W = forme === 'tel' ? { x: m.x + cote * 50, y: m.y + 8 } : forme === 'tasse' ? { x: m.x + cote * 52, y: m.y - 10 } : m;
+      // des deux coudes possibles on garde le plus bas (légèrement vers l'extérieur) ; s'il s'écarte trop du corps,
+      // on le rapproche : l'avant-bras part alors vers nous, en raccourci, comme sur la référence
+      const sols = [_ikR(S, W, 150, 140, 1), _ikR(S, W, 150, 140, -1)];
+      const note = e => e.y + .3 * cote * (e.x - S.x);
+      let E = note(sols[0]) >= note(sols[1]) ? sols[0] : sols[1];
+      const Wc = E.cible, d = Math.hypot(Wc.x - S.x, Wc.y - S.y) || 1, a = (150 * 150 - 140 * 140 + d * d) / (2 * d);
+      const base = { x: S.x + (Wc.x - S.x) * a / d, y: S.y + (Wc.y - S.y) * a / d }, h = Math.hypot(E.x - base.x, E.y - base.y), hMax = p.ecartCoude ?? 62;
+      if (h > hMax) E = { x: base.x + (E.x - base.x) * hMax / h, y: base.y + (E.y - base.y) * hMax / h + (h - hMax) * .35 };
+      if (p['coude' + cle + 'Pos']) E = p['coude' + cle + 'Pos'];
+      const vers = (A, Bp, d) => { const l = Math.hypot(Bp.x - A.x, Bp.y - A.y) || 1; return { x: A.x + (Bp.x - A.x) * Math.min(.45, d / l), y: A.y + (Bp.y - A.y) * Math.min(.45, d / l) }; };
+      const a1 = vers(E, S, 30), a2 = vers(E, Wc, 30);
+      let s = `<path d="M${_r(S.x)},${_r(S.y)} L${_r(a1.x)},${_r(a1.y)} Q${_r(E.x)},${_r(E.y)} ${_r(a2.x)},${_r(a2.y)} L${_r(Wc.x)},${_r(Wc.y)}" stroke="${T}" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const dx = Wc.x - W.x, dy = Wc.y - W.y;   // si la cible est hors de portée, l'objet suit la main
+      if (forme === 'tel') s += this.telephone({ x: m.x + dx, y: m.y - 30 + dy }, p, cote);
+      else if (forme === 'tasse') s += this.tasse({ x: m.x + dx, y: m.y - 30 + dy }, p, cote);
+      else s += this.main(Wc, Math.atan2(Wc.y - E.y, Wc.x - E.x), forme, cote);
       return s;
     };
-    const devant = p.brasDevant ?? true;
-    const o = p.assis
-      ? bassin + (devant ? '' : bras(-1) + bras(1)) + buste + jambes + tete + (devant ? bras(-1) + bras(1) : '')
-      : jambes + bassin + (devant ? '' : bras(-1) + bras(1)) + buste + tete + (devant ? bras(-1) + bras(1) : '');
+    const devant = p.brasDevant ?? true, BR = bras(-1) + bras(1);
+    let o;
+    if (face) o = jambes + bassin + (devant ? '' : BR) + buste + cuisses + tete + (devant ? BR : '');
+    else if (p.assis) o = bassin + (devant ? '' : BR) + buste + jambes + tete + (devant ? BR : '');
+    else o = jambes + bassin + (devant ? '' : BR) + buste + tete + (devant ? BR : '');
     const g = document.getElementById(id);
     g.setAttribute('transform', `translate(${_r(p.x)},${_r(p.y)}) scale(${(p.s || 1) * (p.flip || 1)},${p.s || 1})`);
     g.innerHTML = o;
