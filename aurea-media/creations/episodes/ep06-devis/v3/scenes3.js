@@ -139,10 +139,13 @@ async function construire() {
   // GROS PLAN DU TÉLÉPHONE : la cuisine de nuit très floue derrière, le téléphone tenu à deux mains
   const pc = PIECES.cuisineN;
   const fondTel = await figer(`<g transform="translate(540,960) scale(1.5) translate(-470,-900)"><g filter="url(#flou14)">${pc.fond}${pc.avant}</g>${lumiere(pc, 'nuit', 0)}</g>`, 1);
-  const M = mainTient(TEL);
+  // mains modélisées en 3D (mains3d.js) : la gauche enveloppe l'appareil, la droite tape de l'index ; à défaut, mains 2D
+  const M3 = window.M3 = window.Mains3D ? { tient: Mains3D.mainTenant(TEL), index: Mains3D.mainIndex() } : null, M = mainTient(TEL);
+  const img = z => `<image href="${z.url}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}"/>`;
   const gt = el($('svg'), `<g id="tel-cam"><image href="${fondTel}" x="-60" y="-60" width="1200" height="2040" preserveAspectRatio="none"/><g id="tel-bokeh" filter="url(#flou4)"></g>
       <ellipse cx="540" cy="760" rx="560" ry="760" fill="url(#dPoolFroid)" opacity=".35" style="mix-blend-mode:screen"/>
-      <g id="tel-tel" filter="url(#ombreTel)">${M.dos}${telephoneGros('tel-ecran', TEL)}${M.doigts}<g id="tel-fxE"></g></g><g id="tel-pouce"></g><g id="tel-fx"></g><g id="tel-st" filter="url(#ombreSt)"></g></g>`);
+      <g id="tel-tel" filter="url(#ombreTel)">${M3 ? '' : M.dos}${telephoneGros('tel-ecran', TEL)}${M3 ? img(M3.tient) : M.doigts}<g id="tel-fxE"></g></g>
+      <g id="tel-pouce" filter="url(#ombreTel)">${M3 ? `<g id="tel-index">${img(M3.index)}</g>` : ''}</g><g id="tel-fx"></g><g id="tel-st" filter="url(#ombreSt)"></g></g>`);
   gt.id = 'tel'; PIECES.tel = { g: gt };
   // personnages : Sophie et Marc construits comme le personnage de la référence ; Gaspard inchangé
   for (const nom of ['cuisineN', 'salonN', 'cuisineJ']) { const s = new PersoRef('so-' + nom, 'sophie'); $(nom + '-persos').innerHTML = s.svg(); PERS[nom] = s; }
@@ -247,7 +250,8 @@ function pTel(t) {
   vers(640, 1150, Q.scroll[1] + .1, .4);
   if (t > Q.ferme[0] - .1) { vers(560, 1268, Q.ferme[0] - .3, .2); vers(560, 620, Q.ferme[0], Q.ferme[1] - Q.ferme[0]); }
   if (t > Q.ferme[1]) vers(1100, 1950, Q.ferme[1], .35);
-  $('tel-pouce').innerHTML = indexDroit(px, py + bob, appui);
+  if (window.M3) attr('tel-index', 'transform', `translate(${px.toFixed(1)},${(py + bob).toFixed(1)}) rotate(-30) translate(0,${(appui * 12).toFixed(1)}) scale(${(1 - appui * .03).toFixed(3)})`);
+  else $('tel-pouce').innerHTML = indexDroit(px, py + bob, appui);
   $('tel-fxE').innerHTML = ondeTap(btn.x, btn.y, t, Q.tap, '#e5484d');
   $('tel-fx').innerHTML = t >= Q.tap && t < Q.tap + .9 ? vibration(540, 640, t, 3.6) : '';
   let s = sticker('ferme', 860, 300, t, Q.grise, Q.ferme[0], { s: 1.25, rot: 8 });
