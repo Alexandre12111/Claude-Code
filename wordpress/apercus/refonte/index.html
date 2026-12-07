@@ -10,7 +10,9 @@
 @font-face{font-family:'Libre Baskerville';font-style:italic;src:url(fonts/libre-baskerville-italic.woff2) format('woff2');font-weight:400 700;font-display:swap}
 :root{
   --ivoire:#F6F1E9;--creme:#EFE7DA;--sable:#E6DACA;--encre:#2A1C12;--texte:#4A3A2C;--doux:#7A6A58;
-  --chocolat:#241911;--vert:#174633;--vert-f:#123829;--laiton:#A8895A;--filet:rgba(42,28,18,.14);--filet-c:rgba(246,241,233,.16);
+  --chocolat:#241911;--vert:#174633;--laiton-c:#C6A774;
+  --vert-fond:radial-gradient(ellipse 80% 70% at 28% 38%,#2B4636 0%,#1E3529 55%,#16281F 100%);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .85 0 0 0 0 .7 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--vert-f:#123829;--laiton:#A8895A;--filet:rgba(42,28,18,.14);--filet-c:rgba(246,241,233,.16);
   --serif:'EB Garamond',Garamond,'Times New Roman',serif;--texte-f:'Libre Baskerville',Georgia,serif;
   --pad:clamp(22px,5vw,80px);--sec:clamp(110px,14vw,200px);--ease:cubic-bezier(.22,.61,.36,1);
 }
@@ -101,20 +103,29 @@ figure{margin:0}
 .separateur i:nth-child(2){opacity:1}
 
 /* ---------- 02 · Handwerk : la photo change au défilement ---------- */
-.handwerk{background:var(--vert);color:#E5DDCF;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);padding:calc(var(--sec)*.8) var(--pad)}
-.handwerk .photos{grid-column:2 / span 5;position:sticky;top:calc(50vh - min(34vh,300px) + 30px);height:min(68vh,600px);overflow:hidden}
-.handwerk .photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1.2s var(--ease),transform 2.4s var(--ease)}
+/* fond vert bouteille, photo sous une arcade, progression des étapes */
+.handwerk{position:relative;background:var(--grain),var(--vert-fond);color:#DCD3C2;padding:calc(var(--sec)*.8) var(--pad) calc(var(--sec)*.6)}
+.handwerk .tete-h{text-align:center;max-width:720px;margin:0 auto clamp(40px,5vw,70px)}
+.handwerk .lbl{color:var(--laiton-c)}
+.handwerk h2{color:#F6F1E9;margin-top:16px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
+.handwerk .orne{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px;color:var(--laiton-c);font-size:12px}
+.handwerk .orne::before,.handwerk .orne::after{content:"";width:64px;height:1px;background:currentColor;opacity:.55}
+.handwerk .corps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);max-width:1240px;margin:0 auto}
+.handwerk .arche{grid-column:2 / span 5;position:sticky;top:calc(50vh - min(32vh,290px) + 20px);align-self:start;justify-self:center;width:min(100%,430px);padding:12px;border:1px solid rgba(198,167,116,.5);border-radius:50% 50% 6px 6px / 33% 33% 6px 6px}
+.handwerk .photos{position:relative;aspect-ratio:3/4.1;max-height:min(62vh,560px);width:100%;overflow:hidden;border-radius:50% 50% 3px 3px / 33% 33% 3px 3px;background:#1A2E24}
+.handwerk .photos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity 1.2s var(--ease),transform 2.4s var(--ease)}
 .handwerk .photos img.actif{opacity:1;transform:none}
-.handwerk .etapes{grid-column:8 / span 4}
-.handwerk .tete-h{min-height:40vh;display:flex;flex-direction:column;justify-content:center}
-.handwerk .lbl{color:#C9B48C}.handwerk h2{color:#F6F1E9;margin-top:16px;font-size:clamp(38px,4.2vw,60px);line-height:1.05}
-.etape{min-height:62vh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--filet-c);opacity:.35;transition:opacity .8s var(--ease)}
+.handwerk .legende{margin-top:16px;text-align:center;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--laiton-c);min-height:1.5em;transition:opacity .5s}
+.handwerk .etapes{grid-column:8 / span 4;position:relative;padding-left:46px}
+.handwerk .etapes::before{content:"";position:absolute;left:7px;top:8vh;bottom:8vh;width:1px;background:rgba(198,167,116,.28)}
+.etape{position:relative;min-height:58vh;display:flex;flex-direction:column;justify-content:center;opacity:.4;transition:opacity .8s var(--ease)}
+.etape::before{content:"";position:absolute;left:-46px;top:50%;width:15px;height:15px;margin-top:-7px;border-radius:50%;border:1px solid var(--laiton-c);background:#1E3529;transition:background-color .6s var(--ease),box-shadow .6s}
 .etape.actif{opacity:1}
-.etape:last-child{min-height:72vh}
-.etape .num{font-family:var(--serif);font-size:16px;color:#C9B48C;letter-spacing:.2em}
-.etape h3{color:#F6F1E9}
-.etape h3{margin:12px 0 14px;font-size:clamp(28px,2.6vw,36px)}
-.etape p{max-width:34ch}
+.etape.actif::before{background:var(--laiton-c);box-shadow:0 0 0 6px rgba(198,167,116,.15)}
+.etape:last-child{min-height:88vh}
+.etape .num{font-family:var(--serif);font-style:italic;font-size:clamp(42px,4vw,58px);line-height:1;color:var(--laiton-c)}
+.etape h3{margin:14px 0 14px;font-size:clamp(22px,2vw,28px);font-variant:small-caps;letter-spacing:.08em;color:#F6F1E9}
+.etape p{max-width:32ch;font-size:15px;line-height:1.85}
 .etape figure{display:none}
 
 /* ---------- 03 · Die Zeitleiste : un album d'autrefois ---------- */
@@ -142,7 +153,7 @@ figure{margin:0}
 .eintrag p a{color:var(--vert)}
 
 /* ---------- 04 · So finden Sie uns ---------- */
-.besuch{background:var(--vert);color:#D9CDBC;padding:var(--sec) var(--pad)}
+.besuch{background:var(--grain),var(--vert-fond);color:#D9CDBC;padding:var(--sec) var(--pad)}
 .besuch .entete h2{color:#F6F1E9}.besuch .entete .lbl,.besuch .ligne dt{color:#C9B48C}
 .besuch .grille{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 clamp(20px,3vw,48px);align-items:start}
 .besuch .fiche{grid-column:2 / span 4}
@@ -204,9 +215,10 @@ figure{margin:0}
   .nav{grid-template-columns:1fr}.nav-cote{display:none}
   .etages .grille{grid-template-columns:1fr;gap:70px}.etage.bas{margin-top:0}
   .etage .tx{grid-template-columns:1fr}.etage .lien{grid-column:1;grid-row:auto;margin-top:18px}
-  .handwerk{grid-template-columns:1fr}.handwerk .photos{display:none}.handwerk .etapes{grid-column:1}
-  .handwerk .tete-h{min-height:0;margin-bottom:40px}
-  .etape,.etape:last-child{min-height:0;padding:34px 0 46px;opacity:1}.etape figure{display:block;margin-bottom:26px}.etape figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .handwerk .corps{grid-template-columns:1fr}.handwerk .arche{display:none}.handwerk .etapes{grid-column:1;padding-left:0}.handwerk .etapes::before{display:none}
+  .etape::before{display:none}
+  .etape,.etape:last-child{min-height:0;padding:34px 0 46px;opacity:1}.etape figure{display:block;margin:0 auto 26px;width:min(100%,320px);padding:8px;border:1px solid rgba(198,167,116,.5);border-radius:50% 50% 6px 6px / 30% 30% 6px 6px}.etape figure img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:50% 50% 3px 3px / 30% 30% 3px 3px}
+  .etape{text-align:center}.etape p{margin:0 auto}
   .chronik{grid-template-columns:1fr;gap:44px}
   .eintrag{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 22px;text-align:left;align-items:start}
   .eintrag .tirage{grid-row:1 / span 3}.eintrag .tirage img{width:110px;height:110px}
@@ -268,10 +280,10 @@ figure{margin:0}
 
 <!-- 02 · Handwerk, das man sieht -->
 <section class="handwerk" id="handwerk" aria-labelledby="t-handwerk">
-  <div class="photos" aria-hidden="false"><img src="img/zutaten.jpg" alt="Bäckerin wiegt Mehl in der Backstube ab" class="actif"><img src="img/spritzbeutel.jpg" alt="Gebäck wird von Hand mit dem Spritzbeutel dressiert" loading="lazy"><img src="img/glacage.jpg" alt="Eine Torte wird glasiert" loading="lazy"><img src="img/vitrine-hand.jpg" alt="Gebäck wird mit weissen Handschuhen in die Vitrine gelegt" loading="lazy"></div>
-  <div class="etapes">
-    <div class="tete-h rv"><p class="lbl">Die Backstube</p><h2 id="t-handwerk">Handwerk, <em>das man sieht</em></h2></div>
-    <div class="etape" data-n="0"><figure><img src="img/zutaten.jpg" alt="Bäckerin wiegt Mehl in der Backstube ab" loading="lazy"></figure><span class="num">I</span><h3>Die Zutaten</h3><p>Es beginnt mit den besten Zutaten, von Mandeln über Honig bis zur Schokolade.</p></div><div class="etape" data-n="1"><figure><img src="img/spritzbeutel.jpg" alt="Gebäck wird von Hand mit dem Spritzbeutel dressiert" loading="lazy"></figure><span class="num">II</span><h3>Das Handwerk</h3><p>Rollen, schneiden, formen: Was zählt, machen wir bis heute von Hand.</p></div><div class="etape" data-n="2"><figure><img src="img/glacage.jpg" alt="Eine Torte wird glasiert" loading="lazy"></figure><span class="num">III</span><h3>Der Feinschliff</h3><p>Glasur, Dekor und Kontrolle: der letzte Schliff macht den Unterschied.</p></div><div class="etape" data-n="3"><figure><img src="img/vitrine-hand.jpg" alt="Gebäck wird mit weissen Handschuhen in die Vitrine gelegt" loading="lazy"></figure><span class="num">IV</span><h3>Das Schaufenster</h3><p>Frühmorgens wandert alles ins Schaufenster und hinauf in den Tea Room.</p></div>
+  <div class="tete-h rv"><p class="lbl">Die Backstube</p><h2 id="t-handwerk">Handwerk, <em>das man sieht</em></h2><div class="orne" aria-hidden="true">✦</div></div>
+  <div class="corps">
+    <div class="arche"><div class="photos"><img src="img/zutaten.jpg" alt="Bäckerin wiegt Mehl in der Backstube ab" class="actif"><img src="img/spritzbeutel.jpg" alt="Gebäck wird von Hand mit dem Spritzbeutel dressiert" loading="lazy"><img src="img/glacage.jpg" alt="Eine Torte wird glasiert" loading="lazy"><img src="img/vitrine-hand.jpg" alt="Gebäck wird mit weissen Handschuhen in die Vitrine gelegt" loading="lazy"></div><p class="legende" aria-hidden="true">Die Zutaten</p></div>
+    <div class="etapes"><div class="etape" data-n="0"><figure><img src="img/zutaten.jpg" alt="Bäckerin wiegt Mehl in der Backstube ab" loading="lazy"></figure><span class="num">I</span><h3>Die Zutaten</h3><p>Es beginnt mit den besten Zutaten, von Mandeln über Honig bis zur Schokolade.</p></div><div class="etape" data-n="1"><figure><img src="img/spritzbeutel.jpg" alt="Gebäck wird von Hand mit dem Spritzbeutel dressiert" loading="lazy"></figure><span class="num">II</span><h3>Das Handwerk</h3><p>Rollen, schneiden, formen: Was zählt, machen wir bis heute von Hand.</p></div><div class="etape" data-n="2"><figure><img src="img/glacage.jpg" alt="Eine Torte wird glasiert" loading="lazy"></figure><span class="num">III</span><h3>Der Feinschliff</h3><p>Glasur, Dekor und Kontrolle: der letzte Schliff macht den Unterschied.</p></div><div class="etape" data-n="3"><figure><img src="img/vitrine-hand.jpg" alt="Gebäck wird mit weissen Handschuhen in die Vitrine gelegt" loading="lazy"></figure><span class="num">IV</span><h3>Das Schaufenster</h3><p>Frühmorgens wandert alles ins Schaufenster und hinauf in den Tea Room.</p></div></div>
   </div>
 </section>
 
@@ -339,7 +351,7 @@ figure{margin:0}
   // Handwerk : l'étape au centre de l'écran choisit la photo
   var photos=document.querySelectorAll('.handwerk .photos img'), etapes=document.querySelectorAll('.etape');
   var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; var n=+e.target.getAttribute('data-n');
-    etapes.forEach(function(x){ x.classList.toggle('actif', x===e.target); }); photos.forEach(function(p,i){ p.classList.toggle('actif', i===n); }); }); }, {rootMargin:'-45% 0px -45% 0px'});
+    etapes.forEach(function(x){ x.classList.toggle('actif', x===e.target); }); photos.forEach(function(p,i){ p.classList.toggle('actif', i===n); }); var lg=document.querySelector('.handwerk .legende'); if(lg) lg.textContent=e.target.querySelector('h3').textContent; }); }, {rootMargin:'-45% 0px -45% 0px'});
   etapes.forEach(function(e){ io2.observe(e); });
   // Ouvert / fermé et jour du jour (heure de Bâle)
   try{
