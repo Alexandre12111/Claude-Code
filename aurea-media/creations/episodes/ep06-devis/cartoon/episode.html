@@ -21,6 +21,7 @@ html,body{margin:0;background:#000}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script>
 <script type="module" src="../../../style-cartoon/marc3d-scene.js"></script>
+<script type="module" src="../../../style-cartoon/sophie3d-scene.js"></script>
 <script type="module">import * as S from './sites.js'; window.SITES = S; window.dispatchEvent(new Event('sites-pret'));</script>
 </head>
 <body>
@@ -42,6 +43,7 @@ html,body{margin:0;background:#000}
   const attendre = (cond, ev) => cond() ? null : new Promise(r => window.addEventListener(ev, r, { once: true }));
   await attendre(() => window.Gaspard3D, 'g3d-pret');
   await attendre(() => window.Marc3D, 'm3d-pret');
+  await attendre(() => window.Sophie3D, 's3d-pret');
   await attendre(() => window.SITES, 'sites-pret');
   const script = await (await fetch('script.json')).json();
   const calage = await (await fetch('calage.json', { cache: 'no-store' })).json();

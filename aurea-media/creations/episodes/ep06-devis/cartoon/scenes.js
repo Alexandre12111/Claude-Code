@@ -199,7 +199,7 @@ function construireScenes() {
       <rect id="cu-nuit" x="-300" y="-300" width="1700" height="2600" fill="#27306a" opacity=".72" style="mix-blend-mode:multiply"/>
       <g id="cu-lumieres"><text x="938" y="969" text-anchor="middle" font-family="Geist" font-weight="700" font-size="26" fill="#6cf29a">22:00</text><g id="cu-halo"></g></g>
       <g id="cu-gouttes"></g></g><g id="cu-fx"></g>`);
-  PERS.so = new Pantin('so', 'cliente'); $('cu-so').innerHTML = PERS.so.svg();
+  PERS.so = new Sophie3D('so'); $('cu-so').innerHTML = PERS.so.svg();
   // GROS PLAN DU TÉLÉPHONE
   calque('te', `<rect x="-100" y="-100" width="1300" height="2200" fill="#1b2140"/>${Array.from({ length: 14 }, (_, i) => `<circle cx="${rnd(i, 2) * 1080}" cy="${rnd(i, 4) * 1920}" r="${40 + rnd(i, 6) * 90}" fill="${['#f2d28a', '#7fb7b0', '#6d7ab8'][i % 3]}" opacity=".12"/>`).join('')}
     <g id="te-tel"><ellipse cx="540" cy="700" rx="460" ry="640" fill="url(#gEcran)" opacity=".35"/>${telephone('te-ecran', TEL.x, TEL.y, TEL.w, TEL.h)}<g id="te-fxE"></g></g><g id="te-pouce"></g><g id="te-fx"></g>`);
@@ -210,7 +210,7 @@ function construireScenes() {
   // SALON
   calque('sa', `<g id="sa-cam">${decorSalon()}<g clip-path="url(#sa-clipSo)"><g id="sa-so"></g></g>${decorSalonDevant()}<g id="sa-fxM"></g>
       <rect x="-300" y="-300" width="1700" height="2600" fill="#1e2450" opacity=".35" style="mix-blend-mode:multiply"/><g id="sa-halo"></g></g><g id="sa-fx"></g>`);
-  PERS.sc = new Pantin('sc', 'cliente'); $('sa-so').innerHTML = PERS.sc.svg();
+  PERS.sc = new Sophie3D('sc'); $('sa-so').innerHTML = PERS.sc.svg();
   // RUE AU MATIN (Marc)
   calque('ru', `<g id="ru-cam">${decorRue('ru')}<g id="ru-marc"></g><g id="ru-fxM"></g></g><g id="ru-fx"></g>`);
   PERS.mr = new Marc3D('mr'); $('ru-marc').innerHTML = PERS.mr.svg();
@@ -267,7 +267,7 @@ function rCuisine(t, mode) {
   const nuit = mode === 'nuit', split = mode === 'split';
   op('cu-nuit', nuit ? .72 : 0); vis('cu-vitreNuit', nuit); vis('cu-lumieres', nuit);
   let fx = '', fxM = '', gt = '', cam;
-  const s = { x: 330, y: 1650, s: .95, cligne: clignement(t, 3), tourne: .35, regardX: .6, regardY: .3, ombre: .25, bouche: 'o', sourcils: .7, mainD: { x: 70, y: -420 }, formeD: 'tel', coudeD: -1, mainG: { x: -120, y: -320 } };
+  const s = { x: 330, y: 1650, s: .95, cligne: clignement(t, 3), tourne: .35, regardX: .6, regardY: .3, ombre: .25, bouche: 'o', sourcils: .7, mainD: { x: 62, y: -475 }, formeD: 'telMain', coudeD: -1, mainG: { x: -120, y: -320 } };
   // la fuite : gouttes du siphon, flaque qui grandit
   const fl = clamp(t / 14);
   $('cu-flaque').innerHTML = `<ellipse cx="560" cy="1478" rx="${50 + fl * 170}" ry="${10 + fl * 26}" fill="#7cc4ef" opacity=".75"/><ellipse cx="${540 - fl * 40}" cy="1472" rx="${20 + fl * 60}" ry="${4 + fl * 6}" fill="#fff" opacity=".45"/>`;
@@ -279,8 +279,8 @@ function rCuisine(t, mode) {
       : piste(t, [[T.cRetour, { cx: 380, cy: 960, z: 1.6 }], [T.cMatin, { cx: 380, cy: 980, z: 1.5 }, E.sine]]);
     if (avant) {
       Object.assign(s, { regardX: .9, regardY: .9, tourne: .5, bouche: t > T.fuite ? 'cri' : 'o', sueur: t > T.fuite ? .9 : 0 });
-      if (t > T.fuite + .6) Object.assign(s, { tourne: .1, regardX: .3, regardY: .5, bouche: 'moue', mainD: { x: 40, y: -470 } });
-    } else Object.assign(s, { tourne: .05, regardX: 0, regardY: .7, bouche: 'moue', paup: .45, froncer: .5, sourcils: -.3, mainD: { x: 50, y: -330 }, pench: -3, sueur: .6 });
+      if (t > T.fuite + .6) Object.assign(s, { tourne: .1, regardX: .3, regardY: .5, bouche: 'moue', mainD: { x: 62, y: -480 } });
+    } else Object.assign(s, { tourne: .05, regardX: 0, regardY: .7, bouche: 'moue', paup: .45, froncer: .5, sourcils: -.3, mainD: { x: 62, y: -440 }, pench: -3, sueur: .6 });
     // lueur de l'écran du téléphone sur Sophie
     const hx = s.x + s.mainD.x * s.s, hy = s.y + s.mainD.y * s.s;
     $('cu-halo').innerHTML = `<ellipse cx="${hx}" cy="${hy - 80}" rx="260" ry="300" fill="url(#gEcran)" style="mix-blend-mode:screen"/>`;
@@ -291,13 +291,13 @@ function rCuisine(t, mode) {
     cam = split ? { cx: 760, cy: 1020, z: 1.25 } : piste(t, [[T.cMatin, { cx: 470, cy: 1020, z: 1.2 }], [T.cGa, { cx: 430, cy: 980, z: 1.35 }, E.sine]]);
     const tel = t >= T.appel;
     Object.assign(s, { tourne: .2, regardX: -.6, regardY: -.2, bouche: tel ? (Math.sin(t * 13) > 0 ? 'a' : 'e') : 'ferme', sourcils: .3, sueur: 0,
-      mainD: tel ? { x: 150, y: -630 } : { x: 70, y: -420 }, coudeD: 1 });
+      mainD: tel ? { x: 150, y: -630 } : { x: 62, y: -475 }, formeD: tel ? 'tel' : 'telMain', coudeD: 1 });
     if (t > T.express + .4) Object.assign(s, { bouche: 'sourire', sourcils: .6 });
     const u = clamp((t - T.express) / .9);
     tr('cu-van', `translate(${mix(620, 260, E.out(u))},640)`);
     if (!split && t > T.express) fx += bulle(700, 560, 'Plomberie Express, j\'arrive !', apparition(t, T.express, .3) * .9, '#fff', '#15181e', 40, -1);
     if (split) {
-      Object.assign(s, { x: 760, mainD: { x: 150, y: -630 }, bouche: 'rire', regardX: -.4, regardY: 0, sourcils: .9, oeil: 1.06, paup: 0, tourne: -.15 });
+      Object.assign(s, { x: 760, mainD: { x: 150, y: -630 }, formeD: 'tel', bouche: 'rire', regardX: -.4, regardY: 0, sourcils: .9, oeil: 1.06, paup: 0, tourne: -.15 });
       tr('cu-van', 'translate(-400,640)');
       attr(L.cu, 'clip-path', 'url(#clipD)');
     }
@@ -362,9 +362,9 @@ function rSalon(t) {
   const cam = piste(t, [[T.cSalon, { cx: 540, cy: 1060, z: 1.45 }], [T.canape - .1, { cx: 540, cy: 1080, z: 1.5 }, E.sine], [T.canape + .7, { cx: 540, cy: 1060, z: 1.0 }, E.io], [T.cRue, { cx: 540, cy: 1040, z: .98 }, E.sine]]);
   camera('sa-cam', cam);
   const envoye = t >= T.envoi;
-  const s = { x: 470, y: 1300 + 290 * .95, s: .95, cligne: clignement(t, 5), tourne: .1, regardX: .3, regardY: .8, ombre: 0, bouche: 'ferme', sourcils: .2, paup: .2,
-    mainD: { x: 70, y: -420 }, formeD: 'tel', coudeD: -1, mainG: { x: -40, y: -380 }, formeG: 'pointe', coudeG: 1 };
-  if (t >= T.envoi - .25 && t < T.envoi + .1) s.mainG = { x: -10, y: -400 };
+  const s = { x: 470, y: 1460, s: .95, cligne: clignement(t, 5), tourne: .1, regardX: .3, regardY: .8, ombre: 0, bouche: 'ferme', sourcils: .2, paup: .2,
+    mainD: { x: 62, y: -475 }, formeD: 'telMain', coudeD: -1, mainG: { x: -30, y: -440 }, formeG: 'pointe', coudeG: 1 };
+  if (t >= T.envoi - .25 && t < T.envoi + .1) s.mainG = { x: 20, y: -470 };
   if (envoye) Object.assign(s, { bouche: 'sourire', sourcils: .7, paup: 0, regardY: .2, mainG: { x: -150, y: -320 }, formeG: 'ouverte' });
   if (t > T.canape + .2) {   // elle se détend, bras en l'air
     const k = E.io(clamp((t - T.canape - .2) / .4));
@@ -373,7 +373,7 @@ function rSalon(t) {
   }
   PERS.sc.poser(s);
   $('sa-aiguilles').innerHTML = `<path d="M0,0 L${Math.sin(5.9) * 36},${-Math.cos(5.9) * 36}" stroke="#3a2f26" stroke-width="8" stroke-linecap="round"/><path d="M0,0 L${Math.sin(4.3 + t * .3) * 54},${-Math.cos(4.3 + t * .3) * 54}" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>`;
-  const hx = s.x + 70 * s.s, hy = s.y - 420 * s.s;
+  const hx = s.x + 62 * s.s, hy = s.y - 475 * s.s;
   $('sa-halo').innerHTML = t < T.canape + .2 ? `<ellipse cx="${hx}" cy="${hy - 100}" rx="240" ry="280" fill="url(#gEcran)" style="mix-blend-mode:screen"/>` : '';
   // l'avion en papier qui part du téléphone, puis la confirmation
   let fxM = '', fx = '';
