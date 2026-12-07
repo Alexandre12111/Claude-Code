@@ -1,4 +1,4 @@
-// Export de l'épisode 6 V3 (style de la référence) : rend episode.html image par image (30 i/s, 1080 x 1920), puis assemble avec ../son-v3.wav (voix et mixage inchangés).
+// Export de l'épisode 6 V4 (style de la référence) : rend episode.html image par image (30 i/s, 1080 x 1920), puis assemble avec ../son-v4.wav (voix et mixage inchangés).
 // Usage : node exporter.js <dossier-images> [début fin]   ·   node exporter.js --apercu <dossier> t1 t2 ...   ·   node exporter.js --assembler <dossier>
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
@@ -10,11 +10,11 @@ const dossier = apercu || assembler ? args[1] : args[0];
 const fps = 30;
 function assemblage() {
   const run = c => execSync(`ffmpeg -y -loglevel error ${c}`, { cwd: ICI });
-  const mes = execSync(`ffmpeg -hide_banner -i ../son-v3.wav -af ebur128 -f null - 2>&1`, { cwd: ICI }).toString();
+  const mes = execSync(`ffmpeg -hide_banner -i ../son-v4.wav -af ebur128 -f null - 2>&1`, { cwd: ICI }).toString();
   const I = parseFloat(mes.match(/I:\s+(-?[\d.]+) LUFS/g).pop().match(/-?[\d.]+/)[0]);
   const ln = `volume=${(-14.5 - I).toFixed(2)}dB,alimiter=limit=0.708:attack=3:release=60:level=disabled,aresample=48000:resampler=soxr`;
-  run(`-framerate ${fps} -i ${dossier}/f%05d.jpg -i ../son-v3.wav -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -tune animation -c:a aac -b:a 128k -af ${ln} -shortest -movflags +faststart ep06-v3-1080x1920.mp4`);
-  run(`-ss 1.2 -i ep06-v3-1080x1920.mp4 -frames:v 1 -q:v 2 ep06-v3-couverture.jpg`);
+  run(`-framerate ${fps} -i ${dossier}/f%05d.jpg -i ../son-v4.wav -map 0:v -map 1:a -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow -tune animation -c:a aac -b:a 128k -af ${ln} -shortest -movflags +faststart ep06-v4-1080x1920.mp4`);
+  run(`-ss 1.2 -i ep06-v4-1080x1920.mp4 -frames:v 1 -q:v 2 ep06-v4-couverture.jpg`);
   console.log('Export terminé');
 }
 (async () => {

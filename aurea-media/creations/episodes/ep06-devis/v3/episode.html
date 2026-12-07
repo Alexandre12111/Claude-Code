@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Épisode 6 V3 · Aurea Media</title>
+<html lang="fr"><head><meta charset="utf-8"><title>Épisode 6 V4 · Aurea Media</title>
 <style>
 @font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}
 html,body{margin:0;background:#000}
@@ -13,11 +13,13 @@ html,body{margin:0;background:#000}
 </head><body>
 <div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg><canvas id="grain" width="540" height="960"></canvas></div>
 <script src="../../ep04/anim.js"></script>
-<script src="decor-ref.js"></script><script src="persos-rond.js"></script><script src="pieces.js"></script><script src="stickers.js"></script>
+<script src="decor-ref.js"></script><script src="persos-ref.js"></script><script src="pieces.js"></script><script src="stickers.js"></script>
 <script src="scenes3.js"></script>
+<script type="module">import * as S from '../cartoon/sites.js'; window.SITES = S; dispatchEvent(new Event('sites-pret'));</script>
 <script>
 (async () => {
   if (!window.Gaspard3D) await new Promise(r => addEventListener('g3d-pret', r, { once: true }));
+  if (!window.SITES) await new Promise(r => addEventListener('sites-pret', r, { once: true }));
   const script = await (await fetch('../cartoon/script.json')).json();
   const calage = await (await fetch('../cartoon/calage.json', { cache: 'no-store' })).json();
   window.CAL = construireCalage(script, calage);

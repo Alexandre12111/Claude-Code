@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Personnages référence</title>
+<style>@font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}html,body{margin:0;background:#e8d2bd}</style></head>
+<body><svg id="svg" width="1800" height="1400" viewBox="0 0 1800 1400"></svg>
+<script src="persos-ref.js"></script>
+<script>
+const svg = document.getElementById('svg');
+const poses = [
+  ['ref', { x: 180, y: 1330, s: .95, bouche: 'sourire', tourne: -.25, regardX: .1, mainG: { x: -126, y: -469 }, formeG: 'hanche', mainD: { x: 138, y: -465 }, formeD: 'hanche', coudeG: -1, coudeD: -1 }],
+  ['sophie', { x: 540, y: 1330, s: .95, bouche: 'sourire', tourne: .1, regardX: .2, regardY: .7, mainD: { x: 40, y: -560 }, formeD: 'tel', mainG: { x: -10, y: -530 }, formeG: 'ouverte', coudeG: -1, coudeD: -1 }],
+  ['marc', { x: 900, y: 1330, s: .95, bouche: 'sourire', tourne: -.15, mainG: { x: -126, y: -469 }, formeG: 'hanche', mainD: { x: 138, y: -465 }, formeD: 'hanche', coudeG: -1, coudeD: -1 }],
+  ['sophie', { x: 1360, y: 1330, s: .95, assis: true, pench: -5, hanche: { x: 40, y: -230 }, genouG: { x: -150, y: -262 }, piedG: { x: -190, y: -14 }, genouD: { x: -120, y: -222 }, piedD: { x: -150, y: 0 },
+    bouche: 'triste', cernes: 1, paup: .45, sourcils: -1, regardX: -.2, regardY: .9, tourne: -.25, mainD: { x: 10, y: -470 }, formeD: 'tel', mainG: { x: -40, y: -440 }, formeG: 'ouverte', coudeG: -1, coudeD: -1 }],
+  ['marc', { x: 1640, y: 1330, s: .95, bouche: 'cri', oeil: 1.1, sourcils: -1, sourcilsH: 1, sueur: 2, mainD: { x: 190, y: -800 }, formeD: 'tel', mainG: { x: -170, y: -780 }, formeG: 'ouverte', coudeG: 1, coudeD: 1 }],
+];
+poses.forEach(([st, p], i) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'p' + i; svg.appendChild(g); new PersoRef('p' + i, st).poser(p); });
+window.pret = true;
+</script></body></html>

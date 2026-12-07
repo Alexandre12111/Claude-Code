@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Vignette ép. 6 V4</title>
+<!-- Couverture AVANT / APRÈS au style V4 : Sophie la nuit devant un site fermé, Marc le matin qui rappelle.
+     La grille Instagram ne montre que le centre en 3:4 (y de 240 à 1680) : titre, visages et étiquettes y tiennent. -->
+<style>
+@font-face{font-family:IS;font-weight:400 800;src:url(../../ep05-plombier/film/fonts/InstrumentSans.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+#scene{position:relative;width:1080px;height:1920px;overflow:hidden;background:#d9b9a0}
+#svg{position:absolute;inset:0;filter:saturate(.92) contrast(1.04)}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+</style>
+<script>window.GASPARD_OPTS = { epaisseurContour: .05 }; window.GASPARD_LUMIERE = { soleil: '#fff0d6', dir: [-5, 6, 6], force: 1.5, ciel: '#ffe9cf', sol: '#8a6a7a', ambiance: 1.1 };</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="../../../style-cartoon/gaspard3d-scene.js"></script>
+</head><body>
+<div id="scene"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs></svg><canvas id="grain" width="540" height="960"></canvas></div>
+<script src="../../ep04/anim.js"></script>
+<script src="decor-ref.js"></script><script src="persos-ref.js"></script><script src="pieces.js"></script><script src="stickers.js"></script>
+<script src="scenes3.js"></script>
+<script>
+(async () => {
+  if (!window.Gaspard3D) await new Promise(r => addEventListener('g3d-pret', r, { once: true }));
+  const script = await (await fetch('../cartoon/script.json')).json();
+  const calage = await (await fetch('../cartoon/calage.json', { cache: 'no-store' })).json();
+  window.CAL = construireCalage(script, calage);
+  await document.fonts.load('800 20px IS'); await document.fonts.ready;
+  await construire();
+  const c = $('grain').getContext('2d'), d = c.createImageData(540, 960);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 110 + Math.random() * 40; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  c.putImageData(d, 0, 0);
+
+  // écran partagé : la cuisine de nuit à gauche (AVANT), l'atelier de Marc au matin à droite (APRÈS)
+  rendre(Q.fuite + .75); $('haut').innerHTML = '';
+  const A = 'cuisineN', B = 'atelier', z = 1.15;
+  vis(PIECES[A].g, true); vis(PIECES[B].g, true); vis('separation', true);
+  attr(PIECES[A].g, 'clip-path', 'url(#clipG)'); attr(PIECES[B].g, 'clip-path', 'url(#clipD)');
+  cam(A, { cx: 300, cy: 835, z }, 268); cam(B, { cx: 450, cy: 835, z }, 812);
+  lumPiece(A, 2); lumPiece(B, 2); horlogeVivante(A, 22, 6, 0); horlogeVivante(B, 8, 1, 0);
+  PERS[A].poser({ x: 275, y: 1900, s: 1.15, t: 3, bouche: 'inquiet', oeil: 1.06, paup: .05, sourcils: -.8, sourcilsH: .6, sueur: 1, regardX: .3, regardY: .9, tourne: .25, inclin: 3,
+    mainD: { x: 55, y: -560 }, formeD: 'tel', coudeD: -1, mainG: { x: -95, y: -760 }, formeG: 'ouverte', coudeG: 1, rim: { cote: 1, couleur: '#ffd9a0', force: .4 } });
+  $(A + '-ombres').innerHTML = ''; $(A + '-fxM').innerHTML = lueurEcran(340, 1450, .9); $(A + '-st').innerHTML = '';
+  PERS.marc.poser({ x: 450, y: 1900, s: 1.15, t: 3, bouche: 'grand', joues: .7, oeil: 1.04, sourcils: .5, regardX: -.3, regardY: 0, tourne: -.1,
+    mainD: { x: 110, y: -905 }, formeD: 'tel', coudeD: 1, mainG: { x: -190, y: -700 }, formeG: 'pouce', coudeG: 1, rim: { cote: -1, couleur: '#fff1c8', force: .6 } });
+  $(B + '-ombres').innerHTML = ''; $(B + '-fxM').innerHTML = ''; $(B + '-st').innerHTML = '';
+
+  // autocollants : le site fermé et l'appel impossible à gauche, le devis reçu et l'appel à droite
+  const T9 = 9, fixe = o => Object.assign({ flotte: 0 }, o);
+  let h = sticker('ferme', 330, 820, T9, 0, 99, fixe({ s: 1.05, rot: -8 })) + sticker('appel_x', 90, 1240, T9, 0, 99, fixe({ s: .9, rot: -10 }))
+    + sticker('horloge22', 420, 1300, T9, 0, 99, fixe({ s: .8, rot: 8 }));
+  h += sticker('notif', 830, 760, T9, 0, 99, fixe({ s: .62, rot: 3 })) + sticker('check', 1010, 1130, T9, 0, 99, fixe({ s: .85, rot: 10 }))
+    + sticker('etoile', 630, 1000, T9, 0, 99, fixe({ s: .5, rot: -12 }));
+  // titre et étiquettes, en autocollants blancs comme dans l'épisode
+  const etiquette = (x, y, txt, coul, rot) => `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-200" y="-66" width="400" height="132" rx="34" fill="#fff"/>
+      <text y="30" text-anchor="middle" font-family="IS" font-weight="800" font-size="84" fill="${coul}">${txt}</text></g>`;
+  h += `<g transform="translate(540,300) rotate(-2)"><rect x="-470" y="-92" width="940" height="184" rx="46" fill="#fff"/>
+      <text x="-428" y="36" font-family="IS" font-weight="800" font-size="104" fill="#2a1d18">Un client à</text>
+      <rect x="110" y="-66" width="246" height="132" rx="34" fill="#e8b84a"/><text x="233" y="36" text-anchor="middle" font-family="IS" font-weight="800" font-size="104" fill="#fff">22 h</text>
+      <text x="380" y="36" font-family="IS" font-weight="800" font-size="104" fill="#2a1d18">?</text></g>
+    <g transform="translate(540,490) rotate(1.5)"><rect x="-360" y="-74" width="720" height="148" rx="40" fill="#22b35e"/>
+      <text y="30" text-anchor="middle" font-family="IS" font-weight="800" font-size="84" fill="#fff">Ne le perds plus.</text></g>`
+    + etiquette(268, 1560, 'AVANT', '#e5484d', -3) + etiquette(812, 1560, 'APRÈS', '#22b35e', 2.5);
+  $('haut').innerHTML = h;
+  window.pret = true;
+})();
+</script>
+</body></html>

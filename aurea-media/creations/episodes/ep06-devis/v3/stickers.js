@@ -53,6 +53,12 @@ function iconeSticker(type, o = {}) {
       return `<path d="M${-w / 2},-70 Q${-w / 2},-92 ${-w / 2 + 22},-92 L${w / 2 - 22},-92 Q${w / 2},-92 ${w / 2},-70 L${w / 2},70 Q${w / 2},92 ${w / 2 - 22},92 L40,92 L0,130 L-10,92 L${-w / 2 + 22},92 Q${-w / 2},92 ${-w / 2},70 Z" fill="#fff" stroke="#e7ded3" stroke-width="3"/>
         ${_txt(-36, -18, 50, 'Écris', SK.trait, 800, 'end')}<rect x="-14" y="-66" width="210" height="70" rx="22" fill="#e8b84a"/>${_txt(91, -14, 48, 'DEVIS', '#fff', 800)}${_txt(0, 58, 46, 'en commentaire 👇', SK.trait, 800)}`;
     }
+    // bulle de dialogue avec texte (queue à gauche ou à droite selon o.queue)
+    case 'texte': {
+      const w = o.w || 360, h = o.h || 104, q = o.queue || 1, f = o.fond || '#fff';
+      return `<path d="M${-w / 2},${-h / 2 + 26} Q${-w / 2},${-h / 2} ${-w / 2 + 26},${-h / 2} L${w / 2 - 26},${-h / 2} Q${w / 2},${-h / 2} ${w / 2},${-h / 2 + 26} L${w / 2},${h / 2 - 26} Q${w / 2},${h / 2} ${w / 2 - 26},${h / 2} L${q * 40 + 24},${h / 2} L${q * 40 - 16 * q},${h / 2 + 36} L${q * 40 - 18},${h / 2} L${-w / 2 + 26},${h / 2} Q${-w / 2},${h / 2} ${-w / 2},${h / 2 - 26} Z" fill="${f}" stroke="${o.bord || '#e7ded3'}" stroke-width="4"/>
+        ${_txt(0, 14, o.taille || 42, o.txt || '', o.encre || SK.trait, 800)}`;
+    }
     case 'envoye': return `${carte(400, 96, 48)}<circle cx="-150" cy="0" r="32" fill="${SK.vert}"/><path d="M-166,0 L-154,12 L-132,-12" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${_txt(26, 12, 36, 'Demande envoyée', SK.trait, 800)}`;
     case 'etincelle': return `<path d="M0,-40 C4,-10 10,-4 40,0 C10,4 4,10 0,40 C-4,10 -10,4 -40,0 C-10,-4 -4,-10 0,-40 Z" fill="#fff"/>`;
     case 'eclair': return `<path d="M8,-40 L-18,6 L0,6 L-8,40 L20,-8 L2,-8 Z" fill="#fff" stroke="${SK.trait}" stroke-width="4" stroke-linejoin="round"/>`;
