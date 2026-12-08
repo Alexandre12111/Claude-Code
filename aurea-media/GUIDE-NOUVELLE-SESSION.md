@@ -83,6 +83,8 @@ Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy
   (`upload_type=resumable` avec le jeton de page, puis envoi du fichier à l'`uri` exacte renvoyée, en-tête
   `Authorization: OAuth <jeton de page>`), attendre `FINISHED`, puis `media_publish` à l'heure voulue (tâche planifiée).
   Le conteneur reste valable 24 h. Audio AAC 128 kb/s maximum.
+  Envoi : ajouter l'en-tête `Content-Type: application/octet-stream`. Si la réponse n'est pas « Upload Successful »
+  (« ProcessingFailedError »), renvoyer le fichier : le conteneur reste sinon bloqué en IN_PROGRESS (vu le 08/12).
 - Statistiques : `/{ig-media-id}/insights?metric=views,reach,saved,shares,total_interactions,ig_reels_avg_watch_time`.
 
 **LinkedIn**
