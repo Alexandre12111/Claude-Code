@@ -1,10 +1,10 @@
 // Rendu de la planche BD animée (remplace rv.py, version Node + Playwright local).
 //
 // Images fixes :  node rendu.js stills 2.6,7.0,14.9 /chemin/prefixe
-// Film complet :  node rendu.js film /chemin/sortie.mp4 [t0 t1] [--workers 4] [--crf 19] [--audio audio/audio_v3.wav]
+// Film complet :  node rendu.js film /chemin/sortie.mp4 [t0 t1] [--workers 4] [--crf 19] [--audio audio/son_bd.wav]
 //
 // Chaque worker rend une plage contiguë dans son propre onglet, encode un morceau,
-// puis les morceaux sont concaténés et mixés avec le master audio (copie, aucun traitement).
+// puis les morceaux sont concaténés et mixés avec le son final (audio/son_bd.wav, fabriqué par son/mix.py).
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const path = require('path');
@@ -84,7 +84,7 @@ async function plage(browser, t0, n, sortie, num, page, crf) {
       fs.writeFileSync(path.join(tmp, 'liste.txt'), parts.map((p) => `file '${p.f}'`).join('\n') + '\n');
       const video = path.join(tmp, 'video.mp4');
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'liste.txt'), '-c', 'copy', video]);
-      const audio = o.audio ? path.resolve(o.audio) : path.join(ICI, 'audio', 'audio_v3.wav');
+      const audio = o.audio ? path.resolve(o.audio) : path.join(ICI, 'audio', 'son_bd.wav');
       if (fs.existsSync(audio) && t0 === 0) {
         execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
           '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', sortie]);

@@ -8,6 +8,11 @@ Règles données par Alexandre, à appliquer à chaque nouvelle vidéo sans qu'i
   Modèle, règles et commandes : `episodes/ep06-devis/bd/README.md` (copier le dossier `bd/` pour chaque nouvel épisode).
 - **Zones de sécurité Instagram** : aucun texte dans les 220 px du haut, les 380 px du bas, ni sous la colonne d'icônes
   à droite (x > 950 entre y 1000 et 1540). Vérifier avec une planche d'images superposées avant chaque livraison.
+- **Dynamisme de BD (demande d'Alexandre, 08/12)** : transitions de BD entre les cases (coup de fouet, volet de trame,
+  plongée, recul) et effets de BD sur les moments forts (lignes de vitesse et de focus, éclats, secousses, flashs, paillettes).
+- **Son (demande d'Alexandre, 08/12)** : voix replacée par phrases entières, jamais coupée au milieu d'un mot, fins de phrases
+  adoucies ; musique originale composée pour l'épisode (pas de musique toute faite) ; bruitages BD synthétisés ; musique
+  baissée sous la voix. Scripts dans `bd/son/`.
 
 ## Images et interfaces
 - **Toujours de vraies images.** Les sites montrés à l'écran sont de vraies pages web, codées puis capturées dans un vrai navigateur
