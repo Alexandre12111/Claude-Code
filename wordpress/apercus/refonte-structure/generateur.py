@@ -99,7 +99,7 @@ a:hover .cadre::after{inset:calc(var(--d)*-1 - 3px)}
 .hero .cadre{--r:34px;--d:-18px;--l:rgba(246,241,233,.5);height:calc(100svh - var(--barre) - var(--tete) - 14px);min-height:520px}
 .hero .cadre::after{--rl:calc(var(--r) + var(--d)*.414);z-index:2}
 .hero .ph{height:100%;background:var(--chocolat)}
-.hero .ph img{object-position:30% 55%;animation:lent 20s var(--ease) both}
+.hero .ph img{object-position:50% 60%;animation:lent 20s var(--ease) both}
 @keyframes lent{from{transform:scale(1.07)}to{transform:none}}
 .hero .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(40,24,12,.34),rgba(40,24,12,.56) 82%)}
 .hero .logo{position:absolute;z-index:3;left:50%;top:50%;width:min(420px,62vw);color:#F6F1E9;transform:translate(-50%,-50%);opacity:0;animation:apparait 2s .3s var(--ease) forwards}
@@ -150,19 +150,21 @@ a:hover .cadre::after{inset:calc(var(--d)*-1 - 3px)}
 .etape .cadre{display:none}
 
 /* ===== 03 Die Zeitleiste ===== */
-.zeitleiste{padding:var(--sec) 0 calc(var(--sec)*.8)}
+.zeitleiste{padding:calc(var(--sec)*.62) 0 calc(var(--sec)*.62)}
+.zeitleiste .tete-sec{margin-bottom:clamp(30px,3.4vw,48px)}
 .rail{display:flex;gap:clamp(26px,3vw,44px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:var(--pad);padding:14px var(--pad) 10px;margin:0 auto;max-width:calc(var(--max) + 2*var(--pad));cursor:grab;-webkit-overflow-scrolling:touch}
 .rail::-webkit-scrollbar{display:none}
 .rail.tire{cursor:grabbing;scroll-snap-type:none}
-.carte-date{flex:0 0 clamp(250px,25vw,330px);scroll-snap-align:start;user-select:none}
+.carte-date{flex:0 0 clamp(260px,26vw,350px);scroll-snap-align:start;user-select:none}
 .carte-date .cadre{--r:18px;--d:8px}
-.carte-date .ph{aspect-ratio:3/4}
+.carte-date .ph{aspect-ratio:3/2}
+.carte-date:nth-child(2) .ph img{object-position:50% 40%}
 .carte-date .ph img{filter:sepia(.25) contrast(1.03);pointer-events:none}
-.carte-date .jahr{display:block;margin-top:30px;font-family:var(--serif);font-style:italic;font-size:clamp(34px,3vw,44px);line-height:1;color:#E9DCC6}
-.carte-date h3{font-size:21px;margin:12px 0 8px}
-.carte-date p{font-size:13px;line-height:1.8;color:#B9AA97}
+.carte-date .jahr{display:block;margin-top:24px;font-family:var(--serif);font-style:italic;font-size:clamp(32px,2.6vw,40px);line-height:1;color:#E9DCC6}
+.carte-date h3{font-size:21px;margin:10px 0 8px}
+.carte-date p{font-size:13.5px;line-height:1.8;color:#DCD0BF}
 .carte-date p a{color:#E9DCC6}
-.rail-pied{display:flex;justify-content:space-between;align-items:center;margin-top:44px}
+.rail-pied{display:flex;justify-content:space-between;align-items:center;margin-top:36px}
 .rail-pied .lbl{color:#A8988A}
 .fleches{display:flex;gap:12px}
 .fleches button{width:46px;height:46px;border-radius:50%;border:1px solid var(--filet-c);background:none;color:#F6F1E9;cursor:pointer;display:grid;place-items:center;transition:border-color .4s}
@@ -198,26 +200,13 @@ a:hover .cadre::after{inset:calc(var(--d)*-1 - 3px)}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary .q{font-style:italic;font-size:15px;color:var(--laiton)}
 .faq summary::after{content:"+";justify-self:end;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--filet);border-radius:50%;font-size:18px;line-height:1;color:var(--laiton);transition:transform .4s var(--ease)}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq .rep{padding:0 34px 28px 56px;max-width:calc(62ch + 56px);font-size:14.5px}
+.faq details.ouvert summary::after{transform:rotate(45deg);border-color:var(--laiton)}
+.faq summary span:last-child{transition:color .4s}
+.faq summary:hover span:last-child{color:var(--vert)}
+.faq .rep{overflow:hidden}
+.faq .rep-in{padding:0 34px 30px 56px;max-width:calc(62ch + 56px);font-size:14.5px}
 .faq .rep a{color:var(--vert)}
 .faq .rep small{display:block;margin-top:8px;color:var(--doux);font-size:12.5px}
-
-/* ===== Weiter im Haus ===== */
-.weiter{padding:var(--sec) 0}
-.weiter .titre{text-align:center;margin-bottom:clamp(50px,6vw,80px)}
-.weiter .titre h2{font-size:clamp(32px,3.2vw,46px);margin-top:14px}
-.weiter .titre h2 em{color:var(--vert)}
-.weiter .grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,44px)}
-.renvoi{display:flex;text-decoration:none;color:inherit}
-.renvoi .cadre{flex:1;display:flex}
-.renvoi .cadre{--r:16px;--d:0px;--l:rgba(168,137,90,.5)}
-.renvoi .corps{flex:1;padding:38px 34px 34px;min-height:236px;display:flex;flex-direction:column}
-.renvoi h3{font-size:24px;line-height:1.2;margin:14px 0 10px}
-.renvoi p{font-size:13.5px;line-height:1.8}
-.renvoi .fl{margin-top:auto;padding-top:22px;color:var(--encre);width:22px;box-sizing:content-box;transition:transform .5s var(--ease)}
-.renvoi:hover .fl{transform:translateX(6px)}
-.renvoi:hover .cadre::after{inset:-4px}
 
 /* ===== Pied de page ===== */
 .pied{--fond:var(--chocolat);background:var(--chocolat);color:#CDBFAC;padding:clamp(80px,9vw,130px) 0 0;overflow:hidden;font-size:13.5px}
@@ -254,24 +243,24 @@ a:hover .cadre::after{inset:calc(var(--d)*-1 - 3px)}
   .etape::before{display:none}
   .etape .cadre{display:block;margin-top:30px}
   .etape .cadre .ph{aspect-ratio:3/2}
+  .etape:nth-child(2) .cadre .ph img{object-position:50% 22%}
   .etape + .etape{padding-top:44px;border-top:1px solid var(--filet)}
   .besuch .carte-cadre,.besuch .infos{grid-column:1 / -1}
   .besuch .carte-cadre .ph{min-height:0;aspect-ratio:4/3}
   .besuch .infos{margin-top:46px}
-  .weiter .grille{grid-template-columns:1fr}
   .pied .grille{grid-template-columns:1fr 1fr}
 }
 @media(max-width:640px){
   :root{--tete:64px}
   .hero{padding:0 10px 10px}
   .hero .cadre{--r:24px;--d:-12px}
-  .hero .ph img{object-position:22% 50%}
+  .hero .ph img{object-position:42% 50%}
   .etages .grille{grid-template-columns:1fr;gap:56px}
   .tete-sec{gap:14px}
   .tete-sec::after{display:none}
   .carte-date{flex-basis:78vw}
   .faq summary{grid-template-columns:36px minmax(0,1fr) 34px}
-  .faq .rep{padding:0 0 26px 36px}
+  .faq .rep-in{padding:0 0 26px 36px}
   .pied .grille{grid-template-columns:1fr}
   .pied .bas{flex-direction:column}
   .ligne{grid-template-columns:96px minmax(0,1fr)}
@@ -318,6 +307,26 @@ JS = r"""
     var d=new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',weekday:'long',day:'numeric',month:'long'}).format(now);
     document.querySelectorAll('.js-date').forEach(function(s){ s.textContent=d; });
   }catch(e){}
+  // FAQ : ouverture et fermeture en douceur
+  var reduit=window.matchMedia('(prefers-reduced-motion: reduce)').matches, ease='cubic-bezier(.22,.61,.36,1)';
+  document.querySelectorAll('.faq details').forEach(function(d){
+    var s=d.querySelector('summary'), c=d.querySelector('.rep'), anim=null;
+    s.addEventListener('click',function(e){
+      e.preventDefault();
+      if(anim){ anim.cancel(); anim=null; }
+      if(!d.classList.contains('ouvert')){
+        d.classList.add('ouvert'); d.open=true;
+        if(reduit) return;
+        anim=c.animate([{height:'0px',opacity:0},{height:c.scrollHeight+'px',opacity:1}],{duration:520,easing:ease});
+        anim.onfinish=function(){anim=null;};
+      } else {
+        d.classList.remove('ouvert');
+        if(reduit){ d.open=false; return; }
+        anim=c.animate([{height:c.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:380,easing:ease});
+        anim.onfinish=function(){ d.open=false; anim=null; };
+      }
+    });
+  });
   if(window.L){
     var m=L.map('carte',{scrollWheelZoom:false,zoomControl:false,attributionControl:true}).setView([47.5584,7.5878],17);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
@@ -332,13 +341,13 @@ def cadre(img, alt, etiquette='', cls='', lazy=True, extra=''):
 
 ETAGES = [
   ('confiserie', 'Der Laden der Confiserie Schiesser im Erdgeschoss', 'Erdgeschoss', 'Die Confiserie', 'Pralinés, Läckerli, Torten und feines Gebäck, mit Sorgfalt von Hand gemacht, wie seit Generationen.', 'Zur Confiserie'),
-  ('tea-room', 'Der Tea Room im ersten Stock mit Fenstern zum Marktplatz', 'Erster Stock', 'Der Tea Room', 'Vom Frühstück bis zum Zvieri, süss wie salzig, mit Blick auf Marktplatz und Rathaus.', 'Zum Tea Room'),
+  ('tea-room', 'Tisch am Fenster im Tea Room im ersten Stock, mit Blick auf den Marktplatz', 'Erster Stock', 'Der Tea Room', 'Vom Frühstück bis zum Zvieri, süss wie salzig, mit Blick auf Marktplatz und Rathaus.', 'Zum Tea Room'),
 ]
 GESTES = [
-  ('zutaten', 'Junger Konditor in der historischen Backstube der Confiserie Schiesser', 'Die Zutaten', 'Es beginnt mit den besten Zutaten, von Mandeln über Honig bis zur Schokolade.'),
-  ('handwerk', 'Drei Konditoren der Confiserie Schiesser dekorieren Torten in der Backstube', 'Das Handwerk', 'Rollen, schneiden, formen: Was zählt, machen wir bis heute von Hand.'),
-  ('feinschliff', 'Veredeln der Schokolade von Hand', 'Der Feinschliff', 'Glasur, Dekor und Kontrolle: der letzte Schliff macht den Unterschied.'),
-  ('schaufenster', 'Historisches Schaufenster der Confiserie Schiesser mit dem Schriftzug «Seit 1870 Schiesser»', 'Das Schaufenster', 'Frühmorgens wandert alles ins Schaufenster und hinauf in den Tea Room.'),
+  ('zutaten', 'Pralinés werden in der Backstube von Hand in Schokolade getaucht', 'Die Zutaten', 'Es beginnt mit den besten Zutaten, von Mandeln über Honig bis zur Schokolade.'),
+  ('handwerk', 'Konditor formt Gebäck von Hand in der Backstube der Confiserie Schiesser', 'Das Handwerk', 'Rollen, schneiden, formen: Was zählt, machen wir bis heute von Hand.'),
+  ('feinschliff', 'Eine Torte wird in der Backstube glasiert', 'Der Feinschliff', 'Glasur, Dekor und Kontrolle: der letzte Schliff macht den Unterschied.'),
+  ('schaufenster', 'Gebäck wird mit weissen Handschuhen in die Vitrine gelegt', 'Das Schaufenster', 'Frühmorgens wandert alles ins Schaufenster und hinauf in den Tea Room.'),
 ]
 ROM = ['I', 'II', 'III', 'IV']
 DATES = [
@@ -346,7 +355,7 @@ DATES = [
   ('archiv-1889', 'Fassade der Confiserie Schiesser um 1889 mit den Schriftzügen Patisserie, Leckerly und Schiesser Confiseur', '1889', 'Patisserie, Leckerly', 'Auf der Fassade steht schon, wofür das Haus bekannt ist: «Patisserie», «Leckerly», «Schiesser Confiseur».'),
   ('archiv-1900', 'Das Schiesserhaus am Marktplatz mit Café, Tea-Room und Confiserie, davor der Markt', '1900', 'Mitten im Markt', 'Vor dem Haus die Marktstände, im Haus die Confiserie. Der Markt findet bis heute vor unseren Fenstern statt.'),
   ('archiv-nach-1900', 'Historische Verkaufstheke der Confiserie Schiesser mit Pralinen in der Vitrine', 'Nach 1900', 'Tea Room und Rathstübli', 'Hans Schiesser lässt das Haus neu bauen, mit neugotischer Fassade nach dem Vorbild des Rathauses. Unter ihm entstehen im ersten Stock auch der Tea Room und das «Rathstübli».'),
-  ('heute', 'Die Confiserie Schiesser heute', 'Heute', 'Immer noch am Marktplatz', 'Tea Room und Confiserie mit eigener Backstube unter einem Dach. <a href="#">Unsere Geschichte lesen</a>.'),
+  ('heute', 'Der Laden der Confiserie Schiesser heute, mit der Holztreppe zum Tea Room', 'Heute', 'Immer noch am Marktplatz', 'Tea Room und Confiserie mit eigener Backstube unter einem Dach. <a href="#">Unsere Geschichte lesen</a>.'),
 ]
 FAQ = [
   ('Wo kauft man Basler Läckerli in Basel?', 'In der <a href="#">Confiserie Schiesser am Marktplatz</a>, gegenüber dem Rathaus. Unsere Basler Läckerli gibt es zu 100 g, 200 g und 500 g sowie in der Geschenkbox. Sie halten mehrere Wochen* und eignen sich gut zum Mitnehmen.<small>* Je nach Mindesthaltbarkeitsdatum auf der Verpackung.</small>'),
@@ -354,18 +363,12 @@ FAQ = [
   ('Was ist das Besondere an diesem Haus?', 'Das Haus geht auf das Jahr 1870 zurück und vereint Kaffeehaus, Tea Room und Confiserie mit eigener Backstube unter einem Dach: eine Verbindung, die in der Schweiz wohl nirgends sonst so weitgehend im Original erhalten ist. Mehr dazu in unserer <a href="#">Geschichte</a>.'),
   ('Was bringt man aus Basel als süsses Souvenir mit?', 'Basler Läckerli, die mehrere Wochen halten*, oder unsere Pralinés in der 9er- oder 16er-Box. Für grössere Geschenke gibt es die Bonbonnière bis 850 g.<small>* Je nach Mindesthaltbarkeitsdatum auf der Verpackung.</small>'),
 ]
-WEITER = [
-  ('Erster Stock', 'Tea Room am Marktplatz', 'Frühstück, Kaffee, Tee und hausgemachte heisse Schokolade in einem der ältesten Kaffeehäuser der Schweiz.'),
-  ('Seit 1870', 'Geschichte des Hauses', 'Vom Glarner Konditor Rudolf Schiesser bis heute, mit Bildern aus dem Archiv.'),
-  ('Für Firmen', 'Firmengeschenke aus Basel', 'Pralinen- und Läckerli-Boxen für Ihre Kundschaft und Ihr Team.'),
-]
 
 etages = ''.join('<a class="etage rv%s" href="#">%s<div class="tx"><h3>%s</h3><p>%s</p><span class="lien">%s %s</span></div></a>' % (' d1' if i else '', cadre(f, a, et), t, x, l, FLECHE) for i, (f, a, et, t, x, l) in enumerate(ETAGES))
 pile = ''.join('<img src="img/%s.jpg" alt="%s"%s loading="lazy">' % (f, a, ' class="actif"' if i == 0 else '') for i, (f, a, _, _) in enumerate(GESTES))
 etapes = ''.join('<li class="etape%s"><span class="n">%s</span><h3>%s</h3><p>%s</p>%s</li>' % (' actif' if i == 0 else '', ROM[i], t, x, cadre(f, a)) for i, (f, a, t, x) in enumerate(GESTES))
 dates = ''.join('<article class="carte-date">%s<span class="jahr">%s</span><h3>%s</h3><p>%s</p></article>' % (cadre(f, a), y, t, x) for f, a, y, t, x in DATES)
-faq = ''.join('<details><summary><span class="q">%s</span><span>%s</span></summary><div class="rep">%s</div></details>' % ('%02d' % (i + 1), q, r) for i, (q, r) in enumerate(FAQ))
-weiter = ''.join('<a class="renvoi rv%s" href="#"><div class="cadre"><div class="corps"><span class="lbl">%s</span><h3>%s</h3><p>%s</p>%s</div></div></a>' % ((' d1', '', ' d2')[i % 3] if i else '', l, t, x, FLECHE) for i, (l, t, x) in enumerate(WEITER))
+faq = ''.join('<details><summary><span class="q">%s</span><span>%s</span></summary><div class="rep"><div class="rep-in">%s</div></div></details>' % ('%02d' % (i + 1), q, r) for i, (q, r) in enumerate(FAQ))
 
 IG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>'
 FB = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>'
@@ -395,7 +398,7 @@ H = """<!doctype html>
 <main>
 <!-- Hero : la photo actuelle, le logo, une flèche -->
 <section class="hero" aria-label="Willkommen">
-  <figure class="cadre"><div class="ph"><img src="img/hero.jpg" alt="Gebäck wird in der Backstube der Confiserie Schiesser von Hand dressiert" fetchpriority="high"></div></figure>
+  <figure class="cadre"><div class="ph"><img src="img/hero.jpg" alt="Pralinés, Truffes und Gebäck in der Vitrine der Confiserie Schiesser am Marktplatz Basel" fetchpriority="high"></div></figure>
   <div class="logo">{{logo}}</div>
   <a class="fleche" href="#willkommen" aria-label="Nach unten"><svg width="20" height="38" viewBox="0 0 20 38" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M10 0v36M1 27l9 9 9-9"/></svg></a>
 </section>
@@ -454,11 +457,6 @@ H = """<!doctype html>
   <div class="liste rv d1">{{faq}}</div>
 </div></section>
 
-<!-- Weiter im Haus -->
-<section class="weiter f-creme" aria-labelledby="t-weiter"><div class="boite">
-  <div class="titre rv"><p class="lbl">Weiter im Haus</p><h2 id="t-weiter">Confiserie, Tea Room <em>und mehr</em></h2></div>
-  <div class="grille">{{weiter}}</div>
-</div></section>
 </main>
 
 <footer class="pied"><div class="boite">
@@ -478,7 +476,7 @@ H = """<!doctype html>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>{{js}}</script>
 </body></html>"""
-for k, v in {'css': CSS, 'js': JS, 'logo': logo, 'etages': etages, 'pile': pile, 'etapes': etapes, 'dates': dates, 'faq': faq, 'weiter': weiter,
+for k, v in {'css': CSS, 'js': JS, 'logo': logo, 'etages': etages, 'pile': pile, 'etapes': etapes, 'dates': dates, 'faq': faq,
              'fleche': FLECHE, 'ig': IG, 'fb': FB, 'mailicon': MAILI, 'tel': TEL, 'telh': TELH, 'mail': MAIL}.items():
     H = H.replace('{{%s}}' % k, v)
 assert '{{' not in H
