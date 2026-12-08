@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Joyeux anniversaire Papa : atelier gin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e9e6df; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: 'Jost', sans-serif; color: #1f3a32; }
+  .page {
+    width: 210mm; height: 297mm; margin: 0 auto; position: relative; overflow: hidden;
+    background: #f7f3ea; padding: 14mm;
+  }
+  .frame {
+    height: 100%; border: 1.2mm solid #1f3a32; position: relative;
+    padding: 12mm 14mm; display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .frame::after { content: ""; position: absolute; inset: 2.2mm; border: 0.3mm solid #b8733a; pointer-events: none; }
+  .kicker { font-size: 10pt; letter-spacing: 0.45em; text-transform: uppercase; color: #b8733a; margin-top: 4mm; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 46pt; line-height: 1; margin-top: 5mm; }
+  h1 em { font-style: italic; font-weight: 500; color: #b8733a; }
+  .lead { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17pt; margin-top: 5mm; max-width: 140mm; line-height: 1.35; }
+  .illu { margin: 4mm 0 4mm; height: 66mm; }
+  .title-box { border-top: 0.3mm solid #b8733a; border-bottom: 0.3mm solid #b8733a; padding: 4mm 10mm; }
+  .title-box .small { font-size: 9pt; letter-spacing: 0.35em; text-transform: uppercase; }
+  .title-box h2 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 25pt; margin-top: 1.5mm; }
+  .details { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 8mm; }
+  .details > div { padding: 0 4mm; }
+  .details > div + div { border-left: 0.3mm solid #cdbfa6; }
+  .details .lbl { font-size: 8.5pt; letter-spacing: 0.3em; text-transform: uppercase; color: #b8733a; }
+  .details .val { font-family: 'Cormorant Garamond', serif; font-size: 17pt; font-weight: 600; margin-top: 1.5mm; line-height: 1.15; }
+  .details .sub { font-size: 9.5pt; font-weight: 300; margin-top: 1mm; }
+  .program { margin-top: 9mm; font-size: 10.5pt; font-weight: 300; line-height: 1.6; max-width: 150mm; }
+  .steps { display: flex; justify-content: center; gap: 2mm; flex-wrap: wrap; margin-top: 4mm; }
+  .steps span { font-size: 8.5pt; letter-spacing: 0.08em; text-transform: uppercase; border: 0.3mm solid #1f3a32; border-radius: 10mm; padding: 1.2mm 3mm; }
+  .sign { margin-top: auto; padding-top: 6mm; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19pt; }
+  .sign small { display: block; font-family: 'Jost', sans-serif; font-style: normal; font-size: 8.5pt; letter-spacing: 0.3em; text-transform: uppercase; color: #b8733a; margin-bottom: 1.5mm; }
+  @media screen { body { padding: 10mm 0; } .page { box-shadow: 0 4px 30px rgba(0,0,0,.15); } }
+  @media print { body { background: none; } }
+</style>
+</head>
+<body>
+<div class="page"><div class="frame">
+  <div class="kicker">Bon cadeau · Joyeux anniversaire</div>
+  <h1>Papa, à toi <em>ton gin</em></h1>
+  <p class="lead">Pour ton anniversaire, on t’emmène dans une vraie distillerie parisienne pour créer, ensemble, un gin qui te ressemble.</p>
+
+  <svg class="illu" viewBox="0 0 300 220" aria-hidden="true">
+    <g fill="none" stroke="#1f3a32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- alambic -->
+      <path d="M40 200 h120" />
+      <path d="M58 200 v-12 h84 v12" />
+      <path d="M64 188 c-12-40 6-78 36-82 c30 4 48 42 36 82" fill="#d89a62" fill-opacity=".35" stroke="#b8733a"/>
+      <path d="M100 106 v-20" stroke="#b8733a"/>
+      <path d="M86 86 c0-20 28-20 28 0 z" fill="#d89a62" fill-opacity=".35" stroke="#b8733a"/>
+      <path d="M100 66 v-6" stroke="#b8733a"/>
+      <path d="M108 74 C150 50 175 60 188 92" stroke="#b8733a"/>
+      <path d="M180 92 h18 v56 h-18 z" />
+      <path d="M184 104 c8 4 -8 8 0 12 c8 4 -8 8 0 12 c8 4 -8 8 0 12" stroke="#b8733a" stroke-width="1.6"/>
+      <path d="M189 148 v16" stroke="#b8733a"/>
+      <!-- bouteille -->
+      <path d="M232 98 h16 v22 c12 6 16 14 16 26 v46 a8 8 0 0 1 -8 8 h-32 a8 8 0 0 1 -8 -8 v-46 c0-12 4-20 16-26 z" fill="#ffffff" fill-opacity=".6"/>
+      <path d="M230 90 h20 v8 h-20 z" fill="#1f3a32"/>
+      <rect x="224" y="150" width="32" height="30" rx="2" fill="#f7f3ea" stroke="#b8733a" stroke-width="1.4"/>
+      <!-- genièvre -->
+      <g stroke-width="1.6">
+        <path d="M28 150 q14 -30 6 -62" />
+        <path d="M33 128 l-12 -8 M31 112 l12 -10 M34 98 l-10 -10 M30 140 l13 -6" />
+      </g>
+    </g>
+    <g fill="#3d5a80"><circle cx="22" cy="118" r="3.4"/><circle cx="44" cy="100" r="3.4"/><circle cx="24" cy="86" r="3"/><circle cx="45" cy="132" r="3.4"/></g>
+    <text x="240" y="167" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="9" font-style="italic" fill="#1f3a32">Gin</text>
+    <text x="240" y="176" text-anchor="middle" font-family="Jost, sans-serif" font-size="5" letter-spacing="1" fill="#b8733a">DE PAPA</text>
+  </svg>
+
+  <div class="title-box">
+    <div class="small">Atelier distillerie</div>
+    <h2>Distille et assemble ton propre gin</h2>
+  </div>
+
+  <div class="details">
+    <div><div class="lbl">Quand</div><div class="val">Samedi<br>30 janvier</div><div class="sub">2027</div></div>
+    <div><div class="lbl">Horaires</div><div class="val">10h30<br>12h30</div><div class="sub">2 heures d’atelier</div></div>
+    <div><div class="lbl">Où</div><div class="val">L’Alambic<br>Parisien</div><div class="sub">Paris 20e</div></div>
+  </div>
+
+  <p class="program">Avec Vincent, distillateur, tu découvriras l’alambic en cuivre, tu choisiras tes aromates parmi une bibliothèque de distillats, puis tu mettras en bouteille et étiquetteras ton gin (20 cl) à rapporter à la maison. Le tout se termine par une dégustation des gins, eaux de vie et liqueurs de la maison.</p>
+  <div class="steps"><span>Visite</span><span>Distillation</span><span>Assemblage</span><span>Mise en bouteille</span><span>Dégustation</span></div>
+
+  <div class="sign"><small>Avec tout notre amour</small>Tes enfants</div>
+</div></div>
+</body>
+</html>
