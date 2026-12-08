@@ -220,7 +220,7 @@ function drawTouch(ctx, t) {
 }
 async function drawS2Screen(c, t) {
   if (t < 6.99) {
-    const idx = Math.max(2, Math.min(76, Math.round((t - 3.45) * 30)));
+    const idx = Math.max(4, Math.min(76, Math.round((t - 3.45) * 30)));   // captures 0 à 3 : reste d'un « PLIC » incrusté
     c.drawImage(await seqFrame('s2', idx), 0, 0, 540, 1170);
     if (t > 6.26 && t < 6.5) { c.save(); c.globalAlpha = 0.25 * Math.sin((t - 6.26) / 0.24 * Math.PI); c.fillStyle = '#22304F'; ST.rr(c, 24, 1000, 492, 100, 50); c.fill(); c.restore(); }
   } else if (t < 7.34) {
