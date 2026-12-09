@@ -1,0 +1,342 @@
+[
+ {
+  "rubrique": "Kaffee",
+  "plats": [
+   {
+    "nom": "Kaffee",
+    "prix": "CHF 5.90",
+    "desc": "",
+    "tag": ""
+   },
+   {
+    "nom": "Milchkaffee",
+    "prix": "CHF 6.50",
+    "desc": "",
+    "tag": ""
+   },
+   {
+    "nom": "Kaffee Mélange",
+    "prix": "CHF 7.50",
+    "desc": "",
+    "tag": ""
+   },
+   {
+    "nom": "Kaffee Lutz",
+    "prix": "CHF 12.50",
+    "desc": "Mit 2 cl Zwetschgen 37°.",
+    "tag": ""
+   },
+   {
+    "nom": "Kaffee Fertig",
+    "prix": "CHF 12.50",
+    "desc": "Mit 2 cl Kernobst 37.5°.",
+    "tag": ""
+   },
+   {
+    "nom": "Extras zum Kaffee",
+    "prix": "ab CHF 1.00",
+    "desc": "Laktosefreie Milch 1.00 · Hafermilch 1.50 · Shot Espresso 2.50 · Schokoladentopping 1.50 · Caramelsirup 1.50 · 2 cl Baileys 17° 4.50 · 2 cl Amaretto 28° 4.50 · 2 cl Rum 37.5° 6.50",
+    "tag": ""
+   }
+  ]
+ },
+ {
+  "rubrique": "Tee",
+  "plats": [
+   {
+    "nom": "Portion Tee im Kännchen",
+    "prix": "CHF 12.20",
+    "desc": "Frisch aufgegossen, serviert mit Zitrone, Honig und hausgemachten Pralinen. Zur Auswahl: Earl Grey (der Klassische mit Bergamotte), Eisenkraut (zitroniger Geschmack), Darjeeling (der Champagner unter den Tees), Sencha (japanischer Grüntee), Nana-Minze aus Ägypten, Früchte-Beeren (Apfel, Orange, Hibiskus, Hagebutte, Schlehdorn), Ginger Lemongrass.",
+    "tag": ""
+   },
+   {
+    "nom": "Tasse Tee",
+    "prix": "CHF 6.20",
+    "desc": "Frisch aufgegossen. Earl Grey, Darjeeling, Sencha, Minze, Früchte-Beeren oder Ginger Lemongrass.",
+    "tag": ""
+   }
+  ]
+ },
+ {
+  "rubrique": "Heisse Schokolade",
+  "plats": [
+   {
+    "nom": "Dunkle Schokolade Grand Cru 65 %",
+    "prix": "CHF 8.20",
+    "desc": "Black Maracaibo, Herkunft Madagaskar. Aus eigener Produktion, nach altem Rezept.",
+    "tag": "Hausgemacht"
+   },
+   {
+    "nom": "Milchschokolade Grand Cru 42 %",
+    "prix": "CHF 8.20",
+    "desc": "Milk Seriz, Herkunft Ecuador.",
+    "tag": "Hausgemacht"
+   },
+   {
+    "nom": "Weisse Schokolade Grand Cru 37 %",
+    "prix": "CHF 8.20",
+    "desc": "White Nuit blanche, Herkunft Bolivien.",
+    "tag": "Hausgemacht"
+   },
+   {
+    "nom": "Trio-Degustation",
+    "prix": "CHF 14.80",
+    "desc": "Drei handgefertigte heisse Schokoladen: intensive Dunkelschokolade, cremige Milchschokolade und zartsüsse weisse Schokolade.",
+    "tag": "Empfehlung"
+   },
+   {
+    "nom": "Extras zur Schokolade",
+    "prix": "ab CHF 1.50",
+    "desc": "Schlagrahm 1.50 · Honig 2.00 · Shot Espresso 2.50 · 2 cl Baileys 17° 5.00 · 2 cl Amaretto 28° 5.00",
+    "tag": ""
+   }
+  ]
+ },
+ {
+  "rubrique": "Frühstück",
+  "plats": [
+   {
+    "nom": "Marktplatz-Frühstück",
+    "prix": "CHF 14.80",
+    "desc": "Zwei hausgemachte Buttergipfel, Butter, Honig, Konfitüre und 2 dl frisch gepresster Orangensaft.",
+    "tag": ""
+   },
+   {
+    "nom": "Schiesser-Frühstück",
+    "prix": "CHF 18.50",
+    "desc": "Zwei hausgemachte Buttergipfel, frisches Brot, 2 Butter, Honig, 2 Konfitüren und 2 dl frisch gepresster Orangensaft.",
+    "tag": ""
+   },
+   {
+    "nom": "Rathaus-Frühstück",
+    "prix": "CHF 29.50",
+    "desc": "Zwei hausgemachte Buttergipfel, frisches Brot, 2 Butter, Honig, 2 Konfitüren, Rührei mit gebratenem Speck und 2 dl frisch gepresster Orangensaft.",
+    "tag": "Empfehlung"
+   },
+   {
+    "nom": "Cüpli zum Frühstück",
+    "prix": "CHF 8.90",
+    "desc": "Prosecco CHF 8.90 oder Champagner CHF 15.50: ein Privileg für unsere Frühstücksgäste.",
+    "tag": ""
+   },
+   {
+    "nom": "Hausgemachtes Birchermüesli",
+    "prix": "CHF 14.20",
+    "desc": "Mit frischen Früchten, Joghurt, Honig und Granola.",
+    "tag": ""
+   },
+   {
+    "nom": "Extras zum Frühstück",
+    "prix": "ab CHF 6.50",
+    "desc": "Rührei 2 Eier 8.20, 4 Eier 15.90 · Gebratener Speck 50 g 6.50 · Schinken 50 g 6.50. Unsere Eier sowie Fleisch- und Wurstwaren kommen ausschliesslich aus Schweizer Produktion.",
+    "tag": ""
+   }
+  ]
+ },
+ {
+  "rubrique": "Suppen & Hausgemachtes",
+  "plats": [
+   {
+    "nom": "Tomatencreme",
+    "prix": "CHF 12.50",
+    "desc": "Mit frischem Hausbrot.",
+    "tag": ""
+   },
+   {
+    "nom": "Tagessuppe",
+    "prix": "CHF 12.50",
+    "desc": "Mit frischem Hausbrot.",
+    "tag": "Täglich"
+   },
+   {
+    "nom": "Schinkengipfel oder Wurstweggen",
+    "prix": "CHF 4.80",
+    "desc": "Auf Wunsch mit gemischtem Salat CHF 14.50.",
+    "tag": ""
+   },
+   {
+    "nom": "Quiche Lorraine",
+    "prix": "CHF 7.80",
+    "desc": "Auf Wunsch mit gemischtem Salat CHF 18.90.",
+    "tag": ""
+   },
+   {
+    "nom": "Quiche mit Ziegenkäse und Spinat",
+    "prix": "CHF 7.80",
+    "desc": "Auf Wunsch mit gemischtem Salat CHF 18.90.",
+    "tag": ""
+   },
+   {
+    "nom": "Quiche mit Gemüse und Kräutern",
+    "prix": "CHF 7.80",
+    "desc": "Auf Wunsch mit gemischtem Salat CHF 18.90.",
+    "tag": ""
+   },
+   {
+    "nom": "Quiche mit Kürbis und Lauch",
+    "prix": "CHF 7.80",
+    "desc": "Auf Wunsch mit gemischtem Salat CHF 18.90.",
+    "tag": ""
+   },
+   {
+    "nom": "Gemischter Salatteller",
+    "prix": "CHF 17.50",
+    "desc": "Bunter Salat mit gekochtem Ei.",
+    "tag": ""
+   },
+   {
+    "nom": "Hauspasteten-Teller",
+    "prix": "CHF 23.50",
+    "desc": "Mit Cumberlandsauce und Salat.",
+    "tag": ""
+   }
+  ]
+ },
+ {
+  "rubrique": "Dessert & Glace",
+  "plats": [
+   {
+    "nom": "Original Schiesser Läckerli-Brownie",
+    "prix": "CHF 12.80",
+    "desc": "Hausgemachter Brownie mit Basler Läckerli: das traditionelle Schiesser-Läckerli und feinste Grand-Cru-Schokolade.",
+    "tag": "Spezialität"
+   },
+   {
+    "nom": "Hausgemachte Schokoladenmousse",
+    "prix": "CHF 11.80",
+    "desc": "Aus unserer Grand-Cru-Couverture 65 %.",
+    "tag": ""
+   },
+   {
+    "nom": "Hausgemachter Apfelstrudel",
+    "prix": "CHF 10.20",
+    "desc": "Mit lauwarmer Vanillesauce. Kugel Vanilleglace + 4.50, Portion Schlagrahm + 1.00.",
+    "tag": ""
+   },
+   {
+    "nom": "Hausgemachte Glace",
+    "prix": "CHF 5.50",
+    "desc": "Pro Kugel: Vanille, Erdbeere, Himbeere, Chocolat, Stracciatella, Pistache, Mocca, Mango, Banane, Citro, Heidelbeere. Schlagrahm + 1.50.",
+    "tag": ""
+   },
+   {
+    "nom": "Schiesser Eiscafé",
+    "prix": "CHF 14.80",
+    "desc": "Unsere Moccaglace stellen wir nach einem alten Rezept her: seit 1870 ohne Unterbruch.",
+    "tag": "Seit 1870"
+   },
+   {
+    "nom": "Coupe Dänemark",
+    "prix": "CHF 15.50",
+    "desc": "Vanilleglace mit hausgemachter Schokoladensauce, Schlagrahm und Mandelsplittern.",
+    "tag": ""
+   },
+   {
+    "nom": "Portion Vermicelles",
+    "prix": "CHF 13.80",
+    "desc": "Marronipüree, Meringue und Schlagrahm.",
+    "tag": ""
+   }
+  ]
+ },
+ {
+  "rubrique": "Kalte Getränke",
+  "plats": [
+   {
+    "nom": "Hausgemachter Eistee",
+    "prix": "CHF 6.20",
+    "desc": "Eine erfrischende Mischung aus Hibiskus, Mango und Maracuja.",
+    "tag": "Hausgemacht"
+   },
+   {
+    "nom": "Mineralwasser Rhäzünser",
+    "prix": "CHF 6.20",
+    "desc": "33 cl, mit Kohlensäure.",
+    "tag": ""
+   },
+   {
+    "nom": "Mineralwasser Arkina",
+    "prix": "CHF 6.20",
+    "desc": "33 cl, ohne Kohlensäure.",
+    "tag": ""
+   },
+   {
+    "nom": "Apfelschorle",
+    "prix": "CHF 6.20",
+    "desc": "33 cl.",
+    "tag": ""
+   },
+   {
+    "nom": "Rivella rot oder blau",
+    "prix": "CHF 6.20",
+    "desc": "33 cl.",
+    "tag": ""
+   },
+   {
+    "nom": "Coca-Cola oder Coca-Cola Zero",
+    "prix": "CHF 6.20",
+    "desc": "33 cl.",
+    "tag": ""
+   },
+   {
+    "nom": "Alpinesse Tonic oder Bitter Lemon",
+    "prix": "CHF 6.20",
+    "desc": "20 cl.",
+    "tag": ""
+   },
+   {
+    "nom": "Orangensaft frisch gepresst",
+    "prix": "CHF 7.80",
+    "desc": "20 cl.",
+    "tag": ""
+   },
+   {
+    "nom": "Feldschlösschen alkoholfrei",
+    "prix": "CHF 6.80",
+    "desc": "33 cl. Auch als Panaché alkoholfrei.",
+    "tag": ""
+   }
+  ]
+ },
+ {
+  "rubrique": "Wein, Cüpli & Drinks",
+  "plats": [
+   {
+    "nom": "Gespritzter Weisswein",
+    "prix": "CHF 8.50",
+    "desc": "2 dl, sauer (Mineralwasser) oder süss (Citro).",
+    "tag": ""
+   },
+   {
+    "nom": "Cüpli Prosecco DOC",
+    "prix": "CHF 12.—",
+    "desc": "1 dl. Le Calle, Extra Dry, Italien.",
+    "tag": ""
+   },
+   {
+    "nom": "Cüpli Champagner AOC",
+    "prix": "CHF 18.50",
+    "desc": "1 dl. Mailly, Grand Cru Brut Réserve, Frankreich.",
+    "tag": ""
+   },
+   {
+    "nom": "Hugo, Aperol, Limoncello oder Campari Spritz",
+    "prix": "CHF 14.50",
+    "desc": "",
+    "tag": ""
+   },
+   {
+    "nom": "Tito’s Vodka Lemon oder Orange",
+    "prix": "CHF 18.50",
+    "desc": "",
+    "tag": ""
+   },
+   {
+    "nom": "Liköre, Cognac, Grappa, Eau de vie",
+    "prix": "ab CHF 8.50",
+    "desc": "Baileys 17° oder Amaretto 28°, 4 cl 8.50 · Cognac Bisquit 42°, 2 cl 15.50 · Grappa Brunello 41°, 2 cl 13.50 · Cru Réserva 41°, 2 cl 15.50 · Baselbieter Kirsch 42°, 2 cl 9.50 · Poire Williams 43°, 2 cl 12.50 · Apricotine 40°, 2 cl 12.50.",
+    "tag": ""
+   }
+  ]
+ }
+]
