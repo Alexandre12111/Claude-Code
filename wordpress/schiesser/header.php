@@ -55,7 +55,7 @@ $tel     = schiesser_reglage( 'telephone' );
 	<button class="menu-fermer" type="button" aria-label="<?php echo esc_attr( schiesser_t( 'Menü schliessen' ) ); ?>"><span class="menu-croix" aria-hidden="true"></span><span><?php echo esc_html( schiesser_t( 'Schliessen' ) ); ?></span></button>
 	<div class="menu-corps">
 		<a class="brand menu-logo" href="<?php echo esc_url( $accueil ); ?>" aria-label="<?php echo esc_attr( $nom . ', ' . schiesser_t( 'Startseite' ) ); ?>"><?php schiesser_logo(); ?></a>
-		<nav class="main" id="nav" aria-label="<?php echo esc_attr( schiesser_t( 'Hauptmenü' ) ); ?>">
+		<nav class="menu-nav" id="nav" aria-label="<?php echo esc_attr( schiesser_t( 'Hauptmenü' ) ); ?>">
 			<ul class="menu-liste">
 				<li><a href="<?php echo esc_url( $accueil ); ?>"<?php echo is_front_page() ? ' class="on" aria-current="page"' : ''; ?>><?php echo esc_html( schiesser_t( 'Startseite' ) ); ?></a></li>
 				<?php foreach ( schiesser_liens_menu_complet() as $lien ) : ?>

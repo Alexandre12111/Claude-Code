@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Schiesser · Cookies et Google Tag Manager
  * Description:       Bandeau de consentement aux cookies (allemand, français, anglais), Google Tag Manager et Consent Mode v2 de Google. Les balises marketing (Google Ads) attendent l'accord du visiteur. Réglages : Réglages maison → Cookies et suivi.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Confiserie Schiesser
@@ -23,7 +23,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const SCHIESSER_COOKIES_VERSION = '1.1.0';
+const SCHIESSER_COOKIES_VERSION = '1.2.0';
 const SCHIESSER_COOKIES_OPTION  = 'schiesser_cookies';
 
 /* ------------------------------------------------------------------ */

@@ -147,7 +147,7 @@ html.menu-ouvert{overflow:hidden}
 .refonte .hero--accueil .hero-media::after{background:radial-gradient(ellipse at 50% 48%,rgba(36,25,17,.28),rgba(36,25,17,.56) 75%),linear-gradient(rgba(36,25,17,.35),transparent 22%,transparent 70%,rgba(36,25,17,.45))}
 .refonte .hero--accueil .hero-media img{animation:d1lent 22s var(--d1-ease) both;transform-origin:50% 60%}
 @keyframes d1lent{from{transform:scale(1.08)}to{transform:scale(1)}}
-.refonte .hero--accueil .hero-copy--logo{position:absolute;inset:0;z-index:2;display:grid;place-items:center}
+.refonte .hero--accueil .hero-copy--logo{position:absolute;inset:0;z-index:2;display:grid;place-items:center;align-self:stretch;justify-self:stretch;height:auto;padding:0}
 .hero-logo{width:min(520px,70vw);margin:0;color:var(--or-clair);filter:drop-shadow(0 4px 26px rgba(0,0,0,.35));animation:d1apparait 2.2s .4s var(--d1-ease) both}
 .hero-logo .logo{width:100%;height:auto;aspect-ratio:1132/432}
 .hero-fleche{position:absolute;bottom:34px;left:calc(50% - 26px);display:grid;place-items:center;width:52px;height:52px;color:#F6F1E9;text-decoration:none;animation:d1apparait 1.6s 1.8s var(--d1-ease) both}
@@ -737,6 +737,9 @@ a.case:hover .case-im img{transform:scale(1.04)}
 .refonte .route-anim .leg,.refonte .route .leg{opacity:1;transform:none}
 .refonte .jp-top>*{background:none}
 
+/* Bouton « Modifier cette section » (personnes connectées) : visible sous l'en-tête posé sur la grande photo */
+.refonte .hero>.sch-modifier{top:calc(var(--hh) + 14px)}
+
 /* Galerie (visionneuse) conservée : angles droits, légendes sobres */
 .refonte .gv-main{border-radius:0}
 .refonte .gv-arrows button{border-radius:50%;background:color-mix(in srgb,var(--dark) 40%,transparent);border:1px solid color-mix(in srgb,#F6F1E9 40%,transparent)}
@@ -810,6 +813,7 @@ a.case:hover .case-im img{transform:scale(1.04)}
   .palier+.palier{margin-top:40px}
 }
 @media(min-width:901px) and (max-width:1100px){.moments-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.refonte.a-barre-mobile .hero-fleche{bottom:92px}}
 @media(max-width:520px){
   :root{--hh:68px}
   .refonte .tete-logo{width:96px}

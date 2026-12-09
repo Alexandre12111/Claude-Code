@@ -147,6 +147,15 @@
       return el(Fragment, null, el(BlockEdit, props), el(be.InspectorControls, null, extra));
     };
   });
+  /* Même rendu que le site : la classe « refonte » du site est posée sur la page de l'éditeur (cadre de l'éditeur). */
+  function marquerEditeur() {
+    var cadre = document.querySelector('iframe[name="editor-canvas"]');
+    var doc = cadre && cadre.contentDocument;
+    var cible = doc && doc.body ? doc.body : document.querySelector('.editor-styles-wrapper');
+    if (cible && !cible.classList.contains('refonte')) cible.classList.add('refonte', 'a-photo');
+  }
+  setInterval(marquerEditeur, 800);
+
   /* Petit titre au-dessus du titre de chaque section, et présentation en grille (montée, moments) */
   wp.hooks.addFilter('editor.BlockEdit', 'schiesser/surtitre-section', function (BlockEdit) {
     return function (props) {

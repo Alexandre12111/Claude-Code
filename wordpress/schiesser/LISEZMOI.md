@@ -1,7 +1,22 @@
-# Thème Schiesser 0.26
+# Thème Schiesser 1.0
 
 Thème WordPress sur mesure pour la Confiserie Schiesser, sans constructeur de pages ni extension payante.
 Le design de la maquette v3 est reproduit à l'identique dans le code ; tout le contenu se modifie depuis l'administration, sans écrire une ligne de code.
+
+## Version 1.0.0 : nouveau design (décembre 2026)
+
+Le design validé par la cliente (maquette « design 1 ») est appliqué à tout le site, en gardant tous les blocs, tous les textes et l'édition actuelle (éditeur de pages et bouton « Modifier cette section » sur le site).
+
+* **Charte** : ivoire, crème, sable et chocolat, or du logo pour les accents, vert sapin pour les liens. Titres en EB Garamond, texte en Libre Baskerville, à leur taille naturelle. Angles droits, plus de cadres ni d'ombres. Nouvelles valeurs par défaut dans `inc/charte.php` et `assets/css/schiesser.css` (le fichier d'import les enregistre aussi dans Réglages maison → Charte).
+* **Nouveau logo doré** (`assets/images/logo/`), y compris le logo carré 800 × 800 des données structurées.
+* **En-tête** : posé sur la grande photo, puis ivoire au défilement ; bouton « Menü » à trois traits épais (2 px) ; langues DE EN FR. **Menu plein écran** (chocolat) avec photo, adresse, état d'ouverture et téléphone.
+* **Pied de page** crème centré : logo, présentation, réseaux, trois colonnes, liens légaux.
+* **Accueil** : photo plein écran avec le logo (le H1 reste dans la page pour Google), accroche, Confiserie, Tea Room, spécialités, grande photo, savoir-faire, événements privés, histoire, Firmengeschenke, visite, questions, Instagram.
+* **Nouveaux blocs** (`inc/refonte-blocs.php`, `assets/js/refonte-blocs.js`) : Accroche centrée, Photo et texte, Grille de photos et Case photo, Grande photo pleine largeur, Notre histoire (aperçu) et Date clé, Instagram.
+* **Réglages ajoutés** : petit titre doré au-dessus du titre de chaque section ; lien et côté de la carte posée sur la grande photo légendée ; photo et légende sous la carte « Nous trouver » ; présentation en grille pour « Montée à l'étage » et « Moments de la journée ».
+* **Tous les blocs existants** restylés dans `assets/css/refonte.css` (chargé après `schiesser.css`, sur le site et dans l'éditeur) : bandeau d'informations, carte du Tea Room, étages et fenêtres, frise, archives, comparateur, plan et horaires, trajets, fiche de contact, pages légales, etc.
+* Bande « Weiter im Haus » désactivée (filtre `schiesser_maillage_actif` pour la réactiver).
+* Extensions mises à jour : fenêtre des horaires 1.3.0, bandeau cookies 1.2.0 (même design), export et import 1.3.0 (photos citées par leur nom de fichier).
 
 ## Version 0.26.3 : mention de l'agence reformulée
 

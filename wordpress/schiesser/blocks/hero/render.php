@@ -64,7 +64,7 @@ $classes = 'hero hero--' . $hauteur . ' hero--accent-' . $accent . $filtre;
 	<?php if ( 'accueil' === $hauteur ) : ?>
 	<?php /* Accueil (design 1.0) : la photo, le logo au centre et une flèche. Le titre reste le H1 de la page, lu par Google et les lecteurs d'écran. */ ?>
 	<div class="hero-copy hero-copy--logo">
-		<h1 class="hero-logo"><span class="screen-reader-text"><?php echo esc_html( wp_strip_all_tags( schiesser_t( (string) ( $a['titre'] ?: get_the_title() ) ) ) ); ?></span><?php echo schiesser_logo_svg( 'droit' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
+		<h1 class="hero-logo"><span class="screen-reader-text"><?php echo esc_html( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( preg_replace( '#<br\s*/?>#i', ' ', schiesser_t( (string) ( $a['titre'] ?: get_the_title() ) ) ) ) ) ) ); // le retour à la ligne du titre devient une espace ?></span><?php echo schiesser_logo_svg( 'droit' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
 		<a class="hero-fleche" href="#apres-hero" aria-label="<?php echo esc_attr( schiesser_t( 'Nach unten' ) ); ?>"><svg width="22" height="40" viewBox="0 0 22 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M11 0v38M1 28l10 10 10-10"/></svg></a>
 	</div>
 </section>

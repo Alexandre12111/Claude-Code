@@ -1,30 +1,33 @@
-/* Schiesser · Bandeau cookies. Couleurs et polices du thème Schiesser (avec replis). */
-.sck{position:fixed;left:16px;bottom:16px;z-index:10001;pointer-events:none}
+/* Schiesser · Bandeau cookies, design 1.0 : carte ivoire posée en bas à gauche, angles droits, Garamond.
+   Couleurs et polices du thème Schiesser (avec replis aux valeurs de la charte 1.0). */
+.sck{position:fixed;left:20px;bottom:20px;z-index:10001;pointer-events:none}
 .sck[hidden]{display:none}
-.sck-boite{pointer-events:auto;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:16px 18px;background:var(--paper,#F1EADE);color:var(--text,#3A2818);border:1px solid color-mix(in srgb,var(--text,#3A2818) 14%,transparent);border-radius:var(--r-m,16px);box-shadow:0 30px 70px -30px rgba(39,27,18,.55);font-family:var(--sans,'Inter',system-ui,sans-serif);font-size:13px;line-height:1.5;animation:sck-entre .45s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.sck-boite{pointer-events:auto;width:min(360px,calc(100vw - 40px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px 24px 18px;background:var(--paper,#F6F1E9);color:var(--text,#4A3A2C);border:1px solid color-mix(in srgb,var(--ink,#2A1C12) 12%,transparent);border-radius:0;box-shadow:0 30px 70px -34px rgba(36,25,17,.55);font-family:var(--sans,'Libre Baskerville',Georgia,serif);font-size:12.5px;line-height:1.65;animation:sck-entre .7s cubic-bezier(.22,.61,.36,1)}
 @keyframes sck-entre{from{opacity:0;transform:translateY(16px)}}
-.sck-titre{margin:0 0 4px;font-family:var(--serif,'Bodoni Moda',serif);font-size:16.5px;line-height:1.2;color:var(--ink,#2A1C12)}
-.sck-texte{margin:0;color:var(--ink-soft,#6B5A47)}
-.sck-texte a{color:var(--vert,#174633);text-decoration:underline;text-underline-offset:3px}
-.sck-choix{margin-top:10px;border-top:1px solid color-mix(in srgb,var(--text,#3A2818) 14%,transparent)}
+.sck-titre{margin:0 0 6px;font-family:var(--serif,'EB Garamond',Garamond,serif);font-weight:400;font-size:21px;line-height:1.2;color:var(--ink,#2A1C12)}
+.sck-titre::before{content:"";display:block;width:34px;height:1px;margin-bottom:14px;background:var(--mint,#B8955A)}
+.sck-texte{margin:0;color:var(--ink-soft,#7A6A58)}
+.sck-texte a{color:var(--ink,#2A1C12);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--ink,#2A1C12) 25%,transparent)}
+.sck-choix{margin-top:12px;border-top:1px solid color-mix(in srgb,var(--ink,#2A1C12) 12%,transparent)}
 .sck-choix[hidden]{display:none}
-.sck-cat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--text,#3A2818) 14%,transparent);cursor:pointer}
+.sck-cat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink,#2A1C12) 12%,transparent);cursor:pointer}
 .sck-cat div{display:flex;flex-direction:column;flex:1;min-width:0}
-.sck-cat strong{color:var(--ink,#2A1C12);font-weight:600}
-.sck-cat span{font-size:12px;line-height:1.4;color:var(--ink-soft,#6B5A47)}
-.sck-cat em{flex:none;font-style:normal;font-size:11.5px;color:var(--vert,#174633);white-space:nowrap}
-.sck-bascule{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:40px;height:24px;margin:0;border-radius:999px;background:color-mix(in srgb,var(--text,#3A2818) 28%,transparent);cursor:pointer;transition:background-color .2s}
-.sck-bascule::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
-.sck-bascule:checked{background:var(--vert,#174633)}
+.sck-cat strong{font-family:var(--serif,'EB Garamond',serif);font-weight:400;font-size:16px;color:var(--ink,#2A1C12)}
+.sck-cat span{font-size:11.5px;line-height:1.5;color:var(--ink-soft,#7A6A58)}
+.sck-cat em{flex:none;font-style:italic;font-family:var(--serif,'EB Garamond',serif);font-size:13px;color:var(--mint,#B8955A);white-space:nowrap}
+.sck-bascule{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:38px;height:22px;margin:0;border-radius:999px;background:color-mix(in srgb,var(--ink,#2A1C12) 22%,transparent);cursor:pointer;transition:background-color .3s}
+.sck-bascule::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .3s}
+.sck-bascule:checked{background:var(--dark,#241911)}
 .sck-bascule:checked::after{transform:translateX(16px)}
-.sck-bascule:focus-visible,.sck-b:focus-visible,.sck-texte a:focus-visible{outline:2px solid var(--vert,#174633);outline-offset:3px}
-.sck-boutons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.sck-b{min-height:40px;padding:8px 12px;border-radius:999px;font:600 13px var(--sans,'Inter',sans-serif);cursor:pointer;transition:background-color .2s,color .2s}
+.sck-bascule:focus-visible,.sck-b:focus-visible,.sck-texte a:focus-visible{outline:1px solid var(--mint,#B8955A);outline-offset:4px}
+.sck-boutons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.sck-b{min-height:44px;padding:10px 12px;border-radius:0;font:400 11.5px var(--serif,'EB Garamond',serif);letter-spacing:.24em;text-transform:uppercase;cursor:pointer;transition:background-color .3s,color .3s,border-color .3s}
 .sck-b[hidden]{display:none}
-.sck-b--plein{border:1px solid var(--vert,#174633);background:var(--vert,#174633);color:#fff}
-.sck-b--plein:hover{background:var(--vert-deep,#10321f)}
-.sck-b--lien{grid-column:1/-1;min-height:32px;padding:4px;border:0;background:transparent;color:var(--ink-soft,#6B5A47);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.sck-b--plein{border:1px solid var(--dark,#241911);background:var(--dark,#241911);color:var(--paper,#F6F1E9)}
+.sck-b--plein:hover{background:color-mix(in srgb,var(--dark,#241911) 82%,var(--mint,#B8955A))}
+/* « Tout accepter » et « Nur notwendige » gardent le même poids visuel (choix libre, nLPD/RGPD). */
+.sck-b--lien{grid-column:1/-1;min-height:34px;padding:4px;border:0;background:transparent;color:var(--ink-soft,#7A6A58);font-family:var(--sans,'Libre Baskerville',serif);font-size:11.5px;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px}
 .sck-b[data-sck="enregistrer"]{grid-column:1/-1}
-.sck-b--lien:hover{background:color-mix(in srgb,var(--text,#3A2818) 7%,transparent)}
-@media (max-width:480px){.sck{left:8px;right:8px;bottom:8px}.sck-boite{width:100%}}
+.sck-b--lien:hover{color:var(--ink,#2A1C12)}
+@media (max-width:480px){.sck{left:10px;right:10px;bottom:10px}.sck-boite{width:100%;padding:20px 18px 14px}}
 @media (prefers-reduced-motion:reduce){.sck-boite{animation:none}.sck-bascule,.sck-bascule::after{transition:none}}

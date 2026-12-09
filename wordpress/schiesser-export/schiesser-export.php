@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Schiesser · Export et import du site
  * Description:       Exporte tout le contenu du site (pages, produits, carte du Tea Room, menus, réglages, médias) dans un fichier JSON, puis réimporte un fichier modifié avec un aperçu des changements et un retour en arrière possible.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Confiserie Schiesser
@@ -22,6 +22,13 @@
  * au site ; seules les différences sont appliquées, après un aperçu. Un élément modifié sur le site
  * depuis l'export est signalé et laissé tel quel, sauf demande contraire. Le dernier import peut
  * être annulé (l'état d'avant est gardé).
+ *
+ * Nouvelles photos (1.3) : un fichier peut citer une photo pas encore connue par son nom de fichier,
+ * avec les repères {{media:nom-du-fichier:id}} et {{media:nom-du-fichier:url}}. Il suffit de téléverser
+ * d'abord les photos dans la Médiathèque : à l'import, chaque repère est remplacé par le numéro et
+ * l'adresse de la photo du même nom. La liste « photos » du fichier donne aussi leur texte alternatif
+ * et leur titre (appliqués seulement s'ils sont vides). Une page qui cite une photo absente n'est
+ * pas modifiée, et la photo manquante est signalée dans l'aperçu.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -245,9 +252,9 @@ function schiesser_ex_mode_emploi() {
 		'LANGUES : le site existe en allemand (langue principale, « de »), français (« fr ») et anglais (« en ») ; chaque langue est une page à part, reliée aux autres (champ traductions). Sauf demande contraire, faire le même changement dans les trois langues, en traduisant les textes.',
 		'BLOCS : le champ contenu contient des blocs WordPress. Les blocs du thème s’écrivent <!-- wp:schiesser/nom {"réglage":"valeur"} /--> ou, s’ils ont des éléments dedans, <!-- wp:schiesser/nom {...} --> ... <!-- /wp:schiesser/nom -->. Leurs textes sont dans les réglages JSON. La liste « blocs » donne, pour chaque bloc présent, son rôle et ses réglages avec leur valeur par défaut. Modifier les réglages, sans toucher au reste du texte.',
 		'ÉCRITURE DES RÉGLAGES : JSON compact (sans espaces), accents tels quels, et dans les valeurs : < devient <, > devient >, & devient &, un guillemet devient ", -- devient -- (comme le fait WordPress). Un réglage absent prend sa valeur par défaut : pour vider un texte (par exemple supprimer un bouton), mettre "" au lieu de retirer la clé.',
-		'ASTUCES DU THÈME : masquer une section sans la supprimer : "afficherDu":"2099-12-31T00:00" (retirer la clé pour la réafficher). Fond d’une section : "fond" = papier, clair, alterne, sable (tons beiges) ou sombre (vert sapin). Règle du site pour l’enchaînement des sections après la grande photo : jamais plus de deux sections beiges de suite, jamais deux sections vertes côte à côte (la frise, l’encart et l’appel final sont toujours sombres ; la bande « Weiter im Haus » en bas de page est verte, la section juste avant reste donc beige). Un bouton dont le texte est vide n’apparaît pas. Les numéros de chapitre (réglage numero) et le petit titre de la grande photo (réglage surtitre du bloc hero) ne sont plus affichés par le thème. Liens : adresses complètes du site (voir le champ lien des pages).',
-		'IMAGES : un bloc montre une image par imageId (numéro du média), imageUrl et imageAlt. Utiliser un média de la liste « medias ». Une nouvelle photo ne peut pas venir de ce fichier : la personne l’ajoute d’abord dans la Médiathèque, puis donne son numéro ou son nom de fichier, ou refait un export.',
-		'APPARENCE SUR TOUT LE SITE (couleur, espacement, élément à cacher partout…) : utiliser le CSS personnalisé, dans options.schiesser_charte.css_perso. Renvoyer {"options":{"schiesser_charte":{"css_perso":"…"}}} avec le CSS existant suivi des ajouts : les autres réglages de la charte ne bougent pas. Les classes à viser se lisent dans apercu_html (page exportée seule). Couleurs de la charte en variables CSS : var(--vert) vert sapin #174633, var(--dark) chocolat #271B12, var(--mint) beige #E4D3B4, var(--paper) crème #F1EADE, var(--paper-deep) sable #E4D8C3, var(--ink) titres, var(--text) texte. Commenter chaque ajout (/* … */) en français.',
+		'ASTUCES DU THÈME (design 1.0) : masquer une section sans la supprimer : "afficherDu":"2099-12-31T00:00" (retirer la clé pour la réafficher). Fond d’une section : "fond" = papier (ivoire), clair ou alterne (crème), sable, ou sombre (chocolat). Enchaînement : alterner ivoire et crème, jamais deux sections sombres côte à côte. Petit titre doré au-dessus du titre d’une section : réglage "surtitreSection". Blocs de l’accueil : accroche, duo (photo et texte, réglages surtitre, sous, inverse), cases et case (grille de photos), pause (grande photo), histoire et jalon, instagram. Montée à l’étage et moments : "affichage":"grille" (photos côte à côte) ou "anime". Un bouton dont le texte est vide n’apparaît pas. Liens : adresses complètes du site (voir le champ lien des pages).',
+		'IMAGES : un bloc montre une image par imageId (numéro du média), imageUrl et imageAlt. Utiliser un média de la liste « medias ». Pour une nouvelle photo pas encore sur le site : écrire "imageId":"{{media:nom-du-fichier:id}}" et "imageUrl":"{{media:nom-du-fichier:url}}" (nom du fichier sans extension), et l’ajouter à une liste "photos":[{"fichier":"nom-du-fichier","alt":"texte alternatif en allemand"}] ; la personne téléverse d’abord la photo dans la Médiathèque, l’import met le bon numéro.',
+		'APPARENCE SUR TOUT LE SITE (couleur, espacement, élément à cacher partout…) : utiliser le CSS personnalisé, dans options.schiesser_charte.css_perso. Renvoyer {"options":{"schiesser_charte":{"css_perso":"…"}}} avec le CSS existant suivi des ajouts : les autres réglages de la charte ne bougent pas. Les classes à viser se lisent dans apercu_html (page exportée seule). Couleurs de la charte en variables CSS : var(--paper) ivoire #F6F1E9, var(--paper-deep) sable #E6DACA, var(--dark) chocolat #241911, var(--mint) or du logo #B8955A, var(--vert) vert sapin #174633 (liens et accents), var(--ink) titres, var(--text) texte. Commenter chaque ajout (/* … */) en français.',
 		'RÉGLAGES : seuls les réglages dont le nom commence par schiesser, rank-math-options- et quelques réglages WordPress (nom du site, page d’accueil…) sont acceptés. Pour un réglage en tableau, ne donner que les clés à changer : elles sont fusionnées avec l’existant. Ne jamais modifier une valeur ***masqué*** (clé secrète) : elle est toujours conservée.',
 		'AUTRES OPÉRATIONS : supprimer un contenu : {"ID":123,"supprimer":true} (il va à la corbeille). Créer un contenu : sans ID, avec type, titre, statut, contenu, langue et traduction_de (ID de la version allemande, ou « @cle » si la version allemande est créée plus haut dans le même fichier avec "cle":"…"). Une méta à null est supprimée. Référencement Rank Math : méta rank_math_title, rank_math_description, rank_math_focus_keyword (titre 50 à 60 caractères, description 140 à 160).',
 		'LIMITES : ce fichier ne change pas le fonctionnement du thème (nouveau type de bloc, PHP, PDF de la carte du Tea Room, logo). Si la demande l’exige, le dire clairement : il faut une mise à jour du thème par le développeur.',
@@ -492,9 +499,89 @@ function schiesser_ex_details_valeur( $avant, $apres ) {
  *
  * @return array{operations: array, erreurs: string[]}
  */
+/** Photo de la Médiathèque d'après son nom de fichier (sans extension, sans « -scaled »). */
+function schiesser_ex_media_par_nom( $nom ) {
+	static $cache = array();
+	$nom = sanitize_title( $nom );
+	if ( isset( $cache[ $nom ] ) ) {
+		return $cache[ $nom ];
+	}
+	global $wpdb;
+	$id = (int) $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		"SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_wp_attached_file'
+		 WHERE p.post_type = 'attachment' AND ( m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value = %s OR p.post_name = %s )
+		 ORDER BY p.ID DESC LIMIT 1",
+		'%/' . $wpdb->esc_like( $nom ) . '.%', '%/' . $wpdb->esc_like( $nom ) . '-scaled.%', '%/' . $wpdb->esc_like( $nom ) . '-1.%', $nom . '.jpg', $nom
+	) );
+	return $cache[ $nom ] = $id;
+}
+
+/**
+ * Remplace les repères {{media:nom:id}} et {{media:nom:url}} par la photo téléversée du même nom.
+ * Renvoie les données modifiées ; $manquants reçoit les noms introuvables.
+ */
+function schiesser_ex_resoudre_medias( array $d, &$manquants ) {
+	$manquants = array();
+	$remplacer = function ( $texte ) use ( &$manquants ) {
+		if ( ! is_string( $texte ) || false === strpos( $texte, '{{media:' ) ) {
+			return $texte;
+		}
+		return preg_replace_callback( '/("?)\{\{media:([a-z0-9._-]+):(id|url)\}\}("?)/i', function ( $m ) use ( &$manquants ) {
+			$id = schiesser_ex_media_par_nom( $m[2] );
+			if ( ! $id ) {
+				$manquants[ $m[2] ] = true;
+				return $m[0];
+			}
+			if ( 'id' === strtolower( $m[3] ) ) {
+				return ( $m[1] && $m[4] ) ? (string) $id : $m[1] . $id . $m[4]; // dans les réglages d'un bloc : un nombre, sans guillemets
+			}
+			return $m[1] . (string) wp_get_attachment_url( $id ) . $m[4];
+		}, $texte );
+	};
+	foreach ( (array) ( $d['contenus'] ?? array() ) as $i => $c ) {
+		if ( isset( $c['contenu'] ) ) {
+			$d['contenus'][ $i ]['contenu'] = $remplacer( $c['contenu'] );
+		}
+		foreach ( (array) ( $c['meta'] ?? array() ) as $k => $v ) {
+			$d['contenus'][ $i ]['meta'][ $k ] = $remplacer( $v );
+		}
+	}
+	return $d;
+}
+
+/** Texte alternatif et titre des nouvelles photos (liste « photos » du fichier), s'ils sont vides. */
+function schiesser_ex_photos( array $d ) {
+	$faits = 0;
+	foreach ( (array) ( $d['photos'] ?? array() ) as $ph ) {
+		$ph = (array) $ph;
+		$id = schiesser_ex_media_par_nom( (string) ( $ph['fichier'] ?? '' ) );
+		if ( ! $id ) {
+			continue;
+		}
+		if ( ! empty( $ph['alt'] ) && '' === trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ) {
+			update_post_meta( $id, '_wp_attachment_image_alt', sanitize_text_field( $ph['alt'] ) );
+			++$faits;
+		}
+		if ( ! empty( $ph['titre'] ) && preg_match( '/^(img|dsc|schiesser)[-_ ]?[\w-]*$/i', (string) get_the_title( $id ) ) ) {
+			wp_update_post( array( 'ID' => $id, 'post_title' => sanitize_text_field( $ph['titre'] ) ) );
+		}
+	}
+	return $faits;
+}
+
 function schiesser_ex_plan( array $d ) {
 	$ops     = array();
 	$erreurs = array();
+	$d       = schiesser_ex_resoudre_medias( $d, $manquants );
+	if ( $manquants ) {
+		$erreurs[] = 'Photos à téléverser d\'abord dans la Médiathèque (les pages qui les montrent ne sont pas modifiées tant qu\'elles manquent) : ' . implode( ', ', array_keys( $manquants ) );
+		foreach ( (array) ( $d['contenus'] ?? array() ) as $i => $c ) {
+			if ( false !== strpos( wp_json_encode( $c ), '{{media:' ) ) {
+				$erreurs[] = 'En attente des photos : ' . ( $c['titre'] ?? ( '#' . ( $c['ID'] ?? '' ) ) ) . ( ! empty( $c['langue'] ) ? ' (' . strtoupper( $c['langue'] ) . ')' : '' );
+				unset( $d['contenus'][ $i ] );
+			}
+		}
+	}
 	$champs  = array( 'titre' => 'post_title', 'slug' => 'post_name', 'contenu' => 'post_content', 'extrait' => 'post_excerpt', 'statut' => 'post_status', 'parent' => 'post_parent', 'ordre' => 'menu_order' );
 	$noms    = array( 'post_title' => 'Titre', 'post_name' => 'Slug', 'post_content' => 'Contenu', 'post_excerpt' => 'Extrait', 'post_status' => 'Statut', 'post_parent' => 'Parent', 'menu_order' => 'Ordre' );
 
@@ -697,6 +784,7 @@ function schiesser_ex_appliquer( array $d, $forcer = false ) {
 	@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 	$plan  = schiesser_ex_plan( $d );
 	$bilan = array( 'faits' => 0, 'ignores' => 0, 'erreurs' => $plan['erreurs'] );
+	schiesser_ex_photos( $d ); // textes alternatifs des nouvelles photos (s'ils sont vides)
 	$ops   = array();
 	foreach ( $plan['operations'] as $op ) {
 		if ( ! empty( $op['conflit'] ) && ! $forcer ) {
