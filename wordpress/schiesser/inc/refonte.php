@@ -102,3 +102,24 @@ function schiesser_photo_menu() {
 	$photo = (int) apply_filters( 'schiesser_photo_menu', $photo );
 	return $photo && wp_attachment_is_image( $photo ) ? wp_get_attachment_image( $photo, 'large', false, array( 'alt' => '', 'loading' => 'lazy', 'sizes' => '45vw' ) ) : '';
 }
+
+/*
+ * Pages renommées : l'ancienne adresse renvoie vers la nouvelle (redirection 301, le référencement suit).
+ * Ne joue que si l'ancienne adresse ne mène plus à rien (page introuvable).
+ * Filtre « schiesser_adresses_renommees » : ancien chemin => nouveau chemin de page.
+ */
+add_action( 'template_redirect', function () {
+	if ( ! is_404() ) {
+		return;
+	}
+	$chemin = trim( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	$table  = apply_filters( 'schiesser_adresses_renommees', array( 'firmengeschenke' => 'bestellungen' ) );
+	if ( empty( $table[ $chemin ] ) ) {
+		return;
+	}
+	$page = get_page_by_path( $table[ $chemin ] );
+	if ( $page && 'publish' === $page->post_status ) {
+		wp_safe_redirect( get_permalink( $page ), 301 );
+		exit;
+	}
+} );

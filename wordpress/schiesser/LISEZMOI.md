@@ -3,6 +3,12 @@
 Thème WordPress sur mesure pour la Confiserie Schiesser, sans constructeur de pages ni extension payante.
 Le design de la maquette v3 est reproduit à l'identique dans le code ; tout le contenu se modifie depuis l'administration, sans écrire une ligne de code.
 
+## Version 1.0.3 : titres et photos de la montée
+
+* Les jambages des grands titres animés (g, p, y) ne sont plus coupés.
+* « Durch den Laden, die Treppe hinauf » : les trois photos ont la même hauteur et sont alignées.
+* Redirection 301 de /firmengeschenke/ vers /bestellungen/ quand la page est renommée (filtre `schiesser_adresses_renommees`).
+
 ## Version 1.0.2 : questions fréquentes
 
 * Plus de cadre gris ni de pastille derrière le « + » au survol ; le « + » tourne en « × » à l'ouverture.

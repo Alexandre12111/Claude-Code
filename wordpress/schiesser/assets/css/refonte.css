@@ -684,11 +684,10 @@ a.case:hover .case-im img{transform:scale(1.04)}
 .case .lien{margin-top:18px}
 
 /* Montée à l'étage en grille : trois photos décalées */
-.paliers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,40px);max-width:var(--max);margin:0 auto;align-items:end}
+.paliers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,40px);max-width:var(--max);margin:0 auto;align-items:start}
 .palier-im{overflow:hidden;aspect-ratio:3/4}
 .palier-im img{width:100%;height:100%;object-fit:cover}
-.palier:nth-child(2){margin-bottom:7%}
-.palier:nth-child(3){margin-bottom:14%}
+/* trois photos de même hauteur, alignées en haut */
 .palier .niveau{display:flex;align-items:baseline;gap:14px;margin-top:22px;padding-bottom:12px;border-bottom:1px solid var(--filet)}
 .palier .niveau b{font-family:var(--serif);font-weight:400;font-style:italic;font-size:34px;color:var(--laiton);line-height:1}
 .palier h3{font-size:26px;margin:14px 0 8px}
@@ -767,6 +766,9 @@ a.case:hover .case-im img{transform:scale(1.04)}
 .refonte details.fq .ans{overflow:hidden;animation:none!important}
 .refonte details.fq .ans p{padding-bottom:28px}
 .refonte details.fq .ans{padding-bottom:0}
+
+/* Titres animés mot à mot : les jambages (g, p, y) ne sont plus coupés */
+.refonte .ts .w{padding-bottom:.28em;margin-bottom:-.28em;padding-right:.06em;margin-right:-.06em}
 
 /* Galerie (visionneuse) conservée : angles droits, légendes sobres */
 .refonte .gv-main{border-radius:0}
