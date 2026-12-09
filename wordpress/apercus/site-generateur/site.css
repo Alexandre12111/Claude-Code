@@ -48,7 +48,7 @@ p,figure,dl,dd,blockquote{margin:0}
 .nav{position:fixed;inset:0;z-index:60;display:grid;grid-template-columns:1.1fr .9fr;background:var(--chocolat);color:#EFE7DA;opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility 0s .6s}
 .nav.ouvert{opacity:1;visibility:visible;transition:opacity .6s var(--ease)}
 .nav-corps{align-self:center;padding:0 var(--pad) 0 calc(var(--pad) + 4vw)}
-.nav-logo{width:120px;color:var(--or-clair);margin-bottom:38px}
+.nav-logo{display:block;width:130px;color:var(--or-clair);margin-bottom:38px}
 .nav-liste{list-style:none;margin:0;padding:0}
 .nav-liste li{overflow:hidden}
 .nav-liste a{display:block;padding:4px 0;font-family:var(--serif);font-size:clamp(32px,4.2vw,58px);line-height:1.15;text-decoration:none;color:#F6F1E9;transform:translateY(100%);transition:transform .9s var(--ease),color .3s}
@@ -327,6 +327,11 @@ p,figure,dl,dd,blockquote{margin:0}
 .fenetre h4{font-size:20px;margin:22px 0 4px}
 .fenetre p+p{margin-top:12px}
 .fenetre .lignes{margin-top:22px}
+.fenetre h3,.fenetre h4,.fenetre .ligne dd{color:var(--encre)}
+.fenetre .lbl,.fenetre .ligne small{color:var(--doux)}
+.fenetre .lignes,.fenetre .ligne,.fenetre .liste-simple,.fenetre .liste-simple li{border-color:var(--filet)}
+.fenetre .lien{color:var(--encre)}
+.fenetre a:not(.lien){color:var(--vert)}
 .fenetre .fermer{position:absolute;top:14px;right:16px;width:42px;height:42px;border-radius:50%;border:1px solid var(--filet);background:var(--ivoire);font:24px/1 var(--serif);color:var(--encre);cursor:pointer}
 
 /* ---------- Tea Room : du laden au premier étage ---------- */

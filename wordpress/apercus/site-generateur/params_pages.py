@@ -12,7 +12,7 @@ PARAMS = {
  },
  'tea-room': {
    'hero': {'img': 'tea-room-tisch', 'alt': 'Ein gedeckter Tisch am Fenster im Tea Room der Confiserie Schiesser, im ersten Stock'},
-   'anlaesse': [(('tea-room-salle', 'Der Tea Room mit gedeckten Tischen'), ('tea-room-hell', 'Der Tea Room am Nachmittag')),
+   'anlaesse': [(('tea-room-salle', 'Der Tea Room mit gedeckten Tischen'), ('rathstuebli', 'Das holzgetäfelte Rathstübli mit Kronleuchtern')),
                 (('offsite', 'Der ruhige Raum im zweiten Stock'), ('offsite-tuer', 'Blick durch die Tür in den Raum im zweiten Stock'))],
    'ascension': [('laden', 'Der Laden im Erdgeschoss'), ('escalier-boutique', 'Die alte Holztreppe zum Tea Room'), ('tea-room-fenster', 'Ein Tisch am Fenster im Tea Room')],
    'encart': ('archiv-schiesserhaus', 'Das Schiesserhaus am Marktplatz mit Café, Tea Room und Confiserie, Archivbild'),
