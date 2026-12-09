@@ -170,7 +170,7 @@ function schiesser_adresses_pages() {
 		'histoire'   => array( 'geschichte', 'notre-histoire', 'histoire', 'history' ),
 		'visiter'    => array( 'besuch', 'nous-visiter', 'visiter', 'visit-us' ),
 		'contact'    => array( 'kontakt', 'contact', 'contact-us' ),
-		'entreprise' => array( 'firmengeschenke', 'cadeaux-entreprise', 'corporate-gifts' ),
+		'entreprise' => array( 'bestellungen', 'firmengeschenke', 'cadeaux-entreprise', 'corporate-gifts' ),
 		'mentions'   => array( 'impressum', 'mentions-legales', 'legal-notice' ),
 		'datenschutz' => array( 'datenschutz', 'protection-des-donnees', 'privacy-policy', 'datenschutzerklaerung', 'politique-de-confidentialite' ),
 	);

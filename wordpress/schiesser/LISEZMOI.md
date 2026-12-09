@@ -3,6 +3,10 @@
 Thème WordPress sur mesure pour la Confiserie Schiesser, sans constructeur de pages ni extension payante.
 Le design de la maquette v3 est reproduit à l'identique dans le code ; tout le contenu se modifie depuis l'administration, sans écrire une ligne de code.
 
+## Version 1.0.4 : page « Bestellungen »
+
+* La page Firmengeschenke peut s'appeler « Bestellungen » (adresse /bestellungen/) : liens du menu, du pied de page et des sections retrouvés par la nouvelle adresse, l'ancienne redirige en 301.
+
 ## Version 1.0.3 : titres et photos de la montée
 
 * Les jambages des grands titres animés (g, p, y) ne sont plus coupés.

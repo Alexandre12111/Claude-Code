@@ -15,7 +15,7 @@ function schiesser_maillage_pages() {
 		'salon'      => array( 'Erster Stock', 'Tea Room am Marktplatz', 'Frühstück, Kaffee, Tee und hausgemachte heisse Schokolade in einem der ältesten Kaffeehäuser der Schweiz.' ),
 		'histoire'   => array( 'Seit 1870', 'Geschichte des Hauses', 'Vom Glarner Konditor Rudolf Schiesser bis heute, mit Bildern aus dem Archiv.' ),
 		'visiter'    => array( 'Marktplatz 19', 'Öffnungszeiten & Anfahrt', 'Gegenüber dem Rathaus, wenige Schritte vom Tram: so finden Sie uns.' ),
-		'entreprise' => array( 'Für Firmen', 'Firmengeschenke aus Basel', 'Pralinen- und Läckerli-Boxen für Ihre Kundschaft und Ihr Team.' ),
+		'entreprise' => array( 'Für Firmen', 'Bestellungen aus Basel', 'Pralinen- und Läckerli-Boxen für Ihre Kundschaft und Ihr Team.' ),
 		'contact'    => array( 'Bestellen', 'Kontakt & Bestellung', 'Torten, Geschenkboxen und Reservationen: wir beraten Sie gerne.' ),
 	);
 }
