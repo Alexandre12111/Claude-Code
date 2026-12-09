@@ -142,7 +142,7 @@
       if (oui) demander();
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { suivre(es[es.length - 1].isIntersecting); }, { rootMargin: '50% 0px' }).observe(g);
+      new IntersectionObserver(function (es) { suivre(es[es.length - 1].isIntersecting); }, { rootMargin: '50% 0px' }).observe(g.closest('section') || g); // la section : la grille peut être sans boîte (display: contents, design 1.0)
     } else {
       suivre(true);
     }

@@ -61,7 +61,9 @@
   tous('.x-floor, .cat-preview .pv, .dy-im, .vn-im, .origin-fig .im, .x-front, .carte .x-menupic, .cthumb, .cm-stack').forEach(function (b) {
     if (b.closest('.hero') || !b.parentNode) return;
     b.classList.add('rev');
-    rideaux.observe(b.parentNode);
+    var parent = b.parentNode; // conteneur avec une boîte (pas « display: contents », utilisé par le design 1.0)
+    while (parent.parentNode && parent !== document.body && getComputedStyle(parent).display === 'contents') parent = parent.parentNode;
+    rideaux.observe(parent);
   });
 
   /* ---------- profondeur de la grande photo et barre de lecture ---------- */

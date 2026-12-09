@@ -3,6 +3,13 @@
 Thème WordPress sur mesure pour la Confiserie Schiesser, sans constructeur de pages ni extension payante.
 Le design de la maquette v3 est reproduit à l'identique dans le code ; tout le contenu se modifie depuis l'administration, sans écrire une ligne de code.
 
+## Version 1.0.1 : corrections après mise en ligne
+
+* Savoir-faire de l'accueil : la photo et les étapes changent de nouveau au défilement.
+* Photo de l'encart « Seit 1870 » (Tea Room) de nouveau affichée (dévoilement au défilement).
+* Plus de cartes qui se soulèvent ni de fond vert au survol (cartes, boutons « Mehr erfahren »).
+* Grande photo des pages : elle s'agrandit quand le titre est long, le texte ne passe plus sous le menu.
+
 ## Version 1.0.0 : nouveau design (décembre 2026)
 
 Le design validé par la cliente (maquette « design 1 ») est appliqué à tout le site, en gardant tous les blocs, tous les textes et l'édition actuelle (éditeur de pages et bouton « Modifier cette section » sur le site).

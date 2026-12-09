@@ -740,6 +740,23 @@ a.case:hover .case-im img{transform:scale(1.04)}
 /* Bouton « Modifier cette section » (personnes connectées) : visible sous l'en-tête posé sur la grande photo */
 .refonte .hero>.sch-modifier{top:calc(var(--hh) + 14px)}
 
+/* Survols : plus de cartes qui se soulèvent ni de pastilles vertes (anciens effets) */
+.refonte :is(.pcell,.oc,.val,.dep,.x-floor,.arch,.case,.mi,.vn-row,.dl,.hrow,.leg,.dy-d,.sb,.jalon):is(:hover,:focus-within){transform:none!important;box-shadow:none!important;background:none!important;outline:0}
+.refonte :is(.pcell,.oc,.val):is(:hover,:focus-within){border-color:var(--filet)!important}
+.refonte :is(.tl,.bg-ink) :is(.pcell,.oc,.val):is(:hover,:focus-within){border-color:var(--filet-c)!important}
+.refonte :is(.pcell,.oc,.val)::before,.refonte :is(.pcell,.oc,.val)::after{display:none}
+.refonte :is(.x-fb,.carte-pdf,.mtab,.ochip,.x-cmptab,.tl-node,.btn,.lien,.partage-b):is(:hover,:focus,:focus-visible,:active){background:none!important;box-shadow:none!important}
+.refonte .x-floor:is(:hover,:focus) .x-fb{background:none!important;box-shadow:none!important;color:var(--on-dark)}
+.refonte :is(.sec:not(.bg-ink)) .x-floor:is(:hover,:focus) .x-fb{color:var(--text)}
+
+/* Grande photo des pages : la photo s'agrandit si le texte est long (petits écrans, titres sur trois lignes) */
+.refonte .hero:not(.hero--accueil){display:grid}
+.refonte .hero:not(.hero--accueil)>:is(.hero-media,.hero-copy){grid-area:1 / 1}
+.refonte .hero:not(.hero--accueil) .hero-media{height:auto;min-height:max(540px,88svh);align-self:stretch}
+.refonte .hero--compacte .hero-media{min-height:max(540px,72svh)}
+.refonte .hero:not(.hero--accueil) .hero-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.refonte .hero:not(.hero--accueil) .hero-copy{position:relative;inset:auto;align-self:end;padding-top:calc(var(--hh) + 48px)}
+
 /* Galerie (visionneuse) conservée : angles droits, légendes sobres */
 .refonte .gv-main{border-radius:0}
 .refonte .gv-arrows button{border-radius:50%;background:color-mix(in srgb,var(--dark) 40%,transparent);border:1px solid color-mix(in srgb,#F6F1E9 40%,transparent)}
