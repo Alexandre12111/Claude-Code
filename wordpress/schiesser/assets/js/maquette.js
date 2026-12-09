@@ -403,7 +403,10 @@
   tous('.js-faq').forEach(function (faq) {
     var items = tous('details.fq', faq);
     items.forEach(function (d) {
-      d.addEventListener('toggle', function () { if (d.open) items.forEach(function (x) { if (x !== d) x.open = false; }); });
+      d.addEventListener('toggle', function () {
+        if (d.closest('.refonte')) return; // design 1.0 : refonte.js ferme les autres questions en douceur
+        if (d.open) items.forEach(function (x) { if (x !== d) x.open = false; });
+      });
     });
   });
 

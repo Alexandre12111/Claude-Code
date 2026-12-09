@@ -56,12 +56,12 @@
     if (ouvrirLa) {
       d.open = true; d.classList.add('ouvert');
       if (reduit || !rep || !rep.animate) return;
-      d._anim = rep.animate([{ height: '0px', opacity: 0 }, { height: rep.scrollHeight + 'px', opacity: 1 }], { duration: 520, easing: ease });
+      d._anim = rep.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: rep.scrollHeight + 'px', opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,.61,.36,1)' });
       d._anim.onfinish = function () { d._anim = null; };
     } else {
       d.classList.remove('ouvert');
       if (reduit || !rep || !rep.animate) { d.open = false; return; }
-      d._anim = rep.animate([{ height: rep.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 380, easing: ease });
+      d._anim = rep.animate([{ height: rep.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.4,0,.2,1)' });
       d._anim.onfinish = function () { d.open = false; d._anim = null; };
     }
   }

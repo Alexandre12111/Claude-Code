@@ -3,6 +3,11 @@
 Thème WordPress sur mesure pour la Confiserie Schiesser, sans constructeur de pages ni extension payante.
 Le design de la maquette v3 est reproduit à l'identique dans le code ; tout le contenu se modifie depuis l'administration, sans écrire une ligne de code.
 
+## Version 1.0.2 : questions fréquentes
+
+* Plus de cadre gris ni de pastille derrière le « + » au survol ; le « + » tourne en « × » à l'ouverture.
+* Ouverture et fermeture plus douces, une seule question ouverte à la fois sans saut.
+
 ## Version 1.0.1 : corrections après mise en ligne
 
 * Savoir-faire de l'accueil : la photo et les étapes changent de nouveau au défilement.

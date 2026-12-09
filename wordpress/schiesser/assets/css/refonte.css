@@ -757,6 +757,17 @@ a.case:hover .case-im img{transform:scale(1.04)}
 .refonte .hero:not(.hero--accueil) .hero-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .refonte .hero:not(.hero--accueil) .hero-copy{position:relative;inset:auto;align-self:end;padding-top:calc(var(--hh) + 48px)}
 
+/* Questions : pas de cadre ni de pastille au survol, ouverture douce (assets/js/refonte.js) */
+.refonte .fq,.refonte .fq:is(:hover,:focus-within,[open],.open,.ouvert){box-shadow:none!important;background:none!important;outline:0;transition:none}
+.refonte .fq>summary{position:relative;outline:0;border-radius:0;background:none!important;transition:color .3s}
+.refonte .fq>summary:hover{color:var(--laiton)}
+.refonte .fq>summary:focus-visible{outline:1px solid var(--laiton);outline-offset:6px}
+.refonte .fq .pm,.refonte .fq>summary:hover .pm,.refonte .fq[open] .pm{background:none!important;border:0!important;box-shadow:none!important;color:var(--laiton);transform:none;transition:transform .6s var(--d1-ease)}
+.refonte .fq.ouvert .pm,.refonte .fq.ouvert>summary:hover .pm{transform:rotate(45deg)!important}
+.refonte details.fq .ans{overflow:hidden;animation:none!important}
+.refonte details.fq .ans p{padding-bottom:28px}
+.refonte details.fq .ans{padding-bottom:0}
+
 /* Galerie (visionneuse) conservée : angles droits, légendes sobres */
 .refonte .gv-main{border-radius:0}
 .refonte .gv-arrows button{border-radius:50%;background:color-mix(in srgb,var(--dark) 40%,transparent);border:1px solid color-mix(in srgb,#F6F1E9 40%,transparent)}
