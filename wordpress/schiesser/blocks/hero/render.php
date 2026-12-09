@@ -61,6 +61,15 @@ $classes = 'hero hero--' . $hauteur . ' hero--accent-' . $accent . $filtre;
 		}
 		?>
 	</div>
+	<?php if ( 'accueil' === $hauteur ) : ?>
+	<?php /* Accueil (design 1.0) : la photo, le logo au centre et une flèche. Le titre reste le H1 de la page, lu par Google et les lecteurs d'écran. */ ?>
+	<div class="hero-copy hero-copy--logo">
+		<h1 class="hero-logo"><span class="screen-reader-text"><?php echo esc_html( wp_strip_all_tags( schiesser_t( (string) ( $a['titre'] ?: get_the_title() ) ) ) ); ?></span><?php echo schiesser_logo_svg( 'droit' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
+		<a class="hero-fleche" href="#apres-hero" aria-label="<?php echo esc_attr( schiesser_t( 'Nach unten' ) ); ?>"><svg width="22" height="40" viewBox="0 0 22 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M11 0v38M1 28l10 10 10-10"/></svg></a>
+	</div>
+</section>
+<span id="apres-hero" class="ancre-apres-hero" aria-hidden="true"></span>
+	<?php return; endif; ?>
 	<div class="hero-copy">
 		<div class="hero-inner">
 			<?php if ( ! empty( $a['ariane'] ) && ! is_front_page() ) : ?>
@@ -71,7 +80,9 @@ $classes = 'hero hero--' . $hauteur . ' hero--accent-' . $accent . $filtre;
 				</nav>
 			<?php endif; ?>
 
-			<?php /* Pas de petit titre au-dessus du grand titre (réglage « surtitre » ignoré depuis la version 0.23). */ ?>
+			<?php if ( '' !== trim( wp_strip_all_tags( (string) ( $a['surtitre'] ?? '' ) ) ) ) : // petit titre au-dessus du grand titre (de nouveau affiché depuis la version 1.0) ?>
+				<p class="hero-sur"><?php echo schiesser_kses_titre( schiesser_t( (string) $a['surtitre'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			<?php endif; ?>
 
 			<h1><?php echo schiesser_kses_titre( $a['titre'] ?: get_the_title() ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h1>
 

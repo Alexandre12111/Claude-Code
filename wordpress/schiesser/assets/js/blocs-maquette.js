@@ -1034,4 +1034,8 @@
       R(props, 'texte', 'p', '', 'Texte'),
       Liste('dlines', 'schiesser/ligne', [['schiesser/ligne', { libelle: 'E-mail', auto: 'email' }], ['schiesser/ligne', { libelle: 'Téléphone', auto: 'telephone' }]], 'vertical'))));
   }, true);
+  // Outils partagés avec les blocs du design 1.0 (assets/js/refonte-blocs.js).
+  window.SchiesserMQ = { el: el, Fragment: Fragment, be: be, c: c, T: T, R: R, I: I, P: P, photo: photo, barrePhoto: barrePhoto,
+    panneauPhoto: panneauPhoto, champLien: champLien, Liste: Liste, enregistrer: enregistrer, aide: aide, maj: maj,
+    FONDS: FONDS, OPTIONS_FONDS: OPTIONS_FONDS, contenuEnfants: contenuEnfants };
 })(window.wp);

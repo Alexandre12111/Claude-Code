@@ -80,5 +80,9 @@ function schiesser_html_maillage() {
 }
 
 add_action( 'schiesser_avant_pied', function () {
+	// Depuis la version 1.0, la bande « Weiter im Haus » n'est plus affichée (nouveau design).
+	if ( ! apply_filters( 'schiesser_maillage_actif', false ) ) {
+		return;
+	}
 	echo schiesser_html_maillage(); // phpcs:ignore WordPress.Security.EscapeOutput
 } );

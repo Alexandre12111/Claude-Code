@@ -36,7 +36,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SCHIESSER_VERSION', '0.26.3' );
+define( 'SCHIESSER_VERSION', '1.0.0' );
 define( 'SCHIESSER_DIR', get_template_directory() );
 define( 'SCHIESSER_URI', get_template_directory_uri() );
 
@@ -58,6 +58,7 @@ require SCHIESSER_DIR . '/inc/maillage.php';
 require SCHIESSER_DIR . '/inc/allergenes.php';
 require SCHIESSER_DIR . '/inc/blocs.php';
 require SCHIESSER_DIR . '/inc/maquette.php';
+require SCHIESSER_DIR . '/inc/refonte.php';        // nouveau design 1.0 : styles, en-tête, menu, nouveaux blocs
 require SCHIESSER_DIR . '/inc/messages.php';
 require SCHIESSER_DIR . '/inc/securite.php';
 require SCHIESSER_DIR . '/inc/avis.php';

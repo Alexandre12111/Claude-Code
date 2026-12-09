@@ -83,7 +83,8 @@ function schiesser_mq_style_sombre( $sombre ) {
 function schiesser_mq_blocs() {
 	$s = 'schiesser_mq_attr_section';
 	$i = 'schiesser_mq_attr_image';
-	return array(
+	// Filtre « schiesser_mq_blocs » : nouveaux blocs du design 1.0 (inc/refonte-blocs.php).
+	return apply_filters( 'schiesser_mq_blocs', array(
 		/* ----- bandeaux ----- */
 		'bandeau-live'   => array( 'Bandeau « ouvert / fermé »', 'Bandeau sombre sous la grande photo : état en direct (ouvert, fermé, fermeture dans…) et deux informations utiles.', 'clock', null,
 			array( 'align' => 'full', 'c1Libelle' => 'Einkauf', 'c1Valeur' => 'Vor Ort, an der Theke', 'c1Detail' => '', 'c1Lien' => '', 'c1Auto' => '', 'c2Libelle' => 'Bestellen', 'c2Valeur' => '', 'c2Detail' => '', 'c2Lien' => '', 'c2Auto' => 'telephone' ) ),
@@ -191,7 +192,7 @@ function schiesser_mq_blocs() {
 			array( 'icone' => 'tram', 'titre' => '', 'texte' => '', 'duree' => '' ) ),
 		'question'       => array( 'Question', 'Une question et sa réponse.', 'editor-help', array( 'schiesser/faq' ),
 			array( 'question' => '', 'reponse' => '' ) ),
-	);
+	) );
 }
 
 add_action( 'init', function () {
@@ -492,6 +493,9 @@ function schiesser_mq_entete( $a ) {
 		return '';
 	}
 	$html = '<div class="sec-head rv"><span class="idx' . ( '' === $numero ? ' idx--vide' : '' ) . '"><i class="x-diamond"></i>' . esc_html( $numero ) . '</span>';
+	if ( '' !== trim( wp_strip_all_tags( (string) ( $a['surtitreSection'] ?? '' ) ) ) ) { // petit titre au-dessus du titre (design 1.0)
+		$html .= '<p class="lbl">' . schiesser_mq_riche( $a['surtitreSection'] ) . '</p>';
+	}
 	if ( '' !== $titre ) {
 		$html .= '<h2>' . schiesser_kses_titre( $a['titre'] ) . '</h2>';
 	}
@@ -1153,7 +1157,10 @@ function schiesser_mq_rendu_adresse( $a, $content, $block ) {
 	} else {
 		$carte = '<div class="vmap js-carte"' . schiesser_mq_carte_attrs( 16, $fond ) . '>' . $secours . schiesser_mq_logo_carte( true ) . '</div>';
 	}
-	$contenu = '<div class="visit rv">' . $carte . '<div class="vinfo"><h3>' . esc_html( $lieu ) . '</h3>' . $lignes
+	// Photo facultative au-dessus de la carte (design 1.0) : vue sur l'Hôtel de Ville, avec légende.
+	$photo   = schiesser_mq_a_image( $a ) ? '<figure class="visit-ph">' . schiesser_mq_image( $a, 'image', 'large', array( 'sizes' => '(max-width: 900px) 100vw, 50vw' ) )
+		. ( '' !== trim( wp_strip_all_tags( (string) ( $a['legende'] ?? '' ) ) ) ? '<figcaption>' . schiesser_mq_riche( $a['legende'] ) . '</figcaption>' : '' ) . '</figure>' : '';
+	$contenu = '<div class="visit rv' . ( $photo ? ' visit--photo' : '' ) . '">' . ( $photo ? '<div class="visit-g">' . $photo . $carte . '</div>' : $carte ) . '<div class="vinfo"><h3>' . esc_html( $lieu ) . '</h3>' . $lignes
 		. ( $boutons ? '<div class="vcta">' . $boutons . '</div>' : '' ) . '</div></div>';
 	return schiesser_mq_section( $a, $contenu );
 }
@@ -1231,6 +1238,9 @@ function schiesser_mq_rendu_ascension( $a, $content, $block ) {
 	$paliers = schiesser_mq_enfants( $block );
 	if ( ! $paliers ) {
 		return '';
+	}
+	if ( 'grille' === ( $a['affichage'] ?? '' ) && function_exists( 'schiesser_rf_ascension_grille' ) ) {
+		return schiesser_rf_ascension_grille( $a, $paliers ); // design 1.0 : trois photos côte à côte
 	}
 	$n       = count( $paliers );
 	$images  = '';
@@ -1392,6 +1402,9 @@ function schiesser_mq_rendu_moments( $a, $content, $block ) {
 	$moments = schiesser_mq_enfants( $block );
 	if ( ! $moments ) {
 		return '';
+	}
+	if ( 'grille' === ( $a['affichage'] ?? '' ) && function_exists( 'schiesser_rf_moments_grille' ) ) {
+		return schiesser_rf_moments_grille( $a, $moments ); // design 1.0 : quatre colonnes
 	}
 	$images = '';
 	$textes = '';
@@ -1639,10 +1652,12 @@ function schiesser_mq_rendu_trajets( $a, $content, $block ) {
 }
 
 function schiesser_mq_rendu_devanture( $a ) {
-	$contenu = '<div class="x-front rv">' . schiesser_mq_image( $a, 'image', 'full', array( 'sizes' => '(min-width: 1200px) 1140px, 100vw' ) ) . '<div class="x-frc">'
+	$lien    = function_exists( 'schiesser_rf_lien' ) ? schiesser_rf_lien( $a['lienTexte'] ?? '', $a['lienUrl'] ?? '' ) : '';
+	$cote    = 'droite' === ( $a['cote'] ?? '' ) ? ' x-front--droite' : '';
+	$contenu = '<div class="x-front rv' . $cote . '">' . schiesser_mq_image( $a, 'image', 'full', array( 'sizes' => '(min-width: 1200px) 1140px, 100vw' ) ) . '<div class="x-frc">'
 		. ( '' !== trim( $a['surtitre'] ) ? '<div class="x-frk">' . schiesser_mq_riche( $a['surtitre'] ) . '</div>' : '' )
 		. '<div class="x-frt">' . schiesser_mq_riche( $a['encartTitre'] ) . '</div>'
-		. ( '' !== trim( $a['texte'] ) ? '<div class="x-frd">' . schiesser_mq_texte( $a['texte'] ) . '</div>' : '' ) . '</div></div>';
+		. ( '' !== trim( $a['texte'] ) ? '<div class="x-frd">' . schiesser_mq_texte( $a['texte'] ) . '</div>' : '' ) . $lien . '</div></div>';
 	return schiesser_mq_section( $a, $contenu );
 }
 

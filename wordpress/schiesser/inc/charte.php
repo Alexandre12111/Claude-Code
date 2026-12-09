@@ -21,14 +21,14 @@ const SCHIESSER_CHARTE = 'schiesser_charte';
  */
 function schiesser_couleurs_charte() {
 	return array(
-		'paper'      => array( 'Fond clair', '#F1EADE', 'Fond principal des pages.', 'papier' ),
-		'paper-deep' => array( 'Fond sable', '#E4D8C3', 'Sections alternées, passe-partout des photos.', 'sable' ),
+		'paper'      => array( 'Fond clair', '#F6F1E9', 'Fond principal des pages.', 'papier' ),
+		'paper-deep' => array( 'Fond sable', '#E6DACA', 'Sections alternées, passe-partout des photos.', 'sable' ),
 		'ink'        => array( 'Titres', '#2A1C12', 'Grands titres et noms de produits.', 'encre' ),
-		'text'       => array( 'Texte courant', '#3A2818', 'Paragraphes, menu, pied de page.', 'texte' ),
-		'ink-soft'   => array( 'Texte secondaire', '#6B5A47', 'Notes, légendes, descriptions.', 'texte-secondaire' ),
+		'text'       => array( 'Texte courant', '#4A3A2C', 'Paragraphes, menu, pied de page.', 'texte' ),
+		'ink-soft'   => array( 'Texte secondaire', '#7A6A58', 'Notes, légendes, descriptions.', 'texte-secondaire' ),
 		'vert'       => array( 'Vert maison', '#174633', 'Boutons principaux, liens, numéros, badges.', 'vert' ),
-		'mint'       => array( 'Accent clair', '#E4D3B4', 'Accents (petits titres, numéros) sur les fonds sombres. Le vert de la maison reste le vert sapin.', 'menthe' ),
-		'dark'       => array( 'Chocolat', '#271B12', 'Sections sombres, bandeau du haut.', 'chocolat' ),
+		'mint'       => array( 'Or (accent)', '#B8955A', 'Couleur du logo : petits titres, filets, accents. Sur les fonds sombres, une version plus claire est calculée.', 'menthe' ),
+		'dark'       => array( 'Chocolat', '#241911', 'Sections sombres, bandeau du haut.', 'chocolat' ),
 	);
 }
 
@@ -67,8 +67,8 @@ function schiesser_charte_defaut() {
 	}
 	return array(
 		'couleurs'         => $couleurs,
-		'titres'           => 'bodoni-moda',
-		'texte'            => 'inter',
+		'titres'           => 'eb-garamond',
+		'texte'            => 'libre-baskerville',
 		'echelle'          => '1',
 		'habillage_admin'  => 1,
 		'commentaires_off' => 1,
@@ -237,6 +237,9 @@ function schiesser_css_charte() {
 		$vars[] = '--echelle-titres:' . $c['echelle'];
 	}
 	$css = $vars ? ':root{' . implode( ';', $vars ) . '}' : '';
+	if ( ! apply_filters( 'schiesser_ajuster_tailles_polices', true ) ) {
+		return $css; // design 1.0 : les tailles sont pensées pour Garamond et Baskerville, sans correction
+	}
 	$serifs = array( 'libre-baskerville', 'eb-garamond' );
 	$titres = ':is(h1,h2,h3,h4,h5,h6,.mn-titre,.ml-titre)';
 	if ( in_array( $c['titres'], $serifs, true ) ) {

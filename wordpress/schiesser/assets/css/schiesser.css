@@ -18,14 +18,14 @@
 /* ---------- 0 · Jetons ---------- */
 :root{
   /* --- Couleurs de base (modifiables dans Réglages maison → Charte graphique) --- */
-  --paper:#F1EADE;       /* fond clair */
-  --paper-deep:#E4D8C3;  /* fond sable */
+  --paper:#F6F1E9;       /* fond clair (ivoire) */
+  --paper-deep:#E6DACA;  /* fond sable */
   --ink:#2A1C12;         /* titres */
-  --text:#3A2818;        /* texte courant */
-  --ink-soft:#6B5A47;    /* texte secondaire */
+  --text:#4A3A2C;        /* texte courant */
+  --ink-soft:#7A6A58;    /* texte secondaire */
   --vert:#174633;        /* vert maison : boutons, liens, accents */
-  --mint:#E4D3B4;        /* accent clair (sable) sur fond sombre */
-  --dark:#271B12;        /* chocolat : sections sombres */
+  --mint:#B8955A;        /* or du logo : petits titres, filets, accents */
+  --dark:#241911;        /* chocolat : sections sombres */
 
   /* --- Nuances calculées automatiquement --- */
   --paper-2:color-mix(in srgb,var(--paper) 50%,var(--paper-deep));
@@ -47,8 +47,8 @@
   --x-ink:var(--ink);--x-soft:var(--ink-soft);--x-line:var(--line);
 
   /* --- Typographie (modifiable dans la Charte graphique) --- */
-  --serif:'Bodoni Moda',Didot,'Times New Roman',serif;
-  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'EB Garamond',Garamond,Georgia,serif;
+  --sans:'Libre Baskerville',Baskerville,Georgia,serif;
   --echelle-titres:1;
 
   /* --- Grille --- */
@@ -112,8 +112,8 @@ header.scrolled{background:color-mix(in srgb,var(--paper) 95%,transparent);box-s
 /* logo : droit et vert sapin dans l'en-tête, incliné et clair sur le chocolat du pied de page */
 .logo{display:block;fill:currentColor;overflow:visible}
 .brand{display:inline-block;text-decoration:none;color:var(--vert);line-height:0;flex-shrink:0}
-.brand .logo{height:46px;width:auto;aspect-ratio:988/341}
-.fbrand .brand .logo{height:auto;width:min(240px,62vw);aspect-ratio:988/341}
+.brand .logo{height:46px;width:auto;aspect-ratio:1132/432}
+.fbrand .brand .logo{height:auto;width:min(240px,62vw);aspect-ratio:1132/432}
 @media(max-width:520px){.brand .logo{height:38px}}
 
 /* navigation */
