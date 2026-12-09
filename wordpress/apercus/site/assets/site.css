@@ -460,6 +460,7 @@ p,figure,dl,dd,blockquote{margin:0}
 
 /* ---------- Pied de page ---------- */
 .pied{background:var(--creme);padding:clamp(80px,10vw,140px) var(--pad) 34px;text-align:center}
+.pied.ivoire{background:var(--ivoire);border-top:1px solid var(--filet)}
 .pied .logo-pied{display:block;width:200px;margin:0 auto;color:var(--or)}
 .pied .presentation{max-width:62ch;margin:30px auto 0;font-size:13.5px}
 .pied .reseaux{display:flex;justify-content:center;gap:22px;margin-top:20px;font-family:var(--serif);font-size:12.5px;letter-spacing:.28em;text-transform:uppercase}

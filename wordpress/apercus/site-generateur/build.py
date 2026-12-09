@@ -282,6 +282,8 @@ def assembler(blocs):
 # ---------------------------------------------------------------- coque commune
 def coque(cle, titre, desc, corps, carte=False):
     fichier = PAGES[cle][0]
+    derniere = re.findall(r'<(?:section|div|figure) class="([^"]*)"', corps.split('</main>')[0])
+    pied_ivoire = ' class="pied ivoire"' if re.search(r'<section class="[^"]*\bcreme\b[^"]*"[^>]*>(?:(?!<section).)*$', corps, re.S) else ' class="pied"'
     def nav_a(k, lib=None, ancre=''):
         f = PAGES[k][0]
         return '<li><a href="%s%s"%s>%s</a></li>' % (f, ancre, ' aria-current="page"' if k == cle and not ancre else '', lib or PAGES[k][1])
@@ -295,7 +297,7 @@ def coque(cle, titre, desc, corps, carte=False):
             '<div class="nav-corps"><a class="nav-logo logo-svg" href="index.html" aria-label="Startseite">%s</a><ul class="nav-liste">%s</ul></div>'
             '<div class="nav-cote">%s<div class="nav-infos"><span class="lbl">Marktplatz 19 · Basel</span><br><span class="js-statut statut"><i></i>Heute geöffnet bis 18 Uhr</span><br><a href="%s">%s</a></div></div></div>\n'
             '<main>\n%s\n</main>\n'
-            '<footer class="pied"><a class="logo-pied logo-svg" href="index.html" aria-label="Confiserie Schiesser, Startseite">%s</a>'
+            '<footer%s><a class="logo-pied logo-svg" href="index.html" aria-label="Confiserie Schiesser, Startseite">%s</a>'
             '<p class="presentation">Die Confiserie Schiesser geht auf das Jahr 1870 zurück. Am Basler Marktplatz entstehen Läckerli, Pralinés, Torten und Gebäck in der eigenen Backstube; im ersten Stock liegt der Tea Room, eines der ältesten Kaffeehäuser der Schweiz.</p>'
             '<div class="reseaux"><a href="https://www.instagram.com/confiserie_schiesser/">Instagram</a><a href="https://www.facebook.com/confiserie.schiesser/">Facebook</a></div>'
             '<div class="cols"><div><span class="lbl">Besuch</span>Marktplatz 19<br>4051 Basel<br>Mo–Sa 8–18 · So 11.30–18</div>'
@@ -304,7 +306,7 @@ def coque(cle, titre, desc, corps, carte=False):
             '<div class="bas"><span>© 2026 Confiserie Schiesser</span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="#">Cookie-Einstellungen</a><span class="agence">Website erstellt von <a href="https://aurea-media.fr/realisations/confiserie-schiesser/">Aurea Media</a></span></div></footer>\n'
             '%s<script src="assets/site.js"></script>\n</body></html>\n'
             % (esc(titre), esc(desc), '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">\n' if carte else '',
-               ' class="page-simple"' if cle in ('impressum', 'datenschutz') else '', LOGO, LOGO, nav, img('the', '', lazy=True), TELH, TEL, corps, LOGO, TELH, TEL, MAIL, MAIL,
+               ' class="page-simple"' if cle in ('impressum', 'datenschutz') else '', LOGO, LOGO, nav, img('the', '', lazy=True), TELH, TEL, corps, pied_ivoire, LOGO, TELH, TEL, MAIL, MAIL,
                '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>\n' if carte else ''))
 
 # ---------------------------------------------------------------- export
