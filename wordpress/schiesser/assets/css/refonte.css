@@ -790,6 +790,17 @@ a.case:hover .case-im img{transform:scale(1.04)}
 .refonte .sck-bascule:checked{background:var(--foret)}
 .refonte .spop-fond{background:color-mix(in srgb,var(--foret) 70%,#000 10%)}
 
+/* Éditeur : zones photo clairement modifiables (photo sous la carte, Instagram) */
+.sch-ed-titre-zone{margin:0 0 12px;padding:8px 12px;background:#fff8d6;color:#1e1e1e!important;font:500 13px/1.4 system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-align:left}
+.sch-ed-sous-photo{margin:0 var(--pad) 40px;padding:18px;border:2px dashed rgba(184,149,90,.7);background:rgba(255,255,255,.04)}
+.sch-ed-sous-photo img{width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;cursor:pointer;filter:grayscale(1)}
+.sch-ed-sous-photo figcaption{margin-top:10px;font-size:13px;color:#cfc4b4}
+.sch-ed-retirer{margin-top:12px}
+.sch-ed-case-photo{position:relative;display:block}
+.sch-ed-case-photo img{cursor:pointer}
+.sch-ed-changer{position:absolute;left:8px;right:8px;bottom:8px;padding:7px 8px;border:0;border-radius:2px;background:rgba(30,30,30,.82);color:#fff;font:500 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.sch-ed-changer:hover{background:#174633}
+
 /* Galerie (visionneuse) conservée : angles droits, légendes sobres */
 .refonte .gv-main{border-radius:0}
 .refonte .gv-arrows button{border-radius:50%;background:color-mix(in srgb,var(--dark) 40%,transparent);border:1px solid color-mix(in srgb,#F6F1E9 40%,transparent)}

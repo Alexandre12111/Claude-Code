@@ -131,7 +131,12 @@
       el('section', bp,
         T(props, 'surtitre', 'p', 'lbl', '@compte'),
         I(props, 'titre', 'h2', '', 'Titre'),
-        el('div', { className: 'rang' }, cles.map(function (k) { return el('span', { key: k }, M.photo(props, k, '')); }))));
+        el('p', { className: 'sch-ed-titre-zone' }, 'Cliquez sur une photo pour la remplacer (ou « Photo 1 » à « Photo 6 » à droite, onglet Bloc)'),
+        el('div', { className: 'rang' }, cles.map(function (k, i) {
+          return el('span', { key: k, className: 'sch-ed-case-photo' }, M.photo(props, k, ''),
+            el(be.MediaUploadCheck, null, el(be.MediaUpload, { onSelect: function (m) { var o = {}; o[k + 'Id'] = m.id; o[k + 'Url'] = (m.sizes && m.sizes.large ? m.sizes.large.url : m.url); o[k + 'Alt'] = m.alt || ''; props.setAttributes(o); }, allowedTypes: ['image'], value: a[k + 'Id'],
+              render: function (o) { return el('button', { type: 'button', className: 'sch-ed-changer', onClick: o.open }, 'Changer la photo ' + (i + 1)); } })));
+        }))));
   });
 
   /* Lien et côté de la carte posée sur la grande photo légendée (bloc existant) */
@@ -146,7 +151,14 @@
           el(c.SelectControl, { label: 'Encadré de texte', value: a.cote || 'gauche', options: [{ label: 'À gauche', value: 'gauche' }, { label: 'À droite', value: 'droite' }], onChange: M.maj(set, 'cote') }))
         : el(Fragment, null, M.panneauPhoto(props, 'image', 'Photo sous la carte (facultatif)'),
           el(c.PanelBody, { title: 'Légende de la photo', initialOpen: false }, el(c.TextControl, { label: 'Légende', value: a.legende || '', onChange: M.maj(set, 'legende') })));
-      return el(Fragment, null, el(BlockEdit, props), el(be.InspectorControls, null, extra));
+      var apercu = null;
+      if (props.name === 'schiesser/adresse') {
+        apercu = el('div', { className: 'sch-ed-sous-photo' },
+          el('p', { className: 'sch-ed-titre-zone' }, 'Photo sous la carte' + (a.imageUrl ? ' : cliquez dessus pour la remplacer' : ' (facultatif)')),
+          a.imageUrl ? el('figure', { className: 'visit-ph' }, M.photo(props, 'image', ''), T(props, 'legende', 'figcaption', '', 'Légende (facultatif)')) : M.photo(props, 'image', ''),
+          a.imageUrl ? el(c.Button, { variant: 'secondary', isDestructive: true, className: 'sch-ed-retirer', onClick: function () { set({ imageId: 0, imageUrl: '', imageAlt: '', legende: '' }); } }, 'Retirer la photo') : null);
+      }
+      return el(Fragment, null, el(BlockEdit, props), apercu, el(be.InspectorControls, null, extra));
     };
   });
   /* Même rendu que le site : la classe « refonte » du site est posée sur la page de l'éditeur (cadre de l'éditeur). */

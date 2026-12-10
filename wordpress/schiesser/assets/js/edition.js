@@ -109,6 +109,10 @@
         var id = ordre[parseInt(cible, 10)];
         if (!id) return;
         wp.data.dispatch('core/block-editor').selectBlock(id);
+        try { // réglages de la section visibles tout de suite (onglet « Bloc » de la colonne de droite)
+          if (wp.data.dispatch('core/edit-post') && wp.data.dispatch('core/edit-post').openGeneralSidebar) wp.data.dispatch('core/edit-post').openGeneralSidebar('edit-post/block');
+          else if (wp.data.dispatch('core/editor') && wp.data.dispatch('core/editor').openGeneralSidebar) wp.data.dispatch('core/editor').openGeneralSidebar('edit-post/block');
+        } catch (e) {}
         setTimeout(function () {
           var f = document.querySelector('iframe[name="editor-canvas"]');
           var doc = f && f.contentDocument ? f.contentDocument : document;
