@@ -125,7 +125,9 @@
     var cles = ['i1', 'i2', 'i3', 'i4', 'i5', 'i6'];
     return el(Fragment, null,
       el(be.InspectorControls, null, el(c.PanelBody, { title: 'Compte Instagram', initialOpen: true },
-        M.champLien(props, 'lien', 'Adresse du compte', 'Vide : celle des Réglages maison.'))),
+        M.champLien(props, 'lien', 'Adresse du compte', 'Vide : celle des Réglages maison.')),
+        // comme les autres blocs : chaque photo se remplace, se recadre et reçoit son texte alternatif à droite
+        cles.map(function (k, i) { return el(Fragment, { key: k }, M.panneauPhoto(props, k, 'Photo ' + (i + 1))); })),
       el('section', bp,
         T(props, 'surtitre', 'p', 'lbl', '@compte'),
         I(props, 'titre', 'h2', '', 'Titre'),

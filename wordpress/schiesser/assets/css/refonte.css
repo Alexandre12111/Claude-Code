@@ -22,7 +22,7 @@
 
 /* Le design 1.0 remet à plat les couches précédentes : angles droits, plus de cadre autour des photos,
    grandes surfaces sombres en chocolat uni (le vert sapin reste la couleur des liens et des accents). */
-body.refonte{--r-s:0px;--r-m:0px;--r-l:0px;--frame:0px;--btn-rayon:0px;
+body.refonte{--foret:color-mix(in srgb,var(--vert) 75%,var(--dark));--r-s:0px;--r-m:0px;--r-l:0px;--frame:0px;--btn-rayon:0px;
   --surface-sapin:linear-gradient(var(--dark),var(--dark));--sapin-fonce:var(--dark);--sapin-nuit:var(--dark);
   --sur-sapin:#F6F1E9;--sur-sapin-2:#D9CDBC;--sur-sapin-3:#A8988A;--filet-sapin:var(--filet-c);
   --on-dark:#F6F1E9;--on-dark-2:#D9CDBC;--on-dark-3:#A8988A;--line:var(--filet);--line-2:color-mix(in srgb,var(--ink) 9%,transparent)}
@@ -59,6 +59,8 @@ body.refonte::after{opacity:.08}                       /* grain papier plus disc
 /* Fonds : ivoire, crème, sable, chocolat */
 .refonte .sec{--sec-bg:var(--paper);padding-top:calc(var(--sec-y) * .75);padding-bottom:calc(var(--sec-y) * .75)}
 .refonte :is(.tl,.bg-ink,.sec--sombre){--sec-bg:var(--dark);background-color:var(--dark);background-image:none;color:var(--on-dark-2)}
+/* Vert du logo (sapin profond) pour les sections sombres ; la ligne du temps (Geschichte) reste chocolat */
+.refonte :is(.bg-ink,.sec--sombre){--sec-bg:var(--foret);background-color:var(--foret)}
 .refonte :is(.tl,.bg-ink) :is(h2,h3,h4){color:var(--on-dark)}
 .refonte :is(.tl,.bg-ink) :is(h2,h3) em{color:var(--or-clair)}
 .refonte :is(.tl,.bg-ink) p{color:var(--on-dark-2)}
@@ -768,7 +770,25 @@ a.case:hover .case-im img{transform:scale(1.04)}
 .refonte details.fq .ans{padding-bottom:0}
 
 /* Titres animés mot à mot : les jambages (g, p, y) ne sont plus coupés */
-.refonte .ts .w{padding-bottom:.28em;margin-bottom:-.28em;padding-right:.06em;margin-right:-.06em}
+.refonte .ts .w{padding:0 .14em .36em .14em;margin:0 -.14em -.36em -.14em}
+
+/* Vert du logo : menu, pied de page, boutons pleins (la carte de visite de la maison : vert et or) */
+.refonte .menu-plein{background:var(--foret)}
+.refonte .menu-cote{background:color-mix(in srgb,var(--foret) 80%,#000)}
+.refonte .menu-infos{background:linear-gradient(transparent,color-mix(in srgb,var(--foret) 92%,transparent))}
+.refonte .site-footer.pied,.refonte.pied-ivoire .site-footer.pied{background:var(--foret);color:#D9CDBC;border-top:0}
+.refonte .pied .logo-pied{color:var(--or)}
+.refonte .pied-presentation{color:#D9CDBC}
+.refonte .pied-reseaux a{color:#F6F1E9;border-color:var(--filet-c)}
+.refonte .pied .fcol-titre{color:var(--laiton)}
+.refonte .pied .fcol a,.refonte .pied .fcol-txt{color:#E9E0D2}
+.refonte .pied .fcol a:hover{color:var(--or-clair)}
+.refonte .pied .fbottom{border-color:var(--filet-c);color:#A8B3A6}
+.refonte .bg-ink .jp .lmark{background:var(--foret)}
+.refonte .spop-ok,.refonte .sck-b--plein{background:var(--foret);border-color:var(--foret)}
+.refonte .spop-ok:hover,.refonte .sck-b--plein:hover{background:color-mix(in srgb,var(--foret) 82%,var(--mint))}
+.refonte .sck-bascule:checked{background:var(--foret)}
+.refonte .spop-fond{background:color-mix(in srgb,var(--foret) 70%,#000 10%)}
 
 /* Galerie (visionneuse) conservée : angles droits, légendes sobres */
 .refonte .gv-main{border-radius:0}

@@ -3,6 +3,12 @@
 Thème WordPress sur mesure pour la Confiserie Schiesser, sans constructeur de pages ni extension payante.
 Le design de la maquette v3 est reproduit à l'identique dans le code ; tout le contenu se modifie depuis l'administration, sans écrire une ligne de code.
 
+## Version 1.0.5 : le vert du logo
+
+* Vert sapin profond du logo (mélange du vert maison et du chocolat, suit la Charte) pour le menu plein écran, les sections sombres, le pied de page et les boutons pleins de la fenêtre des horaires et du bandeau cookies. La ligne du temps de Geschichte et les voiles des photos restent chocolat.
+* Grands titres animés : plus aucun jambage ni attaque d'italique coupé (g, p, y).
+* Bloc Instagram : un panneau par photo à droite (remplacer, recadrer, texte alternatif), comme les autres blocs.
+
 ## Version 1.0.4 : page « Bestellungen »
 
 * La page Firmengeschenke peut s'appeler « Bestellungen » (adresse /bestellungen/) : liens du menu, du pied de page et des sections retrouvés par la nouvelle adresse, l'ancienne redirige en 301.
