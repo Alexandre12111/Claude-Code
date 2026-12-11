@@ -82,6 +82,9 @@ function aurea_redirections() {
 		// Articles fusionnés dans les pages services (plan SEO du 11 décembre 2026)
 		'site-internet-artisan'                                => 'site-internet-artisan-btp',
 		'refonte-identite-visuelle'                            => 'logo-identite-visuelle',
+		// Nettoyage du rapport d'indexation (11 décembre 2026)
+		'politique-de-confidentialite'                         => 'politique-confidentialite',
+		'site-vitrine-ou-site-ecommerce'                       => 'article:site-vitrine-ou-site-e-commerce',
 	);
 }
 
