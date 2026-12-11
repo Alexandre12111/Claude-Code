@@ -1,7 +1,7 @@
 {
  "accueil": {
   "titre": "Accueil",
-  "h1": "Des sites sur mesure qui vous apportent des clients.",
+  "h1": "Agence web sur mesure : des sites qui vous apportent des clients.",
   "fichier": "accueil.html",
   "texte": false,
   "seo_titre": "Agence web sur mesure : création de site internet | Aurea",
@@ -124,7 +124,7 @@
  },
  "maquettes-presentation": {
   "titre": "Maquettes de présentation",
-  "h1": "Des présentations qui décrochent le rendez vous.",
+  "h1": "Création de maquettes de présentation qui décrochent le rendez vous.",
   "fichier": "maquettes-presentation.html",
   "texte": false,
   "seo_titre": "Création de présentation et pitch deck sur mesure | Aurea",
@@ -212,7 +212,7 @@
  },
  "site-internet-restaurant": {
   "titre": "Site internet restaurant",
-  "h1": "Un site de restaurant qui remplit vos tables.",
+  "h1": "Un site internet de restaurant qui remplit vos tables.",
   "fichier": "site-internet-restaurant.html",
   "texte": false,
   "seo_titre": "Création site internet restaurant avec réservation | Aurea",
@@ -234,7 +234,7 @@
  },
  "site-internet-artisan-btp": {
   "titre": "Site internet artisan et BTP",
-  "h1": "Un site d'artisan qui vous apporte des chantiers.",
+  "h1": "Un site internet d'artisan qui vous apporte des chantiers.",
   "fichier": "site-internet-artisan-btp.html",
   "texte": false,
   "seo_titre": "Site internet artisan et BTP : plus de devis | Aurea",
@@ -256,7 +256,7 @@
  },
  "site-internet-coach-consultant": {
   "titre": "Site internet coach et consultant",
-  "h1": "Un site de consultant qui fait autorité.",
+  "h1": "Un site internet de coach ou de consultant qui fait autorité.",
   "fichier": "site-internet-coach-consultant.html",
   "texte": false,
   "seo_titre": "Création site internet coach et consultant | Aurea Media",
@@ -336,7 +336,7 @@
  },
  "tarifs": {
   "titre": "Tarifs",
-  "h1": "Combien coûte votre site internet ?",
+  "h1": "Prix d'un site vitrine : combien coûte votre site internet ?",
   "fichier": "tarifs.html",
   "texte": false,
   "seo_titre": "Prix d'un site vitrine et e-commerce en 2026 | Aurea Media",
