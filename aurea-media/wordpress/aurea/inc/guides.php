@@ -24,7 +24,7 @@ function aurea_guides_carte() {
 			'site-internet-professions-sante' => array( 'referencement-local-google', 'fiche-google-business-profile', 'pages-indispensables-site-vitrine' ),
 			'site-internet-architecte'       => array( 'pages-indispensables-site-vitrine', 'prix-site-vitrine', 'choisir-agence-web' ),
 			'site-internet-coach-consultant' => array( 'pages-indispensables-site-vitrine', 'referencement-local-google', 'prix-site-vitrine' ),
-			'site-internet-collectivites'    => array( 'site-internet-mairie-obligations', 'prix-maintenance-site-wordpress', 'refonte-site-referencement' ),
+			'site-internet-collectivites'    => array( 'site-internet-mairie-obligations', 'prix-site-internet-mairie', 'check-list-rgaa-site-mairie' ),
 			'agence'                         => array( 'choisir-agence-web', 'prix-site-vitrine', 'refonte-site-referencement' ),
 		)
 	);
