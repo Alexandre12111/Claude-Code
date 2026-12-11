@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap TEMPORAIRE : anciennes URL redirigées (301) que Google montre encore dans ses résultats.
+     But : faire recrawler ces URL pour que Google voie la redirection et transfère leurs signaux aux nouvelles pages.
+     À retirer de la Search Console fin février 2027. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://aurea-media.fr/agence-web-collectivites-boulogne-billancourt/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/branding-identite/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/refonte-identite-visuelle-entreprise/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/contact-agence/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/creation-de-site-vitrine-paris/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/creation-site-vitrine-tpe-paris/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/creation-de-site-e-commerce-boulogne/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/optimiser-fiche-google-my-business-coach/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/agence-web-a-paris/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/nos-services/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/logo-et-charte-graphique/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/ghostwriting-linkedin-paris/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/nos-conseils-web/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/creation-google-my-business/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/creation-de-site-e-commerce-paris/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/maquettes-de-presentation/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/realisations-agence-web/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/site-internet-boulogne-billancourt/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/google-my-business-artisans-tpe/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/anatomie-site-vitrine-qui-convertit/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/optimiser-sa-fiche-google-my-business/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/site-vitrine-kinesitherapeute/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/site-vitrine-medecin/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/creer-un-site-e-commerce-professionnel/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/site-vitrine-architecte/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/site-vitrine-photographe/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/agence-seo-clamart/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/creation-site-internet-clamart/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/structure-homepage-site-web/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/sites-vitrines-sur-mesure/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://aurea-media.fr/agence-web-site-vitrine/</loc><lastmod>2026-12-11</lastmod></url>
+</urlset>

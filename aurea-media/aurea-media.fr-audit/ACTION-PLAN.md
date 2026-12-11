@@ -50,5 +50,6 @@ Jour 3 : /realisations/affaire-tayeb-benabderrahmane/, /realisations/cercle-la-r
 
 ## Suivi
 
+- Plan détaillé du 11 décembre : `PLAN-SEO-2026-12-11.md` (analyse par expressions régulières, phases, indicateurs).
 - Mi-décembre : relancer `python3 aurea-media/seo/gsc.py` (pages et inspection) pour contrôler l'indexation.
 - Mi-janvier : refaire le point sur les impressions des articles et des pages qui reçoivent les redirections.
