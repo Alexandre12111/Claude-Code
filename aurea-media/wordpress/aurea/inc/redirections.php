@@ -79,6 +79,9 @@ function aurea_redirections() {
 		'contact-agence-web'                                   => 'contact',
 		'contact-projet-web'                                   => 'contact',
 		'nos-services'                                         => 'accueil',
+		// Articles fusionnés dans les pages services (plan SEO du 11 décembre 2026)
+		'site-internet-artisan'                                => 'site-internet-artisan-btp',
+		'refonte-identite-visuelle'                            => 'logo-identite-visuelle',
 	);
 }
 
