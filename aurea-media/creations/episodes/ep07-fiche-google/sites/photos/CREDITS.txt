@@ -1,0 +1,8 @@
+Photos Unsplash (licence Unsplash, usage commercial libre), identifiants :
+plomb-hero : 1585704032915-c3400ca199e7
+plomb-1 : 1595514535415-dae8580c416c
+plomb-2 : 1552321554-5fefe8c9ef14
+plomb-3 : 1621905251189-08b45d6a269e
+vieux-tuyaux : 1607472586893-edb57bdc0e39
+plomb-4, plomb-5 : reprises de ../photos (real1, real2)
+vieux-poignee : reprise de creations/audits/audit-01/sites/photos (voir son CREDITS.txt)

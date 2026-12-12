@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Reproduction d'une recherche Google sur iPhone pour l'épisode 7 (entreprises fictives).
+     Paramètres : ?mode=local&ordre=sans|marc  ou  ?mode=fiche&qui=vide|complete&defile=0..  et q=recherche -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Google</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#fff;font-family:Roboto,Arial,sans-serif;color:#202124;-webkit-font-smoothing:antialiased}
+.statut{position:sticky;top:0;z-index:9;background:#fff;height:47px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 34px;font:600 16px -apple-system,Roboto,sans-serif}
+.statut i{display:inline-block;width:25px;height:12px;border:1.6px solid #202124;border-radius:4px;position:relative;margin-left:6px;vertical-align:-1px}.statut i:after{content:"";position:absolute;inset:1.5px;right:5px;background:#202124;border-radius:1.5px}
+.haut{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 6px}
+.logo{font:500 25px Poppins,Roboto;letter-spacing:-.5px}.logo span:nth-child(1),.logo span:nth-child(4){color:#4285f4}.logo span:nth-child(2),.logo span:nth-child(6){color:#ea4335}.logo span:nth-child(3){color:#fbbc05}.logo span:nth-child(5){color:#34a853}
+.avatar{width:32px;height:32px;border-radius:50%;background:#3e8c7a;color:#fff;display:grid;place-items:center;font:500 15px Roboto}
+.menu{width:20px;height:14px;border-top:2px solid #5f6368;border-bottom:2px solid #5f6368;position:relative}.menu:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid #5f6368}
+.recherche{margin:6px 12px 0;height:48px;border-radius:24px;box-shadow:0 1px 6px rgba(32,33,36,.28);display:flex;align-items:center;padding:0 14px;gap:12px;font-size:16px}
+.recherche .q{flex:1;white-space:nowrap;overflow:hidden}
+.onglets{display:flex;gap:22px;padding:14px 18px 0;font-size:14px;color:#5f6368;border-bottom:1px solid #ebebeb;white-space:nowrap;overflow:hidden}
+.onglets span{padding-bottom:10px}.onglets .actif{color:#202124;border-bottom:3px solid #202124;font-weight:500}
+.entete{font:400 20px Roboto;padding:14px 16px 10px}
+.carte{margin:0 16px;height:200px;border-radius:16px;overflow:hidden;position:relative;background:#e8e4da}
+.carte .tuiles{position:absolute;left:-210px;top:-150px;width:768px;height:512px;display:grid;grid-template-columns:repeat(3,256px);filter:saturate(.55) brightness(1.06) contrast(.92)}
+.carte .tuiles img{width:256px;height:256px;display:block}
+.pin{position:absolute;width:26px;height:34px;transform:translate(-50%,-100%)}
+.osm{position:absolute;right:6px;bottom:4px;font:9px Roboto;color:#5f6368;background:rgba(255,255,255,.7);padding:1px 4px;border-radius:3px}
+.fiche{padding:14px 16px 12px;border-bottom:1px solid #ebebeb;display:flex;gap:12px}
+.fiche .txt{flex:1;min-width:0}.fiche .vign{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none;margin-top:4px}
+.fiche h3{margin:0 0 3px;font:400 18px Roboto;color:#1a0dab}
+.note{font:14px Roboto;color:#4d5156;display:flex;align-items:center;gap:5px}.note .e{color:#fbbc04;letter-spacing:-1px;font-size:13px}
+.info{font:14px/1.5 Roboto;color:#4d5156}.ouvert{color:#188038}.ferme{color:#d93025}.gris{color:#70757a}
+.boutons{display:flex;gap:8px;margin-top:10px}.boutons span{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;border:1px solid #dadce0;font:500 14px Roboto;color:#1a73e8;white-space:nowrap}
+.boutons .appel{background:#c2e7ff;border-color:#c2e7ff;color:#001d35}
+.plus{padding:14px 16px;font:500 14px Roboto;color:#1a73e8;border-bottom:8px solid #f1f3f4}
+.kp{padding:14px 16px 4px}.kp h2{margin:0;font:400 24px/1.25 Roboto;color:#202124}.kp .note{margin-top:6px}.kp .cat{font:14px Roboto;color:#4d5156;margin-top:2px}
+.ronds{display:flex;justify-content:space-around;padding:14px 10px 10px}.ronds div{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px Roboto;color:#1a73e8;width:64px}
+.ronds i{width:40px;height:40px;border-radius:50%;background:#e8f0fe;display:grid;place-items:center}.ronds .pr i{background:#1a73e8}
+.tabs{display:flex;gap:24px;padding:6px 16px 0;border-bottom:1px solid #ebebeb;font:500 14px Roboto;color:#5f6368}.tabs span{padding-bottom:10px}.tabs .actif{color:#1a73e8;border-bottom:3px solid #1a73e8}
+.photos{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:92px 92px;gap:3px;margin:12px 16px;border-radius:14px;overflow:hidden}.photos img{width:100%;height:100%;object-fit:cover;display:block}.photos img:first-child{grid-row:span 2}
+.sansphoto{margin:12px 16px;height:187px;border-radius:14px;background:#f1f3f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#80868b;font:14px Roboto}
+.ligne{display:flex;gap:16px;padding:11px 16px;font:14px/1.45 Roboto;color:#202124;border-top:1px solid #f1f3f4;align-items:flex-start}.ligne svg{flex:none;margin-top:1px}
+.lien{color:#1a73e8}
+.maj{padding:14px 16px;border-top:8px solid #f1f3f4}.maj h4{margin:0 0 10px;font:400 20px Roboto}
+.post{border:1px solid #dadce0;border-radius:14px;overflow:hidden}.post img{width:100%;height:170px;object-fit:cover;display:block}.post div{padding:12px 14px;font:14px/1.5 Roboto;color:#3c4043}.post small{display:block;color:#70757a;font:12px Roboto;margin-bottom:4px}.post b{display:inline-block;margin-top:8px;color:#1a73e8;font:500 14px Roboto}
+.vide{padding:14px 16px;border-top:8px solid #f1f3f4;color:#70757a;font:14px/1.5 Roboto}
+</style></head><body>
+<div class="statut"><span>8:02</span><span>●●●● <i></i></span></div>
+<div class="haut"><div class="menu"></div><div class="logo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div><div class="avatar">L</div></div>
+<div class="recherche"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z" fill="#9aa0a6"/></svg><span class="q" id="q"></span>
+  <svg width="20" height="20" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" fill="#70757a"/></svg>
+  <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 15c1.7 0 3-1.3 3-3V6a3 3 0 0 0-6 0v6c0 1.7 1.3 3 3 3z" fill="#4285f4"/><path d="M11 18.9V21h2v-2.1A7 7 0 0 0 19 12h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9z" fill="#34a853"/></svg></div>
+<div class="onglets"><span class="actif">Tous</span><span>Maps</span><span>Images</span><span>Actualités</span><span>Vidéos</span><span>Shopping</span></div>
+<div id="contenu"></div>
+<script>
+const P = new URLSearchParams(location.search), mode = P.get('mode') || 'local';
+document.getElementById('q').textContent = P.get('q') || 'plombier près de moi';
+const etoiles = n => '★★★★★'.slice(0, Math.round(n)) + '<span style="color:#dadce0">' + '★★★★★'.slice(Math.round(n)) + '</span>';
+const note = (n, k) => `<div class="note">${n.toFixed(1).replace('.', ',')} <span class="e">${etoiles(n)}</span> (${k})</div>`;
+const sv = (d, c = '#1a73e8', s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${d}" fill="${c}"/></svg>`;
+const D = { appel: 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z',
+  iti: 'm21.7 11.3-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4c0-.6.4-1 1-1h5V7.5l3.5 3.5-3.5 3.5z',
+  web: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.6 15.6 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3zm.8 2h3a15.6 15.6 0 0 0 1.3 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.8-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4z',
+  save: 'M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z', share: 'M18 16a3 3 0 0 0-2.4 1.2l-7-3.5a3 3 0 0 0 0-1.4l7-3.5A3 3 0 1 0 15 7l-7 3.5a3 3 0 1 0 0 3l7 3.5A3 3 0 1 0 18 16z',
+  pin: 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z', horl: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+  img: 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z' };
+const pin = (x, y, c, id = '') => `<svg class="pin" ${id ? `id="${id}"` : ''} style="left:${x}px;top:${y}px" viewBox="0 0 26 34"><path d="M13 0C5.8 0 0 5.6 0 12.6 0 22 13 34 13 34s13-12 13-21.4C26 5.6 20.2 0 13 0z" fill="${c}"/><circle cx="13" cy="12.5" r="4.6" fill="#fff" opacity=".9"/></svg>`;
+const carte = (pins) => `<div class="entete">Entreprises</div><div class="carte" id="carte"><div class="tuiles"><img src="carte/0_0.png"><img src="carte/1_0.png"><img src="carte/2_0.png"><img src="carte/0_1.png"><img src="carte/1_1.png"><img src="carte/2_1.png"></div>${pins}<span class="osm">© OpenStreetMap</span></div>`;
+const fiche = (id, nom, n, k, horaire, cls, vign) => `<div class="fiche" id="${id}"><div class="txt"><h3>${nom}</h3>${note(n, k)}
+  <div class="info">Plombier · Clamart</div><div class="info"><span class="${cls}">${horaire}</span></div>
+  <div class="boutons"><span class="appel" id="${id}-appel">${sv(D.appel, 'currentColor', 16)}Appeler</span><span>${sv(D.iti, 'currentColor', 16)}Itinéraire</span></div></div>${vign ? `<img class="vign" src="${vign}">` : ''}</div>`;
+let h = '';
+if (mode === 'local') {
+  const marc = P.get('ordre') === 'marc';
+  const pins = pin(150, 98, '#ea4335', 'pin1') + pin(258, 134, '#ea4335', 'pin2') + pin(92, 156, '#ea4335', 'pin3') + (marc ? pin(205, 70, '#1a73e8', 'pin-marc') : '');
+  h += carte(pins);
+  if (marc) h += fiche('marc', 'Marc Plomberie', 4.7, 9, 'Ouvert · Ferme à 19:00', 'ouvert', 'photos/plomb-1.webp');
+  h += fiche('renov', 'Rénov Express · Plombier 24/7', 4.8, 48, 'Ouvert 24h/24', 'ouvert', 'photos/plomb-4.webp');
+  h += fiche('parc', 'Plomberie du Parc', 4.3, 21, 'Ouvert · Ferme à 18:30', 'ouvert', 'photos/plomb-2.webp');
+  if (!marc) h += fiche('allo', 'Allô Fuite 92', 4.1, 17, 'Ouvert · Ferme à 20:00', 'ouvert', 'photos/plomb-hero.webp');
+  h += `<div class="plus">Plus d'entreprises →</div>`;
+} else {
+  const plein = P.get('qui') === 'complete';
+  const rond = (txt, d, pr, id = '') => `<div class="${pr ? 'pr' : ''}" ${id ? `id="${id}"` : ''}><i>${sv(d, pr ? '#fff' : '#1a73e8')}</i>${txt}</div>`;
+  h += `<div class="kp"><h2>Marc Plomberie</h2>${note(4.7, 9)}<div class="cat">Plombier · Clamart</div>
+    <div class="info">${plein ? '<span class="ouvert">Ouvert</span> · Ferme à 19:00' : '<span class="gris">Horaires non communiqués</span>'}</div></div>
+    <div class="ronds">${rond('Appeler', D.appel, true)}${rond('Itinéraire', D.iti)}${plein ? rond('Site Web', D.web, false, 'rond-site') : ''}${rond('Enregistrer', D.save)}${rond('Partager', D.share)}</div>
+    <div class="tabs"><span class="actif">Présentation</span><span>Avis</span><span>Photos</span><span>À propos</span></div>`;
+  h += plein ? `<div class="photos" id="photos"><img src="photos/plomb-1.webp"><img src="photos/plomb-5.webp"><img src="photos/plomb-3.webp"></div>`
+    : `<div class="sansphoto" id="photos">${sv(D.img, '#bdc1c6', 34)}Aucune photo</div>`;
+  h += `<div class="ligne">${sv(D.pin, '#5f6368')}<span>18 avenue Jean Jaurès, 92140 Clamart</span></div>
+    <div class="ligne" id="horaires">${sv(D.horl, '#5f6368')}${plein ? '<span><span class="ouvert">Ouvert</span> · Ferme à 19:00<br><span class="gris">Lun. au ven. 8:00 à 19:00 · Sam. 9:00 à 12:00</span></span>' : '<span class="gris">Horaires non communiqués</span>'}</div>
+    <div class="ligne" id="site">${sv(D.web, '#5f6368')}${plein ? '<span class="lien">marc-plomberie.fr</span>' : '<span class="gris">Aucun site Web</span>'}</div>`;
+  h += plein ? `<div class="maj" id="maj"><h4>Mises à jour</h4><div class="post"><img src="photos/plomb-hero.webp"><div><small>Marc Plomberie · il y a 2 jours</small>Robinetterie changée ce matin dans une salle de bains à Clamart. Fuite réparée, tout est propre !<br><b>En savoir plus</b></div></div></div>`
+    : `<div class="vide" id="maj">Le propriétaire n'a encore rien publié.</div>`;
+}
+document.getElementById('contenu').innerHTML = h;
+const d = +(P.get('defile') || 0); if (d) window.scrollTo(0, d);
+</script></body></html>
