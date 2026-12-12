@@ -117,6 +117,17 @@ if os.environ.get("SANS_MIX") != "1":
         for k in pistes: pistes[k].append(np.pad(x, (0, n - len(x))) if k == v else np.zeros(n))
     brute = KIT / "voix_off_ep07_brute.wav"; sf.write(str(brute), np.concatenate(pistes["alexandre"]).astype(np.float32), SR)
     voix = KIT / "voix_off_ep07.wav"
+    if os.environ.get("NEUTRE") == "1":
+        # voix neutre (demande d'Alexandre du 12/12) : aucun filtre, débruiteur, égaliseur, compresseur, réverbération
+        # ni ambiance. Seulement un gain fixe pour amener la voix à -16 LUFS, plafonné pour que la crête reste sous -1 dB.
+        import pyloudnorm as pyln
+        v = np.concatenate(pistes["alexandre"])
+        if SR != 48000: v = librosa.resample(v, orig_sr=SR, target_sr=48000)
+        gain = min(-16 - pyln.Meter(48000).integrated_loudness(v), -1 - 20 * np.log10(np.abs(v).max()))
+        sf.write(str(voix), (v * 10 ** (gain / 20)).astype(np.float32), 48000, subtype="PCM_24")
+        shutil.copy(voix, ICI / "voix-mix.wav")
+        print(f"voix neutre : gain fixe {gain:+.1f} dB, aucun effet", flush=True)
+        sys.exit(0)
     subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", str(brute), "-af", CHAINE, str(voix)], check=True)
     if os.environ.get("HUMAIN") == "1":
         amb = KIT / "references" / "ambiance.wav"

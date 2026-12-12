@@ -5,10 +5,8 @@ tombaient au milieu des derniers mots (« canapé », « premier ») et la fin d
 Ici on repart de la voix seule (`voix-mix.wav`, timeline du dessin animé de 29,5 s) :
   1. chaque bloc entre deux respirations est décalé du nombre de temps insérés (même grille que `RT` dans bd_panels.js),
      mais les phrases ne sont plus jamais coupées : « depuis son canapé » et « Marc la rappelle en premier » restent entières ;
-  2. fins de phrases : la décroissance de chaque dernier mot est adoucie (aigus un peu atténués sur la queue, fondu en
-     douceur au lieu d'une coupure nette dans le silence numérique) ;
-  3. une petite acoustique de pièce (réverbération courte, filtrée) prolonge naturellement chaque fin de phrase ;
-  4. compression souple pour que la voix reste devant la musique.
+  2. depuis le 12/12, à la demande d'Alexandre : voix neutre, sans aucun effet (plus de réverbération, d'égaliseur,
+     de compresseur ni d'adoucissement des fins de phrases). Seul un gain fixe règle le niveau.
 Les mots et l'intonation ne changent pas.
 
 Usage : python voix.py [chemin/voix-mix.wav]  →  ../audio/voix_bd.wav (48 kHz stéréo, non versionné)
@@ -79,7 +77,7 @@ def main():
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else ICI.parent.parent / 'voix-mix.wav'
     x, sr = sf.read(src, dtype='float64')
     assert sr == SR and x.ndim == 1
-    x = adoucir_fins(x)
+    # voix neutre (12/12) : ni adoucissement des fins, ni égaliseur, ni compresseur, ni réverbération
     # replacement des blocs sur la timeline BD (fondus de 10 ms aux bords, dans les silences)
     out = np.zeros(int(DUREE * SR))
     bornes = [b[0] for b in BLOCS] + [len(x) / SR]
@@ -91,15 +89,7 @@ def main():
         d = int(round((debut + n * P) * SR))
         seg = seg[:len(out) - d]
         out[d:d + len(seg)] += seg
-    # chaîne douce : coupe-bas, léger creux à 320 Hz, compression souple
-    chaine = Pedalboard([HighpassFilter(75), PeakFilter(320, -1.5, 1.0), HighShelfFilter(9000, -1.0, 0.7),
-                         Compressor(threshold_db=-24, ratio=2.2, attack_ms=10, release_ms=140)])
-    sec = chaine(out[None, :].astype(np.float32), SR)[0].astype(np.float64)
-    # acoustique de pièce : envoi filtré (300 Hz à 6 kHz) vers une réverbération courte, en stéréo
-    envoi = Pedalboard([HighpassFilter(300), LowpassFilter(6000)])(sec[None, :].astype(np.float32), SR)[0]
-    rev = Pedalboard([Reverb(room_size=0.28, damping=0.65, wet_level=1.0, dry_level=0.0, width=0.7)])(np.stack([envoi, envoi]), SR)
-    g = 10 ** (-17 / 20)
-    st = np.stack([sec, sec]) + g * rev.astype(np.float64)
+    st = np.stack([out, out])
     # niveau de la piste voix : -17 LUFS (le mixage final remonte l'ensemble)
     m = pyln.Meter(SR)
     st *= 10 ** ((-17 - m.integrated_loudness(st.T)) / 20)

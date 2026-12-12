@@ -10,8 +10,7 @@ Règles données par Alexandre, à appliquer à chaque nouvelle vidéo sans qu'i
   à droite (x > 950 entre y 1000 et 1540). Vérifier avec une planche d'images superposées avant chaque livraison.
 - **Dynamisme de BD (demande d'Alexandre, 08/12)** : transitions de BD entre les cases (coup de fouet, volet de trame,
   plongée, recul) et effets de BD sur les moments forts (lignes de vitesse et de focus, éclats, secousses, flashs, paillettes).
-- **Son (demande d'Alexandre, 08/12)** : voix replacée par phrases entières, jamais coupée au milieu d'un mot, fins de phrases
-  adoucies ; musique originale composée pour l'épisode (pas de musique toute faite) ; bruitages BD synthétisés ; musique
+- **Son (demande d'Alexandre, 08/12)** : voix replacée par phrases entières, jamais coupée au milieu d'un mot, sans aucun effet (voir « Voix neutre ») ; musique originale composée pour l'épisode (pas de musique toute faite) ; bruitages BD synthétisés ; musique
   baissée sous la voix. Scripts dans `bd/son/`.
 
 ## Images et interfaces
@@ -30,6 +29,9 @@ Règles données par Alexandre, à appliquer à chaque nouvelle vidéo sans qu'i
   Préférer une phrase parlée (« Lui, on l'appelle en un clic. »).
 - Ancienne voix (référence ref-ancienne), exagération 0,7, guidage 0,5, restauration douce (LAMBD 0,1, TAU 0,3), relecture Whisper
   de chaque réplique après restauration, et du mixage final.
+- **Voix neutre (demande d'Alexandre, 12/12)** : aucun effet sur la voix. Pas de réverbération, d'ambiance de pièce, de débruiteur,
+  d'égaliseur, de compresseur ni d'adoucissement des fins de phrases (ils donnaient un effet « tunnel » avec une voix en arrière plan).
+  Seulement un gain fixe pour le niveau, et le limiteur de crête du master. Lancer `calage.py` avec `NEUTRE=1`.
 
 ## Style
 - Pas de tirets au milieu des phrases. Fin douce, sans appel à prendre rendez-vous.

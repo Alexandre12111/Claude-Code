@@ -369,7 +369,7 @@ def main():
     fx *= np.clip(1 - (t - (TL['FIN'] - 34.04 + 36.15)) / 0.34, 0, 1)[:, None]
     mix = voix + m + fx
     # master : légère colle, limiteur, normalisation, contrôle de la crête vraie
-    mix = Pedalboard([LowShelfFilter(90, 0.5, 0.7), Compressor(-18, 1.6, 20, 200)])(mix.T.astype(np.float32), SR).T.astype(float)
+    # master sans égaliseur ni compresseur (voix neutre, 12/12) : seulement le limiteur de crête ci dessous
     brut = mix.copy(); gain = -14.5 - meter.integrated_loudness(mix)
     for _ in range(6):
         mix = limiteur(brut * 10 ** (gain / 20))
