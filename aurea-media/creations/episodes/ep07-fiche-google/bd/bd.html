@@ -120,7 +120,7 @@ async function overlays(g, t) {
   BDK.sfx(g, 'HOP !', 1500, 2800, t, TL.jump + 0.5, Object.assign({ fs: 90, rot: 0.12, tOut: TL.jump + 1.6 }, goldSfx));
   stack(g, 980, 1576, [[R.r10, { label: 'LA SOLUTION', fs: 46, tOut: TL.tags[0] - 0.15 }]], t, { maxW: 700 });
   stack(g, 980, 1576, [[R.r11, { tIn: TL.tags[0] - 0.1, fs: 40 }]], t, { maxW: 760 });
-  inset(g, 1950, 1600, 210, 210, t, w0('l04', 2), TL.tr3, (c, w, h) => { c.fillStyle = '#F5F2EA'; c.fillRect(0, 0, w, h); BDK.halftone(c, w, h, { color: OR, step: 12, alpha: .4, fn: (x, y) => Math.hypot(x - .5, y - .5) * 1.4 }); c.translate(w / 2, h / 2 - 10); ST.icon.stopwatch(c, 2.98, ease.io(prog(t, w0('l04', 2) + 0.05, w1('l04', 7)))); c.font = `700 30px ${BDK.MONO}`; c.textAlign = 'center'; c.fillStyle = '#141412'; c.fillText('10 min', 0, 96); }, { round: true, rot0: 0.4 });
+  inset(g, 1930, 1610, 220, 220, t, w0('l04', 2), TL.tr3, (c, w, h) => { c.fillStyle = '#F5F2EA'; c.fillRect(0, 0, w, h); BDK.halftone(c, w, h, { color: OR, step: 12, alpha: .4, fn: (x, y) => Math.hypot(x - .5, y - .5) * 1.4 }); c.translate(w / 2, h / 2 - 22); ST.icon.stopwatch(c, 2.5, ease.io(prog(t, w0('l04', 2) + 0.05, w1('l04', 7)))); c.font = `700 30px ${BDK.MONO}`; c.textAlign = 'center'; c.fillStyle = '#141412'; c.fillText('10 min', 0, 92); }, { round: true, rot0: 0.4 });
   const ph = phB2(t), tags = [['1', 'Photos de chantiers'], ['2', 'Vrais horaires'], ['3', 'Lien vers le site']];
   tags.forEach(([n, lab], i) => {
     const t0 = TL.tags[i]; if (t < t0) return;

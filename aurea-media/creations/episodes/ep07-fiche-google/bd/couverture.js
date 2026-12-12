@@ -1,10 +1,10 @@
 // Vignette du Reel pour la grille Instagram (1080×1920, l'essentiel dans le 3:4 central, y 240 à 1680).
-// Usage : node couverture.js [sortie.jpg]     (par défaut : ep06-bd-vignette.jpg à côté de ce fichier)
+// Usage : node couverture.js [sortie.jpg]     (par défaut : ep07-bd-vignette.jpg à côté de ce fichier)
 // Réutilise la page bd.html : cases rendues par renderPanel, composants BDK (bulles, pastilles, onomatopées).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ICI = __dirname;
-const sortie = path.resolve(process.argv[2] || path.join(ICI, 'ep06-bd-vignette.jpg'));
+const sortie = path.resolve(process.argv[2] || path.join(ICI, 'ep07-bd-vignette.jpg'));
 
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox', '--allow-file-access-from-files'] });
@@ -21,11 +21,11 @@ const sortie = path.resolve(process.argv[2] || path.join(ICI, 'ep06-bd-vignette.
     // surtitre
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.font = `600 34px ${BDK.MONO}`; g.letterSpacing = '7px'; g.fillStyle = OR_HI;
-    g.fillText('GASPARD · ÉPISODE 6', W / 2, 318); g.letterSpacing = '0px';
-    // titre, « 22 h » en or
+    g.fillText('GASPARD · ÉPISODE 7', W / 2, 318); g.letterSpacing = '0px';
+    // titre, « Google » en or
     g.font = `800 98px ${BDK.TITLE}`; g.fillStyle = '#FFFFFF';
     g.fillText('Un client te cherche', W / 2, 438);
-    const a = 'à ', m = '22 h', z = ' ?', wa = g.measureText(a).width, wm = g.measureText(m).width, wz = g.measureText(z).width;
+    const a = 'sur ', m = 'Google', z = ' ?', wa = g.measureText(a).width, wm = g.measureText(m).width, wz = g.measureText(z).width;
     let x0 = W / 2 - (wa + wm + wz) / 2; g.textAlign = 'left';
     g.fillText(a, x0, 546); g.fillStyle = OR_HI; g.fillText(m, x0 + wa, 546); g.fillStyle = '#FFFFFF'; g.fillText(z, x0 + wa + wm, 546);
     // pastille « Voici la solution »
@@ -40,8 +40,8 @@ const sortie = path.resolve(process.argv[2] || path.join(ICI, 'ep06-bd-vignette.
     g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.fillStyle = BDK.PAPER; g.fillRect(PX, PY, PW, PH); g.restore();
     g.drawImage(A.paper, PX, PY, PW, PH);
     const cases = [
-      { id: 'A1', t: 2.9, x: 62, y: 742, w: 468, h: 886, cx: 0.30, cy: 0.52, s: 1.32 },
-      { id: 'C1', t: 28.25, x: 550, y: 742, w: 468, h: 886, cx: 0.50, cy: 0.50, s: 1.0 },
+      { id: 'B1', t: w0('l02', 13) + 0.6, x: 62, y: 742, w: 468, h: 886, cx: 0.50, cy: 0.58, s: 1.0 },
+      { id: 'C1', t: TL.tr4 - 0.1, x: 550, y: 742, w: 468, h: 886, cx: 0.50, cy: 0.58, s: 1.0 },
     ];
     for (const K of cases) {
       const img = await renderPanel(K.id, K.t);
@@ -53,10 +53,10 @@ const sortie = path.resolve(process.argv[2] || path.join(ICI, 'ep06-bd-vignette.
       BDK.frame(g, K.x, K.y, K.w, K.h, 7);
       K.map = (px, py) => ({ x: K.x + (px - sx) * r, y: K.y + (py - sy) * r });
     }
-    // AVANT : « FERMÉ ! » ; APRÈS : « Demande envoyée » et chrono 30 s
-    BDK.sfx(g, 'FERMÉ !', 300, 860, 99, 0, { fs: 104, c1: '#FF8A6A', c2: '#C9371F', rot: -0.12 });
+    // AVANT : fiche vide, « INTROUVABLE ! » ; APRÈS : fiche complète, « 1er sur la carte »
+    BDK.sfx(g, 'INTROUVABLE !', 296, 850, 99, 0, { fs: 74, c1: '#FF8A6A', c2: '#C9371F', rot: -0.1 });
     g.save(); g.beginPath(); g.rect(550, 742, 468, 886); g.clip();
-    BDK.pill(g, 784, 1448, 'Demande envoyée', 99, 0, { fs: 38, icon: (cc, fs) => { cc.scale(fs / 46, fs / 46); ST.icon.check(cc, 0.95, 1, '#3FA56B'); } });
+    BDK.pill(g, 784, 850, '1er sur la carte', 99, 0, { fs: 40, gold: true, icon: (cc, fs) => ST.icon.medal(cc, fs / 40, 0) });
     g.restore();
     // étiquettes AVANT / APRÈS
     const etiquette = (txt, x, y, col, rot) => {
