@@ -289,8 +289,8 @@
     goutteAccroche(g, t);
     eclat(g, 930, 1135, 170, t, ACC.impact, ACC.m1 + 0.1, { c1: '#FFFFFF', c2: '#DDF0FF', n: 13, rot0: 0.4, tilt: -0.1, sx: 1.25 });
     // INTROUVABLE !
-    focus(g, 'A2', 1760, 1150, 360, t, w0('l01', 7), w0('l01', 7) + 0.7, { alpha: 0.5, n: 80, color: '#2A0E08' });
-    eclat(g, 1760, 1180, 250, t, w0('l01', 7) - 0.02, TL.tr1 + 0.25, { c1: '#FFE9A8', c2: '#FFCB4A', n: 16, sx: 1.5, rot0: -0.3, tilt: -0.12 });
+    focus(g, 'A2', 1690, 1110, 360, t, w0('l01', 7), w0('l01', 7) + 0.7, { alpha: 0.5, n: 80, color: '#2A0E08' });
+    eclat(g, 1690, 1140, 230, t, w0('l01', 7) - 0.02, TL.tr1 + 0.25, { c1: '#FFE9A8', c2: '#FFCB4A', n: 16, sx: 1.4, rot0: -0.3, tilt: -0.12 });
     // Gaspard atterrit : lignes de focus dorées
     const tl = TL.jump + 0.54;
     focus(g, 'B2', 1300, 2560, 330, t, tl, tl + 0.75, { alpha: 0.6, n: 72, color: OR });
@@ -309,7 +309,7 @@
     surprise(g, 400, 520, t, 0.95, 2.2, { mark: '!', s: 0.9 });
     // la carte : étincelles sur les trois épingles
     // la fiche vide : traits de déception
-    surprise(g, 690, 2440, t, w0('l03', 0) + 0.05, w0('l03', 0) + 1.2, { s: 0.6, mark: '…', markColor: '#DDE6EE' });
+    surprise(g, 690, 2270, t, w0('l03', 0) + 0.05, w0('l03', 0) + 1.2, { s: 0.6, mark: '…', markColor: '#DDE6EE' });
     // Gaspard : étincelles à l'atterrissage et au pouce levé
     pluieEtoiles(g, 1300, 2430, 230, t, tl + 0.05, 8, OR_HI, 2);
     pluieEtoiles(g, 1250, 2360, 150, t, TL.thumb + 0.1, 5, OR_HI, 11);
