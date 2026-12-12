@@ -1,6 +1,6 @@
 # Épisode 7 « Introuvable sur Google » : légendes
 
-Statut : **vidéo rendue le 12/12 (34,4 s), à valider par Alexandre** (vidéo, légende et horaire de publication). Format BD animée (comme l'épisode 6) : planche de 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche à la fin. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
+Statut : **validé le 12/12, publication le 13/12 à 16 h 30 sur Instagram et Facebook** (vidéo, légende et horaire de publication). Format BD animée (comme l'épisode 6) : planche de 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche à la fin. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
 
 ## Instagram et Facebook (Reels)
 
