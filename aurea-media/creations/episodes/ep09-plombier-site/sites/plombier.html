@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Épisode 9 : écrans de téléphone codés (tout est fictif).
+     ?ecran=appels  : journal « Récents » de Marc, 11 appels dans la matinée (numéros de la tranche fiction 01 99 00)
+     ?ecran=theo    : site de Théo Plomberie (fictif) : zones, tarifs, horaires, FAQ, demande de devis
+                      &defile=N (pixels CSS), &vide=1 (blocs masqués, pour l'animation de remplissage)
+     ?ecran=appel   : appel entrant sur le téléphone de Théo
+     ?ecran=devis   : écran verrouillé de Théo le soir, 3 notifications « Nouvelle demande de devis »
+     &heure=10:00, &vide=1 (écran verrouillé sans notification) -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plombier</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;-webkit-font-smoothing:antialiased}
+body{font-family:Geist,Roboto,Arial,sans-serif}
+.statut{position:fixed;top:0;left:0;right:0;z-index:20;height:47px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 34px;font:600 16px -apple-system,Roboto,sans-serif;color:#000;background:#fff}
+.statut.blanc{color:#fff;background:transparent}
+.statut i{display:inline-block;width:25px;height:12px;border:1.6px solid currentColor;border-radius:4px;position:relative;margin-left:6px;vertical-align:-1px}.statut i:after{content:"";position:absolute;inset:1.5px;right:9px;background:currentColor;border-radius:1.5px}
+.safari{position:fixed;left:0;right:0;bottom:0;z-index:20;height:84px;background:rgba(246,246,246,.96);border-top:.5px solid #d1d1d6;padding:8px 14px 0}
+.safari .url{height:44px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px -apple-system,Roboto;color:#111}
+.safari .url svg{opacity:.55}
+.page{padding-top:47px;padding-bottom:90px}
+/* ---------- journal d'appels ---------- */
+.rec{background:#fff;min-height:100vh;padding-top:47px;font-family:-apple-system,Roboto,sans-serif}
+.rec .onglets{display:flex;justify-content:center;margin:8px 0 4px}.rec .onglets span{font:600 13px Roboto;padding:6px 18px;background:#eeeef0;color:#111}.rec .onglets span:first-child{background:#fff;border:1px solid #ddd;border-radius:8px 0 0 8px}.rec .onglets span:last-child{border-radius:0 8px 8px 0}
+.rec h1{margin:6px 18px 6px;font:800 34px Roboto;color:#000}
+.rec .l{display:flex;align-items:center;gap:12px;padding:9px 18px 9px 18px;border-bottom:.5px solid #e2e2e6}
+.rec .l .ic{width:16px;color:#8e8e93;font-size:13px}
+.rec .l .n{flex:1;font:600 17px Roboto;color:#000}.rec .l .n small{display:block;font:400 13px Roboto;color:#8e8e93;margin-top:1px}
+.rec .l .n.rate{color:#ff3b30}
+.rec .l .h{font:400 15px Roboto;color:#8e8e93}
+.rec .l .i{width:22px;height:22px;border-radius:50%;border:1.5px solid #007aff;color:#007aff;display:grid;place-items:center;font:700 13px Georgia}
+.rec .bas{position:fixed;left:0;right:0;bottom:0;height:84px;background:rgba(248,248,248,.96);border-top:.5px solid #d1d1d6;display:flex;justify-content:space-around;padding-top:10px;font:500 10.5px Roboto;color:#8e8e93}
+.rec .bas span.on{color:#007aff}
+/* ---------- site de Théo ---------- */
+.theo{background:#f4f7f9;color:#14263a}
+.theo .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:1px solid #e3e9ee}
+.theo .marque{display:flex;align-items:center;gap:10px;font:700 18px 'Bricolage Grotesque',Geist,sans-serif;color:#0f4c81}
+.theo .marque i{width:34px;height:34px;border-radius:9px;background:#0f4c81;display:grid;place-items:center}
+.theo .marque small{display:block;font:500 12px Geist,Roboto;color:#64748b}
+.theo .burger{width:22px;height:14px;border-top:2px solid #0f4c81;border-bottom:2px solid #0f4c81;position:relative}.theo .burger:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid #0f4c81}
+.theo .hero{position:relative;height:236px;overflow:hidden}.theo .hero img{width:100%;height:100%;object-fit:cover}
+.theo .hero div{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,30,52,.05),rgba(8,30,52,.85));display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff}
+.theo .hero h1{margin:0;font:700 27px/1.15 'Bricolage Grotesque',Geist,sans-serif}
+.theo .hero p{margin:6px 0 0;font:500 15px Geist,Roboto;opacity:.92}
+.theo .cta{display:flex;gap:10px;padding:14px 16px 4px}
+.theo .cta a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:12px;font:700 16px Geist,Roboto;text-decoration:none}
+.theo .cta .devis{background:#1fa37a;color:#fff}.theo .cta .tel{background:#fff;color:#0f4c81;border:1.5px solid #0f4c81;flex:.7}
+.theo section{padding:16px 16px 4px}
+.theo h2{margin:0 0 8px;font:700 21px/1.2 'Bricolage Grotesque',Geist,sans-serif;color:#0f4c81;display:flex;align-items:center;gap:8px}
+.theo h2 em{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#e3eef8;font-size:15px}
+.bloc{background:#fff;border-radius:16px;border:1px solid #e3e9ee;padding:12px 14px}
+.zones{display:flex;flex-wrap:wrap;gap:7px}.zones span{background:#e8f3ee;color:#17694f;border-radius:20px;padding:6px 11px;font:600 13.5px Geist,Roboto}
+.zones p{margin:8px 0 0;width:100%;font:13px Geist,Roboto;color:#64748b}
+.tarifs .l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #eef2f5;font:15px/1.3 Geist,Roboto}
+.tarifs .l:first-child{border-top:0;padding-top:2px}
+.tarifs .l b{font-weight:600}.tarifs .prix{flex:none;font:700 15px Geist,Roboto;color:#0f4c81;background:#e3eef8;border-radius:9px;padding:6px 9px}
+.horaires .l{display:flex;justify-content:space-between;padding:6px 0;font:15px Geist,Roboto;border-top:1px solid #eef2f5}.horaires .l:first-child{border-top:0;padding-top:0}
+.horaires .l b{font-weight:600}.horaires .urg{margin-top:6px;background:#fff4e0;color:#8a5200;border-radius:10px;padding:8px 10px;font:600 13px Geist,Roboto}
+.faq .q{background:#fff;border:1px solid #e3e9ee;border-radius:12px;padding:11px 13px;margin-bottom:7px;font:600 14.5px Geist,Roboto;display:flex;justify-content:space-between}.faq .q span{color:#94a3b8}
+.vide .bloc>*,.vide .zones span{visibility:hidden}
+/* ---------- appel entrant ---------- */
+.appel{min-height:100vh;background:linear-gradient(180deg,#2d4a63,#152634 70%);color:#fff;text-align:center;padding-top:150px;font-family:-apple-system,Roboto,sans-serif}
+.appel .av{width:96px;height:96px;border-radius:50%;background:#8aa2b8;margin:0 auto 18px;display:grid;place-items:center;font:600 40px Roboto}
+.appel h1{margin:0;font:400 34px Roboto}.appel p{margin:8px 0 0;font:400 17px Roboto;opacity:.75}
+.appel .bt{position:absolute;left:0;right:0;bottom:110px;display:flex;justify-content:space-around}
+.appel .bt div{display:flex;flex-direction:column;align-items:center;gap:10px;font:15px Roboto}
+.appel .bt b{width:76px;height:76px;border-radius:50%;display:grid;place-items:center}
+.appel .rouge{background:#ff3b30}.appel .vert{background:#34c759}
+/* ---------- écran verrouillé ---------- */
+.verrou{min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,#3f6f96,#13263a 70%);color:#fff;padding-top:60px;font-family:-apple-system,Roboto,sans-serif}
+.verrou .d{text-align:center;font:600 19px Roboto;opacity:.9}.verrou .h{text-align:center;font:700 96px/1 Roboto;margin:4px 0 40px}
+.notif{margin:0 12px 9px;background:rgba(255,255,255,.82);color:#111;border-radius:20px;padding:12px 14px;display:flex;gap:11px}
+.notif i{flex:none;width:38px;height:38px;border-radius:9px;background:#1fa37a;display:grid;place-items:center}
+.notif div{flex:1;font:14px/1.35 Roboto}.notif b{display:flex;justify-content:space-between;font-size:15px}.notif b span{font-weight:400;color:#666;font-size:13px}
+</style></head><body>
+<div class="statut" id="statut"><span id="heure">10:00</span><span>●●●● <i></i></span></div>
+<div id="contenu"></div>
+<script>
+const P = new URLSearchParams(location.search), ecran = P.get('ecran') || 'appels';
+document.getElementById('heure').textContent = P.get('heure') || '10:00';
+const tel = '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+const goutte = '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2z"/></svg>';
+const safari = url => `<div class="safari"><div class="url"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M2 6V4a4 4 0 1 1 8 0v2h1v8H1V6zm2 0h4V4a2 2 0 1 0-4 0z" fill="#111"/></svg><span>${url}</span></div></div>`;
+let h = '';
+if (ecran === 'appels') {
+  const L = [['01 99 00 41 27', '11:52', 1], ['01 99 00 18 63', '11:41', 0], ['Inconnu', '11:30', 1], ['01 99 00 72 05', '11:17', 0], ['01 99 00 33 91', '11:05', 1],
+             ['01 99 00 56 14', '10:52', 0], ['Inconnu', '10:44', 1], ['01 99 00 27 48', '10:31', 0], ['01 99 00 69 30', '10:22', 1], ['01 99 00 84 52', '10:09', 0], ['01 99 00 12 76', '10:00', 1]];
+  h = `<div class="rec"><div class="onglets"><span>Tous</span><span>Manqués</span></div><h1>Récents</h1><div id="liste">` +
+    L.map(([n, t, r], i) => `<div class="l" id="a${i}"><div class="ic">${r ? '' : '↙'}</div><div class="n ${r ? 'rate' : ''}">${n}<small>${n === 'Inconnu' ? 'appel masqué' : 'mobile'}</small></div><div class="h">${t}</div><div class="i">i</div></div>`).join('') +
+    `</div><div class="bas"><span>★<br>Favoris</span><span class="on">◷<br>Récents</span><span>☺<br>Contacts</span><span>⌗<br>Clavier</span></div></div>`;
+} else if (ecran === 'theo') {
+  if (P.get('vide') === '1') document.body.classList.add('vide');
+  h = `<div class="page theo">
+    <div class="nav"><div class="marque"><i>${goutte}</i><div>Théo Plomberie<small>Plombier à Clamart</small></div></div><div class="burger"></div></div>
+    <div class="hero" id="hero"><img src="photos/plomb-hero.webp"><div><h1>Votre plombier à Clamart et alentours</h1><p>Fuites, débouchage, chauffe eau, salle de bain.</p></div></div>
+    <div class="cta" id="cta"><a class="devis" id="btdevis">Demander un devis</a><a class="tel">${tel}Appeler</a></div>
+    <section id="sec-zones"><h2><em>📍</em>Zones d'intervention</h2><div class="bloc zones" id="zones"><span>Clamart</span><span>Meudon</span><span>Issy</span><span>Vanves</span><span>Malakoff</span><span>Châtillon</span><p>Déplacement offert dans ces villes.</p></div></section>
+    <section id="sec-tarifs"><h2><em>€</em>Tarifs</h2><div class="bloc tarifs" id="tarifs">
+      <div class="l"><b>Recherche de fuite</b><span class="prix">89 €</span></div>
+      <div class="l"><b>Débouchage</b><span class="prix">dès 99 €</span></div>
+      <div class="l"><b>Chauffe eau 200 L posé</b><span class="prix">dès 890 €</span></div></div></section>
+    <section id="sec-horaires"><h2><em>🕗</em>Horaires</h2><div class="bloc horaires" id="horaires">
+      <div class="l"><b>Lundi au vendredi</b><span>8 h à 19 h</span></div>
+      <div class="l"><b>Samedi</b><span>9 h à 13 h</span></div>
+      <div class="urg">Urgence fuite : rappel en moins d'une heure</div></div></section>
+    <section class="faq" id="faq"><h2><em>?</em>Questions fréquentes</h2>
+      <div class="q">Vous venez le samedi ?<span>+</span></div><div class="q">Le devis est il gratuit ?<span>+</span></div><div class="q">Vous posez les chauffe eau ?<span>+</span></div></section>
+  </div>` + safari('theo-plomberie.fr');
+} else if (ecran === 'appel') {
+  document.getElementById('statut').classList.add('blanc');
+  h = `<div class="appel"><div class="av">CL</div><h1>Claire Laurent</h1><p>mobile</p>
+    <div class="bt"><div><b class="rouge">${tel.replace('currentColor', '#fff').replace('<svg', '<svg style="transform:rotate(135deg)"')}</b>Refuser</div><div id="accepter"><b class="vert">${tel.replace('currentColor', '#fff')}</b>Accepter</div></div></div>`;
+} else {
+  document.getElementById('statut').classList.add('blanc');
+  const N = [['Claire L.', 'Remplacement chauffe eau 200 L, Clamart', '18:42'], ['Karim B.', 'Fuite sous évier, Meudon', '17:15'], ['Sophie M.', 'Rénovation salle de bain, Issy', '15:03']];
+  h = `<div class="verrou"><div class="d">mardi 15 décembre</div><div class="h">${P.get('heure') || '19:00'}</div>` +
+    N.map(([n, m, t], i) => P.get('vide') === '1' ? '' : `<div class="notif" id="n${i}"><i>${goutte}</i><div><b>Nouvelle demande de devis<span>${t}</span></b>${n} · ${m}</div></div>`).join('') + `</div>`;
+}
+document.getElementById('contenu').innerHTML = h;
+const d = +(P.get('defile') || 0); if (d) window.scrollTo(0, d);
+</script>
+</body></html>

@@ -1,0 +1,91 @@
+{
+ "titre": "Épisode 9 BD : 11 appels, 0 chantier (plombier, pourquoi un site)",
+ "fin": {
+  "texte_ecran": "Écris moi en message privé",
+  "duree": 2.6
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Mardi, dix heures. Marc est sous un évier. Son téléphone sonne.",
+   "sous_titre": "Mardi, 10 heures. Marc est *sous un évier.* Son téléphone sonne.",
+   "source": [
+    "sortie_ep09",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Toujours les mêmes questions : la zone, le prix, les horaires.",
+   "sous_titre": "Toujours *les mêmes questions :* la zone, le prix, les horaires.",
+   "source": [
+    "sortie_ep09",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "Onze appels dans la matinée. Zéro chantier signé.",
+   "sous_titre": "*11 appels* dans la matinée. *0 chantier* signé.",
+   "source": [
+    "sortie_ep09",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "Théo, lui, est plombier aussi. Mais il a un site.",
+   "sous_titre": "Théo, lui, est plombier aussi. Mais *il a un site.*",
+   "source": [
+    "sortie_ep09",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "Ses clients y trouvent tout : ses zones, ses tarifs, ses horaires.",
+   "sous_titre": "Ses clients y trouvent tout : *ses zones, ses tarifs, ses horaires.*",
+   "source": [
+    "sortie_ep09",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Quand son téléphone sonne, c'est pour un vrai chantier.",
+   "sous_titre": "Quand son téléphone sonne, c'est pour *un vrai chantier.*",
+   "source": [
+    "sortie_ep09",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Un site, c'est un assistant qui répond à ta place, jour et nuit.",
+   "sous_titre": "Un site, c'est *un assistant* qui répond à ta place, *jour et nuit.*",
+   "source": [
+    "sortie_ep09",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Ce soir, Théo a trois demandes de devis. Marc, il rappelle encore.",
+   "sous_titre": "Ce soir, Théo a *3 demandes de devis.* Marc, il rappelle encore.",
+   "source": [
+    "sortie_ep09",
+    7
+   ]
+  },
+  {
+   "id": "l08",
+   "texte": "Si tu as besoin d'un site internet, je peux te faire une maquette gratuitement !",
+   "sous_titre": "Si tu as besoin d'un site internet, je peux te faire *une maquette gratuitement !*",
+   "source": [
+    "sortie_ep09",
+    8
+   ],
+   "gaspard": true
+  }
+ ]
+}
