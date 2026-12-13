@@ -1,6 +1,6 @@
 # Épisode 8 « Combien ça va me coûter ? » (serrurier) : légendes
 
-Statut : **à valider par Alexandre** (vidéo, légende et horaire). Publication proposée : **mardi 15/12 à 18 h 30** sur Instagram et Facebook. Format BD animée (comme les épisodes 6 et 7) : planche de 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche à la fin. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
+Statut : **validé le 13/12, publication le mardi 15/12 à 18 h 30 sur Instagram et Facebook** (vidéo, légende, vignette et horaire). Format BD animée (comme les épisodes 6 et 7) : planche de 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche à la fin. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
 
 ## Instagram et Facebook (Reels)
 
