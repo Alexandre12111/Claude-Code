@@ -24,7 +24,7 @@ P = 0.5
 # ép. 7 : pas de recalage, la planche suit la voix calée. Fins de phrase et de proposition lues dans timing.js.
 import json, re
 VT = json.loads(re.sub(r'^[\s\S]*?const VT = ', '', (ICI.parent / 'timing.js').read_text()).rstrip().rstrip(';'))
-DUREE = round(VT['l07']['f'] + 1.35 + 1.21 + 0.09 + 2.45, 3)
+DUREE = round(VT['l08']['d'] - 1.98 + 1.30 + 2.45 + (VT['l08']['f'] - VT['l08']['d']) + 0.35, 3)   # = TL.END (ép. 9 : final allongé de la réplique de Gaspard)
 BLOCS = [(0.0, 0)]
 FINS = [m[1] for ph in VT.values() for w, m in zip(ph['w'], ph['m']) if re.search(r'[.,?!]$', w)]
 
