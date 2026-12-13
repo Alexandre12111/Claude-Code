@@ -1,4 +1,4 @@
-"""Mixage final de l'épisode BD : voix + musique + bruitages BD.
+"""Mixage final de l'épisode 8 BD : voix + musique + bruitages BD.
 
 Entrées (dans bd/audio/, non versionnées) :
   voix_bd.wav     voix d'Alexandre replacée et adoucie (son/voix.py)
@@ -26,12 +26,13 @@ import json, re
 VT = json.loads(re.sub(r'^[\s\S]*?const VT = ', '', (ICI / 'timing.js').read_text()).rstrip().rstrip(';'))
 w0 = lambda i, k: VT[i]['m'][k][0]
 w1 = lambda i, k: VT[i]['m'][k][1]
-TL = dict(tr0=VT['l00']['f'] + 0.05, tr1=VT['l01']['f'] + 0.32, tr2=VT['l03']['f'] + 0.22, tr3=VT['l05']['f'] + 0.02,
+TL = dict(tr0=VT['l00']['f'] + 0.05, tr1=VT['l01']['f'] + 0.30, tr2=VT['l02']['f'] + 0.30, tr3=VT['l04']['f'] + 0.10,
           tr4=VT['l06']['f'] + 0.08, tr5=VT['l07']['f'] + 1.35)
 TL['FIN'] = TL['tr5'] + 1.21 + 0.09
-TL.update(jump=VT['l04']['d'] - 0.3, remplir=w0('l04', 5), tags=[w0('l05', 1), w0('l05', 6), w0('l05', 11)],
-          split=w0('l07', 4) - 0.1, trouve=w0('l07', 6), tap=w0('l07', 12) - 0.2)
-TL['dring'] = TL['tap'] + 0.28
+TL.update(cles=w0('l00', 7), numero=w0('l01', 7), aucun=w0('l01', 9), arnaque=w0('l02', 4), euros=w0('l02', 6), ose=w0('l02', 10),
+          jump=VT['l03']['d'] - 0.3, remplir=w0('l03', 4), tags=[w0('l04', 0), w0('l04', 2), w0('l04', 5)], ecrit=w0('l04', 8),
+          conf=[w0('l05', 2), w0('l05', 4), w0('l05', 7)], confiance=w0('l06', 9), tap=w0('l07', 1) - 0.25, vingt=w0('l07', 3))
+TL['dring'] = TL['tap'] + 0.3
 DUREE = round(TL['FIN'] + 2.45, 3)
 N = int(round(DUREE * SR))
 rng = np.random.default_rng(7)
@@ -230,69 +231,85 @@ def sonnerie(d=1.0):
     return fondu(x * g * env(d, 0.005, 0.15, 1.0))
 
 
+def porte_claque():
+    """Porte qui claque : choc sourd du battant, claquement du bois, déclic du pêne."""
+    x = coup_sourd(85, 38, 0.6, 0.5)
+    k = bp(bruit(0.25), 300, 2400) * env(0.25, 0.001, 0.08, 3.0); x[:len(k)] += 0.8 * k
+    c = bp(bruit(0.05), 2500, 7000) * env(0.05, 0.0005, 0.03, 3.0); i = int(0.11 * SR); x[i:i + len(c)] += 0.5 * c
+    return fondu(x)
+
+def trousseau(d=0.7, n=9, seed=3):
+    """Trousseau de clés qui tinte : petits chocs métalliques."""
+    r = np.random.default_rng(seed); x = np.zeros(int(d * SR))
+    for _ in range(n):
+        f = r.uniform(3000, 6500); dd = 0.12; tt = T(dd)
+        y = (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 1.51 * tt)) * np.exp(-tt * 38)
+        i = int(r.uniform(0, d - dd) * SR); x[i:i + len(y)] += 0.35 * y
+    return fondu(x)
+
+def caisse():
+    """Tiroir-caisse : cliquetis puis « ding »."""
+    x = np.zeros(int(1.0 * SR))
+    for k in range(5):
+        y = tic(2600 + 200 * k, 0.8); i = int(k * 0.05 * SR); x[i:i + len(y)] += y[:len(x) - i]
+    y = cloche((1975.5, 2637), 0.7, 0.0); i = int(0.3 * SR); x[i:i + len(y)] += y[:len(x) - i]
+    return fondu(x)
+
+
 def bruitages():
-    # --- accroche : la goutte tombe, SPLASH, coup de fouet vers la cuisine
-    place(goutte(650, 1900, 0.16), 0.06, -9, 0.15)
-    place(eclaboussure(0.6), 0.10, -10, 0.15)
-    place(eclaboussure(0.4), 0.16, -16, -0.3)
-    place(coup_sourd(110, 45, 0.5, 0.2), 0.10, -12)
+    # --- accroche : la porte claque sur le palier, puis recul vers la case
+    place(porte_claque(), 0.12, -8, 0.15)
     place(whoosh(0.55, 220, 3400, 0.6), 0.38, -13, -0.2)
     place(coup_sourd(90, 40, 0.4, 0.15), 0.92, -16)
-    # l'eau qui coule (jet sous l'évier), discrète, et un PLOC
-    place(bp(bruit(TL['tr0'] + 0.5), 900, 4200) * env(TL['tr0'] + 0.5, 0.4, 0.6, 1.0), 0.2, -34, 0.3)
-    place(goutte(600, 1750, 0.15), 2.08, -13, 0.35); place(eclaboussure(0.25), 2.1, -22, 0.35)
+    place(tic(2200, 1), 0.95, -24)                                              # la minuterie
+    place(trousseau(0.7), TL['cles'] + 0.05, -17, 0.3)                          # les clés, de l'autre côté
+    place(pfff(0.8), TL['cles'] + 0.5, -22, -0.1)
     # --- coup de fouet vers le téléphone
     place_balade(whoosh(0.55, 260, 3600, 0.55), TL['tr0'] - 0.06, -12, -0.5, 0.5)
     place(coup_sourd(100, 45, 0.35, 0.3), TL['tr0'] + 0.5, -17)
-    # trois plombiers : trois pops ; Et Marc ? ; INTROUVABLE !
-    for k in range(3): place(pop(760 * 2 ** (k * 4 / 12), 0.09), w0('l01', 0) + 0.22 * k, -20, -0.2 + 0.2 * k)
-    place(boing(300, 520, 0.35), w0('l01', 6), -22, 0.3)
-    place(tampon(), w0('l01', 7), -12, 0.1)
-    place(bwomp(), w0('l01', 7) + 0.05, -20, 0.1)
-    # --- volet de trame vers la fiche
+    place(pop(880, 0.09), TL['numero'], -21, 0.2)                               # le numéro s'allume
+    place(tampon(), TL['aucun'], -12, 0.1)                                      # aucun prix
+    place(bwomp(), TL['aucun'] + 0.05, -20, 0.1)
+    for k in range(3): place(pop(620 + 120 * k, 0.08), TL['aucun'] + 0.15 + 0.12 * k, -22, -0.3 + 0.3 * k)   # ???
+    # --- volet de trame vers Nadia inquiète
     place(chapelet(0.29, 11, 800, 2600), TL['tr1'], -19, -0.3)
     place(whoosh(0.32, 600, 5200, 0.8), TL['tr1'] - 0.02, -20)
     place(chapelet(0.4, 9, 2600, 1000), TL['tr1'] + 0.3, -22, 0.3)
-    place(whoosh(0.35, 400, 3800, 0.5), TL['tr1'] + 0.05, -22, -0.2)          # la fiche arrive
-    # pas de photo, pas d'horaires, pas de site
-    for k, i in enumerate([8, 10, 13]):
-        place(pop(700 - 60 * k, 0.08), w0('l02', i), -22, -0.3 + 0.3 * k); place(tic(2400, 1), w0('l02', i) + 0.1, -21, -0.3 + 0.3 * k)
-    # Marc dépité, presque jamais
-    place(pop(620, 0.1), w0('l03', 0), -22, -0.1)
-    place(pfff(0.8), w0('l03', 0) + 0.15, -20, 0.2)
-    place(bwomp(), w0('l03', 7), -22, 0.2)
-    # --- coup de fouet vers Gaspard
+    place(tampon(), TL['arnaque'], -13, -0.1)                                   # ARNAQUE ?
+    place(boing(300, 520, 0.35), TL['arnaque'] + 0.1, -22, 0.3)                  # la bulle de pensée
+    place(caisse(), TL['euros'] - 0.2, -18, 0.3)                                # la facture grimpe
+    place(pfff(0.7), TL['ose'] + 0.2, -22, -0.2)                                # elle renonce
+    # --- coup de fouet vers l'atelier : Gaspard et les tarifs
     place_balade(whoosh(0.5, 240, 3400, 0.55), TL['tr2'] - 0.06, -12, -0.5, 0.5)
     place(coup_sourd(100, 45, 0.35, 0.3), TL['tr2'] + 0.44, -17)
-    place(pop(780, 0.1), w0('l04', 0), -21)                                     # La solution ?
+    place(pop(780, 0.1), w0('l03', 0), -21)                                     # La solution ?
     place(boing(160, 430, 0.5), TL['jump'] + 0.47, -17, 0.25)                   # HOP !
     place(coup_sourd(120, 50, 0.4, 0.4), TL['jump'] + 0.52, -18, 0.25)
     place(scintille(6, 0.5, 2600, 5200, 3), TL['jump'] + 0.56, -24, 0.3)
-    place(whoosh(0.35, 500, 4200, 0.5), w0('l04', 2) - 0.2, -22, 0.4)          # le téléphone arrive
-    for k in range(6): place(tic(3000 if k % 2 == 0 else 2500, 1), w0('l04', 2) + 0.2 + k * 0.17, -25, 0.5)   # chrono 10 min
-    place(montee(0.7, 600, 3600), TL['remplir'], -24, 0.3)                      # la fiche se remplit
+    place(whoosh(0.35, 500, 4200, 0.5), w0('l03', 2) - 0.25, -22, 0.4)         # le téléphone arrive
+    for k in range(5): place(tic(2800 + 150 * k, 1), TL['remplir'] + k * 0.13, -23, 0.4)   # les lignes de tarifs
     place(scintille(8, 0.7, 2600, 5600, 4), TL['remplir'] + 0.25, -24, 0.3)
     for k, o in enumerate(TL['tags']):
-        place(pop(760 * 2 ** (k * 3 / 12), 0.09), o, -18, -0.3 + 0.2 * k)
-        place(tic(3600, 1), o + 0.33, -27, 0.4)
-    place(scintille(5, 0.4, 3000, 6000, 5), w1('l05', 11) + 0.15, -26, 0.4)
-    # --- plongée vers la publication
+        place(pop(700 + 140 * k, 0.09), o, -19, -0.2)
+        place(tic(3400, 1), o + 0.12, -24, 0.4)
+    place(cloche((2093, 2637), 0.6, 0.08), TL['ecrit'], -22, 0.3)               # aucun frais caché
+    # --- plongée vers le site d'Hugo
     place(whoosh(0.75, 180, 2800, 0.45, 1.3), TL['tr3'] - 0.04, -12)
     place(coup_sourd(95, 42, 0.45, 0.25), TL['tr3'] + 0.66, -16)
-    place(cloche((2093, 2637), 0.6, 0.08), w0('l06', 3), -22, -0.1)
-    place(scintille(9, 0.8, 2200, 5000, 8), w0('l06', 3) + 0.05, -23, 0)
-    for k in range(4): place(tic(3200, 1), w0('l06', 4) + 0.15 + k * 0.18, -26, 0.3)
-    # --- coup de fouet vers Marc
+    for k, o in enumerate(TL['conf']): place(pop(820 + 120 * k, 0.09), o, -20, -0.2 + 0.2 * k)
+    place(cloche((1760, 2217.5, 2637), 0.9, 0.07), TL['confiance'], -21, 0)    # CONFIANCE
+    place(scintille(9, 0.8, 2200, 5000, 8), TL['confiance'] + 0.05, -23, 0)
+    # --- coup de fouet vers la rue : l'appel
     place_balade(whoosh(0.45, 260, 3600, 0.55), TL['tr4'] - 0.06, -12, -0.5, 0.5)
     place(coup_sourd(100, 45, 0.35, 0.3), TL['tr4'] + 0.35, -17)
-    # écran partagé, premier sur la carte, appui, DRING, bonjour
-    place(whoosh(0.3, 500, 4000, 0.5), TL['split'], -21, 0.5)
-    place(coup_sourd(110, 50, 0.3, 0.3), TL['split'] + 0.33, -20, 0.4)
-    place(scintille(9, 0.8, 2600, 5600, 9), TL['trouve'] + 0.02, -21, 0.4)
-    place(cloche((1760, 2217.5, 2637), 0.9, 0.07), TL['trouve'] + 0.02, -22, 0.4)
+    place(whoosh(0.3, 500, 4000, 0.5), TL['tr4'] + 0.15, -21, 0.5)
+    place(coup_sourd(110, 50, 0.3, 0.3), TL['tr4'] + 0.48, -20, 0.4)
     place(tap(), TL['tap'], -17, 0.45)
     place(sonnerie(1.0), TL['dring'], -17, -0.3)
-    place(pop(900, 0.09), TL['dring'] + 0.85, -22, -0.1)
+    place(pop(900, 0.09), TL['dring'] + 0.7, -22, -0.1)
+    place(trousseau(0.5, 6, 8), TL['vingt'] + 0.05, -19, 0.4)                   # la porte s'ouvre : CLIC
+    place(tic(1800, 1.2), TL['vingt'] + 0.15, -15, 0.4)
+    place(scintille(9, 0.8, 2600, 5600, 9), TL['vingt'] + 0.25, -22, 0.4)
     # --- tirage arrière vers la planche entière
     place(montee(1.25, 180, 2600), TL['tr5'] - 0.02, -15)
     place(scintille(10, 0.9, 2400, 5600, 12), TL['tr5'] + 0.7, -25)

@@ -82,15 +82,18 @@ import json, re
 _VT = json.loads(re.sub(r'^[\s\S]*?const VT = ', '', (ICI.parent / 'timing.js').read_text()).rstrip().rstrip(';'))
 w0 = lambda i, k: _VT[i]['m'][k][0]
 w1 = lambda i, k: _VT[i]['m'][k][1]
-TL = dict(tr0=_VT['l00']['f'] + 0.05, tr1=_VT['l01']['f'] + 0.32, tr2=_VT['l03']['f'] + 0.22, tr3=_VT['l05']['f'] + 0.02,
+TL = dict(tr0=_VT['l00']['f'] + 0.05, tr1=_VT['l01']['f'] + 0.30, tr2=_VT['l02']['f'] + 0.30, tr3=_VT['l04']['f'] + 0.10,
           tr4=_VT['l06']['f'] + 0.08, tr5=_VT['l07']['f'] + 1.35)
 TL['FIN'] = TL['tr5'] + 1.21 + 0.09
-TL['jump'] = _VT['l04']['d'] - 0.3
-TL['remplir'] = w0('l04', 5)
-TL['tags'] = [w0('l05', 1), w0('l05', 6), w0('l05', 11)]
-TL['trouve'] = w0('l07', 6)
-TL['tap'] = w0('l07', 12) - 0.2
-TL['dring'] = TL['tap'] + 0.28
+TL['jump'] = _VT['l03']['d'] - 0.3
+TL['remplir'] = w0('l03', 4)
+TL['tags'] = [w0('l04', 0), w0('l04', 2), w0('l04', 5)]
+TL['aucun'] = w0('l01', 9)
+TL['arnaque'] = w0('l02', 4); TL['euros'] = w0('l02', 6); TL['ose'] = w0('l02', 10)
+TL['confiance'] = w0('l06', 9)
+TL['tap'] = w0('l07', 1) - 0.25
+TL['dring'] = TL['tap'] + 0.3
+TL['trouve'] = w0('l07', 3)          # « Vingt minutes plus tard » : la porte s'ouvre
 DEB = 0.085                          # le temps 0 de la grille tombe à 0,085 s
 def B(t): return (t - DEB) / 0.5     # secondes de la vidéo -> temps musicaux
 def Bq(t, q=1.0): return round(B(t) / q) * q   # arrondi à la grille
@@ -115,14 +118,14 @@ def section_A():
                 if t0 + i + 0.5 < fin - 0.5: batt(t0 + i + 0.5, HHP, 30)
             batt(t0 + 1, CC_, 34); batt(t0, GC, 44)
         m += 1
-    # « SPLASH ! » (0,1 s) : petite cymbale
-    batt(0.03, SPLASH, 70, False)
-    # trois plombiers : trois tintements
-    for i, h in enumerate(['A5', 'C6', 'E6']): note(GLOCK, B(w0('l01', 0)) + i * 0.44, h, 0.6, 70, False)
-    # « Et Marc ? » : petite question de clarinette
-    note(CLAR, B(w0('l01', 6)), 'A4', 0.3, 70); note(CLAR, B(w0('l01', 6)) + 0.33, 'D5', 0.5, 74)
-    # « INTROUVABLE ! » : coup de cuivres, timbale, cymbale
-    ti = B(w0('l01', 7))
+    # « CLAC ! » (0,12 s) : grosse caisse et timbale
+    batt(0.05, GC, 96, False); note(TIMB, 0.05, 'D2', 0.6, 96, False)
+    # les clés restées dedans : petite descente de clarinette
+    tc = B(w0('l00', 7)); note(CLAR, tc, 'A4', 0.3, 66); note(CLAR, tc + 0.33, 'F4', 0.3, 64); note(CLAR, tc + 0.66, 'D4', 0.5, 66)
+    # « un numéro » : un tintement
+    note(GLOCK, B(w0('l01', 7)), 'A5', 0.6, 70, False)
+    # « aucun prix » : coup de cuivres, timbale, cymbale
+    ti = B(TL['aucun'])
     accord(CUIVRES, ti, ['D3', 'F3', 'Ab3', 'D4'], 0.4, 112, False); note(TIMB, ti, 'D2', 0.8, 110, False)
     batt(ti, CRASH, 82, False); batt(ti, GC, 96, False)
     accord(TREMOLO, ti, ['D3', 'Ab3'], fin - ti, 52); rampe(TREMOLO, ti, fin, 90, 30)
@@ -135,14 +138,15 @@ def section_B():
     note(BASSE, t0, 'D2', (t1 - t0) / 2, 70); note(BASSE, t0 + (t1 - t0) / 2, 'Bb1', (t1 - t0) / 2 - 1.2, 66)
     k = 0
     while t0 + k < t1 - 1.5: batt(t0 + k + 0.5, MARACAS, 24); k += 1
-    # pas de photo, pas d'horaires, pas de site : trois accents secs
-    for i, k_ in enumerate([8, 10, 13]):
-        tt = B(w0('l02', k_)); accord(CUIVRES, tt, ['D3', 'F3', 'Ab3'] if i < 2 else ['Db3', 'F3', 'Ab3'], 0.22, 78 + 3 * i, False); batt(tt, CLAQ, 60 + 4 * i)
-    # Marc dépité : plainte de basson
-    tb = B(w0('l03', 0))
+    # « arnaque » : accent sec ; « six cents euros » : trois accents qui montent
+    ta = B(TL['arnaque']); accord(CUIVRES, ta, ['D3', 'F3', 'Ab3'], 0.25, 88, False); batt(ta, CLAQ, 70)
+    for i in range(3):
+        tt = B(TL['euros']) + i * 0.33; accord(CUIVRES, tt, ['D3', 'F3', 'Ab3'] if i < 2 else ['Db3', 'F3', 'Ab3'], 0.2, 74 + 4 * i, False); batt(tt, CLAQ, 56 + 4 * i)
+    # elle n'ose pas appeler : plainte de basson
+    tb = B(TL['ose'])
     for i, (h, d) in enumerate([('F3', 0.5), ('Eb3', 0.5), ('Db3', 0.9)]): note(BASSON, tb + i * 0.5, h, d, 74)
     # roulement qui monte, puis silence juste avant « La solution ? »
-    r0, r1 = B(TL['tr2']) - 0.5, B(_VT['l04']['d']) - 0.6
+    r0, r1 = B(TL['tr2']) - 0.5, B(_VT['l03']['d']) - 0.6
     k = 0
     while r0 + k * 0.125 < r1: batt(r0 + k * 0.125, CC_, int(26 + 50 * k / max(1, (r1 - r0) / 0.125)), False); k += 1
     roulement_timbale(r0, r1, 'A1', 34, 84)
@@ -202,7 +206,7 @@ def section_D():
             if tc + i * 0.25 < t1: note(HARPE, tc + i * 0.25, h + 12, 0.5, 52)
         for i in range(4): batt(tc + i * 0.5, MARACAS, 26 + (6 if i % 2 else 0))
         k += 1
-    tp = B(w0('l06', 3))
+    tp = B(TL['confiance'])
     for i, h in enumerate(['A5', 'D6', 'F#6']): note(CELESTA, tp + i * 0.12, h, 0.8, 66, False)
     note(GLOCK, tp, 'D6', 0.8, 70, False)
 
