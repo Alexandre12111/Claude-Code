@@ -304,7 +304,7 @@
     vibre(g, 1126, 1300, 70, t, TL.sonne, TL.sonne + 1.0);
     vibre(g, 1760, 820, 90, t, TL.q[0] - 0.15, TL.q[2] + 0.6);
     // Marc épuisé
-    surprise(g, 380, 1840, t, TL.zero + 0.05, TL.zero + 1.1, { s: 0.8, mark: '…', markColor: '#DDE6EE' });
+    surprise(g, 860, 1720, t, TL.zero + 0.05, TL.zero + 1.1, { s: 0.8, mark: '…', markColor: '#DDE6EE' });
     // le site s'affiche : étincelles
     pluieEtoiles(g, 1865, 2240, 260, t, TL.site + 0.25, 8, OR_HI, 4);
     TL.blocs.forEach((t0, i) => etoile(g, 1005 + 22, 1980 + i * 112 - 40, 22, t, t0 + 0.05, t0 + 0.5));
