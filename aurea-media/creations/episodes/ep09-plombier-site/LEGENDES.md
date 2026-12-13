@@ -1,30 +1,32 @@
-# Épisode 8 « Combien ça va me coûter ? » (serrurier) : légendes
+# Épisode 9 « 11 appels, 0 chantier » (plombier) : légendes
 
-Statut : **validé le 13/12, publication le mardi 15/12 à 18 h 30 sur Instagram et Facebook** (vidéo, légende, vignette et horaire). Format BD animée (comme les épisodes 6 et 7) : planche de 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche à la fin. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
+Statut : **à valider par Alexandre** (vidéo, légende et horaire). Publication proposée : **jeudi 17/12 à 18 h 30** sur Instagram et Facebook. Format BD animée, 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche et propose une maquette gratuite. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
 
 ## Instagram et Facebook (Reels)
 
 ```
-Un serrurier sans prix sur son site ? Tes clients n'osent pas appeler.
+11 appels dans la matinée… et 0 chantier signé ?
 
-23 h, Nadia a claqué sa porte. Ses clés sont restées dedans. Elle cherche un serrurier : un site, un numéro… mais aucun prix. Et si c'était une arnaque à 600 € ? Elle n'appelle pas.
+Marc est plombier. Toute la matinée, son téléphone sonne pour les mêmes questions : vous venez à Clamart ? C'est combien ? Vous êtes ouvert samedi ?
 
-La solution : afficher tes prix sur ton site.
-1. Porte claquée, serrure à changer, intervention de nuit : chaque tarif est écrit
-2. Ta photo et ton adresse
-3. Tes avis clients
+Théo est plombier aussi. Mais il a un site. Ses clients y trouvent tout :
+📍 ses zones d'intervention
+💶 ses tarifs
+🕗 ses horaires
 
-Un serrurier qui montre ses prix, on lui fait confiance. Nadia appelle Hugo. 20 minutes plus tard, elle est chez elle.
+Quand son téléphone sonne, c'est pour un vrai chantier. Et le soir, il a 3 demandes de devis.
 
-Écris PRIX en commentaire et je te dis comment présenter tes tarifs sur ton site 👇
+Un site, c'est un assistant qui répond à ta place, jour et nuit.
 
-#artisan #serrurier #siteinternet #depannage #gaspard
+Tu as besoin d'un site internet ? Je te fais une maquette gratuitement. Écris moi en message privé 👇
+
+#artisan #plombier #siteinternet #devis #gaspard
 ```
 
-## Réponse en message privé à chaque commentaire « PRIX »
+## Réponse en message privé (à chaque demande de maquette)
 
 ```
-Merci pour ton commentaire ! Envoie moi le lien de ton site (ou le nom de ton entreprise et ta ville), je regarde comment tes tarifs sont présentés et je te dis les 3 choses à changer pour rassurer tes clients avant qu'ils t'appellent.
+Avec plaisir ! Envoie moi ton métier, ta ville et, si tu en as un, le lien de ton site actuel. Je te prépare une maquette gratuite de la page d'accueil, avec les infos que tes clients cherchent avant d'appeler (zones, tarifs, horaires), et je te l'envoie ici.
 ```
 
-Note : « Hugo Serrurerie », « Serrure Flash 7/7 » et la cliente « Nadia » sont fictifs. Le numéro affiché sur le faux site appartient à la tranche 01 99 00 réservée par l'ARCEP à la fiction. Les sites sont des reproductions codées dans `sites/serrurier.html` (photos Unsplash, voir `sites/photos/CREDITS.txt`).
+Note : « Théo Plomberie », la cliente « Claire Laurent » et les numéros (tranche 01 99 00 réservée à la fiction) sont fictifs ; Marc est le plombier récurrent de la série. Les écrans sont des reproductions codées dans `sites/plombier.html` (photos Unsplash, voir `sites/photos/CREDITS.txt`).

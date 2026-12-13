@@ -1,43 +1,39 @@
-# Épisode 8 « Combien ça va me coûter ? » : proposition de texte
+# Épisode 9 « 11 appels, 0 chantier » : texte validé
 
-Statut : **proposition, en attente de validation d'Alexandre**. La voix clonée ne dit ce texte qu'après validation.
-Publication visée : mardi 15/12 au soir, Instagram et Facebook.
+Statut : **texte validé par Alexandre le 13/12** (proposition « duel Marc / Théo », fin dite par Gaspard avec sa phrase à lui).
+Publication visée : jeudi 17/12 à 18 h 30, Instagram et Facebook.
 
-Sujet : un serrurier qui n'affiche pas ses prix fait peur (crainte de l'arnaque) ; afficher ses tarifs, son visage, son adresse
-et ses avis sur son site crée la confiance.
-Personnages fictifs : Nadia (cliente), Hugo (serrurier, « Hugo Serrurerie »), Gaspard. Le site « sans prix » est fictif
-(jamais le site d'une vraie entreprise).
-Format : BD animée en 6 cases (modèle `ep07-fiche-google/bd`), environ 32 secondes, vraies pages codées et capturées
-(recherche Google, site sans prix, site d'Hugo avec sa grille de tarifs). Voix neutre, sans effet.
+Sujet : pourquoi un plombier a besoin d'un site. Sans site, Marc passe sa matinée à répondre aux mêmes questions au
+téléphone (zone, prix, horaires) et ne signe rien. Théo a un site qui répond à sa place : quand son téléphone sonne,
+c'est pour un vrai chantier, et le soir il a trois demandes de devis.
+Trame revue par rapport aux épisodes 6 à 8 : on suit l'artisan (et non le client), et on compare deux plombiers sur la même journée.
+Personnages fictifs : Marc (plombier récurrent), Théo (« Théo Plomberie »), Claire Laurent (cliente), Gaspard.
+Numéros affichés : tranche 01 99 00 réservée par l'ARCEP à la fiction.
+Format : BD animée en 6 cases (modèle `ep08-serrurier/bd`), voix neutre sans effet, vrais écrans codés dans `sites/plombier.html`.
 
 ## Texte dit (voix d'Alexandre)
 
-1. Vingt-trois heures. Nadia a claqué sa porte. Ses clés sont restées dedans.
-2. Elle cherche un serrurier. Un site, un numéro… mais aucun prix.
-3. Et si c'était une arnaque à six cents euros ? Elle n'ose pas appeler.
-4. La solution ? Afficher ses prix sur son site.
-5. Porte claquée, serrure à changer, intervention de nuit : chaque tarif est écrit.
-6. Avec sa photo, son adresse et ses avis clients.
-7. Un serrurier qui montre ses prix, on lui fait confiance.
-8. Nadia appelle Hugo. Vingt minutes plus tard, elle est chez elle.
+1. Mardi, dix heures. Marc est sous un évier. Son téléphone sonne.
+2. Toujours les mêmes questions : la zone, le prix, les horaires.
+3. Onze appels dans la matinée. Zéro chantier signé.
+4. Théo, lui, est plombier aussi. Mais il a un site.
+5. Ses clients y trouvent tout : ses zones, ses tarifs, ses horaires.
+6. Quand son téléphone sonne, c'est pour un vrai chantier.
+7. Un site, c'est un assistant qui répond à ta place, jour et nuit.
+8. Ce soir, Théo a trois demandes de devis. Marc, il rappelle encore.
+9. (Gaspard) Si tu as besoin d'un site internet, je peux te faire une maquette gratuitement !
 
-Écran de fin : « Écris PRIX en commentaire. »
+Écran de fin : « MAQUETTE OFFERTE · Écris moi en message privé », logo.
 
 ## Les 6 cases
 
 | Case | Image | Effet de BD |
 |---|---|---|
-| A1 | Nadia sur le palier, la nuit, porte fermée, clés visibles derrière la porte (dans une bulle), téléphone en main. Étiquette 23:00 | Accroche « CLAC ! », secousse |
-| A2 | Le site fictif « sans prix » sur son téléphone : un gros numéro, « intervention rapide », aucun tarif, aucune adresse | Points d'interrogation, « ??? » |
-| B1 | Gros plan sur Nadia inquiète, bulle de pensée « 600 € ? », facture imaginaire qui s'allonge | Zoom dramatique, « ARNAQUE ? » |
-| B2 | Gaspard sort : « La solution ? » ; le site d'Hugo se remplit : grille de tarifs (porte claquée, changement de serrure, majoration de nuit) | Volet de trame, paillettes, tarifs qui se cochent |
-| C1 | Le site d'Hugo : sa photo devant sa camionnette, son adresse, ses avis 4,9 étoiles | Plongée, éclat doré |
-| C2 | Nadia appuie sur Appeler ; écran partagé avec Hugo qui arrive ; porte ouverte, Nadia chez elle (étiquette 23:25) | Recul, « DRING ! » puis « CLIC ! » |
+| A1 | Cuisine, 10 h : Marc devant l'évier qui fuit, le téléphone vibre par terre | Accroche « BZZZ ! », horloge |
+| A2 | Journal d'appels de Marc, bandeaux « appel entrant », bulles « Vous venez à Clamart ? », « C'est combien ? », « Vous êtes ouvert samedi ? » | Bulles qui s'empilent |
+| B1 | Marc épuisé, téléphone à l'oreille ; tableau « APPELS 11 / CHANTIERS 0 » | Compteur qui défile, « Matinée perdue » |
+| B2 | Atelier de Théo ; son site se remplit : zones, tarifs, horaires | Étiquettes reliées au site |
+| C1 | Le téléphone de Théo sonne (Claire Laurent) : « J'ai vu vos tarifs, je voudrais un devis ! » ; puis son site | « DRING ! », « JOUR ET NUIT ! » |
+| C2 | Le soir : Marc rappelle encore (« Oui, on vient à Meudon… ») ; écran partagé, 3 notifications de demande de devis chez Théo | « 3 DEVIS ! » |
 
-Final : Gaspard sort de la planche, bulle « Toi aussi ? », bouton « Écris PRIX en commentaire », logo.
-
-## Points à valider
-
-- Le texte dit (8 phrases).
-- Le mot clé de l'appel à l'action : **PRIX**.
-- L'horaire : mardi 15/12 à 18 h 30 (comme l'épisode 6), ou une autre heure.
+Final : Gaspard sort de la planche et dit sa phrase (bulle), puis bouton « Écris moi en message privé » et logo.
