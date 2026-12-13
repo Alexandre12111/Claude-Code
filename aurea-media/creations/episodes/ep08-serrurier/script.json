@@ -1,0 +1,81 @@
+{
+ "titre": "Épisode 7 BD : introuvable sur Google",
+ "fin": {
+  "texte_ecran": "Écris FICHE en commentaire.",
+  "duree": 2.6
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Huit heures. Léa a de l'eau partout. Elle cherche un plombier sur Gougueule.",
+   "sous_titre": "8 heures. Léa a de l'*eau partout.* Elle cherche un plombier sur Google.",
+   "source": [
+    "sortie_ep07",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Trois plombiers sur la carte. Et Marc ? Introuvable.",
+   "sous_titre": "Trois plombiers sur la carte. Et Marc ? *Introuvable.*",
+   "source": [
+    "sortie_ep07",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "Pourquoi ? Sa fiche Gougueule est vide. Pas de photo, pas d'horaires, pas de site.",
+   "sous_titre": "Pourquoi ? Sa fiche Google est *vide.* Pas de photo, pas d'horaires, pas de site.",
+   "source": [
+    "sortie_ep07",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "Une fiche vide, Gougueule ne la montre presque jamais.",
+   "sous_titre": "Une fiche vide, Google ne la montre *presque jamais.*",
+   "source": [
+    "sortie_ep07",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "La solution ? Dix minutes pour remplir sa fiche.",
+   "sous_titre": "La solution ? *10 minutes* pour remplir sa fiche.",
+   "source": [
+    "sortie_ep07",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Des photos de chantiers, les vrais horaires, le lien vers son site.",
+   "sous_titre": "Des *photos* de chantiers, les vrais *horaires,* le lien vers son *site.*",
+   "source": [
+    "sortie_ep07",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Et une petite publication chaque semaine.",
+   "sous_titre": "Et une petite *publication* chaque semaine.",
+   "source": [
+    "sortie_ep07",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Quelques semaines plus tard, Léa le trouve sur la carte. Et elle l'appelle.",
+   "sous_titre": "Quelques semaines plus tard, Léa le *trouve* sur la carte. Et elle *l'appelle.*",
+   "source": [
+    "sortie_ep07",
+    7
+   ]
+  }
+ ]
+}

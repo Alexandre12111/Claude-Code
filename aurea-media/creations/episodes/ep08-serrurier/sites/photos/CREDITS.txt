@@ -1,0 +1,8 @@
+Photos Unsplash (licence Unsplash, usage commercial libre), identifiants images.unsplash.com :
+serr-hero : photo-1759452003649-552896c8ed63 (clé dans un cylindre)
+serr-1 : photo-1585914641050-fa9883c4e21c (clés sur une porte)
+serr-2 : photo-1756341782434-3020b9d17372 (mur de clés)
+serr-3 : photo-1773425350177-af4d2249d641 (clés et cadenas)
+serr-porte : photo-1561111283-8eff0e921cf6 (porte d'appartement)
+flash-cles : photo-1635237393049-55046279ebb8 (clés, site fictif « sans prix »)
+hugo-portrait : dessin du personnage Hugo, rendu depuis la BD (bd/human.js)
