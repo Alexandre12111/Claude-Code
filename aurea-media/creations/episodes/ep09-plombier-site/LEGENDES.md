@@ -1,6 +1,6 @@
 # Épisode 9 « 11 appels, 0 chantier » (plombier) : légendes
 
-Statut : **à valider par Alexandre** (vidéo, légende et horaire). Publication proposée : **jeudi 17/12 à 18 h 30** sur Instagram et Facebook. Format BD animée, 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche et propose une maquette gratuite. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
+Statut : **validé par Alexandre le 13/12** (vidéo, légende et horaire). Publication : **jeudi 17/12 à 18 h 30** sur Instagram et Facebook. Format BD animée, 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche et propose une maquette gratuite. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
 
 ## Instagram et Facebook (Reels)
 
