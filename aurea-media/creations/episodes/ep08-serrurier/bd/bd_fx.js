@@ -10,7 +10,7 @@
   const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
   // ---------- accroche : gros plan sur la goutte avant le plan large ----------
-  const ACC = { c: [872, 1150], z0: 2.25, z1: 2.4, m0: 0.40, m1: 0.92, impact: 0.10 };
+  const ACC = { c: [900, 720], z0: 2.1, z1: 2.25, m0: 0.40, m1: 0.92, impact: 0.12 };
   FX.ACC = ACC;
 
   // ---------- transitions entre plans (indices de SHOTS) ----------
@@ -26,31 +26,30 @@
 
   // ---------- impacts : zoom (part), secousse (px), flash [couleur, opacité] ----------
   const EV = () => [
-    { t: ACC.impact, zoom: 0.07, shake: 16, flash: ['#DDF0FF', 0.5] },   // SPLASH
-    { t: 0.93, zoom: 0.025, shake: 5 },                                 // horloge 8:00
-    { t: 2.1, zoom: 0.02, shake: 5 },                                   // PLOC
+    { t: ACC.impact, zoom: 0.07, shake: 18, flash: ['#FFFFFF', 0.45] },  // CLAC
+    { t: 0.93, zoom: 0.025, shake: 5 },                                 // horloge 23:00
+    { t: TL.cles + 0.05, zoom: 0.03, shake: 5 },                         // les clés dedans
     { t: TL.tr0 + 0.5, zoom: 0.035, shake: 8 },                         // arrivée téléphone
-    { t: w0('l01', 0), zoom: 0.015 }, { t: w0('l01', 0) + 0.22, zoom: 0.015 }, { t: w0('l01', 0) + 0.44, zoom: 0.015 },
-    { t: w0('l01', 6), zoom: 0.03, shake: 6 },                          // Et Marc ?
-    { t: w0('l01', 7), zoom: 0.08, shake: 18, flash: ['#E0553D', 0.34] }, // INTROUVABLE
-    { t: TL.tr1 + 0.55, zoom: 0.03, shake: 6 },                         // la fiche arrive
-    { t: w0('l02', 8), zoom: 0.03, shake: 7, flash: ['#FFFFFF', 0.12] }, // pas de photo
-    { t: w0('l02', 10), zoom: 0.03, shake: 7, flash: ['#FFFFFF', 0.12] }, // pas d'horaires
-    { t: w0('l02', 13), zoom: 0.03, shake: 7, flash: ['#FFFFFF', 0.12] }, // pas de site
-    { t: w0('l03', 0), zoom: 0.035, shake: 7 },                         // Marc dépité
-    { t: w0('l03', 7), zoom: -0.02, shake: 0 },                         // presque jamais (petit recul)
+    { t: TL.numero, zoom: 0.02 },
+    { t: TL.aucun, zoom: 0.07, shake: 16, flash: ['#E0553D', 0.3] },     // aucun prix
+    { t: TL.tr1 + 0.55, zoom: 0.03, shake: 6 },                         // Nadia inquiète
+    { t: TL.arnaque, zoom: 0.06, shake: 14, flash: ['#E0553D', 0.25] },  // ARNAQUE ?
+    { t: TL.euros + 0.7, zoom: 0.025, shake: 6 },                       // 600 €
+    { t: TL.ose, zoom: -0.02, shake: 0 },                               // elle n'ose pas
     { t: TL.tr2 + 0.44, zoom: 0.03, shake: 6 },                         // arrivée atelier
-    { t: w0('l04', 0), zoom: 0.02, shake: 0 },                          // « La solution ? »
+    { t: w0('l03', 0), zoom: 0.02, shake: 0 },                          // « La solution ? »
     { t: TL.jump + 0.52, zoom: 0.055, shake: 14, flash: [OR_HI, 0.3] }, // Gaspard atterrit
-    { t: w0('l04', 2) + 0.35, zoom: 0.02, shake: 5 },                   // le téléphone arrive
+    { t: w0('l03', 2) + 0.3, zoom: 0.02, shake: 5 },                    // le téléphone arrive
     { t: TL.remplir, zoom: 0.02, flash: [OR_HI, 0.12] },
     { t: TL.tags[0], zoom: 0.018 }, { t: TL.tags[1], zoom: 0.018 }, { t: TL.tags[2], zoom: 0.025, shake: 4 },
-    { t: TL.tr3 + 0.67, zoom: 0.03, shake: 6 },                         // arrivée publication
-    { t: w0('l06', 3), zoom: 0.03, shake: 5, flash: [OR_HI, 0.15] },    // publication
+    { t: TL.ecrit, zoom: 0.02, shake: 4, flash: ['#BFF0CF', 0.12] },
+    { t: TL.tr3 + 0.67, zoom: 0.03, shake: 6 },                         // arrivée sur le site
+    { t: TL.conf[0], zoom: 0.015 }, { t: TL.conf[1], zoom: 0.015 }, { t: TL.conf[2], zoom: 0.02 },
+    { t: TL.confiance, zoom: 0.04, shake: 8, flash: [OR_HI, 0.22] },    // CONFIANCE
     { t: TL.tr4 + 0.36, zoom: 0.04, shake: 8 },                         // arrivée rue
-    { t: TL.split + 0.33, zoom: 0.02, shake: 6 },                       // l'écran partagé claque
-    { t: TL.trouve, zoom: 0.03, shake: 0, flash: [OR_HI, 0.22] },       // premier sur la carte
+    { t: TL.tr4 + 0.48, zoom: 0.02, shake: 6 },                         // l'écran partagé claque
     { t: TL.dring, zoom: 0.04, shake: 8, flash: ['#FFFFFF', 0.2] },     // DRING
+    { t: TL.vingt + 0.15, zoom: 0.03, shake: 6, flash: [OR_HI, 0.18] }, // CLIC, chez elle
     { t: TL.FIN + 0.02, zoom: 0.0, shake: 18, flash: ['#F6E3B0', 0.5] }, // POP !
     { t: TL.FIN + 0.96, zoom: 0.0, shake: 5 }];
   let _ev = null; const evs = () => _ev || (_ev = EV());
@@ -284,19 +283,22 @@
 
   // ---------- sous les bulles et onomatopées ----------
   FX.sous = function (g, t) {
-    // accroche : lignes de focus sur la goutte, éclat et « SPLASH ! »
-    focus(g, 'A1', 874, 1240, 120, t, 0, ACC.m0 + 0.25, { alpha: 0.5, n: 64 });
-    goutteAccroche(g, t);
-    eclat(g, 930, 1135, 170, t, ACC.impact, ACC.m1 + 0.1, { c1: '#FFFFFF', c2: '#DDF0FF', n: 13, rot0: 0.4, tilt: -0.1, sx: 1.25 });
-    // INTROUVABLE !
-    focus(g, 'A2', 1690, 1110, 360, t, w0('l01', 7), w0('l01', 7) + 0.7, { alpha: 0.5, n: 80, color: '#2A0E08' });
-    eclat(g, 1690, 1140, 230, t, w0('l01', 7) - 0.02, TL.tr1 + 0.25, { c1: '#FFE9A8', c2: '#FFCB4A', n: 16, sx: 1.4, rot0: -0.3, tilt: -0.12 });
+    // accroche : lignes de focus sur la porte qui claque
+    focus(g, 'A1', 900, 720, 140, t, 0, ACC.m0 + 0.25, { alpha: 0.5, n: 64 });
+    eclat(g, 960, 650, 200, t, ACC.impact, ACC.m1 + 0.3, { c1: '#FFFFFF', c2: '#E6E2D6', n: 14, rot0: 0.4, tilt: -0.1, sx: 1.3 });
+    // aucun prix
+    focus(g, 'A2', 1700, 1110, 360, t, TL.aucun, TL.aucun + 0.7, { alpha: 0.5, n: 80, color: '#2A0E08' });
+    eclat(g, 1700, 1130, 200, t, TL.aucun + 0.13, TL.tr1 + 0.25, { c1: '#FFE9A8', c2: '#FFCB4A', n: 16, sx: 1.3, rot0: -0.3, tilt: -0.12 });
+    // ARNAQUE ?
+    focus(g, 'B1', 330, 2470, 300, t, TL.arnaque, TL.arnaque + 0.7, { alpha: 0.45, n: 72, color: '#2A0E08' });
+    eclat(g, 330, 2470, 190, t, TL.arnaque - 0.02, TL.ose + 0.1, { c1: '#FFE9A8', c2: '#FFCB4A', n: 15, sx: 1.6, rot0: -0.3, tilt: -0.1, seed: 3 });
     // Gaspard atterrit : lignes de focus dorées
     const tl = TL.jump + 0.54;
     focus(g, 'B2', 1300, 2560, 330, t, tl, tl + 0.75, { alpha: 0.6, n: 72, color: OR });
     eclat(g, 1500, 2800, 115, t, TL.jump + 0.48, TL.jump + 1.6, { c1: '#FFF3D0', c2: '#F6E3B0', n: 12, sx: 1.5, rot0: 0.25, tilt: 0.1, seed: 5 });
-    // publication : lignes de focus dorées autour du téléphone
-    focus(g, 'C1', 480, 3800, 420, t, w0('l06', 3), w0('l06', 3) + 0.6, { alpha: 0.45, n: 64, color: '#7A4A08' });
+    // CONFIANCE
+    focus(g, 'C1', 480, 3700, 420, t, TL.confiance, TL.confiance + 0.6, { alpha: 0.45, n: 64, color: '#7A4A08' });
+    eclat(g, 480, 3440, 200, t, TL.confiance - 0.02, TL.tr4 + 0.3, { c1: '#1E3550', c2: '#0E2238', n: 14, sx: 1.7, rot0: 0.2, tilt: -0.06, seed: 9 });
     // DRING
     eclat(g, 1240, 3330, 130, t, TL.dring - 0.02, TL.dring + 1.1, { c1: '#FFFFFF', c2: '#FFF0C2', n: 12, sx: 1.5, rot0: 0.3, tilt: 0.1, seed: 7 });
     focus(g, 'C2', 1340, 3800, 260, t, TL.dring, TL.dring + 0.55, { alpha: 0.4, n: 64 });
@@ -305,24 +307,24 @@
   // ---------- par dessus tout (dans la planche) ----------
   FX.sur = function (g, t) {
     const tl = TL.jump + 0.54;
-    BDK.sfx(g, 'SPLASH !', 885, 1100, t, ACC.impact, { fs: 120, c1: '#CFE9FF', c2: '#5B9BE8', rot: -0.12, tOut: ACC.m1 + 0.05, freq: 2.6, damp: 6 });
-    surprise(g, 400, 520, t, 0.95, 2.2, { mark: '!', s: 0.9 });
-    // la carte : étincelles sur les trois épingles
-    // la fiche vide : traits de déception
-    surprise(g, 690, 2270, t, w0('l03', 0) + 0.05, w0('l03', 0) + 1.2, { s: 0.6, mark: '…', markColor: '#DDE6EE' });
+    surprise(g, 400, 520, t, ACC.impact + 0.05, 1.4, { mark: '!', s: 0.9 });
+    // les clés restées dedans
+    surprise(g, 400, 520, t, TL.cles + 0.1, TL.cles + 1.2, { s: 0.7, mark: '…', markColor: '#DDE6EE' });
+    // Nadia inquiète
+    surprise(g, 420, 1860, t, TL.arnaque + 0.05, TL.arnaque + 1.1, { s: 0.8, mark: '!', markColor: '#FF8A6A' });
     // Gaspard : étincelles à l'atterrissage et au pouce levé
     pluieEtoiles(g, 1300, 2430, 230, t, tl + 0.05, 8, OR_HI, 2);
     pluieEtoiles(g, 1250, 2360, 150, t, TL.thumb + 0.1, 5, OR_HI, 11);
     TL.tags.forEach((t0, i) => etoile(g, 1005 + 22, 1950 + i * 112 - 40, 22, t, t0 + 0.05, t0 + 0.5));
-    // la fiche se remplit : étincelles
+    // les tarifs s'affichent : étincelles
     pluieEtoiles(g, 1865, 2220, 260, t, TL.remplir + 0.2, 8, OR_HI, 4);
-    // publication
-    pluieEtoiles(g, 480, 3800, 300, t, w0('l06', 3) + 0.05, 9, '#FFF3C4', 8);
-    // DRING : Marc surpris, téléphone qui vibre
+    // confiance
+    pluieEtoiles(g, 480, 3700, 320, t, TL.confiance + 0.05, 9, '#FFF3C4', 8);
+    // DRING : Hugo surpris, téléphone qui vibre
     surprise(g, 1300, 3520, t, TL.dring + 0.05, TL.dring + 1.0, { s: 0.8, mark: '!', markColor: OR_HI });
     vibre(g, 1430, 3800, 60, t, TL.dring, TL.dring + 0.9);
-    // premier sur la carte : pluie d'étincelles dorées
-    pluieEtoiles(g, 1900, 3560, 200, t, TL.trouve + 0.05, 9, OR_HI, 6);
+    // chez elle : pluie d'étincelles dorées
+    pluieEtoiles(g, 1890, 3630, 200, t, TL.vingt + 0.2, 9, OR_HI, 6);
   };
 
   // ---------- final (espace écran) ----------
@@ -337,7 +339,7 @@
     const u = clamp((t - 35.45) / 0.55);
     if (u > 0 && u < 1) {
       g.save(); g.font = `700 50px ${BDK.TITLE}`; const mw = (s) => g.measureText(s).width;
-      const bw = mw('Écris ') + mw(' en commentaire') + 64 + 80 + (g.font = `800 50px ${BDK.TITLE}`, mw('« FICHE »'));
+      const bw = mw('Écris ') + mw(' en commentaire') + 64 + 80 + (g.font = `800 50px ${BDK.TITLE}`, mw('« PRIX »'));
       g.translate(540, 330); g.beginPath(); ST.rr(g, -bw / 2, -56, bw, 112, 56); g.clip();
       const x = lerp(-620, 620, E.ease.io(u)); const gr = g.createLinearGradient(x - 90, 0, x + 90, 0);
       gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');

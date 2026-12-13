@@ -18,7 +18,7 @@ if cal.exists():
         c = C[ph["id"]]; VT[ph["id"]] = {"d": c["debut"], "f": c["fin"], "w": jetons(ph["sous_titre"]), "m": [[m["debut"], m["fin"]] for m in c["mots"]]}
     src = "calage.json"
 else:
-    PAUSES = {"l00": .35, "l01": .7, "l02": .3, "l03": .85, "l04": .35, "l05": .45, "l06": .5}
+    PAUSES = {"l00": .35, "l01": .5, "l02": .6, "l03": .3, "l04": .6, "l05": .3, "l06": .6}
     t = 1.0
     for ph in S["phrases"]:
         w = jetons(ph["sous_titre"]); m = [[round(t + .3 * i, 3), round(t + .3 * i + .26, 3)] for i in range(len(w))]

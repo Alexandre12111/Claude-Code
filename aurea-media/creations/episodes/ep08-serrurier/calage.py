@@ -14,8 +14,8 @@ TEL = Path(sys.argv[2]) if len(sys.argv) > 2 else ICI
 script = json.loads((ICI / "script.json").read_text())
 # respirations entre les répliques (le montage s'adapte à la voix ; aucune accélération de la voix)
 PAUSE = .32
-PAUSES = {"l00": .35, "l01": .7, "l02": .3, "l03": .85, "l04": .35, "l05": .45, "l06": .5}   # ép. 7 : respiration après « Introuvable » et avant « La solution »
-DEBUT = 1.0   # ép. 7 : la salle de bains inondée avant la voix
+PAUSES = {"l00": .35, "l01": .5, "l02": .6, "l03": .3, "l04": .6, "l05": .3, "l06": .6}   # ép. 8 : respiration avant « La solution » et après les tarifs
+DEBUT = 1.0   # ép. 8 : la porte qui claque avant la voix
 # V4 : chaîne douce anti grésillements (aucun rehaussement au-dessus de 8 kHz, zone où le vocodeur crépite)
 CHAINE = ("adeclick=w=55:o=75:t=2,highpass=f=85:p=2,lowpass=f=" + ("16000" if os.environ.get("RESTAURE") == "1" else "10500") + ":p=2,afftdn=nr=6:nf=-52:tn=1,"
           "equalizer=f=150:t=q:w=0.9:g=2,equalizer=f=320:t=q:w=1.2:g=-2.5,equalizer=f=2800:t=q:w=1.0:g=1.5,"
@@ -100,7 +100,7 @@ total = round(max(t, duree_voix) + .1 + script["fin"]["duree"], 3)
 def hms(x):
     h, r = divmod(x, 3600); m, s = divmod(r, 60); return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int(round((s - int(s)) * 1000)):03d}"
 srt = [(a, min(b, srt[n + 1][0] - .02) if n + 1 < len(srt) else b, x) for n, (a, b, x) in enumerate(srt)]
-(KIT / "voix_off_ep07.srt").write_text("\n".join(f"{n + 1}\n{hms(a)} --> {hms(b)}\n{txt}\n" for n, (a, b, txt) in enumerate(srt)), encoding="utf-8")
+(KIT / "voix_off_ep08.srt").write_text("\n".join(f"{n + 1}\n{hms(a)} --> {hms(b)}\n{txt}\n" for n, (a, b, txt) in enumerate(srt)), encoding="utf-8")
 print("durée totale", total, "s ; voix", round(duree_voix, 2), "s ; srt :", len(srt), "sous-titres", flush=True)
 if os.environ.get("SANS_MIX") != "1":
     import librosa
@@ -115,8 +115,8 @@ if os.environ.get("SANS_MIX") != "1":
         if sr != SR: x = librosa.resample(x, orig_sr=sr, target_sr=SR)
         n = int(len(x) + g * SR)   # longueur de la prise coupée + pause
         for k in pistes: pistes[k].append(np.pad(x, (0, n - len(x))) if k == v else np.zeros(n))
-    brute = KIT / "voix_off_ep07_brute.wav"; sf.write(str(brute), np.concatenate(pistes["alexandre"]).astype(np.float32), SR)
-    voix = KIT / "voix_off_ep07.wav"
+    brute = KIT / "voix_off_ep08_brute.wav"; sf.write(str(brute), np.concatenate(pistes["alexandre"]).astype(np.float32), SR)
+    voix = KIT / "voix_off_ep08.wav"
     if os.environ.get("NEUTRE") == "1":
         # voix neutre (demande d'Alexandre du 12/12) : aucun filtre, débruiteur, égaliseur, compresseur, réverbération
         # ni ambiance. Seulement un gain fixe pour amener la voix à -16 LUFS, plafonné pour que la crête reste sous -1 dB.
