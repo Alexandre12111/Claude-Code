@@ -14,7 +14,7 @@ const ICI = __dirname;
 const PAGE = 'file://' + path.join(ICI, 'bd.html');
 const FPS = 30;
 // durée du film : fin du final (TL.END, calculée dans bd_panels.js à partir de timing.js)
-const DUREE = (() => { const v = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'timing.js'), 'utf8').replace(/^[\s\S]*?const VT = /, '').replace(/;\s*$/, '')); return +(v.l07.f + 1.35 + 1.21 + 0.09 + 2.45).toFixed(3); })();
+const DUREE = (() => { const v = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'timing.js'), 'utf8').replace(/^[\s\S]*?const VT = /, '').replace(/;\s*$/, '')); const fin = v.l08.d - 1.98 + 1.30, D = (v.l08.f - v.l08.d) + 0.35; return +(fin + 2.45 + D).toFixed(3); })();   // = TL.END (ép. 9 : final allongé du temps de parole de Gaspard)
 
 function args() {
   const a = process.argv.slice(2), o = { pos: [] };
