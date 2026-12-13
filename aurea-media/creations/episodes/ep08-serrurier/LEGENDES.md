@@ -1,31 +1,30 @@
-# Épisode 7 « Introuvable sur Google » : légendes
+# Épisode 8 « Combien ça va me coûter ? » (serrurier) : légendes
 
-Statut : **validé le 12/12, publication le 13/12 à 16 h 30 sur Instagram et Facebook** (vidéo, légende et horaire de publication). Format BD animée (comme l'épisode 6) : planche de 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche à la fin. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
+Statut : **à valider par Alexandre** (vidéo, légende et horaire). Publication proposée : **mardi 15/12 à 18 h 30** sur Instagram et Facebook. Format BD animée (comme les épisodes 6 et 7) : planche de 6 cases, narration mot à mot dans les encadrés, Gaspard qui sort de la planche à la fin. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
 
 ## Instagram et Facebook (Reels)
 
 ```
-Un client cherche un plombier sur Google… et ne te trouve pas ?
+Un serrurier sans prix sur son site ? Tes clients n'osent pas appeler.
 
-8 h, Léa a de l'eau partout. Elle cherche un plombier sur Google : trois noms sur la carte, mais pas Marc. Sa fiche Google est vide. Pas de photo, pas d'horaires, pas de site.
+23 h, Nadia a claqué sa porte. Ses clés sont restées dedans. Elle cherche un serrurier : un site, un numéro… mais aucun prix. Et si c'était une arnaque à 600 € ? Elle n'appelle pas.
 
-La solution : 10 minutes pour remplir ta fiche.
-1. Des photos de tes chantiers
-2. Tes vrais horaires
-3. Le lien vers ton site
-Et une petite publication chaque semaine.
+La solution : afficher tes prix sur ton site.
+1. Porte claquée, serrure à changer, intervention de nuit : chaque tarif est écrit
+2. Ta photo et ton adresse
+3. Tes avis clients
 
-Quelques semaines plus tard, Léa trouve Marc sur la carte. Et elle l'appelle.
+Un serrurier qui montre ses prix, on lui fait confiance. Nadia appelle Hugo. 20 minutes plus tard, elle est chez elle.
 
-Écris FICHE en commentaire et je te dis quoi améliorer en priorité sur ta fiche Google 👇
+Écris PRIX en commentaire et je te dis comment présenter tes tarifs sur ton site 👇
 
-#artisan #plombier #fichegoogle #referencementlocal #gaspard
+#artisan #serrurier #siteinternet #depannage #gaspard
 ```
 
-## Réponse en message privé à chaque commentaire « FICHE »
+## Réponse en message privé à chaque commentaire « PRIX »
 
 ```
-Merci pour ton commentaire ! Envoie moi le nom de ton entreprise et ta ville (ou le lien de ta fiche Google), je regarde ta fiche et je te dis les 3 choses à compléter en premier pour apparaître plus souvent sur la carte.
+Merci pour ton commentaire ! Envoie moi le lien de ton site (ou le nom de ton entreprise et ta ville), je regarde comment tes tarifs sont présentés et je te dis les 3 choses à changer pour rassurer tes clients avant qu'ils t'appellent.
 ```
 
-Note : le plombier « Marc Plomberie », la cliente « Léa » et les concurrents « Rénov Express », « Plomberie du Parc » et « Allô Fuite 92 » sont fictifs. Les écrans Google sont des reproductions codées dans `sites/google.html` (photos Unsplash, voir `sites/photos/CREDITS.txt`).
+Note : « Hugo Serrurerie », « Serrure Flash 7/7 » et la cliente « Nadia » sont fictifs. Le numéro affiché sur le faux site appartient à la tranche 01 99 00 réservée par l'ARCEP à la fiction. Les sites sont des reproductions codées dans `sites/serrurier.html` (photos Unsplash, voir `sites/photos/CREDITS.txt`).
