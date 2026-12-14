@@ -1,0 +1,82 @@
+{
+  "titre": "Épisode 10 BD : le test des 5 secondes (peintre, analyse de site offerte)",
+  "fin": {
+    "texte_ecran": "Envoie le lien de ton site en message privé",
+    "duree": 2.6
+  },
+  "phrases": [
+    {
+      "id": "l00",
+      "texte": "Un client cherche un peintre. Il tombe sur le site de Julien.",
+      "sous_titre": "Un client cherche *un peintre.* Il tombe sur le site de Julien.",
+      "source": [
+        "sortie_ep10",
+        0
+      ]
+    },
+    {
+      "id": "l01",
+      "texte": "Il lui laisse cinq secondes. Pas une de plus.",
+      "sous_titre": "Il lui laisse *5 secondes.* Pas une de plus.",
+      "source": [
+        "sortie_ep10",
+        1
+      ]
+    },
+    {
+      "id": "l02",
+      "texte": "Une photo floue, aucune ville, pas de numéro visible.",
+      "sous_titre": "Une *photo floue,* *aucune ville,* *pas de numéro* visible.",
+      "source": [
+        "sortie_ep10",
+        2
+      ]
+    },
+    {
+      "id": "l03",
+      "texte": "En trois secondes, il repart et appelle le concurrent.",
+      "sous_titre": "En *3 secondes,* il repart et appelle *le concurrent.*",
+      "source": [
+        "sortie_ep10",
+        3
+      ]
+    },
+    {
+      "id": "l04",
+      "texte": "Maintenant, on corrige trois choses. D'abord, qui tu es et où tu travailles.",
+      "sous_titre": "Maintenant, on corrige *3 choses.* D'abord, *qui tu es* et *où tu travailles.*",
+      "source": [
+        "sortie_ep10",
+        4
+      ]
+    },
+    {
+      "id": "l05",
+      "texte": "Les photos de tes vrais chantiers. Et un bouton pour appeler, bien visible.",
+      "sous_titre": "Les photos de *tes vrais chantiers.* Et *un bouton pour appeler,* bien visible.",
+      "source": [
+        "sortie_ep10",
+        5
+      ]
+    },
+    {
+      "id": "l06",
+      "texte": "Cette fois, en cinq secondes, le client a appelé.",
+      "sous_titre": "Cette fois, en *5 secondes,* le client *a appelé.*",
+      "source": [
+        "sortie_ep10",
+        6
+      ]
+    },
+    {
+      "id": "l07",
+      "texte": "Envoie moi ton lien en message privé : je te fais l'analyse de ton site gratuitement !",
+      "sous_titre": "Envoie moi ton lien en message privé : je te fais *l'analyse de ton site gratuitement !*",
+      "source": [
+        "sortie_ep10",
+        7
+      ],
+      "gaspard": true
+    }
+  ]
+}

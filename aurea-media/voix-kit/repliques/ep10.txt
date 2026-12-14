@@ -1,0 +1,8 @@
+ancienne@1.0/0.3|Un client cherche un peintre. Il tombe sur le site de Julien.
+ancienne@1.0/0.3|Il lui laisse cinq secondes. Pas une de plus.
+ancienne@1.0/0.3|Une photo floue, aucune ville, pas de numéro visible.
+ancienne@1.0/0.3|En trois secondes, il repart et appelle le concurrent.
+ancienne@1.0/0.3|Maintenant, on corrige trois choses. D'abord, qui tu es et où tu travailles.
+ancienne@1.0/0.3|Les photos de tes vrais chantiers. Et un bouton pour appeler, bien visible.
+ancienne@1.0/0.3|Cette fois, en cinq secondes, le client a appelé.
+ancienne@1.0/0.3|Envoie moi ton lien en message privé : je te fais l'analyse de ton site gratuitement !
