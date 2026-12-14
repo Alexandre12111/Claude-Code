@@ -92,20 +92,16 @@ async function overlays(g, t) {
 }
 
 // ---------------- textes à l'écran : sous-titres, pastille d'appel, grands numéros ----------------
+// découpage à la main, par groupes de sens (nombre de mots par sous-titre, numéros « 1. » exclus) : ~1,2 s chacun
+const CUTS = { l00: [4, 2, 3, 4], l01: [2, 5, 6, 4, 5], l02: [5], l03: [7, 5, 3, 4], l04: [5, 5, 6], l05: [4, 5, 3], l06: [2, 3, 5], l07: [6, 5, 4, 4, 4] };
 const CAPS = (() => {
   const out = [];
   for (const id of Object.keys(VT)) {
     if (id === 'l08') continue;
-    const L = VT[id]; let cur = [];
-    const flush = () => { if (cur.length) out.push({ id, idx: cur.slice() }); cur = []; };
-    L.w.forEach((w, i) => {
-      if (/^\d\.$/.test(w)) return;                          // « 1. » « 2. » « 3. » : le grand numéro s'en charge
-      const txt = cur.map((j) => L.w[j]).join(' ');
-      if (cur.length && (txt + ' ' + w).length > 18) flush();
-      cur.push(i);
-      if (/[.,?!:]$/.test(w) || cur.length >= 3) flush();
-    });
-    flush();
+    const L = VT[id], mots = L.w.map((w, i) => i).filter((i) => !/^\d\.$/.test(L.w[i]));
+    const cuts = CUTS[id] || [mots.length];
+    if (cuts.reduce((x, y) => x + y, 0) !== mots.length) throw new Error('CUTS ' + id + ' : ' + mots.length + ' mots');
+    let k = 0; cuts.forEach((n) => { out.push({ id, idx: mots.slice(k, k + n) }); k += n; });
   }
   out.forEach((c, n) => {
     const L = VT[c.id], nx = out[n + 1];
@@ -124,7 +120,12 @@ function drawCaptions(g, t) {
   if (t > TL.FIN - 0.1) return;
   const c = CAPS.find((x) => t >= x.t0 && t < x.t1); if (!c) return;
   const L = VT[c.id], h = new Set(L.h || []), fs = 82;
-  const words = c.idx.map((i) => ({ s: L.w[i].toUpperCase().replace(/ ([?!:])/g, ' $1'), hl: h.has(i), ts: L.m[i][0] }));
+  const words = [];
+  c.idx.forEach((i) => {
+    const s = L.w[i].toUpperCase().replace(/ ([?!:])/g, '\u202F$1'), prev = words[words.length - 1];
+    if (prev && /^(h|€)[.,!?]?$/i.test(L.w[i])) { prev.s += '\u00A0' + s; prev.hl = prev.hl || h.has(i); return; }   // « 23 h. », « 89 €. » : jamais coupés
+    words.push({ s, hl: h.has(i), ts: L.m[i][0] });
+  });
   const { lines, sp } = captionLayout(g, words, fs, 960);
   const P = ST.pop(t, c.t0, 1e9, { freq: 3.2, damp: 9, rot0: 0, tilt: 0 }); if (!P) return;
   const y0 = 380 - (lines.length - 1) * fs * 0.62;
