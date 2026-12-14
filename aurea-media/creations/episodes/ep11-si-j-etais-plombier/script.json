@@ -1,0 +1,91 @@
+{
+  "titre": "Épisode 11 BD : si j'ouvrais une entreprise de plomberie (site, Google, zones, délais, prix)",
+  "fin": {
+    "texte_ecran": "Écris PLOMBIER dans les commentaires",
+    "duree": 2.6
+  },
+  "phrases": [
+    {
+      "id": "l00",
+      "texte": "Si j'ouvrais une entreprise de plomberie, plus personne n'appellerait le plombier d'à côté !",
+      "sous_titre": "Si j'ouvrais une *entreprise de plomberie,* plus personne n'appellerait *le plombier d'à côté !*",
+      "source": [
+        "sortie_ep11",
+        0
+      ]
+    },
+    {
+      "id": "l01",
+      "texte": "Le problème ? Quand on a un souci de plomberie, c'est qu'on ne sait jamais qui appeler.",
+      "sous_titre": "Le problème ? Quand on a un souci de plomberie, c'est qu'on ne sait jamais *qui appeler.*",
+      "source": [
+        "sortie_ep11",
+        1
+      ]
+    },
+    {
+      "id": "l02",
+      "texte": "Ni combien de temps ça va prendre, ni combien ça va coûter.",
+      "sous_titre": "Ni *combien de temps* ça va prendre, ni *combien ça va coûter.*",
+      "source": [
+        "sortie_ep11",
+        2
+      ]
+    },
+    {
+      "id": "l03",
+      "texte": "Voilà ce que je ferais !",
+      "sous_titre": "Voilà ce que *je ferais !*",
+      "source": [
+        "sortie_ep11",
+        3
+      ]
+    },
+    {
+      "id": "l04",
+      "texte": "Un. Un site bien référencé, pour sortir dans les premiers sur Google et sur Maps.",
+      "sous_titre": "*1.* Un site *bien référencé,* pour sortir dans *les premiers* sur *Google* et sur *Maps.*",
+      "source": [
+        "sortie_ep11",
+        4
+      ]
+    },
+    {
+      "id": "l05",
+      "texte": "Deux. Mes zones et mes délais d'intervention, écrits noir sur blanc.",
+      "sous_titre": "*2.* Mes *zones* et mes *délais d'intervention,* écrits noir sur blanc.",
+      "source": [
+        "sortie_ep11",
+        5
+      ]
+    },
+    {
+      "id": "l06",
+      "texte": "Trois. Mes prix détaillés, pour ne pas avoir de surprise.",
+      "sous_titre": "*3.* Mes *prix détaillés,* pour ne pas avoir de surprise.",
+      "source": [
+        "sortie_ep11",
+        6
+      ]
+    },
+    {
+      "id": "l07",
+      "texte": "Car un plombier ne grandit pas qu'avec un numéro de téléphone et le bouche à oreille, mais aussi en étant numéro un sur Google et en donnant confiance !",
+      "sous_titre": "Car un plombier ne grandit pas qu'avec un numéro de téléphone et le bouche à oreille, mais aussi en étant *numéro 1 sur Google* et en donnant *confiance !*",
+      "source": [
+        "sortie_ep11",
+        7
+      ]
+    },
+    {
+      "id": "l08",
+      "texte": "Tu veux que je fasse ça pour toi ? Écris plombier dans les commentaires.",
+      "sous_titre": "Tu veux que je fasse ça pour toi ? Écris *PLOMBIER* dans les commentaires.",
+      "source": [
+        "sortie_ep11",
+        8
+      ],
+      "gaspard": true
+    }
+  ]
+}

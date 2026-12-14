@@ -1,0 +1,210 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>window.BD = { dot: 2.4 };</script>
+<script src="fontdata.js"></script><script src="engine.js"></script><script src="gaspard.js"></script><script src="human.js"></script>
+<script src="ui.js"></script><script src="stickers.js"></script><script src="bg_kitchen.js"></script><script src="bg_atelier.js"></script><script src="bg_sets.js"></script><script src="bg_palier.js"></script>
+<script src="ep_common.js"></script><script src="ep_scenes.js"></script><script src="bd.js"></script><script src="timing.js"></script><script src="bd_panels.js"></script><script src="bd_fx.js"></script>
+<script>
+const out = document.getElementById('c'), X = out.getContext('2d');
+const PS = {}; // panel state
+async function init() {
+  for (const f of ['800 40px "Shantell"', '700 40px "Bricolage"', '800 40px "Bricolage"', '600 30px "Geist Mono"', '700 30px "Geist Mono"', '600 30px Geist', '100px Bangers', `800 60px "Plus Jakarta Sans"`, `700 30px "Plus Jakarta Sans"`, `600 30px "Plus Jakarta Sans"`]) await document.fonts.load(f);
+  const P = PANELS, sz = (id) => [P[id].w * P[id].k, P[id].h * P[id].k];
+  const living = (c, w, h) => { c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(60,80,140,.12)'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; BDK.halftone(c, w, h, { color: '#141C40', step: 16, alpha: 0.5, fn: (x, y) => 0.2 + 0.5 * y + 0.4 * Math.max(0, Math.hypot(x - 0.5, y - 0.4) - 0.3) }); };
+  const day = (c, w, h) => bdDay(c, w, h, '#9A5A20');
+  A.bgA1 = await BDK.layer(AtelierBG(), P.A1.vb, ...sz('A1'), day);
+  A.bgA2 = flatBG(...sz('A2'), '#2C3A5A', '#161E30', '#0C1220', '#3E5280');
+  A.bgB1 = flatBG(...sz('B1'), '#5A2E2E', '#2A1418', '#1A0A0C', '#7A4040');
+  A.bgB2 = flatBG(...sz('B2'), '#E9B949', '#B9852A', '#8A5A12', '#F6D27A');
+  A.bgC1 = flatBG(...sz('C1'), '#2C5A70', '#16303F', '#0B1E2A', '#3A7088');
+  A.bgC2 = await BDK.layer(AtelierBG(), P.C2.vb, ...sz('C2'), day);
+  A.bgC2b = flatBG(...sz('C2'), '#E9B949', '#B9852A', '#8A5A12', '#F6D27A');
+  A.g = {}; for (const [k, f] of [['google', 'google'], ['googlemoi', 'google-moi'], ['avant', 'avant'], ['zones', 'zones'], ['prix', 'prix']]) A.g[k] = await loadImg(`assets/g/${f}.png`);
+  A.logo = await loadImg('assets/aurea_logo_hd.png');
+  A.paper = BDK.paper(1120, 2200);
+  A.grain = E.grain();
+  for (const id in PANELS) PS[id] = { cv: E.canvas(PANELS[id].w * PANELS[id].k, PANELS[id].h * PANELS[id].k) };
+  return true;
+}
+async function renderPanel(id, t, o2) {
+  const P = PANELS[id], c = E.canvas(P.w * P.k, P.h * P.k), g = c.getContext('2d');
+  await RENDER[id](g, t, P, o2 || {});
+  return c;
+}
+async function panelImage(id, t) {
+  const P = PANELS[id], S = PS[id];
+  if (t < P.live[0]) { if (!S.pre) S.pre = await renderPanel(id, P.live[0]); return S.pre; }
+  if (t > P.live[1]) { if (!S.post) S.post = await renderPanel(id, P.live[1]); return S.post; }
+  const g = S.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+  await RENDER[id](g, t, P, {});
+  return S.cv;
+}
+
+// ---------------- camera ----------------
+const SHOTS = (() => {
+  const C = [[[650, 800], 0.86, 0.98], [[1760, 680], 1.19, 1.25], [[480, 2140], 1.19, 1.24], [[1560, 2240], 0.83, 0.87], [[480, 3560], 1.19, 1.24], [[1560, 3660], 0.83, 0.87], [[1120, 2200], 0.405, 0.41]];
+  const m0 = [TL.tr0, TL.tr1, TL.tr2, TL.tr3, TL.tr4, TL.tr5], m1 = [TL.tr0 + 0.5, TL.tr1 + 0.29, TL.tr2 + 0.44, TL.tr3 + 0.67, TL.tr4 + 0.36, TL.tr5 + 1.21];
+  return C.map(([c, z0, z1], i) => ({ t0: i ? m1[i - 1] : 0, t1: i < 6 ? m0[i] : 99, c, z0, z1 }));
+})();
+const toS = (cam, x, y) => ({ x: 540 + (x - cam.x) * cam.z, y: 960 + (y - cam.y) * cam.z });
+
+// ---------------- page overlays ----------------
+const R = {
+  r1: WR('l00', 0, 6, [3, 4, 5]),
+  r2: WR('l00', 6, 13, [9, 10, 11, 12]),
+  r3: WR('l01', 0, 2, [1]),
+  r4: WR('l01', 2, 9, []),
+  r5: WR('l01', 9, 16, [14, 15]),
+  r6: WR('l02', 0, 7, [1, 2, 3]),
+  r7: WR('l02', 7, 12, [8, 9, 10, 11]),
+  r8: WR('l03', 0, 5, [3, 4]),
+  r9: WR('l04', 0, 5, [0, 3, 4]),
+  r10: WR('l04', 5, 15, [8, 9, 11, 14]),
+  r11: WR('l05', 0, 7, [0, 2, 5, 6]),
+  r12: WR('l05', 7, 11, []),
+  r13: WR('l06', 0, 4, [0, 2, 3]),
+  r14: WR('l06', 4, 10, []),
+  r15: WR('l07', 0, 11, []),
+  r16: WR('l07', 11, 16, []),
+  r17: WR('l07', 16, 28, [20, 21, 22, 23, 27])
+};
+function stack(g, x, y, list, t, o = {}) { let yy = y; list.forEach(([ws, oo]) => { const r = BDK.recitatif(g, x, yy, ws, t, Object.assign({ fs: 40, maxW: o.maxW || 620 }, oo || {})); if (r) yy += r.h + 16; }); }
+function numPill(g, x, y, num, lab, t, t0, o = {}) {
+  const OR = BDK.OR;
+  BDK.pill(g, x, y, lab, t, t0, Object.assign({ fs: 36, rot0: -0.4, icon: (c, fs) => { c.fillStyle = OR; c.beginPath(); c.arc(0, 0, fs * 0.5, 0, 7); c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#0E0D0B'; c.stroke(); c.fillStyle = '#141412'; c.font = `700 ${fs * 0.58}px ${BDK.MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(num, 0, 1); c.textAlign = 'left'; } }, o));
+}
+async function overlays(g, t) {
+  const goldSfx = { c1: '#F6E3B0', c2: '#C9A961' }, redSfx = { c1: '#FF8A6A', c2: '#C9371F' }, blueSfx = { c1: '#FFFFFF', c2: '#BFD6F2' };
+  // A1 : si j'ouvrais une entreprise de plomberie
+  stack(g, 100, 96, [[R.r1, { fs: 46, label: 'SI J\'ÉTAIS PLOMBIER' }], [R.r2, { fs: 44 }]], t, { maxW: 760 });
+  BDK.pill(g, 760, 600, 'Ma Plomberie', t, TL.plomberie, { fs: 44, gold: true, rot0: -0.5, tilt: -0.04 });
+  BDK.sfx(g, 'OUVERTURE !', 980, 800, t, TL.plomberie + 0.15, Object.assign({ fs: 70, rot: -0.08, tOut: TL.tr0 + 0.4 }, goldSfx));
+  BDK.pill(g, 760, 1260, 'Le plombier d\'à côté : 0 appel', t, TL.cote, { fs: 34, dot: '#E0553D', rot0: 0.5, tilt: 0.03 });
+  // A2 : le problème, qui appeler ?
+  stack(g, 1370, 92, [[R.r3, { fs: 44, label: 'LE PROBLÈME' }], [R.r4, { fs: 40 }], [R.r5, { fs: 40 }]], t, { maxW: 740 });
+  const pha = phA2(t);
+  A2Q().forEach(([r, t0], i) => { const pt = scrToPage('A2', pha, r[0] + r[2] - 70, r[1] + 80); BDK.sfx(g, '?', pt.x, pt.y, t, t0, Object.assign({ fs: 110, rot: [-0.12, 0.1, -0.06][i], tOut: TL.tr1 + 0.3 }, blueSfx)); });
+  // B1 : ni combien de temps, ni combien ça va coûter
+  stack(g, 100, 1576, [[R.r6, { fs: 42 }], [R.r7, { fs: 42 }]], t, { maxW: 720 });
+  const phb = phB1(t);
+  B1BAD().forEach(([r, t0], i) => {
+    const pt = scrToPage('B1', phb, r[0] + r[2] - 40, r[1] + r[3] / 2);
+    if (t > t0) { g.save(); crossMark(g, pt.x, pt.y, 34, ease.out(prog(t, t0, t0 + 0.3))); g.restore(); }
+  });
+  BDK.pill(g, 470, 2740, '⏱  Combien de temps ?', t, TL.temps + 0.1, { fs: 34, dot: '#E0553D', rot0: -0.5, tilt: -0.03 });
+  BDK.pill(g, 470, 2850, '€  Combien ça coûte ?', t, TL.couter + 0.1, { fs: 34, dot: '#E0553D', rot0: 0.5, tilt: 0.03 });
+  // B2 : voilà ce que je ferais
+  stack(g, 980, 1576, [[R.r8, { fs: 52, label: 'MON PLAN' }]], t, { maxW: 760 });
+  BDK.sfx(g, 'EN 3 POINTS !', 1760, 2160, t, TL.ferais + 0.05, Object.assign({ fs: 76, rot: -0.1, tOut: TL.tr3 + 0.3 }, goldSfx));
+  // C1 : le plan en 3 points
+  stack(g, 100, 3016, [[R.r9, { fs: 42, tOut: TL.deux - 0.3 }], [R.r10, { fs: 40, tOut: TL.deux - 0.3 }]], t, { maxW: 740 });
+  stack(g, 100, 3016, [[R.r11, { fs: 42, tIn: TL.deux - 0.25, tOut: TL.trois - 0.3 }], [R.r12, { fs: 40, tOut: TL.trois - 0.3 }]], t, { maxW: 740 });
+  stack(g, 100, 3016, [[R.r13, { fs: 42, tIn: TL.trois - 0.25 }], [R.r14, { fs: 40 }]], t, { maxW: 740 });
+  [['1', 'Google et Maps', TL.un], ['2', 'Zones et délais', TL.deux], ['3', 'Prix détaillés', TL.trois]].forEach(([n, lab, t0], i) => {
+    g.save(); g.font = `700 36px ${BDK.TITLE}`; const pw = g.measureText(lab).width + 36 * 1.5 + 36 * 1.4; g.restore();
+    numPill(g, 905 - pw / 2, 3560 + i * 112, n, lab, t, t0, { tilt: [-0.02, 0.015, -0.01][i] });
+  });
+  // C2 : car un plombier grandit en étant numéro 1 sur Google
+  stack(g, 980, 3016, [[R.r15, { fs: 38, tOut: TL.mais - 0.3 }], [R.r16, { fs: 38, tOut: TL.mais - 0.3 }]], t, { maxW: 780 });
+  stack(g, 980, 3016, [[R.r17, { fs: 42, tIn: TL.mais - 0.25 }]], t, { maxW: 780 });
+  BDK.pill(g, 1480, 3560, 'Un numéro de téléphone', t, TL.tel, { fs: 44, rot0: -0.5, tilt: -0.04, tOut: TL.mais });
+  BDK.pill(g, 1480, 3700, 'Le bouche à oreille', t, TL.bouche, { fs: 44, rot0: 0.5, tilt: 0.03, tOut: TL.mais });
+  BDK.sfx(g, 'N°1 !', 1960, 3420, t, TL.num1 + 0.1, Object.assign({ fs: 96, rot: 0.12, tOut: TL.FIN }, goldSfx));
+  BDK.pill(g, 1700, 4180, '★★★★★  4,9 · 127 avis', t, TL.confiance, { fs: 36, gold: true, rot0: -0.4, tilt: -0.02 });
+  BDK.sfx(g, 'DRING !', 1500, 3640, t, TL.confiance + 0.3, Object.assign({ fs: 84, rot: -0.12, tOut: TL.FIN }, blueSfx));
+}
+
+// ---------------- final: Gaspard leaps out of the page ----------------
+// les constantes du final viennent de l'épisode 6 (début à 34,04 s) : on décale le temps
+const FT = (t) => t - TL.FIN + 34.04;
+// ép. 11 : Gaspard parle (phrase l08) entre 34,72 et 34,72 + durée ; tout ce qui suivait est décalé de TL.D
+function gaspFinal(t) {
+  const t0 = 34.04, tl = t0 + 0.62, D = TL.D, p0 = 34.72, p1 = 34.72 + (VT.l08.f - VT.l08.d);
+  const wv = SM(t, [[tl + 0.25, 0], [tl + 0.5, 1], [35.9 + D, 1], [36.2 + D, 0.6]]);
+  const wave = t > tl + 0.5 ? Math.sin((t - tl - 0.5) * 2 * Math.PI * 2.2) * (t > p0 + 0.6 && t < p1 ? 0.35 : 1) : 0;
+  let sq = 1;
+  if (t < tl) sq = 1.12; else { const v = t - tl; sq = 1 - 0.16 * Math.exp(-v * 9) * Math.cos(v * 26); }
+  const lid = Math.max(0.06, blinkAt(t, p0 + 1.6), blinkAt(t, 35.5 + D));
+  const talk = t > p0 && t < p1;
+  return { x: 0, y: 0, s: 1, squash: sq, lean: t < tl ? -6 : SM(t, [[tl, 4], [tl + 0.3, -1], [36.5 + D, -2]]), bob: t > tl ? Math.sin(t * 2.6) * 2 : 0,
+    head: { turn: 0.12, rot: (t < tl ? 6 : -3) + wave * 3 + (talk ? Math.sin(t * 5) * 2 : 0) },
+    face: { mouth: talk ? 'open' : (t > p1 ? 'smile' : 'open'), mouthOpen: talk ? 0.25 + 0.5 * Math.abs(Math.sin(t * 12)) : 0.6, lidL: lid, lidR: lid, px: .2, browL: { dy: -8, rot: 2 }, browR: { dy: -10, rot: 4 } },
+    armR: t < tl ? { sh: 150, el: 15, hand: 'open' } : { sh: lerp(20, 150, wv), el: lerp(-10, -18 + wave * 24, E.smooth(t - 0.04, [[tl + 0.25, 0], [tl + 0.5, 1], [35.9 + D, 1], [36.2 + D, 0.6]])), hand: wv > 0.3 ? 'open' : 'relax', hrot: wave * 10 },
+    armL: t < tl ? { sh: 70, el: 20, hand: 'open' } : { sh: SM(t, [[tl, 60], [tl + 0.35, 18], [tl + 0.7, 26]]), el: E.lag(t, [[tl, 10], [tl + 0.35, -8], [tl + 0.7, -108]], 0.05), hand: t > tl + 0.5 ? 'fist' : 'open' },
+    tail: 14 + Math.sin(t * 2 * Math.PI * 1.1) * 9, legs: t < tl ? { l: 18, r: 10 } : {}, shadow: false };
+}
+function finalPose(t, cam) {
+  const t0 = 34.04, tl = t0 + 0.62, u = clamp((t - t0) / (tl - t0));
+  const start = toS(cam, 1560, 3900), sc0 = 1.0 * cam.z;
+  const end = { x: 540, y: 1700 }, sc1 = 1.28;
+  const e = ease.out(u);
+  const x = lerp(start.x, end.x, e), base = lerp(start.y, end.y, e), arc = Math.sin(u * Math.PI) * 520;
+  return { x, y: base - arc, s: lerp(sc0, sc1, ease.io(u)) };
+}
+async function drawFinal(g, tr, cam) {
+  const t = FT(tr);
+  if (t < 34.0) return;
+  const dim = clamp((t - 34.0) / 0.45);
+  g.fillStyle = `rgba(10,10,10,${0.74 * dim})`; g.fillRect(0, 0, 1080, 1920);
+  const gl = g.createRadialGradient(560, 1300, 30, 540, 1250, 900); gl.addColorStop(0, `rgba(201,169,97,${0.34 * dim})`); gl.addColorStop(1, 'rgba(201,169,97,0)'); g.fillStyle = gl; g.fillRect(0, 0, 1080, 1920);
+  if (t > 34.6) { g.save(); g.globalAlpha = clamp((t - 34.6) / 0.3); BDK.burstLines(g, 540, 1350, 260, 700, 46, t, { color: BDK.OR, alpha: 0.45 }); g.restore(); }
+  ST.ring(g, t, 34.66, 540, 1600, BDK.OR, 320);
+  const fp = (tt) => { const p = gaspFinal(tt), q = finalPose(tt, cam); p.x = q.x; p.y = q.y; p.s = q.s; return p; };
+  const D = TL.D;
+  const spr = await E.blurredSprite((tt) => Gaspard(fp(tt)), t, t < 34.7 ? 6 : (t > 35.1 + D && t < 36.1 + D ? 3 : 1), 0.35 / 30, Gaspard.defs);
+  g.drawImage(spr, 0, 0);
+  FX.finalSous(g, t);
+  BDK.sfx(g, 'POP !', 760, 1150, t, 34.06, { fs: 100, c1: '#F6E3B0', c2: '#C9A961', rot: 0.16, tOut: 34.9 });
+  BDK.balloon(g, 540, 840, "Tu veux que je fasse ça pour toi ? Écris PLOMBIER dans les commentaires !", { x: 520, y: 1140 }, t, 34.72, { fs: 56, weight: 800, rot0: -0.3, maxW: 880 });
+  const C = ST.pop(t, 35.0 + D, 1e9, { freq: 2.2, damp: 7, rot0: -0.15, tilt: 0 });
+  if (C) {
+    g.save(); g.translate(540, 330); g.scale(C.s, C.s); g.globalAlpha = C.a;
+    g.font = `600 30px ${BDK.MONO}`; g.letterSpacing = '5px'; g.textAlign = 'center'; g.fillStyle = BDK.OR;
+    g.fillText('●  TON SITE, JE M\'EN OCCUPE', 0, -96); g.letterSpacing = '0px';
+    g.font = `700 50px ${BDK.TITLE}`;
+    const t1 = 'Écris ', t2 = 'PLOMBIER', t3 = '';
+    const w1 = g.measureText(t1).width, w2 = g.measureText(t2).width, w3 = g.measureText(t3).width, ar = 64;
+    const bw = w1 + w2 + w3 + ar + 80, bh = 112;
+    g.save(); g.shadowColor = 'rgba(201,169,97,.45)'; g.shadowBlur = 40; g.fillStyle = BDK.OR; ST.rr(g, -bw / 2, -bh / 2, bw, bh, bh / 2); g.fill(); g.restore();
+    const sh = g.createLinearGradient(0, -bh / 2, 0, bh / 2); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); g.fillStyle = sh; ST.rr(g, -bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
+    g.textAlign = 'left'; g.textBaseline = 'middle'; let x = -bw / 2 + 40;
+    g.fillStyle = '#141412'; g.fillText(t1, x, 3); x += w1; g.fillStyle = '#0A0A0A'; g.font = `800 50px ${BDK.TITLE}`; g.fillText(t2, x, 3); x += w2; g.font = `700 50px ${BDK.TITLE}`; g.fillStyle = '#141412'; g.fillText(t3, x, 3); x += w3 + 18;
+    const nudge = Math.sin(t * 6) * 4;
+    g.strokeStyle = '#141412'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x + nudge, 0); g.lineTo(x + 34 + nudge, 0); g.moveTo(x + 20 + nudge, -14); g.lineTo(x + 34 + nudge, 0); g.lineTo(x + 20 + nudge, 14); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#F3EAD6'; g.font = `700 40px ${BDK.TITLE}`; g.fillText('dans les commentaires 👇', 0, bh / 2 + 52);
+    g.restore();
+  }
+  const la = ease.out(prog(t, 35.35 + D, 35.8 + D));
+  if (la > 0) { g.save(); g.globalAlpha = la; const lw = 430 * 0.7, lh = 142 * 0.7; g.drawImage(A.logo, 540 - lw / 2, 590 - lh / 2 + (1 - la) * 16, lw, lh); g.restore(); }
+}
+
+window.renderFrame = async function (t) {
+  const cam = window.__cam ? Object.assign({ sx: 0, sy: 0, rot: 0 }, window.__cam) : FX.cam(t);
+  const G = FX.scene();
+  G.fillStyle = '#0A0A0A'; G.fillRect(0, 0, 1080, 1920); { const gg = G.createRadialGradient(780, 260, 40, 700, 500, 1300); gg.addColorStop(0, 'rgba(201,169,97,.28)'); gg.addColorStop(1, 'rgba(201,169,97,0)'); G.fillStyle = gg; G.fillRect(0, 0, 1080, 1920); }
+  G.save(); G.translate(540 + cam.sx, 960 + cam.sy); G.rotate(cam.rot); G.scale(cam.z, cam.z); G.translate(-cam.x, -cam.y);
+  // page + shadow
+  G.save(); G.shadowColor = 'rgba(0,0,0,.7)'; G.shadowBlur = 70; G.shadowOffsetY = 24; G.fillStyle = BDK.PAPER; G.fillRect(0, 0, PAGE.w, PAGE.h); G.restore();
+  G.drawImage(A.paper, 0, 0, PAGE.w, PAGE.h);
+  // visible panels only
+  const m = 160 / cam.z, vx0 = cam.x - 540 / cam.z - m, vx1 = cam.x + 540 / cam.z + m, vy0 = cam.y - 960 / cam.z - m, vy1 = cam.y + 960 / cam.z + m;
+  for (const id in PANELS) {
+    const P = PANELS[id];
+    if (P.x > vx1 || P.x + P.w < vx0 || P.y > vy1 || P.y + P.h < vy0) continue;
+    const img = await panelImage(id, t);
+    G.drawImage(img, P.x, P.y, P.w, P.h);
+    BDK.frame(G, P.x, P.y, P.w, P.h, 8);
+  }
+  FX.sous(G, t);
+  await overlays(G, t);
+  FX.sur(G, t);
+  G.restore();
+  G.save(); G.translate(cam.sx, cam.sy); await drawFinal(G, t, cam); FX.final(G, FT(t)); G.restore();
+  const v = FX.composer(X, t);
+  FX.ecran(X, t, v);
+  const fo = prog(FT(t), 36.15 + TL.D, 36.47 + TL.D); if (fo > 0) { X.fillStyle = `rgba(0,0,0,${fo})`; X.fillRect(0, 0, 1080, 1920); }
+  E.drawGrain(X, A.grain, t, 0.05);
+  return out.toDataURL('image/jpeg', 0.92);
+};
+window.ready = init();
+</script></body></html>
