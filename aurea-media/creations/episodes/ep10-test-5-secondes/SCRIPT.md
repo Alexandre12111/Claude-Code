@@ -1,7 +1,7 @@
 # Épisode 10 « Le test des 5 secondes » : texte validé
 
 Statut : **texte validé par Alexandre le 14/12** (phrases 4, 5 et fin corrigées par lui).
-Publication proposée : samedi 19/12 à 18 h 30, Instagram et Facebook (à confirmer).
+Publication : vendredi 18/12 à 18 h 15, Instagram et Facebook.
 
 Objectif : donner envie aux artisans d'envoyer le lien de leur site pour une analyse gratuite.
 Sujet : un client laisse 5 secondes au site de Julien, peintre. Le site raté le fait fuir chez le concurrent ;

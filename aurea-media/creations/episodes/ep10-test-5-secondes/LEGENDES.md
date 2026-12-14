@@ -1,6 +1,6 @@
 # Épisode 10 « Le test des 5 secondes » (peintre) : légendes
 
-Statut : **à valider par Alexandre** (vidéo, vignette, légende et horaire). Publication proposée : **samedi 19/12 à 18 h 30** sur Instagram et Facebook, à confirmer. Format BD animée, 6 cases, narration mot à mot dans les encadrés, chrono des 5 secondes, Gaspard qui sort de la planche et propose une analyse de site gratuite. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
+Statut : **validé par Alexandre le 14/12** (vidéo, vignette, légende et horaire). Publication : **vendredi 18/12 à 18 h 15** sur Instagram et Facebook. Format BD animée, 6 cases, narration mot à mot dans les encadrés, chrono des 5 secondes, Gaspard qui sort de la planche et propose une analyse de site gratuite. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée). Le texte est incrusté mot à mot : inutile d'ajouter les sous titres automatiques.
 
 ## Instagram et Facebook (Reels)
 
