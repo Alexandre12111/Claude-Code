@@ -306,7 +306,7 @@ def bruitages():
     place(scintille(8, 0.7, 2600, 5600, 12), TL['confiance'] + 0.1, -23, -0.3)
     # --- recul, POP ! Gaspard, puis l'appel final au rythme de la voix
     place(montee(max(0.5, TL['FIN'] - TL['tr7']), 180, 2600), TL['tr7'] - 0.02, -16)
-    place(gros_pop(), TL['FIN'] + 0.02, -9)
+    place(gros_pop(), min(TL['FIN'] + 0.02, TL['tas'] - 0.16) if 'tas' in TL else TL['FIN'] + 0.02, -14)   # avant « T'as », sans le masquer
     place(scintille(10, 0.9, 2400, 5800, 21), TL['FIN'] + 0.7, -24)
     place(pop(820, 0.1), TL['tas'], -21, -0.2)
     place(whoosh(0.3, 600, 5000, 0.5), TL['commente'] - 0.2, -21)
