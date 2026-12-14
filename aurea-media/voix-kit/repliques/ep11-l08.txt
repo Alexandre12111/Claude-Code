@@ -1,0 +1,2 @@
+ancienne@1.0/0.3|Tu veux que je fasse ça pour toi ? Écris : plombier, dans les commentaires.
+ancienne@1.0/0.3|Tu veux que je fasse ça pour toi ? Écris... plombier ! Dans les commentaires.

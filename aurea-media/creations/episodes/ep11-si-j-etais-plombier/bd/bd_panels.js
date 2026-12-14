@@ -181,7 +181,7 @@ async function renderB2(g, t, P) {
 // ---------- C1 · le plan : 1 Google, 2 zones et délais, 3 prix ----------
 function phC1(t) {
   const enter = clamp((t - (TL.tr3 + 0.3)) / 0.5);
-  return { x: 345, y: 760 + Math.sin(t * 1.5) * 4 + (1 - ease.back(enter)) * 820, rot: -0.02 + Math.sin(t * 1.1) * 0.008 + (1 - ease.out(enter)) * 0.14, sc: 0.9 };
+  return { x: 315, y: 770 + Math.sin(t * 1.5) * 4 + (1 - ease.back(enter)) * 820, rot: -0.02 + Math.sin(t * 1.1) * 0.008 + (1 - ease.out(enter)) * 0.14, sc: 0.85 };
 }
 const C1STEPS = () => [[TL.un, 'google-moi'], [TL.deux, 'zones'], [TL.trois, 'prix']];
 async function renderC1(g, t, P) {

@@ -42,7 +42,7 @@ async function panelImage(id, t) {
 
 // ---------------- camera ----------------
 const SHOTS = (() => {
-  const C = [[[650, 800], 0.86, 0.98], [[1760, 680], 1.19, 1.25], [[480, 2140], 1.19, 1.24], [[1560, 2240], 0.83, 0.87], [[480, 3560], 1.19, 1.24], [[1560, 3660], 0.83, 0.87], [[1120, 2200], 0.405, 0.41]];
+  const C = [[[650, 800], 0.86, 0.98], [[1760, 680], 1.19, 1.25], [[480, 2140], 1.19, 1.24], [[1560, 2240], 0.83, 0.87], [[535, 3560], 1.19, 1.24], [[1560, 3660], 0.83, 0.87], [[1120, 2200], 0.405, 0.41]];
   const m0 = [TL.tr0, TL.tr1, TL.tr2, TL.tr3, TL.tr4, TL.tr5], m1 = [TL.tr0 + 0.5, TL.tr1 + 0.29, TL.tr2 + 0.44, TL.tr3 + 0.67, TL.tr4 + 0.36, TL.tr5 + 1.21];
   return C.map(([c, z0, z1], i) => ({ t0: i ? m1[i - 1] : 0, t1: i < 6 ? m0[i] : 99, c, z0, z1 }));
 })();
@@ -97,12 +97,12 @@ async function overlays(g, t) {
   stack(g, 980, 1576, [[R.r8, { fs: 52, label: 'MON PLAN' }]], t, { maxW: 760 });
   BDK.sfx(g, 'EN 3 POINTS !', 1760, 2160, t, TL.ferais + 0.05, Object.assign({ fs: 76, rot: -0.1, tOut: TL.tr3 + 0.3 }, goldSfx));
   // C1 : le plan en 3 points
-  stack(g, 100, 3016, [[R.r9, { fs: 42, tOut: TL.deux - 0.3 }], [R.r10, { fs: 40, tOut: TL.deux - 0.3 }]], t, { maxW: 740 });
-  stack(g, 100, 3016, [[R.r11, { fs: 42, tIn: TL.deux - 0.25, tOut: TL.trois - 0.3 }], [R.r12, { fs: 40, tOut: TL.trois - 0.3 }]], t, { maxW: 740 });
-  stack(g, 100, 3016, [[R.r13, { fs: 42, tIn: TL.trois - 0.25 }], [R.r14, { fs: 40 }]], t, { maxW: 740 });
+  stack(g, 118, 3016, [[R.r9, { fs: 42, tOut: TL.deux - 0.3 }], [R.r10, { fs: 40, tOut: TL.deux - 0.3 }]], t, { maxW: 740 });
+  stack(g, 118, 3016, [[R.r11, { fs: 42, tIn: TL.deux - 0.25, tOut: TL.trois - 0.3 }], [R.r12, { fs: 40, tOut: TL.trois - 0.3 }]], t, { maxW: 740 });
+  stack(g, 118, 3016, [[R.r13, { fs: 42, tIn: TL.trois - 0.25 }], [R.r14, { fs: 40 }]], t, { maxW: 740 });
   [['1', 'Google et Maps', TL.un], ['2', 'Zones et délais', TL.deux], ['3', 'Prix détaillés', TL.trois]].forEach(([n, lab, t0], i) => {
-    g.save(); g.font = `700 36px ${BDK.TITLE}`; const pw = g.measureText(lab).width + 36 * 1.5 + 36 * 1.4; g.restore();
-    numPill(g, 905 - pw / 2, 3560 + i * 112, n, lab, t, t0, { tilt: [-0.02, 0.015, -0.01][i] });
+    g.save(); g.font = `700 32px ${BDK.TITLE}`; const pw = g.measureText(lab).width + 32 * 1.5 + 32 * 1.4; g.restore();
+    numPill(g, 600 + pw / 2, 3580 + i * 100, n, lab, t, t0, { fs: 32, tilt: [-0.02, 0.015, -0.01][i] });
   });
   // C2 : car un plombier grandit en étant numéro 1 sur Google
   stack(g, 980, 3016, [[R.r15, { fs: 38, tOut: TL.mais - 0.3 }], [R.r16, { fs: 38, tOut: TL.mais - 0.3 }]], t, { maxW: 780 });

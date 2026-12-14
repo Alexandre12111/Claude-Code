@@ -8,7 +8,7 @@ l'appel à l'action demande d'écrire PLOMBIER en commentaire (mot clé facile �
 Personnages fictifs : « Moi » (le plombier narrateur, « Ma Plomberie »), Plomberie du Parc (concurrent), Gaspard.
 Numéros affichés : tranche 01 99 00 réservée par l'ARCEP à la fiction.
 Format : BD animée en 6 cases (modèle `ep10-test-5-secondes/bd`), voix neutre sans effet, écrans codés dans `sites/`.
-Prononciation : « Google » est écrit « Gougueule » dans le fichier de répliques de la voix (`voix-kit/repliques/ep11.txt`).
+Prononciation : « Google » est écrit « Gougueule » dans le fichier de répliques de la voix (`voix-kit/repliques/ep11.txt`). Phrase de Gaspard : générée avec une petite pause (« Écris : plombier, dans les commentaires », `voix-kit/repliques/ep11-l08.txt`) pour que le mot clé « plombier » soit bien distinct.
 
 ## Texte dit (voix d'Alexandre)
 

@@ -304,7 +304,7 @@
   FX.sur = function (g, t) {
     pluieEtoiles(g, 820, 640, 260, t, TL.plomberie + 0.1, 8, OR_HI, 2);
     pluieEtoiles(g, 1760, 2140, 300, t, TL.ferais + 0.1, 9, '#FFF3C4', 8);
-    [TL.un, TL.deux, TL.trois].forEach((t0, i) => etoile(g, 735, 3560 + i * 112 - 40, 22, t, t0 + 0.05, t0 + 0.5));
+    [TL.un, TL.deux, TL.trois].forEach((t0, i) => etoile(g, 625, 3580 + i * 100 - 36, 22, t, t0 + 0.05, t0 + 0.5));
     pluieEtoiles(g, 1960, 3400, 260, t, TL.num1 + 0.15, 9, OR_HI, 6);
     vibre(g, 1240, 3500, 70, t, TL.confiance + 0.25, TL.confiance + 1.2);
   };
