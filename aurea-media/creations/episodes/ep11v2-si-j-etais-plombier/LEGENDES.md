@@ -1,6 +1,6 @@
 # Épisode 11 v2 « Si j'ouvrais une entreprise de plomberie » : légendes
 
-Statut : **à valider par Alexandre** (vidéo, vignette, légende et horaire). Date de publication : à choisir. Format BD animée, 8 cases, gros sous-titres incrustés mot à mot (inutile d'ajouter les sous-titres automatiques), pastille « Commente PLOMBIER » fixe à l'écran. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
+Statut : **validé par Alexandre le 14/12**, publication le mercredi 16/12 à 18 h 37 sur Facebook et Instagram (nouvelle vignette avec Gaspard au premier plan). Format BD animée, 8 cases, gros sous-titres incrustés mot à mot (inutile d'ajouter les sous-titres automatiques), pastille « Commente PLOMBIER » fixe à l'écran. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
 
 ## Instagram et Facebook (Reels)
 
