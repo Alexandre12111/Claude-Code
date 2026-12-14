@@ -1,0 +1,90 @@
+{
+  "titre": "Épisode 11 v2 BD : si j'ouvrais une entreprise de plomberie (Julie, Google, zone, délai, prix)",
+  "fin": {
+    "texte_ecran": "Commente PLOMBIER",
+    "duree": 2.2
+  },
+  "phrases": [
+    {
+      "id": "l00",
+      "texte": "Si j'ouvrais une entreprise de plomberie, plus personne n'appellerait le plombier d'à côté !",
+      "sous_titre": "Si j'ouvrais une *entreprise de plomberie,* plus personne n'appellerait *le plombier d'à côté !*",
+      "source": [
+        "sortie_ep11v2",
+        0
+      ]
+    },
+    {
+      "id": "l01",
+      "texte": "Le problème ? Quand on a une fuite, on ne sait jamais qui appeler, ni quand il viendra, ni combien ça va coûter.",
+      "sous_titre": "Le *problème ?* Quand on a une *fuite,* on ne sait jamais *qui appeler,* ni *quand il viendra,* ni *combien* ça va *coûter.*",
+      "source": [
+        "sortie_ep11v2",
+        1
+      ]
+    },
+    {
+      "id": "l02",
+      "texte": "Voilà ce que je ferais !",
+      "sous_titre": "Voilà ce que *je ferais !*",
+      "source": [
+        "sortie_ep11v2",
+        2
+      ]
+    },
+    {
+      "id": "l03",
+      "texte": "Un. Julie a une fuite à 23 h. Elle tape plombier sur Google, et c'est moi qu'elle trouve en premier.",
+      "sous_titre": "*1.* *Julie* a une *fuite* à *23 h.* Elle tape *plombier* sur *Google,* et c'est *moi* qu'elle trouve *en premier.*",
+      "source": [
+        "sortie_ep11v2",
+        3
+      ]
+    },
+    {
+      "id": "l04",
+      "texte": "Deux. Elle voit tout de suite ma zone et mon délai. Chez elle en moins d'une heure.",
+      "sous_titre": "*2.* Elle voit tout de suite ma *zone* et mon *délai.* Chez elle en *moins d'une heure.*",
+      "source": [
+        "sortie_ep11v2",
+        4
+      ]
+    },
+    {
+      "id": "l05",
+      "texte": "Trois. Elle voit mes prix. Recherche de fuite, 89 €. Pas de surprise.",
+      "sous_titre": "*3.* Elle voit mes *prix.* Recherche de fuite, *89 €.* Pas de *surprise.*",
+      "source": [
+        "sortie_ep11v2",
+        5
+      ]
+    },
+    {
+      "id": "l06",
+      "texte": "Elle appelle, et elle reçoit : on arrive dans 45 minutes.",
+      "sous_titre": "Elle *appelle,* et elle reçoit : On arrive dans *45 minutes.*",
+      "source": [
+        "sortie_ep11v2",
+        6
+      ]
+    },
+    {
+      "id": "l07",
+      "texte": "Car un plombier ne grandit pas qu'avec le bouche à oreille, il grandit en étant numéro 1 sur Google et en donnant confiance !",
+      "sous_titre": "Car un plombier ne grandit pas qu'avec le *bouche à oreille,* il grandit en étant *numéro 1* sur *Google* et en donnant *confiance !*",
+      "source": [
+        "sortie_ep11v2",
+        7
+      ]
+    },
+    {
+      "id": "l08",
+      "texte": "T'as une entreprise de plomberie ? Commente PLOMBIER, et je te fais ta maquette gratuite.",
+      "sous_titre": "T'as une *entreprise de plomberie ?* Commente *PLOMBIER,* et je te fais ta *maquette gratuite.*",
+      "source": [
+        "sortie_ep11v2",
+        8
+      ]
+    }
+  ]
+}

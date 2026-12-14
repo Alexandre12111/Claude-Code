@@ -22,9 +22,9 @@ SEEDS = [int(s) for s in os.environ.get('SEEDS', '101,113,127,131,137,149').spli
 NGOOD = int(os.environ.get('NGOOD', 4))          # on s'arrête après NGOOD prises valides
 REFS = {k: ICI / 'references' / f'ref-{v}.wav' for k, v in {'pose': '1-pose', 'energique': '2-energique', 'chaleureux': '3-chaleureux', 'questions': '4-questions', 'libre': '5-libre', 'ancienne': 'ancienne'}.items()}   # « ancienne » : voix des épisodes 1 et 2, isolée de la vidéo
 
-NOMBRES = {'0': 'zéro', '1': 'un', '2': 'deux', '3': 'trois', '4': 'quatre', '5': 'cinq', '6': 'six', '7': 'sept', '8': 'huit', '9': 'neuf', '10': 'dix', '22': 'vingt-deux', '30': 'trente', '02': 'deux', '48': 'quarante-huit'}
+NOMBRES = {'0': 'zéro', '1': 'un', '2': 'deux', '3': 'trois', '4': 'quatre', '5': 'cinq', '6': 'six', '7': 'sept', '8': 'huit', '9': 'neuf', '10': 'dix', '22': 'vingt-deux', '30': 'trente', '02': 'deux', '48': 'quarante-huit', '23': 'vingt-trois', '45': 'quarante-cinq', '89': 'quatre-vingt-neuf'}
 def norme(t):
-    t = t.lower().replace('’', "'")
+    t = t.lower().replace('’', "'").replace('€', ' euros ')
     t = re.sub(r"(\d+)\s*h\s*(\d+)", r"\1 heures \2", t); t = re.sub(r"(\d+)\s*h\b", r"\1 heures", t)   # « 22h02 », « 22 h »
     t = re.sub(r'\d+', lambda m: NOMBRES.get(m.group(), m.group()), t)
     t = unicodedata.normalize('NFD', t); t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
