@@ -1,0 +1,19 @@
+{
+ "sortie": "ep08-bd-vignette.jpg",
+ "fond": {
+  "id": "B1",
+  "t": "TL.ose + 0.2"
+ },
+ "l1": "Serrurier sans prix ?",
+ "l2": "ARNAQUE ?!",
+ "fs2": 200,
+ "pastille": "Voici la solution",
+ "carte": {
+  "id": "B2",
+  "t": "TL.ecrit + 0.8",
+  "cx": 0.78,
+  "cy": 0.55
+ },
+ "sfx": "PRIX CLAIRS",
+ "sfxFs": 78
+}

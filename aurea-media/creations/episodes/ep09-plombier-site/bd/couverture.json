@@ -1,0 +1,19 @@
+{
+ "sortie": "ep09-bd-vignette.jpg",
+ "fond": {
+  "id": "B2",
+  "t": "TL.blocs[2] + 0.8"
+ },
+ "l1": "11 appels…",
+ "l2": "0 CHANTIER SIGNÉ",
+ "fs2": 145,
+ "pastille": "Voici pourquoi",
+ "carte": {
+  "id": "B1",
+  "t": "TL.signe + 0.4",
+  "cx": 0.8,
+  "cy": 0.62
+ },
+ "sfx": "DRING !",
+ "sfxFs": 100
+}

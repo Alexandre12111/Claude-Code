@@ -1,0 +1,19 @@
+{
+ "sortie": "ep10-bd-vignette.jpg",
+ "fond": {
+  "id": "C1",
+  "t": "TL.tr4 - 0.3"
+ },
+ "l1": "Ton site a",
+ "l2": "5 SECONDES",
+ "fs2": 200,
+ "pastille": "Il passe le test ?",
+ "carte": {
+  "id": "B1",
+  "t": "TL.numero + 0.6",
+  "cx": 0.5,
+  "cy": 0.55
+ },
+ "sfx": "RATÉ !",
+ "sfxFs": 110
+}
