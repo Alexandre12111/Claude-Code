@@ -8,7 +8,7 @@ Maquette de la page d'accueil du futur site d'AFI (Air Fluides Industrie), distr
 |---|---|
 | `maquette-accueil-afi.html` | Maquette autonome (images intégrées) : s'ouvre d'un double clic, sans connexion sauf pour les polices |
 | `src/template.html` | Source : structure, styles et scripts de la page |
-| `src/assets/` | Images WebP (logo, produits, photos, marques) et carte SVG de la zone d'intervention |
+| `src/assets/` | Images WebP (logo, produits détourés, photos, marques) et carte SVG de la zone d'intervention |
 | `build.py` | Génère la maquette autonome à partir de la source |
 
 ## Régénérer la maquette
@@ -19,9 +19,22 @@ python3 build.py
 
 Le script ajoute les espaces insécables de la typographie française et intègre les images en base64. Il affiche ensuite un contrôle SEO rapide : longueur du title et de la meta description, nombre de H1 et de H2, images sans ALT, identifiants en double et ancres sans cible.
 
-## Ordre des sections
+## Ordre des sections et fonds
 
-Bandeau haut, en-tête, hero, « Que recherchez-vous ? », produits, qui sommes-nous, méthode atelier, services, marques et financement, zone d'intervention, demande de devis, questions fréquentes, pied de page.
+| Section | Fond |
+|---|---|
+| Hero et « Que recherchez-vous ? » | Bleu très clair, la carte des besoins chevauche la limite |
+| Produits | Blanc |
+| Notre point fort : prémontage et tests en atelier | Bleu nuit |
+| Services | Gris bleuté |
+| Qui sommes-nous | Blanc |
+| Marques | Gris bleuté |
+| Zone d'intervention | Blanc |
+| Demande de devis | Bleu nuit |
+| Questions fréquentes | Blanc |
+| Pied de page | Bleu nuit |
+
+Deux sections à fond blanc ne se suivent jamais.
 
 ## Parti pris
 
@@ -31,13 +44,17 @@ Bandeau haut, en-tête, hero, « Que recherchez-vous ? », produits, qui sommes-
 * Le numéro d'urgence apparaît dans le hero, dans le méga-menu Services et dans une barre fixe sur mobile.
 * Une page d'accueil allégée : Location, Pièces détachées, Réalisations et Actualités ont leur page dédiée, accessible par le menu (en-tête, méga-menu Services, menu mobile et pied de page). Sur la maquette, ces liens affichent un message en attendant la création des pages.
 * Les questions fréquentes arrivent après le formulaire de demande de devis.
+* Photos : les visuels produits du catalogue ont été agrandis quatre fois (Real-ESRGAN), détourés sur fond transparent et posés sur une ombre portée. Les photos d'ambiance et les logos des marques sont passés par le même agrandissement.
+* Pictogrammes : les icônes génériques ont été remplacées par un jeu dessiné pour AFI (grille de 32 px, trait fin, deux tons) : compresseur sur cuve, manomètre et clé, machine en défaut, camion de location, cartouche filtrante, fuite sur raccord, plan coté, centrale sur châssis, remplacement de machine. Les petites icônes d'interface (flèches, téléphone, menu) restent celles de Lucide.
+* Notre point fort : photo annotée d'une centrale prémontée sur châssis (repères 1 à 5), chiffres présentés en manomètres animés, et parcours en trois temps : sur votre site, dans notre atelier des Yvelines, sur votre site.
+* Zone d'intervention : carte vectorielle à deux niveaux (Île-de-France, puis Eure, Eure-et-Loir et Loiret), préfectures, Seine, Marne, Eure et Loire, rayons de 50 et 100 km autour du dépôt et loupe sur Paris et la petite couronne. Les puces des départements et la carte sont liées : survol, focus clavier ou clic mettent le département en évidence avec une info-bulle. Sources : contours des départements de france-geojson (IGN, Licence Ouverte) et cours d'eau de Natural Earth (domaine public).
 * SEO : mot-clé principal « air comprimé industriel Île-de-France », un seul H1, FAQ et LocalBusiness en JSON-LD.
 * La balise `noindex` est volontaire sur la maquette : elle sera retirée sur le site final.
 
 ## Points à confirmer avec le client
 
 1. Liste définitive des départements (le cahier des charges cite aussi l'Oise, 60).
-2. Logo en version vectorielle (SVG ou PDF) et photos en haute définition.
+2. Logo en version vectorielle (SVG ou PDF) et photos d'origine en haute définition : les visuels actuels sont agrandis à partir du catalogue PDF, des fichiers fabricants restent préférables pour le site final.
 3. Droit d'utiliser les logos et visuels des marques (Gardner Denver, Kaishan, ABAC, ATS, Pauchard, AIRpipe).
-4. Adresse du dépôt, horaires, nom de domaine et adresse e-mail de contact.
+4. Adresse du dépôt (le point de la carte et les rayons de 50 et 100 km sont placés à titre indicatif dans les Yvelines), horaires, nom de domaine et adresse e-mail de contact.
 5. Coquilles de la présentation à ne pas reprendre : « ATI » au lieu de « AFI », et le nom de l'ERP (« 2M OS »).
