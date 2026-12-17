@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- Épisode 12 : écrans de téléphone codés (tout est fictif).
+     ?ecran=avant : le site d'un électricien concurrent, sans délais ni prix
+     ?ecran=zones : le site de « Mon Électricien », zones et délais d'intervention
+     ?ecran=prix  : le site de « Mon Électricien », prix détaillés
+     &heure=HH:MM : heure de la barre d'état -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Électricien</title>
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+
+*{box-sizing:border-box}html,body{margin:0;-webkit-font-smoothing:antialiased}
+body{font-family:Geist,Roboto,Arial,sans-serif;background:#fff}
+.statut{position:fixed;top:0;left:0;right:0;z-index:20;height:47px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 34px;font:600 16px -apple-system,Roboto,sans-serif;color:#000;background:#fff}
+.statut.blanc{color:#fff;background:transparent}
+.statut i{display:inline-block;width:25px;height:12px;border:1.6px solid currentColor;border-radius:4px;position:relative;margin-left:6px;vertical-align:-1px}.statut i:after{content:"";position:absolute;inset:1.5px;right:9px;background:currentColor;border-radius:1.5px}
+.safari{position:fixed;left:0;right:0;bottom:0;z-index:20;height:84px;background:rgba(246,246,246,.96);border-top:.5px solid #d1d1d6;padding:8px 14px 0}
+.safari .url{height:44px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px -apple-system,Roboto;color:#111}
+.safari .url svg{opacity:.55}
+.page{padding-top:47px;padding-bottom:90px}
+/* ---------- site concurrent ---------- */
+.av{background:#f2f2f2;min-height:100vh;font-family:Arial,sans-serif;color:#333}
+.av .bandeau{background:#1d4f91;color:#fff;padding:16px 14px;font:700 22px Arial}
+.av .bandeau small{display:block;font:400 13px Arial;opacity:.85;margin-top:3px}
+.av .photo{height:200px;overflow:hidden}.av .photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.7)}
+.av h1{margin:16px 14px 8px;font:700 22px/1.25 Arial;color:#1d4f91}
+.av .txt{margin:0 14px;font:15px/1.5 Arial;color:#444}
+.av .bloc{margin:12px 14px 0;background:#fff;border:1px solid #ddd;border-radius:6px;padding:12px 14px;font:15px/1.4 Arial}
+.av .bloc b{display:block;font:700 13px Arial;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.av .bloc span{color:#999;font-style:italic}
+.av .contact{margin:14px;background:#1d4f91;color:#fff;text-align:center;padding:12px;border-radius:6px;font:700 15px Arial}
+/* ---------- Mon Électricien ---------- */
+.mp{background:#f4f7fb;color:#13233a}
+.mp .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:1px solid #e3e9f1}
+.mp .marque{display:flex;align-items:center;gap:10px;font:700 18px 'Bricolage Grotesque',Geist,sans-serif}
+.mp .marque i{width:34px;height:34px;border-radius:9px;background:#f2a900;display:grid;place-items:center}
+.mp .marque small{display:block;font:500 12px Geist,Roboto;color:#64748b}
+.mp .burger{width:22px;height:14px;border-top:2px solid #13233a;border-bottom:2px solid #13233a;position:relative}.mp .burger:after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid #13233a}
+.mp .hero{position:relative;height:160px;overflow:hidden}.mp .hero img{width:100%;height:100%;object-fit:cover}
+.mp .hero>div{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,22,40,.1),rgba(10,22,40,.85));display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff}
+.mp .hero h1{margin:0;font:700 25px/1.12 'Bricolage Grotesque',Geist,sans-serif}
+.mp .hero p{margin:6px 0 0;font:500 14px Geist,Roboto}
+.mp section{padding:14px 16px 4px}
+.mp h2{margin:0 0 10px;font:700 20px/1.2 'Bricolage Grotesque',Geist,sans-serif}
+.mp .villes{display:flex;flex-wrap:wrap;gap:7px}.mp .villes span{background:#e4eefb;color:#1a4f96;border-radius:16px;padding:6px 12px;font:600 13.5px Geist,Roboto}
+.mp .carte{height:108px;border-radius:14px;overflow:hidden;position:relative;margin-bottom:10px;background:#e8e4da}
+.mp .carte .tuiles{position:absolute;left:-150px;top:-170px;width:768px;height:512px;display:grid;grid-template-columns:repeat(3,256px);filter:saturate(.5) brightness(1.05)}
+.mp .carte .tuiles img{width:256px;height:256px;display:block}
+.mp .carte .zone{position:absolute;left:90px;top:12px;width:190px;height:96px;border-radius:50%;background:rgba(26,111,214,.22);border:3px solid #1a6fd6}
+.mp .delais{display:grid;gap:8px}
+.mp .delai{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3e9f1;border-radius:12px;padding:10px 12px}
+.mp .delai i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;flex:none}
+.mp .delai div{flex:1;font:600 15px Geist,Roboto}.mp .delai small{display:block;font:400 12.5px Geist,Roboto;color:#64748b}
+.mp .delai b{font:800 16px Geist,Roboto;color:#1a6fd6;white-space:nowrap}
+.mp .prix{background:#fff;border:1px solid #e3e9f1;border-radius:14px;overflow:hidden}
+.mp .ligne{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid #eef2f7;font:500 15px Geist,Roboto}
+.mp .ligne:first-child{border-top:0}.mp .ligne b{font:800 17px Geist,Roboto;color:#13233a;white-space:nowrap}
+.mp .ligne small{display:block;font:400 12px Geist,Roboto;color:#64748b}
+.mp .garanties{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.mp .garanties span{background:#e3f6ea;color:#17703f;border-radius:16px;padding:6px 11px;font:600 13px Geist,Roboto}
+.mp .appeler{position:fixed;left:14px;right:14px;bottom:96px;z-index:15;height:56px;border-radius:16px;background:#1f9d62;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:700 18px Geist,Roboto;box-shadow:0 8px 22px rgba(31,157,98,.45)}
+.mp .appeler small{font:500 14px Geist,Roboto;opacity:.9}
+</style></head><body>
+<div class="statut" id="statut"><span id="heure">10:00</span><span>●●●● <i></i></span></div>
+<div id="contenu"></div>
+<script>
+const P = new URLSearchParams(location.search), ecran = P.get('ecran') || 'avant';
+document.getElementById('heure').textContent = P.get('heure') || '10:00';
+const tel = c => `<svg width="22" height="22" viewBox="0 0 24 24"><path fill="${c}" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>`;
+const eclair = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/></svg>';
+const safari = url => `<div class="safari"><div class="url"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M2 6V4a4 4 0 1 1 8 0v2h1v8H1V6zm2 0h4V4a2 2 0 1 0-4 0z" fill="#111"/></svg><span>${url}</span></div></div>`;
+const nav = `<div class="nav"><div class="marque"><i>${eclair}</i><div>Mon Électricien<small>Électricien à Clamart</small></div></div><div class="burger"></div></div>`;
+let h = '';
+if (ecran === 'avant') {
+  h = `<div class="page av"><div class="bandeau">Électricité du Parc<small>Électricité · Dépannage · Rénovation</small></div>
+    <div class="photo"><img src="photos/elec-3.webp"></div>
+    <h1>Votre électricien professionnel</h1>
+    <div class="txt">Nous intervenons pour tous vos travaux d'électricité : pannes, tableaux, prises, éclairage. Travail sérieux et soigné.</div>
+    <div class="bloc" id="zone"><b>Secteur</b><span>Île de France et alentours</span></div>
+    <div class="bloc" id="delais"><b>Délais d'intervention</b><span>Nous consulter</span></div>
+    <div class="bloc" id="tarifs"><b>Tarifs</b><span>Sur devis, nous contacter</span></div>
+    <div class="contact">Formulaire de contact</div></div>` + safari('electricite-du-parc.fr');
+} else if (ecran === 'zones') {
+  h = `<div class="page mp">${nav}
+    <div class="hero" id="hero"><img src="photos/elec-hero.webp"><div><h1>Électricien à Clamart, intervention en 1 h</h1><p>Panne, tableau, prises. 7 jours sur 7.</p></div></div>
+    <section id="zones"><h2>Mes zones d'intervention</h2>
+      <div class="carte"><div class="tuiles"><img src="carte/0_0.png"><img src="carte/1_0.png"><img src="carte/2_0.png"><img src="carte/0_1.png"><img src="carte/1_1.png"><img src="carte/2_1.png"></div><div class="zone"></div></div>
+      <div class="villes"><span>Clamart</span><span>Meudon</span><span>Issy</span><span>Vanves</span><span>Malakoff</span><span>Châtillon</span></div></section>
+    <section id="delais"><h2>Mes délais</h2><div class="delais">
+      <div class="delai"><i style="background:#fff1cc">⚡</i><div>Panne de courant, urgence<small>7 jours sur 7</small></div><b>sous 1 h</b></div>
+      <div class="delai"><i style="background:#e4eefb">🔌</i><div>Dépannage<small>Prise, disjoncteur, interrupteur</small></div><b>dans la journée</b></div>
+      <div class="delai"><i style="background:#e3f6ea">💡</i><div>Travaux, rénovation<small>Tableau, éclairage, mise aux normes</small></div><b>sous 7 jours</b></div></div></section>
+  </div>` + safari('mon-electricien.fr');
+} else {
+  h = `<div class="page mp">${nav}
+    <section id="prix" style="padding-top:18px"><h2>Mes prix, sans surprise</h2><div class="prix">
+      <div class="ligne"><span>Recherche de panne<small>Diagnostic complet</small></span><b>89 €</b></div>
+      <div class="ligne"><span>Remplacement disjoncteur<small>Fourni et posé</small></span><b>99 €</b></div>
+      <div class="ligne"><span>Ajout d'une prise<small>Fournie et posée</small></span><b>119 €</b></div>
+      <div class="ligne"><span>Pose d'un luminaire<small>Hors fourniture</small></span><b>139 €</b></div>
+      <div class="ligne"><span>Tableau électrique neuf<small>Fourni, posé, mis aux normes</small></span><b>990 €</b></div>
+      <div class="ligne"><span>Déplacement<small>Clamart et villes voisines</small></span><b>offert</b></div></div>
+      <div class="garanties" id="garanties"><span>✓ Prix TTC</span><span>✓ Devis gratuit</span><span>✓ Pas de frais cachés</span></div></section>
+    <div class="appeler">${tel('#fff')}Appeler <small>01 99 00 41 26</small></div>
+  </div>` + safari('mon-electricien.fr');
+}
+document.getElementById('contenu').innerHTML = h;
+</script>
+</body></html>
