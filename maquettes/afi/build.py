@@ -34,7 +34,8 @@ ATTRS = ("alt", "title", "placeholder", "aria-label", "data-toast")
 
 def typo(text):
     """Typographie française sur un fragment de texte (sans balises)."""
-    text = re.sub(r"[ \t]+([?!;:%])", NBSP + r"\1", text)
+    text = re.sub(r"[ \t]+([?!;:%»])", NBSP + r"\1", text)
+    text = re.sub(r"«[ \t]+", "«" + NBSP, text)
     text = re.sub(r"(\d)[ \t]+(" + UNITS + r")(?![\wÀ-ÿ])", r"\1" + NBSP + r"\2", text)
     text = re.sub(r"(\d)[ \t]+(\d{3})(?!\d)", r"\1" + NBSP + r"\2", text)  # 1 630 → 1 630 insécable
     return text
@@ -124,12 +125,16 @@ def main():
     dup = sorted({i for i in ids if ids.count(i) > 1})
     imgs = re.findall(r"<img\b[^>]*>", page)
     no_alt = [i[:80] for i in imgs if not re.search(r'\salt="', i)]
+    body = page.split("<body>", 1)[1]
+    broken = sorted({a for a in re.findall(r'href="#([\w-]+)"', body) if a not in ids})
 
     size = os.path.getsize(OUT) / 1024
     print(f"Écrit : {os.path.relpath(OUT, ROOT)} ({size:.0f} Ko, {len(used)} ressources intégrées)")
     print(f"Title : {len(title)} caractères · {title}")
     print(f"Meta description : {len(desc)} caractères")
     print(f"H1 : {len(h1)} · H2 : {len(h2)} · images : {len(imgs)} (sans alt : {len(no_alt)})")
+    if broken:
+        print(f"ATTENTION ancres sans cible : {broken}")
     if dup:
         print(f"ATTENTION identifiants en double : {dup}")
     if unused:

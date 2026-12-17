@@ -17,7 +17,11 @@ Maquette de la page d'accueil du futur site d'AFI (Air Fluides Industrie), distr
 python3 build.py
 ```
 
-Le script ajoute les espaces insécables de la typographie française et intègre les images en base64. Il affiche ensuite un contrôle SEO rapide : longueur du title et de la meta description, nombre de H1 et de H2, images sans ALT.
+Le script ajoute les espaces insécables de la typographie française et intègre les images en base64. Il affiche ensuite un contrôle SEO rapide : longueur du title et de la meta description, nombre de H1 et de H2, images sans ALT, identifiants en double et ancres sans cible.
+
+## Ordre des sections
+
+Bandeau haut, en-tête, hero, « Que recherchez-vous ? », produits, qui sommes-nous, méthode atelier, services, marques et financement, zone d'intervention, demande de devis, questions fréquentes, pied de page.
 
 ## Parti pris
 
@@ -25,6 +29,8 @@ Le script ajoute les espaces insécables de la typographie française et intègr
 * Accès immédiat aux deux besoins exprimés par le client. Les six tuiles « Que recherchez-vous ? » sont visibles dès l'arrivée sur un écran 1440 × 900 et cochent le bon besoin dans le formulaire de devis. Les huit familles de produits arrivent juste après.
 * « Espace client » et « Demander un devis » restent visibles dans l'en-tête fixe, comme le demande le cahier des charges.
 * Le numéro d'urgence apparaît dans le hero, dans le méga-menu Services et dans une barre fixe sur mobile.
+* Une page d'accueil allégée : Location, Pièces détachées, Réalisations et Actualités ont leur page dédiée, accessible par le menu (en-tête, méga-menu Services, menu mobile et pied de page). Sur la maquette, ces liens affichent un message en attendant la création des pages.
+* Les questions fréquentes arrivent après le formulaire de demande de devis.
 * SEO : mot-clé principal « air comprimé industriel Île-de-France », un seul H1, FAQ et LocalBusiness en JSON-LD.
 * La balise `noindex` est volontaire sur la maquette : elle sera retirée sur le site final.
 
