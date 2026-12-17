@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air comprimé industriel en Île-de-France | Compresseurs AFI</title>
+<meta name="description" content="Vente, installation et maintenance de compresseurs d’air industriels en Île-de-France, Eure, Eure-et-Loir et Loiret. Stock au dépôt (78). Demandez votre devis.">
+<meta name="theme-color" content="#071C38">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* =====================================================================
+   AFI · Air Fluides Industrie · Maquette page d'accueil (v1)
+   Aurea Media · décembre 2026
+   Jetons > base > composants > sections > responsive
+   ===================================================================== */
+
+/* ---------- 0 · Jetons ---------- */
+:root{
+  --navy-950:#051428; --navy-900:#071C38; --navy-800:#0A2A55; --navy-700:#0E3A70;
+  --blue-700:#00509A; --blue-600:#0062B8; --blue-500:#0A84D6; --cyan-400:#38B6F0; --cyan-100:#E3F3FD;
+  --ink:#0B1F3A; --text:#33465E; --muted:#5B6B80;
+  --bg:#FFFFFF; --bg-soft:#F4F7FB; --bg-tint:#EAF2FB; --line:#DCE4EE; --line-2:#E8EEF5;
+  --red:#C8372A; --red-soft:#FDEDEB;
+  --font-h:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-b:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --max:1320px; --pad:clamp(20px,4vw,48px); --hh:78px;
+  --sec-y:clamp(64px,8vw,112px);
+  --h2:clamp(1.75rem,1.15rem + 1.6vw,2.55rem);
+  --shadow-1:0 1px 2px rgba(11,31,58,.06),0 6px 16px -8px rgba(11,31,58,.14);
+  --shadow-2:0 28px 56px -30px rgba(11,31,58,.42);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- 1 · Base ---------- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 18px);-webkit-text-size-adjust:100%}
+body{font-family:var(--font-b);font-size:17px;line-height:1.6;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ul,ol{list-style:none}
+h1,h2,h3,h4{font-family:var(--font-h);color:var(--ink);line-height:1.15;letter-spacing:-.015em;font-weight:600;text-wrap:balance}
+p{text-wrap:pretty}
+strong{font-weight:600}
+:focus-visible{outline:3px solid var(--blue-500);outline-offset:3px;border-radius:6px}
+::selection{background:var(--blue-600);color:#fff}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-sm{width:16px;height:16px}
+.nowrap{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-80px;z-index:3000;background:var(--navy-900);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
+
+/* ---------- 2 · Composants ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:11px;font-family:var(--font-h);font-weight:500;font-size:15.5px;line-height:1.2;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;
+  transition:background-color .2s var(--ease),color .2s,border-color .2s,box-shadow .2s,transform .2s var(--ease)}
+.btn .i{width:18px;height:18px;transition:transform .2s var(--ease)}
+.btn:hover .i-go{transform:translateX(3px)}
+.btn-primary{background:var(--blue-600);color:#fff;box-shadow:0 10px 22px -12px rgba(0,98,184,.75)}
+.btn-primary:hover{background:var(--blue-700)}
+.btn-ghost{color:var(--ink);border:1.5px solid var(--line);background:#fff}
+.btn-ghost:hover{border-color:var(--blue-600);color:var(--blue-600)}
+.btn-outline{border:1.5px solid var(--blue-600);color:var(--blue-600);background:#fff}
+.btn-outline:hover{background:var(--blue-600);color:#fff}
+.btn-urgent{background:#fff;color:var(--ink);border:1.5px solid #EFC6C1}
+.btn-urgent strong{color:var(--red);font-weight:600}
+.btn-urgent:hover{border-color:var(--red);box-shadow:0 10px 22px -14px rgba(200,55,42,.6)}
+.btn-white{background:#fff;color:var(--navy-900)}
+.btn-white:hover{background:var(--cyan-100)}
+.btn-line-white{color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.btn-line-white:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.btn-lg{min-height:56px;padding:0 24px;font-size:16.5px;border-radius:12px}
+.pulse-dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,55,42,.5)}70%{box-shadow:0 0 0 10px rgba(200,55,42,0)}100%{box-shadow:0 0 0 0 rgba(200,55,42,0)}}
+
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-family:var(--font-h);font-size:13px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--blue-600)}
+.eyebrow::before{content:"";width:24px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue-600),var(--cyan-400))}
+.on-dark .eyebrow{color:var(--cyan-400)}
+.link{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-h);font-weight:500;font-size:15.5px;color:var(--blue-600)}
+.link .i{width:17px;height:17px;transition:transform .2s var(--ease)}
+.link:hover{color:var(--blue-700)}
+.link:hover .i{transform:translateX(4px)}
+
+.sec{padding:var(--sec-y) 0}
+.sec-soft{background:var(--bg-soft)}
+.sec-head{display:grid;grid-template-columns:1.05fr .95fr;gap:20px 64px;align-items:end;margin-bottom:44px}
+.sec-head h2{font-size:var(--h2)}
+.sec-intro{color:var(--muted);font-size:17.5px}
+.sec-intro .link{margin-top:12px}
+.sec-head.center{grid-template-columns:1fr;justify-items:center;text-align:center;max-width:780px;margin-left:auto;margin-right:auto}
+.sec-head.center .eyebrow::after{content:"";width:24px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan-400),var(--blue-600))}
+
+/* ---------- 3 · Bandeau haut + en-tête ---------- */
+.topbar{background:var(--navy-900);color:rgba(255,255,255,.8);font-size:14px}
+.topbar-in{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px}
+.tb-msg{display:flex;align-items:center;gap:9px}
+.tb-msg strong{color:#fff}
+.tb-msg .i{width:17px;height:17px;color:var(--cyan-400)}
+.tb-links{display:flex;align-items:center;gap:22px}
+.tb-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.tb-tel{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:600}
+.tb-tel .i{width:16px;height:16px;color:var(--cyan-400)}
+
+.site-header{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line-2);transition:box-shadow .25s var(--ease)}
+.site-header.scrolled{box-shadow:0 12px 30px -20px rgba(11,31,58,.4)}
+.mainbar-in{display:flex;align-items:center;gap:20px;height:var(--hh)}
+.brand{flex:none;display:block}
+.brand img{height:50px;width:auto}
+.nav{flex:1;display:flex;justify-content:center;align-self:stretch}
+.nav-list{display:flex;align-items:stretch;gap:0}
+.nav-item{display:flex;align-items:center}
+.nav-link{display:inline-flex;align-items:center;gap:5px;height:44px;padding:0 10px;border-radius:10px;white-space:nowrap;font-family:var(--font-h);font-size:14.5px;font-weight:500;color:var(--ink);transition:background-color .2s,color .2s}
+.nav-link .i{width:16px;height:16px;transition:transform .2s var(--ease)}
+.nav-link:hover,.has-mega:hover>.nav-link,.has-mega.open>.nav-link{background:var(--bg-tint);color:var(--blue-700)}
+.has-mega:hover>.nav-link .i,.has-mega.open>.nav-link .i{transform:rotate(180deg)}
+.head-actions{display:flex;align-items:center;gap:10px;flex:none}
+.head-actions .btn{min-height:46px;padding:0 18px}
+.burger{display:none;width:48px;height:48px;border-radius:11px;border:1.5px solid var(--line);align-items:center;justify-content:center;color:var(--ink)}
+
+/* méga-menus */
+.mega{position:absolute;left:0;right:0;top:100%;background:#fff;border-top:1px solid var(--line-2);box-shadow:0 34px 60px -34px rgba(11,31,58,.45);
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s linear .2s}
+.has-mega:hover>.mega,.has-mega.open>.mega{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.mega-in{display:grid;grid-template-columns:1fr 300px;gap:32px;padding-top:26px;padding-bottom:30px}
+.mega-head{display:flex;justify-content:space-between;align-items:center;margin:0 10px 12px}
+.mega-head p{font-family:var(--font-h);font-weight:600;color:var(--ink)}
+.mega-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mega-link{display:flex;align-items:center;gap:13px;padding:10px;border-radius:12px;transition:background-color .2s}
+.mega-link:hover{background:var(--bg-soft)}
+.mega-thumb{width:60px;height:60px;flex:none;border-radius:11px;background:#fff;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;gap:2px;padding:6px}
+.mega-thumb img{min-width:0;max-width:100%;max-height:100%;width:auto;object-fit:contain;mix-blend-mode:multiply}
+.mega-ico{width:46px;height:46px;flex:none;border-radius:11px;background:var(--bg-tint);color:var(--blue-600);display:grid;place-items:center}
+.mega-ico.urgent{background:var(--red-soft);color:var(--red)}
+.mega-link strong{display:block;font-family:var(--font-h);font-weight:500;font-size:15px;line-height:1.25;color:var(--ink)}
+.mega-link strong+span{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}
+.mega-aside{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:24px;border-radius:18px;color:rgba(255,255,255,.8);
+  background:radial-gradient(260px 160px at 100% 0%,rgba(56,182,240,.3),transparent 70%),linear-gradient(160deg,var(--navy-800),var(--navy-950))}
+.mega-aside h3{color:#fff;font-size:19px}
+.mega-aside p{font-size:15px}
+.mega-aside .btn{margin-top:auto}
+
+/* menu mobile */
+.drawer{position:fixed;inset:0;z-index:2000;background:#fff;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s linear .3s}
+.drawer.open{transform:none;visibility:visible;transition-delay:0s}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;height:72px;padding:0 var(--pad);border-bottom:1px solid var(--line-2)}
+.drawer-head img{height:46px;width:auto}
+.drawer-close{width:48px;height:48px;border-radius:11px;border:1.5px solid var(--line);display:grid;place-items:center}
+.drawer-body{flex:1;overflow:auto;padding:8px var(--pad) 24px}
+.drawer-body>ul>li{border-bottom:1px solid var(--line-2)}
+.drawer-body summary,.drawer-body .d-link{display:flex;justify-content:space-between;align-items:center;min-height:58px;font-family:var(--font-h);font-weight:500;font-size:18px;color:var(--ink);cursor:pointer;list-style:none}
+.drawer-body summary::-webkit-details-marker{display:none}
+.drawer-body details[open] summary .i{transform:rotate(180deg)}
+.drawer-body summary .i{transition:transform .2s}
+.drawer-sub{display:grid;gap:2px;padding:0 0 14px}
+.drawer-sub a{display:block;padding:9px 12px;border-radius:9px;color:var(--text);font-size:16px}
+.drawer-sub a:hover{background:var(--bg-soft)}
+.drawer-foot{display:grid;gap:10px;padding:16px var(--pad) calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line-2)}
+
+/* ---------- 4 · Héros ---------- */
+.hero{position:relative;overflow:hidden;padding:clamp(28px,3vw,40px) 0 clamp(100px,8vw,112px);
+  background:radial-gradient(900px 520px at 88% 0%,#E3EFFB 0%,rgba(227,239,251,0) 62%),linear-gradient(180deg,#F6F9FD 0%,#FFFFFF 100%)}
+.hero-swoosh{position:absolute;left:0;right:0;bottom:0;width:100%;height:300px;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 42%,#000 72%);mask-image:linear-gradient(90deg,transparent 0%,transparent 42%,#000 72%)}
+.hero-in{position:relative;display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(32px,4vw,64px);align-items:center}
+.eyebrow-pill{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;padding:7px 15px 7px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-1);font-size:14.5px;font-weight:600;color:var(--navy-800)}
+.eyebrow-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan-400);box-shadow:0 0 0 4px rgba(56,182,240,.2)}
+.hero h1{font-size:clamp(2.05rem,1.2rem + 2.4vw,3.1rem);line-height:1.07;letter-spacing:-.028em;margin-bottom:18px}
+.grad{background:linear-gradient(95deg,var(--blue-700) 0%,var(--blue-600) 45%,var(--blue-500) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:640px;margin-bottom:26px;font-size:clamp(1.06rem,.98rem + .35vw,1.2rem);color:var(--text)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.hero-proofs{display:flex;flex-wrap:wrap;gap:10px 22px}
+.hero-proofs li{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:var(--navy-800)}
+.hero-proofs .i{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--blue-600);color:#fff;stroke-width:3}
+.hero-visual{position:relative}
+.hero-panel{position:relative;aspect-ratio:1.12/1;border-radius:30px;overflow:hidden;border:1px solid #DAE6F3;display:flex;align-items:flex-end;justify-content:center;padding:0 4% 13%;
+  background:radial-gradient(120% 90% at 25% 15%,#FFFFFF 0%,#EDF4FC 52%,#DCE9F7 100%)}
+.hero-panel::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(10,42,85,.13) 1px,transparent 1.2px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(75% 60% at 70% 30%,#000 0%,transparent 75%);mask-image:radial-gradient(75% 60% at 70% 30%,#000 0%,transparent 75%)}
+.hero-panel::after{content:"";position:absolute;left:8%;right:8%;bottom:10%;height:16%;background:radial-gradient(closest-side,rgba(11,31,58,.22),transparent);z-index:0}
+.hero-img{position:relative;z-index:1;width:100%;mix-blend-mode:multiply}
+.float-card{position:absolute;z-index:2;background:#fff;border:1px solid var(--line-2);border-radius:18px;box-shadow:0 26px 50px -24px rgba(11,31,58,.42),0 2px 6px rgba(11,31,58,.06)}
+.fc-excl{top:24px;right:24px;padding:14px 18px 16px}
+.fc-label{display:flex;align-items:center;gap:7px;margin-bottom:10px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fc-label .i{width:15px;height:15px;color:var(--blue-600)}
+.fc-logos{display:flex;align-items:center;gap:16px}
+.fc-logos img{height:34px;width:auto}
+.fc-stock{left:-26px;bottom:-26px;display:flex;align-items:center;gap:13px;padding:14px 20px 14px 14px}
+.fc-ico{width:46px;height:46px;flex:none;border-radius:13px;background:var(--blue-600);color:#fff;display:grid;place-items:center}
+.fc-stock strong{display:block;font-family:var(--font-h);font-size:16.5px;line-height:1.2;color:var(--ink)}
+.fc-stock span{font-size:14.5px;color:var(--muted)}
+
+/* ---------- 5 · Besoins ---------- */
+.besoins{position:relative;z-index:5;margin-top:calc(-1 * clamp(68px,5.5vw,80px))}
+.besoins-card{padding:18px 20px 20px;border-radius:24px;background:#fff;border:1px solid var(--line-2);box-shadow:0 34px 64px -38px rgba(11,31,58,.5)}
+.besoins-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:2px 4px 14px}
+.besoins-head h2{font-size:20px}
+.besoins-head p{font-size:15.5px;color:var(--muted)}
+.besoins-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.besoin{position:relative;display:flex;flex-direction:column;gap:11px;height:100%;padding:14px 15px 16px;border-radius:15px;border:1.5px solid var(--line-2);background:var(--bg-soft);
+  transition:border-color .2s,background-color .2s,transform .2s var(--ease),box-shadow .2s}
+.besoin:hover{border-color:var(--blue-500);background:#fff;transform:translateY(-3px);box-shadow:0 16px 30px -20px rgba(0,98,184,.55)}
+.b-ico{width:40px;height:40px;border-radius:11px;background:#fff;border:1px solid var(--line-2);color:var(--blue-600);display:grid;place-items:center}
+.besoin strong{display:block;font-family:var(--font-h);font-weight:600;font-size:16px;line-height:1.25;color:var(--ink)}
+.b-sub{display:block;margin-top:3px;font-size:14px;line-height:1.35;color:var(--muted)}
+.b-arr{position:absolute;top:18px;right:16px;color:var(--blue-600);opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s var(--ease)}
+.besoin:hover .b-arr{opacity:1;transform:none}
+.besoin.urgent .b-ico{background:var(--red-soft);border-color:#F5D2CD;color:var(--red)}
+.besoin.urgent:hover{border-color:var(--red);box-shadow:0 16px 30px -20px rgba(200,55,42,.55)}
+.besoin.urgent .b-arr{color:var(--red)}
+
+/* ---------- 6 · Produits ---------- */
+.prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.prod{display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;border:1px solid var(--line);transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)}
+.prod:hover{border-color:#B7D1ED;box-shadow:0 24px 46px -28px rgba(11,31,58,.5);transform:translateY(-3px)}
+.prod-img{height:clamp(150px,13vw,184px);display:flex;align-items:center;justify-content:center;gap:5%;padding:16px;border-bottom:1px solid var(--line-2);background:linear-gradient(180deg,#F9FBFE 0%,#EEF4FA 100%)}
+.prod-img img{width:auto;height:auto;max-height:100%;max-width:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s var(--ease)}
+.prod-img.wide img{width:96%}
+.prod-img.duo img{max-width:47%}
+.prod-img.trio img{max-height:84%;max-width:30%}
+.prod:hover .prod-img img{transform:scale(1.04)}
+.prod-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:18px 20px 20px}
+.prod-body h3{font-size:18px}
+.prod-body p{font-size:15.5px;line-height:1.45;color:var(--muted)}
+.prod-brands{align-self:flex-start;margin-top:4px;padding:3px 9px;border-radius:7px;background:var(--bg-tint);font-size:13.5px;font-weight:600;color:var(--navy-700)}
+.prod-more{display:inline-flex;align-items:center;gap:7px;margin-top:auto;padding-top:12px;font-family:var(--font-h);font-weight:500;font-size:15px;color:var(--blue-600)}
+.prod-more .i{width:17px;height:17px;transition:transform .2s var(--ease)}
+.prod:hover .prod-more .i{transform:translateX(4px)}
+.prod-help{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;margin-top:22px}
+.ph-item{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:16px;background:var(--bg-soft);border:1px solid var(--line-2)}
+.ph-item p{font-size:15.5px;line-height:1.45}
+.ph-item p strong{display:block;font-family:var(--font-h);font-size:16px;color:var(--ink)}
+.ph-ico{width:46px;height:46px;flex:none;border-radius:12px;background:#fff;border:1px solid var(--line-2);color:var(--blue-600);display:grid;place-items:center}
+.ph-cta{justify-content:space-between;background:var(--bg-tint);border-color:#D2E3F5}
+
+/* ---------- 7 · Qui sommes-nous ---------- */
+.apropos-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+.apropos-txt h2{font-size:var(--h2);margin-bottom:18px}
+.apropos-txt>p{font-size:17.5px;margin-bottom:22px}
+.metiers{display:grid;gap:10px;margin-bottom:28px}
+.metiers li{display:flex;align-items:flex-start;gap:11px;font-weight:600;color:var(--navy-800)}
+.metiers .i{width:20px;height:20px;margin-top:2px;padding:3px;border-radius:50%;background:var(--bg-tint);color:var(--blue-600);stroke-width:3}
+.apropos-card{overflow:hidden;border-radius:24px;background:#fff;border:1px solid var(--line-2);box-shadow:var(--shadow-2)}
+.apropos-card img{width:100%;aspect-ratio:585/260;object-fit:cover}
+.engagements{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-2)}
+.engagement{padding:20px 18px 22px}
+.engagement+.engagement{border-left:1px solid var(--line-2)}
+.eng-ico{width:42px;height:42px;margin-bottom:12px;border-radius:12px;background:var(--bg-tint);color:var(--blue-600);display:grid;place-items:center}
+.engagement h3{font-size:16.5px;margin-bottom:3px}
+.engagement p{font-size:15px;line-height:1.4;color:var(--muted)}
+
+/* ---------- 8 · Méthode atelier ---------- */
+.methode{position:relative;overflow:hidden;color:rgba(255,255,255,.8);
+  background:radial-gradient(820px 520px at 88% 18%,rgba(14,76,146,.6),transparent 62%),radial-gradient(600px 400px at 0% 100%,rgba(56,182,240,.12),transparent 60%),var(--navy-900)}
+.methode::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.methode .wrap{position:relative}
+.meth-top{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center}
+.methode h2{color:#fff;font-size:var(--h2);margin-bottom:18px}
+.meth-intro{font-size:17.5px;max-width:560px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.stat{padding:22px 22px 20px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11)}
+.stat b{display:block;font-family:var(--font-h);font-size:clamp(2.5rem,1.9rem + 2vw,3.5rem);font-weight:600;line-height:1;letter-spacing:-.03em;color:#fff}
+.stat b small{margin-left:3px;font-size:.5em;color:var(--cyan-400)}
+.stat span{display:block;margin-top:10px;font-size:15.5px;line-height:1.45;color:rgba(255,255,255,.76)}
+.meth-visual{position:relative;display:flex;justify-content:center}
+.meth-visual img{width:100%;max-width:480px;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+.meth-visual .tag-atelier{position:absolute;left:6%;bottom:12%;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(7,28,56,.75);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:14.5px;font-weight:600}
+.meth-visual .tag-atelier .i{color:var(--cyan-400)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:60px}
+.step{position:relative;padding-top:24px;border-top:1px solid rgba(255,255,255,.16)}
+.step::before{content:"";position:absolute;top:-1px;left:0;width:52px;height:2px;background:linear-gradient(90deg,var(--cyan-400),var(--blue-500))}
+.step-n{font-family:var(--font-h);font-size:14px;font-weight:600;letter-spacing:.12em;color:var(--cyan-400)}
+.step h3{margin:10px 0 8px;font-size:19px;color:#fff}
+.step p{font-size:15.5px;line-height:1.5;color:rgba(255,255,255,.72)}
+
+/* ---------- 9 · Services ---------- */
+.serv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.serv{display:flex;flex-direction:column;gap:8px;padding:24px 24px 22px;border-radius:18px;background:#fff;border:1px solid var(--line);transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)}
+.serv:hover{border-color:#B7D1ED;box-shadow:0 24px 46px -30px rgba(11,31,58,.5);transform:translateY(-3px)}
+.serv-ico{width:50px;height:50px;margin-bottom:8px;border-radius:14px;background:var(--bg-tint);color:var(--blue-600);display:grid;place-items:center}
+.serv-ico .i{width:22px;height:22px}
+.serv.urgent .serv-ico{background:var(--red-soft);color:var(--red)}
+.serv h3{font-size:18px}
+.serv p{font-size:15.5px;line-height:1.5;color:var(--muted)}
+.serv .prod-more{padding-top:10px}
+.serv:hover .prod-more .i{transform:translateX(4px)}
+.serv-cta{justify-content:space-between;border:0;color:rgba(255,255,255,.82);
+  background:radial-gradient(260px 200px at 100% 0%,rgba(56,182,240,.35),transparent 70%),linear-gradient(155deg,var(--blue-600),var(--navy-800))}
+.serv-cta:hover{transform:none;box-shadow:none}
+.serv-cta h3{color:#fff;font-size:21px}
+.serv-cta p{color:rgba(255,255,255,.82)}
+.serv-cta .cta-stack{display:grid;gap:10px;margin-top:14px}
+.serv-cta .tel{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:600}
+
+/* ---------- 10 · Applications ---------- */
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.oilfree{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:8px;padding:clamp(24px,3vw,34px);border-radius:24px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.of-chip{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:5px 12px;border-radius:999px;background:var(--bg-tint);font-size:13.5px;font-weight:700;color:var(--blue-700)}
+.oilfree h3{font-size:clamp(1.4rem,1.15rem + .8vw,1.8rem);margin-bottom:10px}
+.oilfree>div>p{font-size:16px;margin-bottom:16px}
+.of-list{display:grid;gap:9px}
+.of-list li{display:flex;align-items:flex-start;gap:10px;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.of-list .i{width:20px;height:20px;margin-top:1px;padding:3px;border-radius:50%;background:var(--blue-600);color:#fff;stroke-width:3}
+.of-img{display:flex;align-items:flex-end;justify-content:center}
+.of-img img{width:100%;max-width:260px;mix-blend-mode:multiply}
+.sectors{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line-2)}
+.sectors li{padding:6px 13px;border-radius:999px;background:var(--bg-soft);border:1px solid var(--line-2);font-size:14px;font-weight:600;color:var(--navy-800)}
+.sur-mesure{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sm-card{position:relative;min-height:210px;overflow:hidden;border-radius:20px;background:var(--navy-900)}
+.sm-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.sm-card:hover img{transform:scale(1.05)}
+.sm-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,28,56,0) 38%,rgba(7,28,56,.9) 100%)}
+.sm-card figcaption{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;font-family:var(--font-h);font-weight:600;font-size:16.5px;line-height:1.25;color:#fff}
+.sm-card figcaption span{display:block;margin-top:3px;font-family:var(--font-b);font-weight:400;font-size:14px;color:rgba(255,255,255,.82)}
+
+/* ---------- 11 · Location + pièces ---------- */
+.lp-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px}
+.loc-card{position:relative;display:grid;grid-template-columns:1fr minmax(170px,.62fr);grid-template-areas:"txt media" "specs specs" "uses uses" "cta cta";column-gap:28px;align-items:center;overflow:hidden;padding:clamp(26px,3.6vw,46px);border-radius:26px;color:rgba(255,255,255,.82);
+  background:radial-gradient(640px 380px at 100% 0%,rgba(56,182,240,.24),transparent 62%),linear-gradient(150deg,var(--navy-800),var(--navy-950))}
+.loc-card .eyebrow{color:var(--cyan-400)}
+.loc-card h2{color:#fff;font-size:clamp(1.6rem,1.2rem + 1.2vw,2.25rem);margin-bottom:12px}
+.loc-txt{grid-area:txt}
+.loc-txt>p{font-size:16.5px}
+.loc-specs{grid-area:specs;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0 20px}
+.loc-specs li{padding:15px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.loc-specs b{display:block;font-family:var(--font-h);font-size:22px;font-weight:600;line-height:1.15;color:#fff;white-space:nowrap}
+.loc-specs span{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:rgba(255,255,255,.74)}
+.uses{grid-area:uses;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.loc-card>.btn{grid-area:cta;justify-self:start}
+.uses li{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);font-size:14px;color:#fff}
+.loc-media{grid-area:media;display:grid;place-items:center;padding:16px;border-radius:20px;background:linear-gradient(180deg,#FFFFFF,#E9F1FA)}
+.loc-media img{mix-blend-mode:multiply}
+.pieces-card{display:flex;flex-direction:column;padding:clamp(26px,3vw,36px);border-radius:26px;background:var(--bg-soft);border:1px solid var(--line)}
+.pieces-card h2{font-size:clamp(1.45rem,1.2rem + .8vw,1.85rem);margin-bottom:10px}
+.pc-txt>p{font-size:16px}
+.pc-act{display:flex;flex-direction:column;flex:1}
+.ref-form{margin:22px 0 20px}
+.ref-form label{display:block;margin-bottom:8px;font-weight:600;font-size:15px;color:var(--ink)}
+.ref-row{display:flex;gap:8px}
+.ref-row input{flex:1;min-width:0;height:52px;padding:0 14px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:16px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.ref-row input:focus{outline:none;border-color:var(--blue-600);box-shadow:0 0 0 4px rgba(0,98,184,.14)}
+.ref-row .btn{min-height:52px}
+.quick-lbl{margin-bottom:10px;font-size:14px;font-weight:600;color:var(--muted)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.quick button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:600;color:var(--navy-800);transition:border-color .2s,color .2s,background-color .2s}
+.quick button:hover{border-color:var(--blue-600);color:var(--blue-600)}
+.eshop{display:flex;align-items:center;gap:14px;margin-top:auto;padding:14px 16px;border-radius:14px;background:#fff;border:1.5px dashed #BCD1EA;font-size:14.5px;line-height:1.4}
+.eshop strong{display:block;font-family:var(--font-h);color:var(--ink);font-size:15.5px}
+.eshop .soon{margin-left:auto;flex:none;padding:4px 10px;border-radius:999px;background:var(--bg-tint);font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-700)}
+
+/* ---------- 12 · Marques + financement ---------- */
+.brands{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.brand-tile{position:relative;height:118px;display:grid;place-items:center;padding:24px 22px;border-radius:18px;background:#fff;border:1px solid var(--line);transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)}
+.brand-tile:hover{border-color:#B7D1ED;box-shadow:0 20px 40px -28px rgba(11,31,58,.5);transform:translateY(-2px)}
+.brand-tile img{max-height:54px;width:auto;object-fit:contain}
+.excl{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:4px 11px;border-radius:999px;background:var(--blue-600);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.brands-more{display:flex;justify-content:center;margin-top:26px}
+.fin{display:grid;grid-template-columns:.85fr repeat(3,1fr);gap:24px;align-items:start;margin-top:56px;padding:28px 30px;border-radius:24px;background:#fff;border:1px solid var(--line)}
+.fin-head h3{font-size:21px;margin-bottom:6px}
+.fin-head p{font-size:15.5px;color:var(--muted)}
+.fin-item{display:flex;gap:14px}
+.fin-item h4{font-size:16.5px;margin-bottom:3px}
+.fin-item p{font-size:15px;line-height:1.45;color:var(--muted)}
+.fin-ico{width:44px;height:44px;flex:none;border-radius:12px;background:var(--bg-tint);color:var(--blue-600);display:grid;place-items:center}
+
+/* ---------- 13 · Zone d'intervention ---------- */
+.zone-grid{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(32px,5vw,72px);align-items:center}
+.zone-txt h2{font-size:var(--h2);margin-bottom:16px}
+.zone-txt>p{font-size:17.5px}
+.deps{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 26px}
+.deps a{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:14.5px;font-weight:600;color:var(--navy-800);transition:border-color .2s,color .2s,background-color .2s}
+.deps a b{font-family:var(--font-h);font-weight:600;color:var(--blue-600)}
+.deps a:hover{border-color:var(--blue-500);background:var(--bg-tint)}
+.facts{display:grid;gap:12px;margin-bottom:30px}
+.facts li{display:flex;align-items:center;gap:13px;font-weight:600;color:var(--ink)}
+.fact-ico{width:40px;height:40px;flex:none;border-radius:11px;background:var(--bg-tint);color:var(--blue-600);display:grid;place-items:center}
+.map-card{position:relative;padding:18px 18px 14px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-2)}
+.carte{display:block;width:100%;height:auto}
+.carte .ctx path{fill:#E8EEF5;stroke:#fff;stroke-width:1.4;stroke-linejoin:round}
+.carte .zone path{fill:url(#zg);stroke:#fff;stroke-width:1.6;stroke-linejoin:round;transition:filter .2s}
+.carte .zone path:hover{filter:brightness(1.45)}
+.carte .lbl text{fill:#fff;font-family:var(--font-h);font-size:15px;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.carte .depot circle{fill:var(--cyan-400);stroke:#fff;stroke-width:3}
+.carte .depot .pulse{fill:rgba(56,182,240,.4);stroke:none;transform-box:fill-box;transform-origin:center;animation:depot 2.4s ease-out infinite}
+@keyframes depot{0%{transform:scale(.45);opacity:1}100%{transform:scale(2.3);opacity:0}}
+.carte .depot-lbl rect{fill:#fff;filter:drop-shadow(0 6px 10px rgba(11,31,58,.25))}
+.carte .depot-lbl text{fill:var(--ink);font-family:var(--font-h);font-size:14px;font-weight:600;text-anchor:middle;dominant-baseline:middle}
+.carte .depot-lbl path{stroke:#fff;stroke-width:2;fill:none}
+.carte .pc text{fill:#fff;font-family:var(--font-h);font-size:12.5px;font-weight:600}
+.carte .pc path{stroke:rgba(255,255,255,.8);stroke-width:1.2;fill:none}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 8px 2px;font-size:14px;color:var(--muted)}
+.map-legend span{display:inline-flex;align-items:center;gap:8px}
+.map-legend .sw{width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#0E4C92,#0A2E5C)}
+.map-legend .sw.ctx{background:#E8EEF5;border:1px solid var(--line)}
+.map-legend .sw.dp{border-radius:50%;background:var(--cyan-400);box-shadow:0 0 0 3px rgba(56,182,240,.25)}
+
+/* ---------- 14 · Actualités ---------- */
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.news{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;border:1px solid var(--line);transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)}
+.news:hover{border-color:#B7D1ED;box-shadow:0 24px 46px -30px rgba(11,31,58,.5);transform:translateY(-3px)}
+.news-img{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(180deg,#F9FBFE,#EAF1F9)}
+.news-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.news-img.contain img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain;mix-blend-mode:multiply}
+.news-img.dark{background:#0D0C11}
+.news:hover .news-img img{transform:scale(1.04)}
+.news-body{display:flex;flex-direction:column;gap:10px;flex:1;padding:20px 22px 22px}
+.tag{align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--bg-tint);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-700)}
+.news h3{font-size:19px;line-height:1.3}
+.news p{font-size:15.5px;line-height:1.5;color:var(--muted)}
+.news-meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;font-size:14px;color:var(--muted)}
+.news-meta .link{font-size:15px}
+
+/* ---------- 15 · FAQ ---------- */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,5vw,80px);align-items:start}
+.faq-aside{position:sticky;top:calc(var(--hh) + 36px)}
+.faq-aside h2{font-size:var(--h2);margin-bottom:16px}
+.faq-aside>p{font-size:17px;margin-bottom:24px}
+.faq-aside .btns{display:flex;flex-wrap:wrap;gap:10px}
+.faq-list details{border-bottom:1px solid var(--line)}
+.faq-list details:first-child{border-top:1px solid var(--line)}
+.faq-list summary{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 4px;cursor:pointer;list-style:none;font-family:var(--font-h);font-weight:500;font-size:18px;line-height:1.35;color:var(--ink)}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary:hover{color:var(--blue-700)}
+.plus{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);color:var(--blue-600);transition:transform .25s var(--ease),background-color .2s,border-color .2s,color .2s}
+.faq-list details[open] .plus{transform:rotate(45deg);background:var(--blue-600);border-color:var(--blue-600);color:#fff}
+.faq-list .ans{padding:0 56px 24px 4px;font-size:16.5px}
+
+/* ---------- 16 · Devis ---------- */
+.devis{color:rgba(255,255,255,.8);background:radial-gradient(760px 460px at 0% 0%,rgba(56,182,240,.18),transparent 60%),linear-gradient(160deg,var(--navy-800) 0%,var(--navy-950) 100%)}
+.devis-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(32px,5vw,72px);align-items:start}
+.devis h2{color:#fff;font-size:var(--h2);margin-bottom:16px}
+.devis-txt>p{font-size:17.5px}
+.contact-list{display:grid;gap:12px;margin:30px 0 28px}
+.contact-item{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background-color .2s,border-color .2s}
+a.contact-item:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.ci-ico{width:48px;height:48px;flex:none;border-radius:13px;background:rgba(56,182,240,.16);color:var(--cyan-400);display:grid;place-items:center}
+.ci-ico.urgent{background:rgba(232,90,76,.18);color:#FF8A7D}
+.contact-item strong{display:block;font-family:var(--font-h);font-size:19px;color:#fff;line-height:1.25}
+.contact-item span{font-size:14.5px}
+.next-title{margin-bottom:16px;font-size:18px;color:#fff}
+.next-steps{display:grid;gap:4px}
+.next-steps li{position:relative;display:flex;gap:16px;padding-bottom:18px}
+.next-steps li:not(:last-child)::before{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;background:rgba(255,255,255,.14)}
+.next-steps b{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(56,182,240,.16);border:1px solid rgba(56,182,240,.4);font-family:var(--font-h);font-weight:600;color:var(--cyan-400)}
+.next-steps strong{display:block;margin-bottom:2px;font-family:var(--font-h);font-weight:500;color:#fff}
+.next-steps span{font-size:15.5px;line-height:1.5}
+.form-card{padding:clamp(22px,3vw,36px);border-radius:26px;background:#fff;color:var(--text);box-shadow:0 50px 90px -46px rgba(0,0,0,.7)}
+.form-card h3{font-size:23px;margin-bottom:4px}
+.form-card .hint{font-size:14.5px;color:var(--muted);margin-bottom:22px}
+fieldset{border:0;min-width:0}
+legend{margin-bottom:12px;font-family:var(--font-h);font-weight:600;font-size:16px;color:var(--ink)}
+legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px;color:var(--navy-800);cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.chip span:hover{border-color:var(--blue-500)}
+.chip .ck{display:none;width:16px;height:16px;stroke-width:3}
+.chip input:checked+span{background:var(--blue-600);border-color:var(--blue-600);color:#fff}
+.chip input:checked+span .ck{display:block}
+.chip input:focus-visible+span{outline:3px solid var(--blue-500);outline-offset:2px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label,.field .lbl{font-weight:600;font-size:15px;color:var(--ink)}
+.req{color:var(--red)}
+.opt{font-weight:400;color:var(--muted)}
+.field input,.field textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:16px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.field textarea{min-height:110px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder,.ref-row input::placeholder{color:#8593A5}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--blue-600);box-shadow:0 0 0 4px rgba(0,98,184,.14)}
+.field.invalid input,.field.invalid textarea{border-color:var(--red);box-shadow:0 0 0 4px rgba(200,55,42,.1)}
+.err{display:none;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--red)}
+.err .i{width:16px;height:16px}
+.invalid .err{display:flex}
+.file{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:13px;border:1.5px dashed #BCD1EA;background:var(--bg-soft);cursor:pointer;transition:border-color .2s,background-color .2s}
+.file:hover,.file:focus-within{border-color:var(--blue-600);background:var(--bg-tint)}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file .f-ico{width:42px;height:42px;flex:none;border-radius:11px;background:#fff;border:1px solid var(--line-2);color:var(--blue-600);display:grid;place-items:center}
+.file strong{display:block;font-size:15.5px;color:var(--ink)}
+.file small{display:block;font-size:13.5px;color:var(--muted)}
+.consent{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin-top:20px;font-size:14.5px;line-height:1.5}
+.consent input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue-600)}
+.consent label{flex:1}
+.consent a{color:var(--blue-600);text-decoration:underline;text-underline-offset:2px}
+.consent .err{flex-basis:100%;padding-left:32px}
+.form-foot{display:grid;gap:12px;margin-top:22px}
+.form-foot .btn{width:100%}
+.form-note{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:14px;color:var(--muted)}
+.form-note span{display:inline-flex;align-items:center;gap:6px}
+.form-note .i{width:16px;height:16px;color:var(--blue-600)}
+.success{display:none;text-align:center;padding:34px 8px}
+.success .s-ico{width:68px;height:68px;margin:0 auto 18px;border-radius:50%;background:var(--bg-tint);color:var(--blue-600);display:grid;place-items:center}
+.success .s-ico .i{width:32px;height:32px;stroke-width:2.5}
+.success h3{margin-bottom:8px}
+.success small{display:block;margin-top:14px;color:var(--muted)}
+.form-card.sent form{display:none}
+.form-card.sent .success{display:block}
+
+/* ---------- 17 · Pied de page ---------- */
+.footer{padding:64px 0 0;background:var(--navy-950);color:rgba(255,255,255,.72);font-size:15px}
+.foot-grid{display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:32px}
+.foot-brand img{height:60px;width:auto;margin-bottom:16px}
+.foot-brand p{max-width:320px;margin-bottom:18px;line-height:1.55}
+.foot-tel{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-h);font-size:18px;font-weight:600;color:#fff}
+.foot-tel .i{color:var(--cyan-400)}
+.foot-client{display:inline-flex;align-items:center;gap:8px;margin-top:14px;color:#fff;font-weight:600}
+.foot-client .i{width:18px;height:18px;color:var(--cyan-400)}
+.footer h3{margin-bottom:14px;font-size:15px;font-weight:600;letter-spacing:.02em;color:#fff}
+.footer ul{display:grid;gap:8px}
+.footer a:hover{color:#fff}
+.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:50px;padding:20px 0 26px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px}
+.foot-legal{display:flex;flex-wrap:wrap;gap:8px 20px}
+
+/* barre mobile + notification */
+.mobile-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:900;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.mobile-bar .btn{flex:1;min-height:50px}
+.toast{position:fixed;left:50%;bottom:28px;z-index:2500;max-width:calc(100% - 32px);padding:14px 18px;border-radius:13px;background:var(--navy-900);color:#fff;box-shadow:var(--shadow-2);font-size:15px;opacity:0;transform:translate(-50%,16px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* apparition au défilement */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+
+/* ---------- 18 · Responsive ---------- */
+@media (max-width:1279px){
+  .nav{display:none}
+  .burger{display:inline-flex}
+  .head-actions{margin-left:auto}
+}
+@media (max-width:1100px){
+  .lp-grid{grid-template-columns:1fr}
+  .pieces-card{display:grid;grid-template-columns:.9fr 1.1fr;column-gap:40px;align-items:start}
+  .pieces-card .ref-form{margin-top:4px}
+  .besoins-grid{grid-template-columns:repeat(3,1fr)}
+  .serv-grid{grid-template-columns:repeat(2,1fr)}
+  .brands{grid-template-columns:repeat(3,1fr);row-gap:22px}
+  .fin{grid-template-columns:1fr 1fr}
+  .fin-head{grid-column:1/-1}
+  .foot-grid{grid-template-columns:1.3fr 1fr 1fr}
+  .foot-brand{grid-column:1/-1}
+}
+@media (max-width:980px){
+  .hero-in,.apropos-grid,.meth-top,.app-grid,.lp-grid,.zone-grid,.faq-grid,.devis-grid{grid-template-columns:1fr}
+  .sec-head{grid-template-columns:1fr;align-items:start}
+  .hero-visual{margin-top:8px}
+  .hero-panel{aspect-ratio:1.6/1;padding-bottom:9%}
+  .hero-img{width:min(100%,560px)}
+  .fc-stock{left:16px}
+  .prod-grid{grid-template-columns:repeat(2,1fr)}
+  .prod-help{grid-template-columns:1fr}
+  .meth-visual{order:-1}
+  .meth-visual img{max-width:360px}
+  .steps{grid-template-columns:repeat(2,1fr);row-gap:34px}
+  .news-grid{grid-template-columns:repeat(2,1fr)}
+  .faq-aside{position:static}
+  .zone-map{order:-1}
+}
+@media (max-width:760px){
+  body{font-size:16.5px;padding-bottom:78px}
+  .mobile-bar{display:flex}
+  .tb-msg,.tb-links .tb-hide{display:none}
+  .topbar-in{justify-content:center}
+  .brand img{height:46px}
+  :root{--hh:70px}
+  .btn-client{width:48px;padding:0}
+  .btn-client span{display:none}
+  .head-actions .btn-primary{display:none}
+  .hero-cta .btn{width:100%}
+  .fc-excl{top:14px;right:14px;padding:11px 13px 12px}
+  .fc-logos img{height:26px}
+  .fc-stock{left:12px;bottom:-22px;padding:11px 16px 11px 11px}
+  .besoins-card{padding:16px;border-radius:20px}
+  .besoins-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .besoin{padding:14px;gap:10px}
+  .prod-grid{gap:12px}
+  .prod-body{padding:14px 14px 16px}
+  .prod-body h3{font-size:16px}
+  .prod-body p{font-size:14px}
+  .prod-img{padding:12px}
+  .serv-grid,.news-grid{grid-template-columns:1fr}
+  .engagements{grid-template-columns:1fr}
+  .engagement+.engagement{border-left:0;border-top:1px solid var(--line-2)}
+  .engagement{display:grid;grid-template-columns:42px 1fr;column-gap:14px}
+  .engagement .eng-ico{grid-row:span 2;margin:0}
+  .oilfree{grid-template-columns:1fr}
+  .of-img img{max-width:200px}
+  .loc-card{grid-template-columns:1fr;grid-template-areas:"txt" "media" "specs" "uses" "cta"}
+  .loc-media{margin-top:22px}
+  .loc-specs{grid-template-columns:1fr;gap:8px;margin:20px 0 18px}
+  .loc-specs li{display:flex;align-items:baseline;gap:12px;padding:12px 14px}
+  .loc-specs b{font-size:19px;min-width:104px}
+  .loc-specs span{margin:0}
+  .loc-card>.btn{justify-self:stretch}
+  .ref-row input{flex:none}
+  .pieces-card{display:flex}
+  .serv:not(.serv-cta){display:grid;grid-template-columns:46px 1fr;column-gap:14px;row-gap:4px;padding:18px}
+  .serv:not(.serv-cta) .serv-ico{grid-row:span 2;width:46px;height:46px;margin:0}
+  .serv:not(.serv-cta) .prod-more{display:none}
+  .serv h3{font-size:17px}
+  .serv p{font-size:15px}
+  .hero-panel{aspect-ratio:1.3/1}
+  .prod-img{height:128px;padding:12px}
+  .brands{grid-template-columns:repeat(2,1fr)}
+  .fin{grid-template-columns:1fr;padding:22px}
+  .fields{grid-template-columns:1fr}
+  .ref-row{flex-direction:column}
+  .faq-list .ans{padding-right:4px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .toast{bottom:96px}
+}
+@media (max-width:420px){
+  .eyebrow-pill{gap:8px;padding:6px 12px 6px 10px;font-size:13px}
+  .sur-mesure{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+}
+@media print{.js .rv{opacity:1;transform:none}.site-header,.mobile-bar{position:static}}
+</style>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"LocalBusiness",
+      "name":"AFI Air Fluides Industrie",
+      "description":"Vente, installation, maintenance et location d’équipements d’air comprimé pour l’industrie : compresseurs, sécheurs, réservoirs, réseaux, générateurs d’azote et d’oxygène.",
+      "telephone":"+33 7 82 37 48 30",
+      "address":{"@type":"PostalAddress","addressRegion":"Yvelines","addressCountry":"FR"},
+      "areaServed":[
+        {"@type":"AdministrativeArea","name":"Île-de-France"},
+        {"@type":"AdministrativeArea","name":"Eure"},
+        {"@type":"AdministrativeArea","name":"Eure-et-Loir"},
+        {"@type":"AdministrativeArea","name":"Loiret"}
+      ],
+      "brand":[{"@type":"Brand","name":"Gardner Denver"},{"@type":"Brand","name":"Kaishan"},{"@type":"Brand","name":"ABAC"},{"@type":"Brand","name":"ATS"}],
+      "knowsAbout":["air comprimé industriel","compresseur à vis","compresseur sans huile","sécheur d’air comprimé","générateur d’azote","maintenance de compresseurs","audit énergétique air comprimé","location de compresseurs"]
+    },
+    {
+      "@type":"FAQPage",
+      "mainEntity":[
+        {"@type":"Question","name":"Dans quels départements intervenez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Depuis notre dépôt des Yvelines (78), nous intervenons dans toute l’Île-de-France (75, 77, 78, 91, 92, 93, 94 et 95), dans l’Eure (27), l’Eure-et-Loir (28) et le Loiret (45)."}},
+        {"@type":"Question","name":"Intervenez-vous sur toutes les marques de compresseurs ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Nous assurons la maintenance préventive et curative de toutes les marques. Nous sommes également distributeur exclusif Gardner Denver et Kaishan en Île-de-France."}},
+        {"@type":"Question","name":"Mon compresseur est en panne : que faire ?","acceptedAnswer":{"@type":"Answer","text":"Appelez-nous au 07 82 37 48 30. Nous puisons dans notre stock pour vous dépanner au plus vite et pouvons livrer un compresseur de location sous 8 h depuis les Yvelines pour maintenir votre production."}},
+        {"@type":"Question","name":"Compresseur lubrifié ou sans huile : lequel choisir ?","acceptedAnswer":{"@type":"Answer","text":"Un compresseur sans huile produit un air de classe 0 selon la norme ISO 8573-1, sans risque de contamination. Il s’impose dans l’agroalimentaire, la pharmacie, l’électronique, la peinture, la chimie ou le textile. Pour les autres usages, un compresseur à vis lubrifié reste souvent la solution la plus économique."}},
+        {"@type":"Question","name":"Comment réduire la consommation électrique de mon air comprimé ?","acceptedAnswer":{"@type":"Answer","text":"L’électricité est le premier coût d’un compresseur sur sa durée de vie. Notre audit détecte les fuites par ultrasons, mesure la consommation de votre station et chiffre un plan d’action avec son retour sur investissement."}},
+        {"@type":"Question","name":"Comment financer un nouveau compresseur ?","acceptedAnswer":{"@type":"Answer","text":"Plusieurs solutions existent : la location longue durée avec entretien et dépannage inclus, le crédit-bail avec option d’achat et les primes énergie CEE, dont nous vous aidons à monter le dossier. Nous reprenons aussi votre ancien compresseur."}}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<!-- Icônes (jeu de symboles, tracés Lucide) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><rect width="12" height="12" x="6" y="10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.48 12.89 1.51 8.53a.5.5 0 0 1-.81.47l-3.58-2.69a1 1 0 0 0-1.2 0l-3.59 2.69a.5.5 0 0 1-.81-.47l1.51-8.53"/><circle cx="12" cy="8" r="6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+</svg>
+
+<!-- Bandeau haut -->
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <p class="tb-msg"><svg class="i"><use href="#i-award"/></svg>Distributeur exclusif <strong>Gardner Denver</strong> et <strong>Kaishan</strong> en Île-de-France</p>
+    <ul class="tb-links">
+      <li class="tb-hide"><a href="#actualites">Actualités</a></li>
+      <li><a href="#devis">Contact</a></li>
+      <li><a class="tb-tel" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- En-tête -->
+<header class="site-header">
+  <div class="wrap mainbar-in">
+    <a class="brand" href="#contenu" aria-label="AFI Air Fluides Industrie, accueil"><img src="{{img:logo-afi}}" alt="AFI Air Fluides Industrie" width="148" height="54"></a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      <ul class="nav-list">
+        <li class="nav-item has-mega">
+          <button class="nav-link" type="button" aria-expanded="false" aria-controls="mega-produits">Produits<svg class="i"><use href="#i-chevron"/></svg></button>
+          <div class="mega" id="mega-produits">
+            <div class="wrap mega-in">
+              <div>
+                <div class="mega-head"><p>Nos familles de produits</p><a class="link" href="#produits">Tout le catalogue<svg class="i"><use href="#i-arrow"/></svg></a></div>
+                <ul class="mega-grid">
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vis-lubrifies}}" alt=""></span><span><strong>Compresseurs à vis</strong><span>Lubrifiés, vitesse fixe ou variable</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:sans-huile}}" alt=""></span><span><strong>Compresseurs sans huile</strong><span>Air classe 0</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:pistons}}" alt=""></span><span><strong>Pistons et palettes</strong><span>Basse et haute pression</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:secheur-adsorption}}" alt=""></span><span><strong>Sécheurs d’air</strong><span>Frigorifiques, adsorption, membrane</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:filtre-b}}" alt=""><img src="{{img:purgeur}}" alt=""></span><span><strong>Filtration et traitement</strong><span>Filtres, séparateurs, purgeurs</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:reservoirs}}" alt=""></span><span><strong>Réservoirs</strong><span>Cuves d’air comprimé</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:azote}}" alt=""></span><span><strong>Azote et oxygène</strong><span>Générateurs sur site</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:reseaux-tubes}}" alt=""></span><span><strong>Réseaux et accessoires</strong><span>Tubes et raccords</span></span></a></li>
+                </ul>
+              </div>
+              <div class="mega-aside">
+                <h3>Besoin d’aide pour choisir&nbsp;?</h3>
+                <p>Nous étudions vos besoins réels en air avant tout investissement, et reprenons votre ancien compresseur.</p>
+                <a class="btn btn-white" href="#devis" data-besoin="achat">Être conseillé<svg class="i i-go"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav-item has-mega">
+          <button class="nav-link" type="button" aria-expanded="false" aria-controls="mega-services">Services<svg class="i"><use href="#i-chevron"/></svg></button>
+          <div class="mega" id="mega-services">
+            <div class="wrap mega-in">
+              <div>
+                <div class="mega-head"><p>Nos services</p><a class="link" href="#services">Tous les services<svg class="i"><use href="#i-arrow"/></svg></a></div>
+                <ul class="mega-grid">
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="i"><use href="#i-ruler"/></svg></span><span><strong>Conseil et dimensionnement</strong><span>Étude de vos besoins en air</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="i"><use href="#i-zap"/></svg></span><span><strong>Audit énergétique</strong><span>Fuites et consommation</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="i"><use href="#i-wrench"/></svg></span><span><strong>Installation</strong><span>Prémontage en atelier</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="i"><use href="#i-calendar"/></svg></span><span><strong>Maintenance</strong><span>Préventive, toutes marques</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico urgent"><svg class="i"><use href="#i-alert"/></svg></span><span><strong>Dépannage</strong><span>Machine à l’arrêt</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="i"><use href="#i-refresh"/></svg></span><span><strong>Modernisation</strong><span>Remplacement, reprise</span></span></a></li>
+                  <li><a class="mega-link" href="#location"><span class="mega-ico"><svg class="i"><use href="#i-truck"/></svg></span><span><strong>Location</strong><span>De 2 à 45 kW, sous 8 h</span></span></a></li>
+                  <li><a class="mega-link" href="#pieces"><span class="mega-ico"><svg class="i"><use href="#i-package"/></svg></span><span><strong>Pièces détachées</strong><span>Kits, huiles, filtres</span></span></a></li>
+                </ul>
+              </div>
+              <div class="mega-aside">
+                <h3>Machine à l’arrêt&nbsp;?</h3>
+                <p>Appelez directement notre équipe technique : nous puisons dans notre stock pour vous dépanner au plus vite.</p>
+                <a class="btn btn-white" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="#location">Location</a></li>
+        <li class="nav-item"><a class="nav-link" href="#marques">Marques</a></li>
+        <li class="nav-item"><a class="nav-link" href="#applications">Réalisations</a></li>
+        <li class="nav-item"><a class="nav-link" href="#apropos">Qui sommes-nous&nbsp;?</a></li>
+      </ul>
+    </nav>
+
+    <div class="head-actions">
+      <a class="btn btn-ghost btn-client" href="#" data-toast="L’Espace client ouvrira avec l’Extranet AFI : documents, tarifs et commandes." aria-label="Espace client"><svg class="i"><use href="#i-user"/></svg><span>Espace client</span></a>
+      <a class="btn btn-primary" href="#devis">Demander un devis</a>
+      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile"><svg class="i"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- Menu mobile -->
+<div class="drawer" id="menu-mobile" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="drawer-head">
+    <img src="{{img:logo-afi}}" alt="AFI Air Fluides Industrie" width="126" height="46">
+    <button class="drawer-close" type="button" aria-label="Fermer le menu"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-body">
+    <ul>
+      <li><details><summary>Produits<svg class="i"><use href="#i-chevron"/></svg></summary>
+        <div class="drawer-sub">
+          <a href="#produits">Compresseurs à vis</a><a href="#produits">Compresseurs sans huile</a><a href="#produits">Pistons et palettes</a><a href="#produits">Sécheurs d’air</a>
+          <a href="#produits">Filtration et traitement</a><a href="#produits">Réservoirs</a><a href="#produits">Azote et oxygène</a><a href="#produits">Réseaux et accessoires</a>
+        </div></details></li>
+      <li><details><summary>Services<svg class="i"><use href="#i-chevron"/></svg></summary>
+        <div class="drawer-sub">
+          <a href="#services">Conseil et dimensionnement</a><a href="#services">Audit énergétique</a><a href="#services">Installation</a><a href="#services">Maintenance</a>
+          <a href="#services">Dépannage</a><a href="#services">Modernisation</a><a href="#pieces">Pièces détachées</a>
+        </div></details></li>
+      <li><a class="d-link" href="#location">Location</a></li>
+      <li><a class="d-link" href="#marques">Marques</a></li>
+      <li><a class="d-link" href="#applications">Réalisations</a></li>
+      <li><a class="d-link" href="#apropos">Qui sommes-nous&nbsp;?</a></li>
+      <li><a class="d-link" href="#actualites">Actualités</a></li>
+    </ul>
+  </div>
+  <div class="drawer-foot">
+    <a class="btn btn-primary btn-lg" href="#devis">Demander un devis</a>
+    <a class="btn btn-urgent btn-lg" href="tel:+33782374830"><span class="pulse-dot"></span>Urgence&nbsp;: <strong class="nowrap">07 82 37 48 30</strong></a>
+    <a class="btn btn-ghost" href="#" data-toast="L’Espace client ouvrira avec l’Extranet AFI : documents, tarifs et commandes."><svg class="i"><use href="#i-user"/></svg>Espace client</a>
+  </div>
+</div>
+
+<main id="contenu">
+
+<!-- Héros -->
+<section class="hero" aria-labelledby="hero-titre">
+  <svg class="hero-swoosh" viewBox="0 0 1440 340" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="sw1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#38B6F0" stop-opacity="0"/><stop offset=".35" stop-color="#38B6F0" stop-opacity=".55"/><stop offset=".75" stop-color="#0A84D6" stop-opacity=".35"/><stop offset="1" stop-color="#0062B8" stop-opacity="0"/></linearGradient>
+      <linearGradient id="sw2" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0A2A55" stop-opacity="0"/><stop offset=".4" stop-color="#0E3A70" stop-opacity=".35"/><stop offset="1" stop-color="#0E3A70" stop-opacity="0"/></linearGradient>
+    </defs>
+    <path d="M-40 268 C 300 352, 640 150, 1480 46" stroke="url(#sw1)" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/>
+    <path d="M-40 296 C 340 360, 700 196, 1480 104" stroke="url(#sw2)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>
+    <path d="M-40 320 C 400 368, 780 250, 1480 168" stroke="url(#sw1)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="wrap hero-in">
+    <div class="hero-txt">
+      <p class="eyebrow-pill"><span class="dot"></span>Compresseurs · Sécheurs · Réseaux d’air comprimé</p>
+      <h1 id="hero-titre">Votre partenaire <span class="grad">air comprimé industriel</span> en Île-de-France</h1>
+      <p class="lead">AFI vend, installe et entretient vos équipements d’air comprimé industriel : compresseurs, sécheurs et réseaux. Matériel en stock dans les Yvelines, centrales prémontées et testées en atelier, intervention rapide en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#devis">Demander un devis<svg class="i i-go"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-urgent btn-lg" href="tel:+33782374830"><span class="pulse-dot"></span>Machine à l’arrêt&nbsp;? <strong class="nowrap">07 82 37 48 30</strong></a>
+      </div>
+      <ul class="hero-proofs">
+        <li><svg class="i"><use href="#i-check"/></svg>Stock permanent</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Prémontage en atelier</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Maintenance toutes marques</li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-panel">
+        <img class="hero-img" src="{{img:hero-gamme}}" alt="Gamme de compresseurs à vis Gardner Denver distribuée par AFI" width="873" height="480">
+      </div>
+      <div class="float-card fc-excl">
+        <span class="fc-label"><svg class="i"><use href="#i-award"/></svg>Exclusivité Île-de-France</span>
+        <div class="fc-logos"><img src="{{img:marque-gardner-denver}}" alt="Gardner Denver" width="100" height="34"><img src="{{img:marque-kaishan}}" alt="Kaishan" width="52" height="34"></div>
+      </div>
+      <div class="float-card fc-stock">
+        <span class="fc-ico"><svg class="i"><use href="#i-truck"/></svg></span>
+        <div><strong>Livraison en moins de 24&nbsp;h</strong><span>Matériel disponible au dépôt (78)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Orientation par besoin -->
+<section class="besoins" aria-labelledby="besoins-titre">
+  <div class="wrap">
+    <div class="besoins-card">
+      <div class="besoins-head">
+        <h2 id="besoins-titre">Que recherchez-vous&nbsp;?</h2>
+        <p>Choisissez votre besoin : nous préparons votre demande.</p>
+      </div>
+      <ul class="besoins-grid">
+        <li><a class="besoin" href="#devis" data-besoin="achat"><span class="b-ico"><svg class="i"><use href="#i-gauge"/></svg></span><span><strong>Un équipement</strong><span class="b-sub">Compresseur, sécheur, cuve</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="besoin" href="#devis" data-besoin="maintenance"><span class="b-ico"><svg class="i"><use href="#i-calendar"/></svg></span><span><strong>Une maintenance</strong><span class="b-sub">Préventive, toutes marques</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="besoin urgent" href="#devis" data-besoin="depannage"><span class="b-ico"><svg class="i"><use href="#i-alert"/></svg></span><span><strong>Un dépannage</strong><span class="b-sub">Machine à l’arrêt</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="besoin" href="#devis" data-besoin="location"><span class="b-ico"><svg class="i"><use href="#i-truck"/></svg></span><span><strong>Une location</strong><span class="b-sub">De 2 à 45 kW, livrée sous 8 h</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="besoin" href="#devis" data-besoin="pieces"><span class="b-ico"><svg class="i"><use href="#i-package"/></svg></span><span><strong>Des pièces</strong><span class="b-sub">Kits, huiles, filtres</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="besoin" href="#devis" data-besoin="audit"><span class="b-ico"><svg class="i"><use href="#i-zap"/></svg></span><span><strong>Un audit énergie</strong><span class="b-sub">Fuites et consommation</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Produits -->
+<section class="sec" id="produits" aria-labelledby="produits-titre">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">Nos produits</p><h2 id="produits-titre">Nos équipements d’air comprimé industriel</h2></div>
+      <p class="sec-intro">De la production au point d’utilisation : toute la chaîne de l’air comprimé chez un seul fournisseur. Chaque gamme présente ses caractéristiques, ses applications et sa documentation technique.</p>
+    </div>
+    <div class="prod-grid rv">
+      <a class="prod" href="#produits">
+        <div class="prod-img"><img src="{{img:vis-lubrifies}}" alt="Compresseurs à vis Gardner Denver et Kaishan" width="311" height="213" loading="lazy"></div>
+        <div class="prod-body"><h3>Compresseurs à vis</h3><p>Lubrifiés, à vitesse fixe ou variable</p><span class="prod-brands">Gardner Denver · Kaishan</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="prod" href="#produits">
+        <div class="prod-img"><img src="{{img:sans-huile}}" alt="Compresseur sans huile Gardner Denver PureAir" width="379" height="309" loading="lazy"></div>
+        <div class="prod-body"><h3>Compresseurs sans huile</h3><p>Air 100 % pur, classe 0 (ISO&nbsp;8573-1)</p><span class="prod-brands">Gardner Denver</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="prod" href="#produits">
+        <div class="prod-img duo"><img src="{{img:pistons}}" alt="Compresseur à piston ABAC" width="146" height="135" loading="lazy"><img src="{{img:palettes}}" alt="Compresseur à palettes" width="181" height="130" loading="lazy"></div>
+        <div class="prod-body"><h3>Compresseurs à pistons et palettes</h3><p>Basse et haute pression</p><span class="prod-brands">ABAC · AVM</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="prod" href="#produits">
+        <div class="prod-img duo"><img src="{{img:secheur-frigo}}" alt="Sécheur frigorifique ATS" width="110" height="136" loading="lazy"><img src="{{img:secheur-adsorption}}" alt="Sécheurs par adsorption ATS" width="173" height="189" loading="lazy"></div>
+        <div class="prod-body"><h3>Sécheurs d’air comprimé</h3><p>Frigorifiques, par adsorption ou à membrane</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="prod" href="#produits">
+        <div class="prod-img trio"><img src="{{img:filtre-a}}" alt="Filtre d’air comprimé" width="41" height="110" loading="lazy"><img src="{{img:filtre-b}}" alt="Séparateur eau huile" width="66" height="119" loading="lazy"><img src="{{img:purgeur}}" alt="Purgeur de condensats" width="84" height="105" loading="lazy"></div>
+        <div class="prod-body"><h3>Filtration et traitement</h3><p>Filtres, séparateurs, purgeurs de condensats</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="prod" href="#produits">
+        <div class="prod-img"><img src="{{img:reservoirs}}" alt="Réservoirs d’air comprimé Pauchard horizontal et vertical" width="242" height="203" loading="lazy"></div>
+        <div class="prod-body"><h3>Réservoirs d’air comprimé</h3><p>Cuves dimensionnées pour chaque installation</p><span class="prod-brands">Pauchard</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="prod" href="#produits">
+        <div class="prod-img"><img src="{{img:azote}}" alt="Générateur d’azote ATS" width="136" height="218" loading="lazy"></div>
+        <div class="prod-body"><h3>Générateurs d’azote et d’oxygène</h3><p>Azote jusqu’à 99,999 %, oxygène jusqu’à 99,5 %</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+      <a class="prod" href="#produits">
+        <div class="prod-img wide"><img src="{{img:reseaux-tubes}}" alt="Tubes de réseau d’air comprimé AIRpipe" width="359" height="90" loading="lazy"></div>
+        <div class="prod-body"><h3>Réseaux et accessoires</h3><p>Tubes prédécoupés et raccords, préparés en atelier</p><span class="prod-brands">AIRpipe</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
+      </a>
+    </div>
+    <div class="prod-help rv">
+      <div class="ph-item"><span class="ph-ico"><svg class="i"><use href="#i-download"/></svg></span><p><strong>Documentation téléchargeable</strong>Fiches techniques et notices PDF sur chaque fiche produit.</p></div>
+      <div class="ph-item ph-cta"><p><strong>Besoin d’aide pour choisir&nbsp;?</strong>Nous étudions vos besoins réels en air avant tout investissement.</p><a class="btn btn-outline" href="#devis" data-besoin="achat">Être conseillé</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- Qui sommes-nous -->
+<section class="sec sec-soft" id="apropos" aria-labelledby="apropos-titre">
+  <div class="wrap apropos-grid">
+    <div class="apropos-txt rv">
+      <p class="eyebrow">Qui sommes-nous</p>
+      <h2 id="apropos-titre">Un seul interlocuteur pour tout votre air comprimé</h2>
+      <p>AFI accompagne les industriels de l’étude à la maintenance de leur production d’air comprimé. Distributeur exclusif Gardner Denver et Kaishan en Île-de-France, nous intervenons aussi sur toutes les marques du marché.</p>
+      <ul class="metiers">
+        <li><svg class="i"><use href="#i-check"/></svg>Vente de compresseurs, sécheurs, cuves et réseaux</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Installation, mise en service et maintenance</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Location, occasion et audits énergétiques</li>
+      </ul>
+      <a class="link" href="#apropos">Découvrir AFI<svg class="i"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="apropos-card rv">
+      <img src="{{img:salle-machines}}" alt="Salle des machines équipée d’un compresseur, d’un sécheur et d’un réservoir d’air comprimé" width="585" height="260" loading="lazy">
+      <ul class="engagements">
+        <li class="engagement"><span class="eng-ico"><svg class="i"><use href="#i-headset"/></svg></span><h3>Service client</h3><p>Être présent, vraiment.</p></li>
+        <li class="engagement"><span class="eng-ico"><svg class="i"><use href="#i-target"/></svg></span><h3>Proactivité</h3><p>Anticiper plutôt que subir.</p></li>
+        <li class="engagement"><span class="eng-ico"><svg class="i"><use href="#i-shield"/></svg></span><h3>Fiabilité</h3><p>Tenir nos engagements.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Méthode atelier -->
+<section class="sec methode on-dark" aria-labelledby="methode-titre">
+  <div class="wrap">
+    <div class="meth-top">
+      <div class="rv">
+        <p class="eyebrow">Notre point fort</p>
+        <h2 id="methode-titre">Prémontage et tests en atelier : moins de chantier, plus de fiabilité</h2>
+        <p class="meth-intro">Votre centrale d’air est assemblée et essayée dans notre atelier avant d’arriver chez vous. Sur site, il ne reste qu’à la raccorder : votre production est moins longtemps perturbée.</p>
+        <div class="stats">
+          <div class="stat"><b>85<small>%</small></b><span>de temps gagné sur le chantier, grâce au montage en atelier</span></div>
+          <div class="stat"><b>99<small>%</small></b><span>de mises en route réussies du premier coup, grâce aux essais au dépôt</span></div>
+        </div>
+      </div>
+      <div class="meth-visual rv">
+        <img src="{{img:vis-airend}}" alt="Bloc vis d’un compresseur d’air industriel en coupe" width="495" height="397" loading="lazy">
+        <span class="tag-atelier"><svg class="i"><use href="#i-wrench"/></svg>Assemblé et testé dans les Yvelines</span>
+      </div>
+    </div>
+    <ol class="steps rv">
+      <li class="step"><span class="step-n">01</span><h3>Relevé sur site</h3><p>Visite technique : mesures, photos, implantation et accès au local.</p></li>
+      <li class="step"><span class="step-n">02</span><h3>Montage en atelier</h3><p>Compresseur, cuve et sécheur équipés et testés, réseau en tubes prédécoupés.</p></li>
+      <li class="step"><span class="step-n">03</span><h3>Contrôle au dépôt</h3><p>Essais et contrôle d’étanchéité avant le départ.</p></li>
+      <li class="step"><span class="step-n">04</span><h3>Raccordement</h3><p>Le technicien raccorde au tableau électrique et visse le réseau d’air.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Services -->
+<section class="sec" id="services" aria-labelledby="services-titre">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">Nos services</p><h2 id="services-titre">Un accompagnement complet, de l’étude au dépannage</h2></div>
+      <p class="sec-intro">Une équipe technique qui connaît vos installations, du premier conseil jusqu’au suivi de vos équipements, quelle que soit leur marque.</p>
+    </div>
+    <div class="serv-grid rv">
+      <a class="serv" href="#services"><span class="serv-ico"><svg class="i"><use href="#i-ruler"/></svg></span><h3>Conseil et dimensionnement</h3><p>Étude de vos besoins réels en air avant tout investissement.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a class="serv" href="#services"><span class="serv-ico"><svg class="i"><use href="#i-zap"/></svg></span><h3>Audit énergétique et fuites</h3><p>Recherche de fuites par ultrasons, mesure des consommations et plan d’action chiffré.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a class="serv" href="#services"><span class="serv-ico"><svg class="i"><use href="#i-wrench"/></svg></span><h3>Installation et mise en service</h3><p>Centrales prémontées en atelier, raccordées rapidement sur votre site.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a class="serv" href="#services"><span class="serv-ico"><svg class="i"><use href="#i-calendar"/></svg></span><h3>Maintenance multimarque</h3><p>Entretien préventif et curatif de vos équipements, toutes marques.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a class="serv urgent" href="#services"><span class="serv-ico"><svg class="i"><use href="#i-alert"/></svg></span><h3>Dépannage et recherche de panne</h3><p>Une machine à l’arrêt&nbsp;? Nous puisons dans notre stock pour vous dépanner au plus vite.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a class="serv" href="#services"><span class="serv-ico"><svg class="i"><use href="#i-refresh"/></svg></span><h3>Remplacement et modernisation</h3><p>Renouvellement de vos équipements et reprise de votre ancien compresseur.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <a class="serv" href="#location"><span class="serv-ico"><svg class="i"><use href="#i-truck"/></svg></span><h3>Location d’équipements</h3><p>Compresseurs de 2 à 45 kW, livrables sous 8 h depuis les Yvelines.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></a>
+      <div class="serv serv-cta">
+        <div><h3>Un projet ou une urgence&nbsp;?</h3><p>Un technicien vous répond et vous conseille.</p></div>
+        <div class="cta-stack">
+          <a class="btn btn-white" href="#devis">Demander un devis<svg class="i i-go"><use href="#i-arrow"/></svg></a>
+          <a class="tel" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Applications et solutions sur mesure -->
+<section class="sec sec-soft" id="applications" aria-labelledby="applications-titre">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">Applications</p><h2 id="applications-titre">Des solutions adaptées à votre métier</h2></div>
+      <div class="sec-intro"><p>Industrie générale, procédés sensibles ou contraintes de site : nous concevons l’installation qui correspond à votre usage réel.</p><a class="link" href="#applications">Voir nos réalisations<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    </div>
+    <div class="app-grid">
+      <article class="oilfree rv">
+        <div>
+          <span class="of-chip">Compresseurs sans huile</span>
+          <h3>Un air 100 % pur, classe 0</h3>
+          <p>Piston sec, scroll, vis sèche, injection d’eau et lobes : la bonne technologie pour les procédés les plus exigeants.</p>
+          <ul class="of-list">
+            <li><svg class="i"><use href="#i-check"/></svg>Aucun risque de contamination ni de rappel de lot</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Qualité d’air certifiée classe 0 selon ISO&nbsp;8573-1</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Moins de filtration, moins d’entretien</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Condensats sans huile, plus simples à traiter</li>
+          </ul>
+        </div>
+        <div class="of-img"><img src="{{img:sans-huile-b}}" alt="Compresseur sans huile Gardner Denver" width="338" height="401" loading="lazy"></div>
+        <ul class="sectors" aria-label="Secteurs concernés">
+          <li>Agroalimentaire</li><li>Pharmacie</li><li>Électronique</li><li>Peinture</li><li>Chimie</li><li>Textile</li>
+        </ul>
+      </article>
+      <div class="sur-mesure rv">
+        <figure class="sm-card"><img src="{{img:outdoor}}" alt="Compresseur Gardner Denver installé en extérieur" width="393" height="359" loading="lazy"><figcaption>Compresseurs extérieurs<span>Installation en plein air</span></figcaption></figure>
+        <figure class="sm-card"><img src="{{img:skid}}" alt="Production d’air comprimé sur skid avec compresseur, réservoir et sécheur" width="513" height="309" loading="lazy"><figcaption>Production sur skid<span>Air ou azote, prêt à raccorder</span></figcaption></figure>
+        <figure class="sm-card"><img src="{{img:conteneur}}" alt="Centrale d’air comprimé installée dans un conteneur" width="480" height="359" loading="lazy"><figcaption>Production en conteneur<span>Solution clé en main</span></figcaption></figure>
+        <figure class="sm-card"><img src="{{img:sans-huile-ouvert}}" alt="Compresseur industriel conçu sur mesure" width="603" height="408" loading="lazy"><figcaption>Sur mesure ou embarqué<span>Conçu selon vos contraintes</span></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Location + pièces détachées -->
+<section class="sec" aria-label="Location et pièces détachées">
+  <div class="wrap lp-grid">
+    <article class="loc-card rv" id="location" aria-labelledby="location-titre">
+      <div class="loc-txt">
+        <p class="eyebrow">Location</p>
+        <h2 id="location-titre">Votre air comprimé sans interruption</h2>
+        <p>Panne, pic d’activité ou travaux : un compresseur de location prend le relais rapidement, pour quelques jours ou plusieurs mois.</p>
+      </div>
+      <div class="loc-media"><img src="{{img:gamme-petite}}" alt="Compresseurs de location Gardner Denver de différentes puissances" width="600" height="330" loading="lazy"></div>
+      <ul class="loc-specs">
+        <li><b>2 à 45 kW</b><span>Parc de location</span></li>
+        <li><b>Sous 8 h</b><span>Livraison depuis les Yvelines</span></li>
+        <li><b>3 versions</b><span>Simple, sur skid ou en conteneur</span></li>
+      </ul>
+      <ul class="uses" aria-label="Situations">
+        <li>Dépannage et urgence</li><li>Pic d’activité</li><li>Pendant vos travaux</li><li>Longue durée</li>
+      </ul>
+      <a class="btn btn-white btn-lg" href="#devis" data-besoin="location">Demander une disponibilité<svg class="i i-go"><use href="#i-arrow"/></svg></a>
+    </article>
+    <article class="pieces-card rv" id="pieces" aria-labelledby="pieces-titre">
+      <div class="pc-txt">
+        <p class="eyebrow">Pièces détachées</p>
+        <h2 id="pieces-titre">Pièces et consommables</h2>
+        <p>Kits d’entretien, huiles, filtres, accessoires de raccordement : indiquez une référence ou un modèle de machine, nous vous répondons rapidement.</p>
+      </div>
+      <div class="pc-act">
+      <form class="ref-form" id="form-ref" novalidate>
+        <label for="ref">Référence ou modèle de machine</label>
+        <div class="ref-row">
+          <input id="ref" name="ref" type="text" placeholder="Ex. : Kaishan KRSC 7.5" autocomplete="off">
+          <button class="btn btn-primary" type="submit">Demander<svg class="i i-go"><use href="#i-arrow"/></svg></button>
+        </div>
+      </form>
+      <p class="quick-lbl">Demandes fréquentes</p>
+      <ul class="quick">
+        <li><button type="button" data-piece="Kit d’entretien pour ">Kits d’entretien</button></li>
+        <li><button type="button" data-piece="Huile pour ">Huiles</button></li>
+        <li><button type="button" data-piece="Filtres (air, huile, séparateur) pour ">Filtres</button></li>
+        <li><button type="button" data-piece="Purgeur de condensats pour ">Purgeurs</button></li>
+        <li><button type="button" data-piece="Courroie pour ">Courroies</button></li>
+        <li><button type="button" data-piece="Raccords et flexibles pour ">Raccords</button></li>
+      </ul>
+      <div class="eshop"><span class="fc-ico"><svg class="i"><use href="#i-cart"/></svg></span><span><strong>E-Shop AFI</strong>La commande en ligne de vos pièces arrive bientôt.</span><span class="soon">Bientôt</span></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- Marques + financement -->
+<section class="sec sec-soft" id="marques" aria-labelledby="marques-titre">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <p class="eyebrow">Nos marques</p>
+      <h2 id="marques-titre">Des marques reconnues, un seul interlocuteur</h2>
+      <p class="sec-intro">Distributeur exclusif Gardner Denver et Kaishan en Île-de-France. Compresseurs à piston et accessoires ABAC, traitement de l’air ATS, réservoirs Pauchard et réseaux AIRpipe.</p>
+    </div>
+    <ul class="brands rv">
+      <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img src="{{img:marque-gardner-denver}}" alt="Gardner Denver" width="289" height="98" loading="lazy"></li>
+      <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img src="{{img:marque-kaishan}}" alt="Kaishan" width="209" height="138" loading="lazy"></li>
+      <li class="brand-tile"><img src="{{img:marque-abac}}" alt="ABAC" width="229" height="78" loading="lazy"></li>
+      <li class="brand-tile"><img src="{{img:marque-ats}}" alt="ATS Air Treatment Solutions" width="274" height="78" loading="lazy"></li>
+      <li class="brand-tile"><img src="{{img:marque-pauchard}}" alt="Réservoirs X. Pauchard" width="246" height="48" loading="lazy"></li>
+      <li class="brand-tile"><img src="{{img:marque-airpipe}}" alt="AIRpipe" width="210" height="47" loading="lazy"></li>
+    </ul>
+    <div class="brands-more"><a class="link" href="#marques">Découvrir nos marques<svg class="i"><use href="#i-arrow"/></svg></a></div>
+
+    <div class="fin rv">
+      <div class="fin-head"><h3>Financer votre installation</h3><p>Des solutions adaptées à votre trésorerie, et la reprise de votre ancien compresseur.</p></div>
+      <div class="fin-item"><span class="fin-ico"><svg class="i"><use href="#i-wallet"/></svg></span><div><h4>Location longue durée</h4><p>Mensualité fixe : machine, entretien et dépannage inclus.</p></div></div>
+      <div class="fin-item"><span class="fin-ico"><svg class="i"><use href="#i-file"/></svg></span><div><h4>Achat financé</h4><p>Crédit-bail avec notre partenaire, entretien inclus, option d’achat.</p></div></div>
+      <div class="fin-item"><span class="fin-ico"><svg class="i"><use href="#i-zap"/></svg></span><div><h4>Primes énergie CEE</h4><p>Aide au montage des dossiers : vitesse variable, récupération de chaleur.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Zone d'intervention -->
+<section class="sec" id="zone" aria-labelledby="zone-titre">
+  <div class="wrap zone-grid">
+    <div class="zone-txt rv">
+      <p class="eyebrow">Zone d’intervention</p>
+      <h2 id="zone-titre">Une équipe proche de vos sites de production</h2>
+      <p>Depuis notre dépôt des Yvelines, nous intervenons rapidement dans toute l’Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.</p>
+      <ul class="deps" aria-label="Départements desservis">
+        <li><a href="#zone"><b>75</b>Paris</a></li><li><a href="#zone"><b>77</b>Seine-et-Marne</a></li><li><a href="#zone"><b>78</b>Yvelines</a></li><li><a href="#zone"><b>91</b>Essonne</a></li>
+        <li><a href="#zone"><b>92</b>Hauts-de-Seine</a></li><li><a href="#zone"><b>93</b>Seine-Saint-Denis</a></li><li><a href="#zone"><b>94</b>Val-de-Marne</a></li><li><a href="#zone"><b>95</b>Val-d’Oise</a></li>
+        <li><a href="#zone"><b>27</b>Eure</a></li><li><a href="#zone"><b>28</b>Eure-et-Loir</a></li><li><a href="#zone"><b>45</b>Loiret</a></li>
+      </ul>
+      <ul class="facts">
+        <li><span class="fact-ico"><svg class="i"><use href="#i-warehouse"/></svg></span>Stock permanent au dépôt des Yvelines</li>
+        <li><span class="fact-ico"><svg class="i"><use href="#i-truck"/></svg></span>Livraison en moins de 24 h</li>
+        <li><span class="fact-ico"><svg class="i"><use href="#i-clock"/></svg></span>Compresseur de location livrable sous 8 h</li>
+      </ul>
+      <a class="btn btn-primary" href="#devis">Nous contacter<svg class="i i-go"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="zone-map rv">
+      <div class="map-card">
+        {{svg:carte-zone}}
+        <div class="map-legend"><span><i class="sw"></i>Zone d’intervention</span><span><i class="sw ctx"></i>Départements voisins</span><span><i class="sw dp"></i>Dépôt AFI (78)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Actualités -->
+<section class="sec sec-soft" id="actualites" aria-labelledby="actualites-titre">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">Actualités et conseils</p><h2 id="actualites-titre">Le coin technique de l’air comprimé</h2></div>
+      <div class="sec-intro"><p>Conseils d’experts, nouveautés produits et bonnes pratiques pour une installation plus fiable et plus économe.</p><a class="link" href="#actualites">Toutes les actualités<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    </div>
+    <div class="news-grid rv">
+      <a class="news" href="#actualites">
+        <div class="news-img dark"><img src="{{img:vis-airend}}" alt="Bloc vis de compresseur" width="495" height="397" loading="lazy"></div>
+        <div class="news-body"><span class="tag">Énergie</span><h3>Combien coûte vraiment votre air comprimé&nbsp;?</h3><p>Fuites, réglages, surdimensionnement : les postes qui alourdissent votre facture d’électricité et comment les repérer.</p><div class="news-meta"><span>5 min de lecture</span><span class="link">Lire<svg class="i"><use href="#i-arrow"/></svg></span></div></div>
+      </a>
+      <a class="news" href="#actualites">
+        <div class="news-img contain"><img src="{{img:sans-huile-b}}" alt="Compresseur sans huile" width="338" height="401" loading="lazy"></div>
+        <div class="news-body"><span class="tag">Conseil technique</span><h3>Compresseur lubrifié ou sans huile : comment choisir&nbsp;?</h3><p>Qualité d’air, coûts d’exploitation, normes : les critères pour choisir la bonne technologie selon votre activité.</p><div class="news-meta"><span>6 min de lecture</span><span class="link">Lire<svg class="i"><use href="#i-arrow"/></svg></span></div></div>
+      </a>
+      <a class="news" href="#actualites">
+        <div class="news-img"><img src="{{img:skid}}" alt="Centrale d’air comprimé sur skid" width="513" height="309" loading="lazy"></div>
+        <div class="news-body"><span class="tag">Financement</span><h3>Primes CEE : financer un compresseur à vitesse variable</h3><p>Comment fonctionnent les certificats d’économies d’énergie et quelles installations peuvent en bénéficier.</p><div class="news-meta"><span>4 min de lecture</span><span class="link">Lire<svg class="i"><use href="#i-arrow"/></svg></span></div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq" aria-labelledby="faq-titre">
+  <div class="wrap faq-grid">
+    <div class="faq-aside rv">
+      <p class="eyebrow">Questions fréquentes</p>
+      <h2 id="faq-titre">Vos questions, nos réponses</h2>
+      <p>Vous ne trouvez pas votre réponse&nbsp;? Notre équipe technique vous répond directement.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="#devis">Poser une question</a>
+        <a class="btn btn-ghost" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a>
+      </div>
+    </div>
+    <div class="faq-list rv">
+      <details open>
+        <summary>Dans quels départements intervenez-vous&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <div class="ans"><p>Depuis notre dépôt des Yvelines (78), nous intervenons dans toute l’Île-de-France (75, 77, 78, 91, 92, 93, 94 et 95), dans l’Eure (27), l’Eure-et-Loir (28) et le Loiret (45).</p></div>
+      </details>
+      <details>
+        <summary>Intervenez-vous sur toutes les marques de compresseurs&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <div class="ans"><p>Oui. Nous assurons la maintenance préventive et curative de toutes les marques. Nous sommes également distributeur exclusif Gardner Denver et Kaishan en Île-de-France.</p></div>
+      </details>
+      <details>
+        <summary>Mon compresseur est en panne : que faire&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <div class="ans"><p>Appelez-nous au <a class="link" href="tel:+33782374830"><span class="nowrap">07 82 37 48 30</span></a>. Nous puisons dans notre stock pour vous dépanner au plus vite et pouvons livrer un compresseur de location sous 8 h depuis les Yvelines pour maintenir votre production.</p></div>
+      </details>
+      <details>
+        <summary>Compresseur lubrifié ou sans huile : lequel choisir&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <div class="ans"><p>Un compresseur sans huile produit un air de classe 0 selon la norme ISO&nbsp;8573-1, sans risque de contamination. Il s’impose dans l’agroalimentaire, la pharmacie, l’électronique, la peinture, la chimie ou le textile. Pour les autres usages, un compresseur à vis lubrifié reste souvent la solution la plus économique.</p></div>
+      </details>
+      <details>
+        <summary>Comment réduire la consommation électrique de mon air comprimé&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <div class="ans"><p>L’électricité est le premier coût d’un compresseur sur sa durée de vie. Notre audit détecte les fuites par ultrasons, mesure la consommation de votre station et chiffre un plan d’action avec son retour sur investissement.</p></div>
+      </details>
+      <details>
+        <summary>Comment financer un nouveau compresseur&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <div class="ans"><p>Plusieurs solutions existent : la location longue durée avec entretien et dépannage inclus, le crédit-bail avec option d’achat et les primes énergie CEE, dont nous vous aidons à monter le dossier. Nous reprenons aussi votre ancien compresseur.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Demande de devis -->
+<section class="sec devis on-dark" id="devis" aria-labelledby="devis-titre">
+  <div class="wrap devis-grid">
+    <div class="devis-txt rv">
+      <p class="eyebrow">Demande de devis</p>
+      <h2 id="devis-titre">Parlez-nous de votre besoin</h2>
+      <p>Quelques informations suffisent : un technicien vous recontacte pour préciser votre demande et vous proposer la solution adaptée.</p>
+      <div class="contact-list">
+        <a class="contact-item" href="tel:+33782374830"><span class="ci-ico urgent"><svg class="i"><use href="#i-phone"/></svg></span><span><strong class="nowrap">07 82 37 48 30</strong><span>Machine à l’arrêt&nbsp;? Appelez directement.</span></span></a>
+        <div class="contact-item"><span class="ci-ico"><svg class="i"><use href="#i-pin"/></svg></span><span><strong>Dépôt dans les Yvelines (78)</strong><span>Île-de-France, Eure, Eure-et-Loir et Loiret</span></span></div>
+      </div>
+      <h3 class="next-title">Comment ça se passe&nbsp;?</h3>
+      <ol class="next-steps">
+        <li><b>1</b><span><strong>Vous décrivez votre besoin</strong>Quelques champs, et une photo de la plaque signalétique si vous l’avez.</span></li>
+        <li><b>2</b><span><strong>Un technicien vous rappelle</strong>Pour préciser l’usage, la puissance et les contraintes de votre site.</span></li>
+        <li><b>3</b><span><strong>Vous recevez votre devis</strong>Détaillé et sans engagement, reprise de l’ancien matériel comprise.</span></li>
+      </ol>
+    </div>
+
+    <div class="form-card rv">
+      <form id="form-devis" novalidate>
+        <h3>Demande de devis</h3>
+        <p class="hint">Les champs marqués <span class="req">*</span> sont obligatoires.</p>
+        <fieldset>
+          <legend>Votre besoin <small>(plusieurs choix possibles)</small></legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="besoin" value="achat"><span><svg class="i ck"><use href="#i-check"/></svg>Achat de matériel</span></label>
+            <label class="chip"><input type="checkbox" name="besoin" value="maintenance"><span><svg class="i ck"><use href="#i-check"/></svg>Maintenance</span></label>
+            <label class="chip"><input type="checkbox" name="besoin" value="depannage"><span><svg class="i ck"><use href="#i-check"/></svg>Dépannage</span></label>
+            <label class="chip"><input type="checkbox" name="besoin" value="location"><span><svg class="i ck"><use href="#i-check"/></svg>Location</span></label>
+            <label class="chip"><input type="checkbox" name="besoin" value="pieces"><span><svg class="i ck"><use href="#i-check"/></svg>Pièces détachées</span></label>
+            <label class="chip"><input type="checkbox" name="besoin" value="audit"><span><svg class="i ck"><use href="#i-check"/></svg>Audit énergétique</span></label>
+            <label class="chip"><input type="checkbox" name="besoin" value="autre"><span><svg class="i ck"><use href="#i-check"/></svg>Autre</span></label>
+          </div>
+        </fieldset>
+        <div class="fields">
+          <div class="field"><label for="f-societe">Société <span class="req">*</span></label><input id="f-societe" name="societe" type="text" autocomplete="organization" required aria-describedby="e-societe"><span class="err" id="e-societe"><svg class="i"><use href="#i-alert"/></svg>Indiquez le nom de votre société.</span></div>
+          <div class="field"><label for="f-nom">Nom et prénom <span class="req">*</span></label><input id="f-nom" name="nom" type="text" autocomplete="name" required aria-describedby="e-nom"><span class="err" id="e-nom"><svg class="i"><use href="#i-alert"/></svg>Indiquez votre nom.</span></div>
+          <div class="field"><label for="f-tel">Téléphone <span class="req">*</span></label><input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="e-tel"><span class="err" id="e-tel"><svg class="i"><use href="#i-alert"/></svg>Numéro à 10 chiffres attendu.</span></div>
+          <div class="field"><label for="f-email">E-mail <span class="req">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="err" id="e-email"><svg class="i"><use href="#i-alert"/></svg>Adresse e-mail invalide.</span></div>
+          <div class="field"><label for="f-cp">Code postal du site <span class="req">*</span></label><input id="f-cp" name="cp" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-describedby="e-cp"><span class="err" id="e-cp"><svg class="i"><use href="#i-alert"/></svg>Code postal à 5 chiffres.</span></div>
+          <div class="field"><label for="f-equip">Équipement concerné <span class="opt">(facultatif)</span></label><input id="f-equip" name="equipement" type="text" placeholder="Ex. : compresseur à vis 15 kW"></div>
+          <div class="field full"><label for="f-message">Votre message <span class="opt">(facultatif)</span></label><textarea id="f-message" name="message" placeholder="Décrivez votre besoin : puissance, pression, délai, référence de pièce…"></textarea></div>
+          <div class="field full">
+            <span class="lbl" id="l-doc">Joindre un document <span class="opt">(facultatif)</span></span>
+            <label class="file">
+              <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" aria-labelledby="l-doc f-doc-name">
+              <span class="f-ico"><svg class="i"><use href="#i-clip"/></svg></span>
+              <span><strong id="f-doc-name">Ajouter une photo ou un fichier</strong><small>Plaque signalétique, plan, cahier des charges · PDF, JPG ou PNG, 10 Mo max.</small></span>
+            </label>
+          </div>
+        </div>
+        <div class="consent">
+          <input id="f-rgpd" name="rgpd" type="checkbox" required aria-describedby="e-rgpd">
+          <label for="f-rgpd">J’accepte qu’AFI utilise mes coordonnées pour traiter ma demande. <a href="#">Politique de confidentialité</a></label>
+          <span class="err" id="e-rgpd"><svg class="i"><use href="#i-alert"/></svg>Merci de cocher cette case.</span>
+        </div>
+        <div class="form-foot">
+          <button class="btn btn-primary btn-lg" type="submit"><svg class="i"><use href="#i-send"/></svg>Envoyer ma demande</button>
+          <p class="form-note"><span><svg class="i"><use href="#i-lock"/></svg>Données sécurisées</span><span><svg class="i"><use href="#i-check"/></svg>Sans engagement</span></p>
+        </div>
+      </form>
+      <div class="success" tabindex="-1" role="status">
+        <div class="s-ico"><svg class="i"><use href="#i-check"/></svg></div>
+        <h3>Merci, votre demande est bien envoyée</h3>
+        <p>Un technicien AFI vous recontacte rapidement pour préciser votre besoin.</p>
+        <small>Maquette : aucun message n’est réellement envoyé.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Pied de page -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="{{img:logo-afi-blanc}}" alt="AFI Air Fluides Industrie" width="165" height="60" loading="lazy">
+        <p>Vente, installation, maintenance et location d’équipements d’air comprimé pour l’industrie, en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.</p>
+        <a class="foot-tel" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a><br>
+        <a class="foot-client" href="#" data-toast="L’Espace client ouvrira avec l’Extranet AFI : documents, tarifs et commandes."><svg class="i"><use href="#i-user"/></svg>Espace client</a>
+      </div>
+      <div>
+        <h3>Produits</h3>
+        <ul><li><a href="#produits">Compresseurs à vis</a></li><li><a href="#produits">Compresseurs sans huile</a></li><li><a href="#produits">Pistons et palettes</a></li><li><a href="#produits">Sécheurs d’air</a></li><li><a href="#produits">Filtration et traitement</a></li><li><a href="#produits">Réservoirs</a></li><li><a href="#produits">Azote et oxygène</a></li><li><a href="#produits">Réseaux et accessoires</a></li></ul>
+      </div>
+      <div>
+        <h3>Services</h3>
+        <ul><li><a href="#services">Conseil et dimensionnement</a></li><li><a href="#services">Audit énergétique</a></li><li><a href="#services">Installation</a></li><li><a href="#services">Maintenance</a></li><li><a href="#services">Dépannage</a></li><li><a href="#location">Location</a></li><li><a href="#pieces">Pièces détachées</a></li></ul>
+      </div>
+      <div>
+        <h3>AFI</h3>
+        <ul><li><a href="#apropos">Qui sommes-nous&nbsp;?</a></li><li><a href="#marques">Nos marques</a></li><li><a href="#applications">Réalisations</a></li><li><a href="#actualites">Actualités</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#devis">Contact</a></li></ul>
+      </div>
+      <div>
+        <h3>Zone d’intervention</h3>
+        <ul><li><a href="#zone">Île-de-France</a></li><li><a href="#zone">Eure (27)</a></li><li><a href="#zone">Eure-et-Loir (28)</a></li><li><a href="#zone">Loiret (45)</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div class="foot-legal"><span>© 2027 AFI Air Fluides Industrie</span><a href="#">Mentions légales</a><a href="#">Politique de confidentialité</a><a href="#">Gestion des cookies</a><a href="#">Plan du site</a></div>
+      <span>Maquette réalisée par Aurea Media</span>
+    </div>
+  </div>
+</footer>
+
+<div class="mobile-bar">
+  <a class="btn btn-urgent" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg>Appeler</a>
+  <a class="btn btn-primary" href="#devis">Demander un devis</a>
+</div>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // En-tête : ombre au défilement
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Méga-menus (survol en CSS, clic et clavier ici)
+  const megas = [...document.querySelectorAll('.has-mega')];
+  const closeMegas = (except) => megas.forEach(m => { if (m !== except) { m.classList.remove('open'); m.querySelector('.nav-link').setAttribute('aria-expanded', 'false'); } });
+  megas.forEach(item => {
+    const btn = item.querySelector('.nav-link');
+    btn.addEventListener('click', () => { const open = !item.classList.contains('open'); closeMegas(item); item.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); });
+    item.addEventListener('mouseenter', () => btn.setAttribute('aria-expanded', 'true'));
+    item.addEventListener('mouseleave', () => { if (!item.classList.contains('open')) btn.setAttribute('aria-expanded', 'false'); });
+    item.querySelectorAll('.mega a').forEach(a => a.addEventListener('click', () => { closeMegas(); item.classList.add('closing'); a.blur(); }));
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.has-mega')) closeMegas(); });
+
+  // Menu mobile
+  const drawer = document.getElementById('menu-mobile');
+  const burger = document.querySelector('.burger');
+  const openDrawer = () => { drawer.classList.add('open'); burger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; drawer.querySelector('.drawer-close').focus(); };
+  const closeDrawer = (refocus = true) => { if (!drawer.classList.contains('open')) return; drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; if (refocus) burger.focus(); };
+  burger.addEventListener('click', openDrawer);
+  drawer.querySelector('.drawer-close').addEventListener('click', () => closeDrawer());
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeDrawer(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMegas(); closeDrawer(); } });
+
+  // Notification
+  const toast = document.querySelector('.toast'); let tt;
+  const showToast = msg => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 3800); };
+  document.querySelectorAll('[data-toast]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closeDrawer(false); showToast(a.dataset.toast); }));
+
+  // Pré-sélection du besoin dans le formulaire
+  const form = document.getElementById('form-devis');
+  const focusForm = () => setTimeout(() => document.getElementById('f-societe').focus({ preventScroll: true }), reduce ? 0 : 750);
+  const preselect = v => { const cb = form.querySelector(`input[name="besoin"][value="${v}"]`); if (cb) cb.checked = true; };
+  document.querySelectorAll('[data-besoin]').forEach(el => el.addEventListener('click', () => { preselect(el.dataset.besoin); focusForm(); }));
+
+  // Recherche de pièce : transmise au formulaire
+  document.getElementById('form-ref').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = e.target.ref.value.trim();
+    preselect('pieces');
+    if (v) document.getElementById('f-message').value = 'Pièce recherchée : ' + v;
+    document.getElementById('devis').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    focusForm();
+  });
+
+  // Demandes fréquentes de pièces : début de saisie prérempli
+  const ref = document.getElementById('ref');
+  document.querySelectorAll('[data-piece]').forEach(b => b.addEventListener('click', () => {
+    ref.value = b.dataset.piece; ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length);
+  }));
+
+  // Fichier joint : affichage du nom
+  const file = form.querySelector('input[type="file"]');
+  file.addEventListener('change', () => { document.getElementById('f-doc-name').textContent = file.files[0] ? file.files[0].name : 'Ajouter une photo ou un fichier'; });
+
+  // Validation du formulaire de devis
+  const check = inp => {
+    const v = inp.value.trim();
+    if (inp.type === 'checkbox') return inp.checked;
+    if (!v) return false;
+    if (inp.name === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    if (inp.name === 'tel') return v.replace(/\D/g, '').length >= 10;
+    if (inp.name === 'cp') return /^\d{5}$/.test(v);
+    return true;
+  };
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let first = null;
+    form.querySelectorAll('[required]').forEach(inp => {
+      const ok = check(inp);
+      inp.closest('.field, .consent').classList.toggle('invalid', !ok);
+      if (ok) inp.removeAttribute('aria-invalid'); else { inp.setAttribute('aria-invalid', 'true'); first = first || inp; }
+    });
+    if (first) { first.focus(); return; }
+    const card = form.closest('.form-card');
+    card.classList.add('sent');
+    card.querySelector('.success').focus();
+  });
+  form.addEventListener('input', e => {
+    const box = e.target.closest('.field, .consent');
+    if (box && box.classList.contains('invalid') && check(e.target)) { box.classList.remove('invalid'); e.target.removeAttribute('aria-invalid'); }
+  });
+  form.addEventListener('change', e => { if (e.target.type === 'checkbox' && e.target.required && e.target.checked) { e.target.closest('.consent').classList.remove('invalid'); e.target.removeAttribute('aria-invalid'); } });
+
+  // Apparition douce au défilement
+  const els = document.querySelectorAll('.rv');
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); }
+  else {
+    const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(el => io.observe(el));
+  }
+})();
+</script>
+</body>
+</html>
