@@ -8,7 +8,7 @@ Maquette de la page d'accueil du futur site d'AFI (Air Fluides Industrie), distr
 |---|---|
 | `maquette-accueil-afi.html` | Maquette autonome (images intégrées) : s'ouvre d'un double clic, sans connexion sauf pour les polices |
 | `src/template.html` | Source : structure, styles et scripts de la page |
-| `src/assets/` | Images WebP (logo, produits détourés, photos, marques) et carte SVG de la zone d'intervention |
+| `src/assets/` | Images WebP (logo, produits détourés, visuels studio des gammes `studio-*`, photos, logos des marques en couleur et en monochrome `*-nb`) et carte SVG de la zone d'intervention |
 | `build.py` | Génère la maquette autonome à partir de la source |
 
 ## Régénérer la maquette
@@ -23,12 +23,12 @@ Le script ajoute les espaces insécables de la typographie française et intègr
 
 | Section | Fond |
 |---|---|
-| Hero et « Que recherchez-vous ? » | Bleu très clair, la carte des besoins chevauche la limite |
+| Hero et « Que recherchez-vous ? » | Blanc cassé façon papier, la carte des besoins chevauche la limite |
 | Produits | Blanc |
 | Notre point fort : prémontage et tests en atelier | Bleu nuit |
-| Services | Gris bleuté |
+| Services | Gris chaud |
 | Qui sommes-nous | Blanc |
-| Marques | Gris bleuté |
+| Marques | Gris chaud |
 | Zone d'intervention | Blanc |
 | Demande de devis | Bleu nuit |
 | Questions fréquentes | Blanc |
@@ -38,17 +38,20 @@ Deux sections à fond blanc ne se suivent jamais.
 
 ## Parti pris
 
-* Fond clair, bleus du logo, typographies Lexend (titres) et Source Sans 3 (texte).
+* Fond clair, bleus du logo. Typographies : Archivo en largeur 110 % pour les titres, IBM Plex Mono pour les surtitres, les chiffres techniques et les références de marques, Source Sans 3 pour le texte. Les titres gardent la taille de la révision 4, seuls l'approche et les retours à la ligne ont été resserrés.
 * Accès immédiat aux deux besoins exprimés par le client. Les six tuiles « Que recherchez-vous ? » sont visibles dès l'arrivée sur un écran 1440 × 900 et cochent le bon besoin dans le formulaire de devis. Les huit familles de produits arrivent juste après.
 * « Espace client » et « Demander un devis » restent visibles dans l'en-tête fixe, comme le demande le cahier des charges.
 * Le numéro d'urgence apparaît dans le hero, dans le méga-menu Services et dans une barre fixe sur mobile.
 * Une page d'accueil allégée : Location, Pièces détachées, Réalisations et Actualités ont leur page dédiée, accessible par le menu (en-tête, méga-menu Services, menu mobile et pied de page). Sur la maquette, ces liens affichent un message en attendant la création des pages.
 * Les questions fréquentes arrivent après le formulaire de demande de devis.
-* Photos : les visuels produits du catalogue ont été agrandis quatre fois (Real-ESRGAN), détourés sur fond transparent et posés sur une ombre portée. Les photos d'ambiance et les logos des marques sont passés par le même agrandissement.
-* Pictogrammes : les icônes génériques ont été remplacées par un jeu dessiné pour AFI (grille de 32 px, trait fin, deux tons) : compresseur sur cuve, manomètre et clé, machine en défaut, camion de location, cartouche filtrante, fuite sur raccord, plan coté, centrale sur châssis, remplacement de machine. Les petites icônes d'interface (flèches, téléphone, menu) restent celles de Lucide.
+* Photos : les visuels produits du catalogue ont été agrandis quatre fois (Real-ESRGAN) et détourés. Les huit gammes reçoivent ensuite le même traitement studio : même étalonnage, même cadre de 800 × 500, même ligne de sol, même ombre de groupe, sur un fond de studio commun. Les tubes AIRpipe sont recomposés en cascade (bleu, gris, vert) pour donner de la profondeur. Dans le hero, la gamme Gardner Denver est posée sur un socle et dépasse par le haut.
+* Matières : les produits, les besoins et les marques sont présentés en tableaux à filets fins plutôt qu'en cartes séparées. Trois arrondis (10, 16 et 24 px, plus 3 px pour les petites pastilles), deux ombres (cartes posées, éléments flottants) et un grain discret sur les fonds bleu nuit.
+* Couleur : un seul bleu nuit, un seul bleu d'action, des gris légèrement chauds. Les logos des marques sont en bleu nuit monochrome et reprennent leurs couleurs au survol. Le trait du logo AFI est repris derrière la carte de la zone d'intervention et derrière le formulaire de devis.
+* Pictogrammes : une seule famille dessinée pour AFI, de la même main que les illustrations des services (grille de 64, trait arrondi, deux tons, accent rouge pour le dépannage), posée sur une plaque quadrillée façon plan technique : compresseur sur cuve, manomètre et clé, machine en défaut, camion de location, cartouche filtrante, fuite sur raccord, plan coté, centrale sur châssis, remplacement de machine. Les petites icônes d'interface (flèches, téléphone, menu) restent celles de Lucide.
 * Notre point fort : photo d'une centrale prémontée sur châssis avec cinq repères cliquables. Un clic ouvre une case qui décrit l'élément (sous la photo sur mobile) ; la touche Échap, la croix ou un clic ailleurs la referment. Les chiffres sont présentés en manomètres animés, suivis du parcours en trois temps : sur votre site, dans notre atelier des Yvelines, sur votre site.
 * Services : chaque carte a une illustration dessinée pour le métier sur un fond quadrillé façon plan technique (profil de consommation et manomètre, détecteur de fuites à ultrasons, centrale sur châssis, bloc vis, arrêt d'urgence et chronomètre, étiquette énergie, utilitaire de location) et une étiquette qui résume l'atout du service. Au survol, l'illustration s'anime légèrement.
 * Formulaire de devis allégé : besoin, société, nom, téléphone, e-mail, code postal et message.
+* Mouvement : les grilles apparaissent en cascade, les chiffres clés se comptent au premier affichage (24 h, 85 %, 99 %, 11 départements, 24 h, 8 h) et un halo lumineux suit le pointeur sur les cartes. Tout est coupé si le visiteur a désactivé les animations, et les chiffres s'impriment à leur valeur finale.
 * Questions fréquentes : ouverture et fermeture animées, avec un filet bleu sur la question ouverte. Les animations sont coupées si le visiteur les a désactivées sur son appareil.
 * Zone d'intervention : carte vectorielle à deux niveaux (Île-de-France, puis Eure, Eure-et-Loir et Loiret), préfectures, Seine, Marne, Eure et Loire, rayons de 50 et 100 km autour du dépôt et loupe sur Paris et la petite couronne. Les puces des départements et la carte sont liées : survol, focus clavier ou clic mettent le département en évidence avec une info-bulle. Sources : contours des départements de france-geojson (IGN, Licence Ouverte) et cours d'eau de Natural Earth (domaine public).
 * SEO : mot-clé principal « air comprimé industriel Île-de-France », un seul H1, FAQ et LocalBusiness en JSON-LD.
