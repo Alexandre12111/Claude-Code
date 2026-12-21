@@ -185,6 +185,10 @@ strong{font-weight:600}
 /* ---------- 4 · Héros ---------- */
 .hero{position:relative;overflow:hidden;padding:clamp(28px,3vw,40px) 0 clamp(56px,6vw,88px);
   background:radial-gradient(900px 560px at 86% 6%,rgba(10,132,214,.08) 0%,rgba(10,132,214,0) 64%),linear-gradient(180deg,#FBFBF8 0%,#F1F1EC 100%)}
+.hero{isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:62% 38%;opacity:.2;mix-blend-mode:multiply;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.4) 40%,#000 72%),linear-gradient(180deg,#000 55%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.4) 40%,#000 72%),linear-gradient(180deg,#000 55%,transparent 100%);mask-composite:intersect}
 .hero-swoosh{position:absolute;left:0;right:0;bottom:0;width:100%;height:300px;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 42%,#000 72%);mask-image:linear-gradient(90deg,transparent 0%,transparent 42%,#000 72%)}
 .hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(32px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(2.05rem,1.2rem + 2.4vw,3.1rem);line-height:1.07;letter-spacing:-.034em;margin-bottom:20px}
@@ -233,6 +237,10 @@ strong{font-weight:600}
 #faq>.wrap{position:relative;z-index:1}
 #faq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(46%,380px);background:var(--swoosh-l) no-repeat 0 0/100% 100%;opacity:.55;pointer-events:none}
 #faq::after{transform:scaleX(-1);opacity:.4;height:min(34%,260px)}
+.methode{isolation:isolate}
+.meth-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.32;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 45%,#000 80%),linear-gradient(180deg,#000 50%,rgba(0,0,0,.2) 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 45%,#000 80%),linear-gradient(180deg,#000 50%,rgba(0,0,0,.2) 100%);mask-composite:intersect}
 .methode .wrap{position:relative}
 .meth-top{display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(36px,4.5vw,64px);align-items:center}
 .methode h2{color:#fff;font-size:var(--h2);margin-bottom:18px}
@@ -845,6 +853,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 
 <!-- Héros -->
 <section class="hero" aria-labelledby="hero-titre">
+  <img class="hero-bg" src="{{img:fond-hero}}" alt="" width="1920" height="1152" aria-hidden="true" fetchpriority="low">
   <svg class="hero-swoosh" viewBox="0 0 1440 340" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="sw1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#38B6F0" stop-opacity="0"/><stop offset=".35" stop-color="#38B6F0" stop-opacity=".55"/><stop offset=".75" stop-color="#0A84D6" stop-opacity=".35"/><stop offset="1" stop-color="#0062B8" stop-opacity="0"/></linearGradient>
@@ -926,6 +935,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 
 <!-- Notre point fort : prémontage en atelier -->
 <section class="sec methode on-dark" id="methode" aria-labelledby="methode-titre">
+  <img class="meth-bg" src="{{img:fond-atelier}}" alt="" width="1920" height="1440" aria-hidden="true" loading="lazy">
   <div class="wrap">
     <div class="meth-top">
       <div class="meth-txt rv">

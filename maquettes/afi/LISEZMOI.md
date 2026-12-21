@@ -23,9 +23,9 @@ Le script ajoute les espaces insécables de la typographie française et intègr
 
 | Section | Fond |
 |---|---|
-| Hero | Blanc cassé façon papier, suivi directement des produits sur fond blanc |
+| Hero | Blanc cassé façon papier, avec la photo d'un site industriel en filigrane, suivi directement des produits sur fond blanc |
 | Produits | Blanc |
-| Notre point fort : prémontage et tests en atelier | Bleu nuit |
+| Notre point fort : prémontage et tests en atelier | Bleu nuit, avec une photo de tuyauteries industrielles en filigrane |
 | Services | Gris chaud |
 | Dépôt des Yvelines et zone d'intervention | Photo sous voile bleu nuit, puis bleu nuit avec la carte |
 | Marques | Gris chaud |
@@ -47,6 +47,7 @@ Deux sections à fond blanc ne se suivent jamais. Les en-têtes de section varie
 * Une page d'accueil allégée : Location, Pièces détachées, Réalisations, Qui sommes-nous et Actualités ont leur page dédiée, accessible par le menu (en-tête, méga-menu Services, menu mobile et pied de page). Sur la maquette, ces liens affichent un message en attendant la création des pages.
 * Les questions fréquentes arrivent après le formulaire de demande de devis.
 * Photos produits : les huit cartes utilisent les rendus officiels des fabricants, récupérés en haute définition sur leurs sites (voir « Visuels fabricants » plus bas). Les rendus sur fond blanc sont gardés avec leur propre ombre de sol, posés sur une toile commune de 960 × 600 avec la même ligne de sol, puis affichés en mode produit (multiply) sur le fond studio : aucun détourage approximatif. Réservoirs et réseaux gardent leurs visuels du catalogue, faute de site fabricant joignable. Les vignettes du méga-menu Produits reprennent les mêmes photos. Dans le hero, la gamme Gardner Denver est posée sur un socle et dépasse par le haut.
+* Fonds photo en filigrane : le premier bloc et la section Notre point fort reçoivent chacun une photo libre de droits (CC0), agrandie deux fois par super-résolution puis passée en camaïeu des bleus du logo. Dans le premier bloc, le site industriel apparaît à 20 % d'opacité en mode multiply, estompé côté texte et vers le bas ; dans Notre point fort, les tuyauteries apparaissent à 32 % sur le bleu nuit, plus discrètes derrière le texte.
 * Produits : retour aux huit cartes égales, sans gamme mise en avant. Chaque carte montre la photo, le nom de la gamme, une ligne de description, les marques et un lien « Voir la gamme » ; toute la carte est cliquable et se soulève légèrement au survol.
 * Matières : plus aucun quadrillage décoratif (le motif de grille de la section Notre point fort et les tableaux à filets des produits et des marques sont retirés). Produits et marques sont des cartes séparées, à bord fin. Trois arrondis (10, 16 et 24 px, plus 3 px pour les petites pastilles) et deux ombres (cartes posées, éléments flottants).
 * Couleur : un seul bleu nuit, un seul bleu d'action, des gris légèrement chauds. Les logos des marques sont affichés dans leurs couleurs d'origine, sur des cartes blanches, pour apporter de la couleur à la page. La vague du logo AFI est reprise dans le hero, la section Notre point fort, les pastilles du méga-menu Services, le formulaire de devis, les questions fréquentes et le pied de page.
@@ -86,6 +87,8 @@ Photos sous licence CC0 (domaine public), sans attribution obligatoire. Certaine
 | Remplacement et modernisation | `serv-modernisation.webp` | https://pxhere.com/en/photo/1089323 |
 | Location d’équipements | `serv-location.webp` | https://pxhere.com/en/photo/589627 |
 | Bandeau du dépôt | `bandeau-depot.webp` | https://pxhere.com/en/photo/518921 |
+| Fond du premier bloc (site industriel) | `fond-hero.webp` | https://pxhere.com/en/photo/773286 |
+| Fond de Notre point fort (tuyauteries) | `fond-atelier.webp` | https://pxhere.com/en/photo/1292461 |
 
 ## Visuels fabricants (révision 10)
 
