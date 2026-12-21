@@ -37,7 +37,6 @@
   --sh-1:0 1px 2px rgba(11,31,58,.05),0 12px 28px -18px rgba(11,31,58,.32);
   --sh-2:0 2px 6px rgba(4,14,28,.06),0 40px 72px -36px rgba(4,14,28,.55);
   --studio:radial-gradient(72% 64% at 50% 34%,#FFFFFF 0%,rgba(255,255,255,0) 72%),linear-gradient(180deg,#F8F8F5 0%,#ECECE6 100%);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -1.05'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='.15'/%3E%3C/svg%3E");
   --swoosh-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500' preserveAspectRatio='none'%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='0' x2='800' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='.32' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='800' height='500' fill='url(%23f)'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='none'%3E%3Cpath d='M-20 430C220 520 430 250 820 96' stroke='%230A84D6' stroke-opacity='0.42' stroke-width='2'/%3E%3Cpath d='M-20 462C250 530 480 300 820 176' stroke='%230E3A70' stroke-opacity='0.26' stroke-width='1.4'/%3E%3Cpath d='M-20 490C280 540 530 360 820 254' stroke='%230A84D6' stroke-opacity='0.26' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
   --swoosh-d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500' preserveAspectRatio='none'%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='0' x2='800' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='.32' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='800' height='500' fill='url(%23f)'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='none'%3E%3Cpath d='M-20 430C220 520 430 250 820 96' stroke='%2338B6F0' stroke-opacity='0.34' stroke-width='2'/%3E%3Cpath d='M-20 462C250 530 480 300 820 176' stroke='%237FB8E6' stroke-opacity='0.2' stroke-width='1.4'/%3E%3Cpath d='M-20 490C280 540 530 360 820 254' stroke='%2338B6F0' stroke-opacity='0.2' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
   --ease:cubic-bezier(.2,.7,.2,1);
@@ -154,7 +153,7 @@ strong{font-weight:600}
 .mega-link strong{display:block;font-family:var(--font-h);font-stretch:110%;font-weight:500;font-size:15px;line-height:1.25;color:var(--ink)}
 .mega-link strong+span{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}
 .mega-aside{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:24px;border-radius:var(--r-m);color:rgba(255,255,255,.8);
-  background:var(--grain) 0 0/200px 200px,var(--navy-900)}
+  background:var(--navy-900)}
 .mega-aside h3{color:#fff;font-size:19px}
 .mega-aside p{font-size:15px}
 .mega-aside .btn{margin-top:auto}
@@ -203,7 +202,7 @@ strong{font-weight:600}
 .fc-logos{display:flex;align-items:center;gap:16px}
 .fc-logos img{height:34px;width:auto}
 .fc-stock{left:-26px;bottom:-26px;display:flex;align-items:center;gap:14px;padding:12px 20px 12px 12px}
-.fc-num{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;flex:none;border-radius:var(--r-s);color:#fff;background:var(--grain) 0 0/200px 200px,var(--navy-900)}
+.fc-num{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;flex:none;border-radius:var(--r-s);color:#fff;background:var(--navy-900)}
 .fc-num i{font-family:var(--font-m);font-style:normal;font-size:8.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72);line-height:1;margin-bottom:5px}
 .fc-num>span{font-family:var(--font-m);font-size:23px;font-weight:500;line-height:1;letter-spacing:-.03em}
 .fc-num small{margin-left:1px;font-size:12px;color:var(--cyan-400)}
@@ -272,7 +271,7 @@ strong{font-weight:600}
 
 /* ---------- 8 · Méthode atelier ---------- */
 .methode{position:relative;overflow:hidden;color:rgba(255,255,255,.8);
-  background:var(--grain) 0 0/200px 200px,radial-gradient(820px 520px at 88% 18%,rgba(38,98,168,.3),transparent 62%),var(--navy-900)}
+  background:radial-gradient(820px 520px at 88% 18%,rgba(38,98,168,.3),transparent 62%),var(--navy-900)}
 .methode::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;
   -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
 .methode .wrap{position:relative}
@@ -333,21 +332,6 @@ strong{font-weight:600}
 .skid-cap{font-size:14px;color:rgba(255,255,255,.6)}
 .skid-hint{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;color:#fff}
 .skid-hint .i{width:18px;height:18px;color:var(--cyan-400)}
-.flow{position:relative;display:grid;grid-template-columns:1fr 2fr 1fr;gap:0 18px;margin-top:68px}
-.flow::before{content:"";position:absolute;left:0;right:0;top:62px;height:2px;background:rgba(255,255,255,.16)}
-.flow-col{position:relative}
-.flow-col.atelier{padding:0 24px 26px;border-radius:var(--r-l);background:linear-gradient(180deg,rgba(56,182,240,.13),rgba(56,182,240,.03));border:1px solid rgba(56,182,240,.3)}
-.flow-col.atelier::before{content:"";position:absolute;left:24px;right:24px;top:61px;height:2px;background:var(--cyan-400)}
-.flow-pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.flow-lbl{display:flex;align-items:center;gap:8px;height:54px;font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
-.flow-lbl .i{width:16px;height:16px}
-.atelier .flow-lbl{color:var(--cyan-400)}
-.step{position:relative;padding-top:30px}
-.step::after{content:"";position:absolute;left:0;top:3px;width:14px;height:14px;border-radius:50%;background:var(--navy-900);border:2px solid rgba(255,255,255,.55)}
-.atelier .step::after{border-color:var(--cyan-400);box-shadow:0 0 0 4px rgba(56,182,240,.18)}
-.step-n{font-family:var(--font-m);font-size:12.5px;font-weight:500;letter-spacing:.1em;color:var(--cyan-400)}
-.step h3{margin:8px 0 8px;font-size:19px;color:#fff}
-.step p{font-size:15.5px;line-height:1.5;color:rgba(255,255,255,.72)}
 
 /* ---------- 9 · Services ---------- */
 .serv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -408,7 +392,7 @@ strong{font-weight:600}
 .sv-speed{transition:transform .45s var(--ease),opacity .3s}
 .serv:hover .sv-speed{transform:translateX(-2px);opacity:1}
 .serv-cta{justify-content:space-between;gap:8px;padding:26px 24px 24px;border:0;color:rgba(255,255,255,.82);
-  background:var(--grain) 0 0/200px 200px,var(--navy-900)}
+  background:var(--navy-900)}
 .serv-cta:hover{transform:none;box-shadow:none}
 .serv-cta::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:14px 14px;
   -webkit-mask-image:linear-gradient(200deg,#000,transparent 60%);mask-image:linear-gradient(200deg,#000,transparent 60%);pointer-events:none}
@@ -526,7 +510,7 @@ strong{font-weight:600}
 .faq-list .ans{overflow:hidden;padding:0 56px 24px 4px;font-size:16.5px}
 
 /* ---------- 13 · Devis ---------- */
-.devis{color:rgba(255,255,255,.8);background:var(--grain) 0 0/200px 200px,var(--swoosh-d) no-repeat 100% 100%/min(1240px,100%) auto,radial-gradient(760px 460px at 0% 0%,rgba(56,182,240,.08),transparent 60%),var(--navy-900)}
+.devis{color:rgba(255,255,255,.8);background:var(--swoosh-d) no-repeat 100% 100%/min(1240px,100%) auto,radial-gradient(760px 460px at 0% 0%,rgba(56,182,240,.08),transparent 60%),var(--navy-900)}
 .devis-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(32px,5vw,72px);align-items:start}
 .devis h2{color:#fff;font-size:var(--h2);margin-bottom:16px}
 .devis-txt>p:not([class]){font-size:17.5px}
@@ -592,7 +576,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 .form-card.sent .success{display:block}
 
 /* ---------- 14 · Pied de page ---------- */
-.footer{padding:64px 0 0;background:var(--grain) 0 0/200px 200px,var(--navy-950);color:rgba(255,255,255,.72);font-size:15px}
+.footer{padding:64px 0 0;background:var(--navy-950);color:rgba(255,255,255,.72);font-size:15px}
 .foot-grid{display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:32px}
 .foot-brand img{height:60px;width:auto;margin-bottom:16px}
 .foot-brand p{max-width:320px;margin-bottom:18px;line-height:1.55}
@@ -616,14 +600,6 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
 /* en cascade : les cartes arrivent l'une après l'autre ; dans les tableaux à filets, le cadre reste et le contenu monte */
-.js .st.rv{opacity:1;transform:none}
-.js .st:not(.in)>*{opacity:0}
-.st.in>*{animation:stIn .7s var(--ease) backwards;animation-delay:calc(var(--d,0) * var(--step,70ms))}
-.js .st.tbl:not(.in)>*{opacity:1}
-.js .st.tbl:not(.in)>*>*{opacity:0}
-.st.tbl.in>*{animation:none}
-.st.tbl.in>*>*{animation:stIn .7s var(--ease) backwards;animation-delay:calc(var(--d,0) * var(--step,70ms))}
-@keyframes stIn{from{opacity:0;translate:0 16px}}
 .cnt{display:inline-block;text-align:right}
 /* halo discret qui suit le pointeur */
 @media (hover:hover) and (pointer:fine){
@@ -655,15 +631,6 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .fc-stock{left:16px}
   .prod-grid{grid-template-columns:repeat(2,1fr)}
   .apropos-card{order:0}
-  .flow{grid-template-columns:1fr;margin-top:48px}
-  .flow::before,.flow-col.atelier::before{display:none}
-  .flow-pair{grid-template-columns:1fr;gap:0}
-  .flow-col.atelier{margin:4px 0;padding:0 18px 4px}
-  .flow-lbl{height:auto;padding:16px 0 12px}
-  .step{padding:0 0 22px 32px}
-  .step::after{top:4px}
-  .step::before{content:"";position:absolute;left:6px;top:22px;bottom:4px;width:2px;background:rgba(255,255,255,.16)}
-  .atelier .step::before{background:rgba(56,182,240,.45)}
   .faq-aside{position:static}
   .zone-map{order:-1}
 }
@@ -751,7 +718,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .rv{opacity:1;transform:none}
 }
-@media print{.js .rv,.js .st>*,.js .st>*>*{opacity:1;transform:none;animation:none}.site-header,.mobile-bar{position:static}}
+@media print{.js .rv{opacity:1;transform:none;animation:none}.site-header,.mobile-bar{position:static}}
 </style>
 <script type="application/ld+json">
 {
@@ -987,7 +954,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
         <h2 id="besoins-titre">Que recherchez-vous&nbsp;?</h2>
         <p>Choisissez votre besoin : nous préparons votre demande.</p>
       </div>
-      <ul class="besoins-grid st tbl">
+      <ul class="besoins-grid">
         <li><a class="besoin" href="#devis" data-besoin="achat"><span class="plate"><svg class="pg" aria-hidden="true"><use href="#p-compresseur"/></svg></span><span><strong>Un équipement</strong><span class="b-sub">Compresseur, sécheur, cuve</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
         <li><a class="besoin" href="#devis" data-besoin="maintenance"><span class="plate"><svg class="pg" aria-hidden="true"><use href="#p-maintenance"/></svg></span><span><strong>Une maintenance</strong><span class="b-sub">Préventive, toutes marques</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
         <li><a class="besoin urgent" href="#devis" data-besoin="depannage"><span class="plate urgent"><svg class="pg" aria-hidden="true"><use href="#p-depannage"/></svg></span><span><strong>Un dépannage</strong><span class="b-sub">Machine à l’arrêt</span></span><svg class="i b-arr"><use href="#i-arrow"/></svg></a></li>
@@ -1006,7 +973,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <div><p class="eyebrow">Nos produits</p><h2 id="produits-titre">Nos équipements <span class="nowrap">d’air comprimé</span> industriel</h2></div>
       <p class="sec-intro">De la production au point d’utilisation : toute la chaîne de l’air comprimé chez un seul fournisseur. Chaque gamme présente ses caractéristiques, ses applications et sa documentation technique.</p>
     </div>
-    <div class="prod-grid rv st tbl">
+    <div class="prod-grid rv">
       <a class="prod" href="#produits">
         <div class="prod-img"><img src="{{img:studio-vis}}" alt="Compresseurs à vis Gardner Denver et Kaishan" width="800" height="500" loading="lazy"></div>
         <div class="prod-body"><h3>Compresseurs à vis</h3><p>Lubrifiés, à vitesse fixe ou variable</p><span class="prod-brands">Gardner Denver · Kaishan</span><span class="prod-more">Voir la gamme<svg class="i"><use href="#i-arrow"/></svg></span></div>
@@ -1051,7 +1018,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
         <p class="eyebrow">Notre point fort</p>
         <h2 id="methode-titre">Prémontage et tests en atelier : moins de chantier, plus de fiabilité</h2>
         <p class="meth-intro">Votre centrale d’air est assemblée et essayée dans notre atelier avant d’arriver chez vous. Sur site, il ne reste qu’à la raccorder : votre production est moins longtemps perturbée.</p>
-        <div class="gauges st">
+        <div class="gauges">
           <figure class="gauge" style="--v:85">
             <svg class="g-svg" viewBox="0 0 120 70" aria-hidden="true"><path class="g-track" d="M12 62a48 48 0 0 1 96 0" pathLength="100"/><path class="g-val" d="M12 62a48 48 0 0 1 96 0" pathLength="100"/><g class="g-ticks"><path d="M24.5 62.0L20.0 62.0"/><path class="mn" d="M25.4 47.6L23.0 46.7"/><path d="M34.9 36.9L31.7 33.7"/><path class="mn" d="M45.6 27.4L44.7 25.0"/><path d="M60.0 26.5L60.0 22.0"/><path class="mn" d="M74.4 27.4L75.3 25.0"/><path d="M85.1 36.9L88.3 33.7"/><path class="mn" d="M94.6 47.6L97.0 46.7"/><path d="M95.5 62.0L100.0 62.0"/></g><g class="g-needle"><path d="M58.3 62 60 24.5l1.7 37.5z"/></g><circle class="g-hub" cx="60" cy="62" r="4.6"/></svg>
             <figcaption><b><span class="cnt" data-count="85">85</span><small>%</small></b><span>de temps gagné sur le chantier, grâce au montage en atelier</span></figcaption>
@@ -1108,23 +1075,6 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
         </figcaption>
       </figure>
     </div>
-    <div class="flow rv st">
-      <div class="flow-col">
-        <p class="flow-lbl"><svg class="i"><use href="#i-pin"/></svg>Sur votre site</p>
-        <div class="step"><span class="step-n">01</span><h3>Relevé sur site</h3><p>Visite technique : mesures, photos, implantation et accès au local.</p></div>
-      </div>
-      <div class="flow-col atelier">
-        <p class="flow-lbl"><svg class="i"><use href="#i-wrench"/></svg>Dans notre atelier des Yvelines</p>
-        <div class="flow-pair">
-          <div class="step"><span class="step-n">02</span><h3>Montage en atelier</h3><p>Compresseur, cuve et sécheur équipés et testés, réseau en tubes prédécoupés.</p></div>
-          <div class="step"><span class="step-n">03</span><h3>Contrôle au dépôt</h3><p>Essais et contrôle d’étanchéité avant le départ.</p></div>
-        </div>
-      </div>
-      <div class="flow-col">
-        <p class="flow-lbl"><svg class="i"><use href="#i-pin"/></svg>Sur votre site</p>
-        <div class="step"><span class="step-n">04</span><h3>Raccordement</h3><p>Le technicien raccorde au tableau électrique et visse le réseau d’air.</p></div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -1135,7 +1085,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <div><p class="eyebrow">Nos services</p><h2 id="services-titre">Un accompagnement complet, de l’étude au dépannage</h2></div>
       <p class="sec-intro">Une équipe technique qui connaît vos installations, du premier conseil jusqu’au suivi de vos équipements, quelle que soit leur marque.</p>
     </div>
-    <div class="serv-grid rv st">
+    <div class="serv-grid rv">
       <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="31" cy="58.6" rx="22" ry="2.3"/><path d="M9.75 6.75h24.5l8 8v40.5H9.75z" style="fill:#fff"/><path d="M34.25 6.75v8h8"/><path d="M15 13h11M15 16.75h7" style="opacity:.55"/><path d="M15.5 42.5c2.4 0 3.1-8 5.5-8s2.6 4.6 5 4.6 3.1-11 5.6-11 2.8 3.6 5.9 3.6V48.5H15.5z" style="fill:var(--pf);stroke:none"/><path d="M15.5 22.5v26h22" /><path d="M15.5 27h22" style="stroke-dasharray:1.6 2.2;stroke:var(--pa);opacity:.8"/><path class="sv-curve" pathLength="1" d="M15.5 42.5c2.4 0 3.1-8 5.5-8s2.6 4.6 5 4.6 3.1-11 5.6-11 2.8 3.6 5.9 3.6" style="stroke:var(--pa);stroke-width:2"/><circle cx="46.5" cy="45" r="10.75" style="fill:#fff"/><path d="M40.38 51.12L41.44 50.06M37.85 45L39.35 45M40.38 38.88L41.44 39.94M46.5 36.35L46.5 37.85M52.62 38.88L51.56 39.94M55.15 45L53.65 45M52.62 51.12L51.56 50.06" style="stroke-width:1.2"/><path d="M55.15 45A8.65 8.65 0 0 1 52.62 51.12" style="stroke:var(--pr);stroke-width:1.6"/><g class="sv-needle" style="transform-origin:46.5px 45px"><path d="M46.5 45L49.88 39.15" style="stroke:var(--pa);stroke-width:1.8"/></g><circle cx="46.5" cy="45" r="1.5" style="fill:currentColor;stroke:none"/></svg><span class="serv-n" aria-hidden="true">01</span><span class="serv-tag">Étude sur site</span></div><div class="serv-body"><h3>Conseil et dimensionnement</h3><p>Étude de vos besoins réels en air avant tout investissement.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
       <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="32" cy="58.6" rx="25" ry="2.3"/><path d="M4.5 33h55v6.5h-8.25v14h-6.5v-14H4.5z" style="fill:var(--pf)"/><rect x="2.75" y="31" width="2.5" height="10.5" rx=".9" style="fill:#fff"/><rect x="58.75" y="31" width="2.5" height="10.5" rx=".9" style="fill:#fff"/><rect x="42.75" y="53.25" width="11" height="2.75" rx=".9" style="fill:#fff"/><rect x="16.75" y="30.5" width="7.5" height="11.5" rx="1.5" style="fill:#fff"/><path d="M19.25 30.5v11.5M21.75 30.5v11.5"/><path class="sv-w sv-w1" d="M21.23 26.36A4.2 4.2 0 0 1 24.69 30.21" style="stroke:var(--pa);stroke-width:1.7"/><path class="sv-w sv-w2" d="M21.82 23.02A7.6 7.6 0 0 1 28.08 29.97" style="stroke:var(--pa);stroke-width:1.7"/><path class="sv-w sv-w3" d="M22.41 19.67A11 11 0 0 1 31.47 29.73" style="stroke:var(--pa);stroke-width:1.7"/><g transform="translate(36.5 17.5) rotate(-34)"><path d="M0-5.75 6.5-2.6v5.2L0 5.75z" style="fill:#fff"/><rect x="6.5" y="-3.75" width="13" height="7.5" rx="1.75" style="fill:var(--pf)"/><rect x="9.25" y="-1.6" width="5.5" height="3.2" rx=".6" style="fill:var(--pa);stroke:none"/><path d="M11.5 3.75l-4.4 7.9h4.6l3.8-7.9" style="fill:#fff"/></g></svg><span class="serv-n" aria-hidden="true">02</span><span class="serv-tag">Détection par ultrasons</span></div><div class="serv-body"><h3>Audit énergétique et fuites</h3><p>Recherche de fuites par ultrasons, mesure des consommations et plan d’action chiffré.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
       <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="31" cy="58.6" rx="27" ry="2.3"/><path d="M18 23.75v-6.5h13.25M43 19.5h9.5v10.75" style="stroke:var(--pa);stroke-width:2.2"/><path class="sv-flow" d="M18 23.75v-6.5h13.25M43 19.5h9.5v10.75" style="stroke:#fff;stroke-width:.9"/><rect x="6.75" y="23.75" width="21" height="26.5" rx="2" style="fill:var(--pf)"/><rect x="19.25" y="27.5" width="5.25" height="4.25" rx=".8" style="fill:#fff"/><path d="M10.25 37.75h8.5M10.25 41h8.5M10.25 44.25h8.5"/><rect x="31.25" y="12.25" width="11.75" height="38" rx="5.875" style="fill:var(--pf)"/><circle cx="37.125" cy="22" r="2.75" style="fill:#fff"/><path d="M37.125 22l1.4-1.2" style="stroke:var(--pa)"/><rect x="46.75" y="30.25" width="11.5" height="20" rx="1.5" style="fill:var(--pf)"/><path d="M49.75 38.75h5.5M49.75 41.75h5.5M49.75 44.75h5.5"/><rect x="49.75" y="33.25" width="5.5" height="2.5" rx=".5" style="fill:#fff"/><path d="M3.75 50.25h56.5v4.5H3.75z" style="fill:#fff"/><path d="M11 52.5h4M24 52.5h4M37 52.5h4M50 52.5h4" style="stroke-width:1.2"/><g class="sv-badge" style="transform-origin:53px 13px"><circle cx="53" cy="13" r="8.25" style="fill:var(--pa);stroke:#fff;stroke-width:2.5"/><path d="M49.4 13.2l2.5 2.5 4.9-5" style="stroke:#fff;stroke-width:2"/></g></svg><span class="serv-n" aria-hidden="true">03</span><span class="serv-tag">Prémonté en atelier</span></div><div class="serv-body"><h3>Installation et mise en service</h3><p>Centrales prémontées en atelier, raccordées rapidement sur votre site.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
@@ -1170,7 +1120,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
     </div>
     <div class="apropos-card rv">
       <img src="{{img:salle-machines}}" alt="Salle des machines équipée d’un compresseur, d’un sécheur et d’un réservoir d’air comprimé" width="1240" height="551" loading="lazy">
-      <ul class="engagements st">
+      <ul class="engagements">
         <li class="engagement"><span class="eng-n">01</span><h3>Service client</h3><p>Être présent, vraiment.</p></li>
         <li class="engagement"><span class="eng-n">02</span><h3>Proactivité</h3><p>Anticiper plutôt que subir.</p></li>
         <li class="engagement"><span class="eng-n">03</span><h3>Fiabilité</h3><p>Tenir nos engagements.</p></li>
@@ -1187,7 +1137,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <h2 id="marques-titre">Des marques reconnues, un seul interlocuteur</h2>
       <p class="sec-intro">Distributeur exclusif Gardner Denver et Kaishan en Île-de-France. Compresseurs à piston et accessoires ABAC, traitement de l’air ATS, réservoirs Pauchard et réseaux AIRpipe.</p>
     </div>
-    <ul class="brands rv st tbl">
+    <ul class="brands rv">
       <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img class="lg lg-m" src="{{img:marque-gardner-denver-nb}}" alt="" width="655" height="216" loading="lazy"><img class="lg lg-c" src="{{img:marque-gardner-denver}}" alt="Gardner Denver" width="655" height="216" loading="lazy"></li>
       <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img class="lg lg-m" src="{{img:marque-kaishan-nb}}" alt="" width="416" height="276" loading="lazy"><img class="lg lg-c" src="{{img:marque-kaishan}}" alt="Kaishan" width="416" height="276" loading="lazy"></li>
       <li class="brand-tile"><img class="lg lg-m" src="{{img:marque-abac-nb}}" alt="" width="487" height="156" loading="lazy"><img class="lg lg-c" src="{{img:marque-abac}}" alt="ABAC" width="487" height="156" loading="lazy"></li>
@@ -1207,18 +1157,18 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <p class="eyebrow">Zone d’intervention</p>
       <h2 id="zone-titre">Une équipe proche de vos sites de production</h2>
       <p>Depuis notre dépôt des Yvelines, nous intervenons rapidement dans toute l’Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.</p>
-      <dl class="zone-stats st">
+      <dl class="zone-stats">
         <div><dt>départements couverts</dt><dd><span class="cnt" data-count="11">11</span></dd></div>
         <div><dt>pour livrer le matériel en stock</dt><dd><small class="lt">&lt;</small><span class="cnt" data-count="24">24</span><small>h</small></dd></div>
         <div><dt>pour livrer un compresseur de location</dt><dd><span class="cnt" data-count="8">8</span><small>h</small></dd></div>
       </dl>
       <p class="deps-title" id="deps-idf">Île-de-France</p>
-      <ul class="deps st" style="--step:45ms" aria-labelledby="deps-idf">
+      <ul class="deps" aria-labelledby="deps-idf">
         <li><button class="dep-chip" type="button" data-dep="75" aria-pressed="false"><b>75</b>Paris</button></li><li><button class="dep-chip" type="button" data-dep="77" aria-pressed="false"><b>77</b>Seine-et-Marne</button></li><li><button class="dep-chip" type="button" data-dep="78" aria-pressed="false"><b>78</b>Yvelines</button></li><li><button class="dep-chip" type="button" data-dep="91" aria-pressed="false"><b>91</b>Essonne</button></li>
         <li><button class="dep-chip" type="button" data-dep="92" aria-pressed="false"><b>92</b>Hauts-de-Seine</button></li><li><button class="dep-chip" type="button" data-dep="93" aria-pressed="false"><b>93</b>Seine-Saint-Denis</button></li><li><button class="dep-chip" type="button" data-dep="94" aria-pressed="false"><b>94</b>Val-de-Marne</button></li><li><button class="dep-chip" type="button" data-dep="95" aria-pressed="false"><b>95</b>Val-d’Oise</button></li>
       </ul>
       <p class="deps-title" id="deps-ext">Normandie et Centre-Val de Loire</p>
-      <ul class="deps ext st" style="--step:45ms" aria-labelledby="deps-ext">
+      <ul class="deps ext" aria-labelledby="deps-ext">
         <li><button class="dep-chip" type="button" data-dep="27" aria-pressed="false"><b>27</b>Eure</button></li><li><button class="dep-chip" type="button" data-dep="28" aria-pressed="false"><b>28</b>Eure-et-Loir</button></li><li><button class="dep-chip" type="button" data-dep="45" aria-pressed="false"><b>45</b>Loiret</button></li>
       </ul>
       <a class="btn btn-primary" href="#devis">Nous contacter<svg class="i i-go"><use href="#i-arrow"/></svg></a>
@@ -1247,7 +1197,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
         <div class="contact-item"><span class="ci-ico"><svg class="i"><use href="#i-pin"/></svg></span><span><strong>Dépôt dans les Yvelines (78)</strong><span>Île-de-France, Eure, Eure-et-Loir et Loiret</span></span></div>
       </div>
       <h3 class="next-title">Comment ça se passe&nbsp;?</h3>
-      <ol class="next-steps st">
+      <ol class="next-steps">
         <li><b>1</b><span><strong>Vous décrivez votre besoin</strong>Quelques champs, et une photo de la plaque signalétique si vous l’avez.</span></li>
         <li><b>2</b><span><strong>Un technicien vous rappelle</strong>Pour préciser l’usage, la puissance et les contraintes de votre site.</span></li>
         <li><b>3</b><span><strong>Vous recevez votre devis</strong>Détaillé et sans engagement, reprise de l’ancien matériel comprise.</span></li>
@@ -1310,7 +1260,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
         <a class="btn btn-ghost" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a>
       </div>
     </div>
-    <div class="faq-list rv st">
+    <div class="faq-list rv">
       <details open>
         <summary>Dans quels départements intervenez-vous&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
         <div class="ans"><p>Depuis notre dépôt des Yvelines (78), nous intervenons dans toute l’Île-de-France (75, 77, 78, 91, 92, 93, 94 et 95), dans l’Eure (27), l’Eure-et-Loir (28) et le Loiret (45).</p></div>
@@ -1558,21 +1508,24 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
     requestAnimationFrame(tick);
   };
   if (animateCounts) counters.forEach(el => { el.style.minWidth = el.dataset.count.length + 'ch'; el.textContent = '0'; });
+  window.addEventListener('beforeprint', () => document.querySelectorAll('.rv, .gauges').forEach(g => g.classList.add('in')));
   window.addEventListener('beforeprint', () => counters.forEach(el => { el._counted = el._final = true; el.textContent = el.dataset.count; }));
 
   // Apparition douce au défilement, en cascade dans les grilles
-  document.querySelectorAll('.st').forEach(g => [...g.children].forEach((c, i) => c.style.setProperty('--d', i)));
   const reveal = el => {
     el.classList.add('in');
-    if (animateCounts) counters.forEach(c => { if (c.closest('.st, .rv') === el) count(c); });
+    if (animateCounts) counters.forEach(c => { if (c.closest('.rv') === el) count(c); });
   };
-  const els = document.querySelectorAll('.rv, .st');
+  const els = document.querySelectorAll('.rv, .gauges');
   if (reduce || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); }
   else {
     const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { reveal(en.target); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
     els.forEach(el => io.observe(el));
   }
-  if (animateCounts) counters.filter(c => !c.closest('.st, .rv')).forEach(count);
+  if (animateCounts) {
+    const co = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { count(en.target); co.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    counters.filter(c => !c.closest('.rv')).forEach(c => co.observe(c));
+  }
 
   // Halo lumineux qui suit le pointeur sur les cartes
   if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
