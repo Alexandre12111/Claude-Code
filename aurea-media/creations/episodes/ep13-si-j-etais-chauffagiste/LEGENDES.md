@@ -1,6 +1,6 @@
 # Épisode 13 « Si j'ouvrais une entreprise de chauffage » : légendes
 
-Statut : **validé par Alexandre le 21/12**, programmé le lundi 21/12 à 18 h 45 sur Facebook et Instagram (nouvelle vignette « miroir givré » pour varier des précédentes). Même trame que les épisodes 11 v2 (plombier) et 12 (électricien), qui ont très bien fonctionné, avec le secteur chauffagiste, le même rythme posé et les mêmes bruitages discrets que l'épisode 12. Format BD animée, 8 cases, gros sous-titres incrustés mot à mot, pastille « Commente CHAUFFAGISTE » fixe à l'écran. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
+Statut : **validé par Alexandre le 21/12**, publié le lundi 21/12 à 18 h 45 sur Facebook (https://www.facebook.com/reel/1199111259308639/) et Instagram (https://www.instagram.com/reel/DhNZyBfBlag/) (nouvelle vignette « miroir givré » pour varier des précédentes). Même trame que les épisodes 11 v2 (plombier) et 12 (électricien), qui ont très bien fonctionné, avec le secteur chauffagiste, le même rythme posé et les mêmes bruitages discrets que l'épisode 12. Format BD animée, 8 cases, gros sous-titres incrustés mot à mot, pastille « Commente CHAUFFAGISTE » fixe à l'écran. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
 
 ## Instagram et Facebook (Reels)
 
