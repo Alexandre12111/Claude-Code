@@ -23,7 +23,7 @@ Le script ajoute les espaces insécables de la typographie française et intègr
 
 | Section | Fond |
 |---|---|
-| Hero et « Que recherchez-vous ? » | Blanc cassé façon papier, la carte des besoins chevauche la limite |
+| Hero | Blanc cassé façon papier, suivi directement des produits sur fond blanc |
 | Produits | Blanc |
 | Notre point fort : prémontage et tests en atelier | Bleu nuit |
 | Services | Gris chaud |
@@ -39,7 +39,7 @@ Deux sections à fond blanc ne se suivent jamais.
 ## Parti pris
 
 * Fond clair, bleus du logo. Typographies : Archivo en largeur 110 % pour les titres, IBM Plex Mono pour les surtitres, les chiffres techniques et les références de marques, Source Sans 3 pour le texte. Les titres gardent la taille de la révision 4, seuls l'approche et les retours à la ligne ont été resserrés.
-* Accès immédiat aux deux besoins exprimés par le client. Les six tuiles « Que recherchez-vous ? » sont visibles dès l'arrivée sur un écran 1440 × 900 et cochent le bon besoin dans le formulaire de devis. Les huit familles de produits arrivent juste après.
+* Accès immédiat aux deux besoins exprimés par le client. Le hero mène directement aux huit familles de produits. Les boutons « Demander un devis » et « Machine à l’arrêt ? » restent visibles dès l’arrivée, et les liens des menus cochent toujours le bon besoin dans le formulaire de devis.
 * « Espace client » et « Demander un devis » restent visibles dans l'en-tête fixe, comme le demande le cahier des charges.
 * Le numéro d'urgence apparaît dans le hero, dans le méga-menu Services et dans une barre fixe sur mobile.
 * Une page d'accueil allégée : Location, Pièces détachées, Réalisations et Actualités ont leur page dédiée, accessible par le menu (en-tête, méga-menu Services, menu mobile et pied de page). Sur la maquette, ces liens affichent un message en attendant la création des pages.
@@ -49,7 +49,7 @@ Deux sections à fond blanc ne se suivent jamais.
 * Couleur : un seul bleu nuit, un seul bleu d'action, des gris légèrement chauds. Les logos des marques sont en bleu nuit monochrome et reprennent leurs couleurs au survol. La vague du logo AFI est reprise dans le hero, la section Notre point fort, la carte « Un projet ou une urgence ? », Qui sommes-nous, la zone d'intervention, le formulaire de devis, les questions fréquentes et le pied de page.
 * Pictogrammes : une seule famille dessinée pour AFI, de la même main que les illustrations des services (grille de 64, trait arrondi, deux tons, accent rouge pour le dépannage), posée sur une plaque quadrillée façon plan technique : compresseur sur cuve, manomètre et clé, machine en défaut, camion de location, cartouche filtrante, fuite sur raccord, plan coté, centrale sur châssis, remplacement de machine. Les petites icônes d'interface (flèches, téléphone, menu) restent celles de Lucide.
 * Notre point fort : photo d'une centrale prémontée sur châssis avec cinq repères cliquables. Un clic ouvre une case qui décrit l'élément (sous la photo sur mobile) ; la touche Échap, la croix ou un clic ailleurs la referment. Les chiffres sont présentés en manomètres animés.
-* Services : chaque carte porte une vraie photo (mesures sur site, manomètres, technicien, pupitre machine, armoire électrique, quai de chargement, camions de livraison) avec une étiquette qui résume l’atout du service. Les photos sont libres de droits (licence CC0, pxhere), recadrées et étalonnées ensemble avec une légère dominante froide. Pour le site final, des photos des équipes et du dépôt AFI seront encore plus parlantes.
+* Services : chaque carte porte une vraie photo liée à l’air comprimé (étude sur plan, manomètre et pressostats sur tuyauterie, local technique, ensemble filtre régulateur lubrificateur, technicien en intervention, ancien compresseur à pistons, compresseur mobile de chantier) avec une étiquette qui résume l’atout du service. Les photos sont libres de droits (licence CC0, pxhere), recadrées et étalonnées ensemble avec une légère dominante froide. Pour le site final, des photos des équipes et du dépôt AFI seront encore plus parlantes.
 * Formulaire de devis allégé : besoin, société, nom, téléphone, e-mail, code postal et message.
 * Mouvement : les sections apparaissent d'un seul bloc (sans effet de cases une à une), les chiffres clés se comptent au premier affichage (24 h, 85 %, 99 %, 11 départements, 24 h, 8 h) et un halo lumineux suit le pointeur sur les cartes. Tout est coupé si le visiteur a désactivé les animations, et les chiffres s'impriment à leur valeur finale.
 * Questions fréquentes : ouverture et fermeture animées, avec un filet bleu sur la question ouverte. Les animations sont coupées si le visiteur les a désactivées sur son appareil.
@@ -67,14 +67,14 @@ Deux sections à fond blanc ne se suivent jamais.
 
 ## Crédits photo des services
 
-Photos sous licence CC0 (domaine public), sans attribution obligatoire.
+Photos sous licence CC0 (domaine public), sans attribution obligatoire. Certaines laissent voir de petites marques de fabricants (filtre et compresseur mobile) : à remplacer par des photos AFI pour le site final.
 
 | Service | Fichier | Source |
 |---|---|---|
-| Conseil et dimensionnement | `serv-conseil.webp` | https://pxhere.com/en/photo/874653 |
-| Audit énergétique et fuites | `serv-audit.webp` | https://pxhere.com/en/photo/932625 |
-| Installation et mise en service | `serv-installation.webp` | https://pxhere.com/en/photo/1324058 |
-| Maintenance multimarque | `serv-maintenance.webp` | https://pxhere.com/en/photo/709108 |
-| Dépannage et recherche de panne | `serv-depannage.webp` | https://pxhere.com/en/photo/1056726 |
-| Remplacement et modernisation | `serv-modernisation.webp` | https://pxhere.com/en/photo/1072796 |
-| Location d’équipements | `serv-location.webp` | https://pxhere.com/en/photo/592606 |
+| Conseil et dimensionnement | `serv-conseil.webp` | https://pxhere.com/en/photo/1575623 |
+| Audit énergétique et fuites | `serv-audit.webp` | https://pxhere.com/en/photo/1278507 |
+| Installation et mise en service | `serv-installation.webp` | https://pxhere.com/en/photo/705160 |
+| Maintenance multimarque | `serv-maintenance.webp` | https://pxhere.com/en/photo/713607 |
+| Dépannage et recherche de panne | `serv-depannage.webp` | https://pxhere.com/en/photo/1700564 |
+| Remplacement et modernisation | `serv-modernisation.webp` | https://pxhere.com/en/photo/614858 |
+| Location d’équipements | `serv-location.webp` | https://pxhere.com/en/photo/589627 |
