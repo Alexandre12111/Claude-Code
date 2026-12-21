@@ -271,7 +271,11 @@ strong{font-weight:600}
 
 /* ---------- 8 · Méthode atelier ---------- */
 .methode{position:relative;overflow:hidden;color:rgba(255,255,255,.8);
-  background:radial-gradient(820px 520px at 88% 18%,rgba(38,98,168,.3),transparent 62%),var(--navy-900)}
+  background:var(--swoosh-d) no-repeat 100% 100%/100% 62%,radial-gradient(820px 520px at 88% 18%,rgba(38,98,168,.3),transparent 62%),var(--navy-900)}
+#apropos,#faq{position:relative;overflow:hidden}
+#apropos>.wrap,#faq>.wrap{position:relative;z-index:1}
+#apropos::after,#faq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(46%,380px);background:var(--swoosh-l) no-repeat 0 0/100% 100%;opacity:.55;pointer-events:none}
+#faq::after{transform:scaleX(-1);opacity:.4;height:min(34%,260px)}
 .methode::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;
   -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
 .methode .wrap{position:relative}
@@ -337,62 +341,22 @@ strong{font-weight:600}
 .serv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .serv{position:relative;display:flex;flex-direction:column;border-radius:var(--r-m);background:#fff;border:1px solid var(--line);overflow:hidden;transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)}
 .serv:hover{border-color:#C5D6EA;box-shadow:var(--sh-1);transform:translateY(-2px)}
-.serv-vis{--grid:rgba(10,42,85,.07);position:relative;height:140px;display:flex;align-items:center;padding:0 20px;background:#F8F8F5;border-bottom:1px solid var(--line-2);transition:background-color .25s}
-.serv-vis::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:-1px -1px;
+.serv-vis{position:relative;aspect-ratio:5/3;overflow:hidden;background:#E9ECEF;border-bottom:1px solid var(--line-2)}
+.serv-vis::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,40,.28) 0%,rgba(6,20,40,0) 34%,rgba(6,20,40,0) 62%,rgba(6,20,40,.22) 100%);pointer-events:none}
+.serv-ph{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.serv:hover .serv-ph{transform:scale(1.045)}
   -webkit-mask-image:radial-gradient(75% 95% at 28% 55%,#000 25%,transparent 100%);mask-image:radial-gradient(75% 95% at 28% 55%,#000 25%,transparent 100%)}
-.serv:hover .serv-vis{background-color:#F3F7FC}
-.sv{position:relative;width:96px;height:96px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--navy-800);overflow:visible}
-.sv .gs{fill:rgba(10,42,85,.09);stroke:none}
-.serv-n{position:absolute;top:16px;right:18px;font-family:var(--font-m);font-size:12px;font-weight:500;letter-spacing:.1em;color:#6F7783}
-.serv-tag{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;line-height:1.3;color:var(--navy-800)}
+.serv-tag{position:absolute;z-index:1;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;line-height:1.3;color:var(--navy-800)}
 .serv-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pa)}
 .serv-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:20px 22px 22px}
 .serv h3{font-size:18px}
 .serv p{font-size:15.5px;line-height:1.5;color:var(--muted)}
 .serv .prod-more{padding-top:10px}
 .serv:hover .prod-more .i{transform:translateX(4px)}
-.serv.urgent .serv-vis{--grid:rgba(200,55,42,.08);background:#FDF6F5}
-.serv.urgent:hover .serv-vis{background-color:#FBEDEB}
-.serv.urgent .serv-n{color:#D99A92}
 .serv.urgent .serv-tag{color:#A32A1F;border-color:#F3D3CE}
 /* micro animations des illustrations au survol */
-.sv-curve{stroke-dasharray:1;stroke-dashoffset:0}
-.serv:hover .sv-curve,.serv:focus-visible .sv-curve{animation:svDraw 1.1s var(--ease)}
-@keyframes svDraw{from{stroke-dashoffset:1}}
-.sv-needle{transition:transform .7s var(--ease)}
-.serv:hover .sv-needle,.serv:focus-visible .sv-needle{transform:rotate(-45deg)}
-.serv:hover .sv-w,.serv:focus-visible .sv-w{animation:svWave 1.3s ease-out infinite}
-.serv:hover .sv-w2{animation-delay:.18s}.serv:hover .sv-w3{animation-delay:.36s}
-@keyframes svWave{0%,100%{opacity:.2}35%{opacity:1}}
-.sv-flow{stroke-dasharray:2.6 2.2;stroke-dashoffset:0;opacity:0;transition:opacity .2s}
-.serv:hover .sv-flow,.serv:focus-visible .sv-flow{opacity:1;animation:svFlow .7s linear infinite}
-@keyframes svFlow{to{stroke-dashoffset:-4.8}}
-.sv-badge{transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
-.serv:hover .sv-badge,.serv:focus-visible .sv-badge{transform:scale(1.14)}
-.sv-hx{animation:svHx .9s linear infinite paused}
-.sv-hx2{animation-direction:reverse}
-.serv:hover .sv-hx,.serv:focus-visible .sv-hx{animation-play-state:running}
-@keyframes svHx{to{transform:translateX(5px)}}
-.sv-wrench{transition:transform .45s var(--ease)}
-.serv:hover .sv-wrench,.serv:focus-visible .sv-wrench{transform:rotate(-14deg)}
-.sv-ring{opacity:0}
-.serv:hover .sv-ring,.serv:focus-visible .sv-ring{animation:svPing 1.2s ease-out infinite}
-@keyframes svPing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.3)}}
-.sv-hand{transition:transform 1.1s var(--ease)}
-.serv:hover .sv-hand,.serv:focus-visible .sv-hand{transform:rotate(360deg)}
-.sv-old,.sv-arrow{transition:opacity .3s,transform .35s var(--ease)}
-.serv:hover .sv-old{opacity:.4}
-.serv:hover .sv-arrow,.serv:focus-visible .sv-arrow{transform:translate(1.5px,-1px)}
-.sv-bars path{transform-box:fill-box;transform-origin:0 50%}
-.serv:hover .sv-bars path,.serv:focus-visible .sv-bars path{animation:svBars .6s var(--ease) both}
-.serv:hover .sv-bars path:nth-child(2){animation-delay:.08s}.serv:hover .sv-bars path:nth-child(3){animation-delay:.16s}
-@keyframes svBars{from{transform:scaleX(0)}}
-.sv-truck{transition:transform .45s var(--ease)}
-.serv:hover .sv-truck,.serv:focus-visible .sv-truck{transform:translateX(3px)}
-.sv-speed{transition:transform .45s var(--ease),opacity .3s}
-.serv:hover .sv-speed{transform:translateX(-2px);opacity:1}
 .serv-cta{justify-content:space-between;gap:8px;padding:26px 24px 24px;border:0;color:rgba(255,255,255,.82);
-  background:var(--navy-900)}
+  background:var(--swoosh-d) no-repeat 0 100%/170% 78%,var(--navy-900)}
 .serv-cta:hover{transform:none;box-shadow:none}
 .serv-cta::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:14px 14px;
   -webkit-mask-image:linear-gradient(200deg,#000,transparent 60%);mask-image:linear-gradient(200deg,#000,transparent 60%);pointer-events:none}
@@ -576,7 +540,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 .form-card.sent .success{display:block}
 
 /* ---------- 14 · Pied de page ---------- */
-.footer{padding:64px 0 0;background:var(--navy-950);color:rgba(255,255,255,.72);font-size:15px}
+.footer{position:relative;padding:64px 0 0;background:var(--swoosh-d) no-repeat 100% 100%/100% 190px,var(--navy-950);color:rgba(255,255,255,.72);font-size:15px}
 .foot-grid{display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:32px}
 .foot-brand img{height:60px;width:auto;margin-bottom:16px}
 .foot-brand p{max-width:320px;margin-bottom:18px;line-height:1.55}
@@ -664,11 +628,9 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .engagement+.engagement{border-left:0;border-top:1px solid var(--line-2)}
   .engagement{display:grid;grid-template-columns:36px 1fr;column-gap:12px;padding:16px 18px}
   .eng-n{grid-row:span 2;margin:3px 0 0}
-  .serv:not(.serv-cta){display:grid;grid-template-columns:100px 1fr}
-  .serv-vis{height:auto;min-height:100%;justify-content:center;padding:0;border-bottom:0;border-right:1px solid var(--line-2)}
-  .serv-vis::before{-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent)}
-  .sv{width:70px;height:70px}
-  .serv-tag,.serv-n,.serv:not(.serv-cta) .prod-more{display:none}
+  .serv:not(.serv-cta){display:grid;grid-template-columns:116px 1fr}
+  .serv-vis{aspect-ratio:auto;min-height:100%;border-bottom:0;border-right:1px solid var(--line-2)}
+  .serv-tag,.serv:not(.serv-cta) .prod-more{display:none}
   .serv-body{gap:4px;padding:16px 16px 17px}
   .faq-list details::before{left:-12px}
   .gauges{gap:10px}
@@ -1086,13 +1048,13 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <p class="sec-intro">Une équipe technique qui connaît vos installations, du premier conseil jusqu’au suivi de vos équipements, quelle que soit leur marque.</p>
     </div>
     <div class="serv-grid rv">
-      <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="31" cy="58.6" rx="22" ry="2.3"/><path d="M9.75 6.75h24.5l8 8v40.5H9.75z" style="fill:#fff"/><path d="M34.25 6.75v8h8"/><path d="M15 13h11M15 16.75h7" style="opacity:.55"/><path d="M15.5 42.5c2.4 0 3.1-8 5.5-8s2.6 4.6 5 4.6 3.1-11 5.6-11 2.8 3.6 5.9 3.6V48.5H15.5z" style="fill:var(--pf);stroke:none"/><path d="M15.5 22.5v26h22" /><path d="M15.5 27h22" style="stroke-dasharray:1.6 2.2;stroke:var(--pa);opacity:.8"/><path class="sv-curve" pathLength="1" d="M15.5 42.5c2.4 0 3.1-8 5.5-8s2.6 4.6 5 4.6 3.1-11 5.6-11 2.8 3.6 5.9 3.6" style="stroke:var(--pa);stroke-width:2"/><circle cx="46.5" cy="45" r="10.75" style="fill:#fff"/><path d="M40.38 51.12L41.44 50.06M37.85 45L39.35 45M40.38 38.88L41.44 39.94M46.5 36.35L46.5 37.85M52.62 38.88L51.56 39.94M55.15 45L53.65 45M52.62 51.12L51.56 50.06" style="stroke-width:1.2"/><path d="M55.15 45A8.65 8.65 0 0 1 52.62 51.12" style="stroke:var(--pr);stroke-width:1.6"/><g class="sv-needle" style="transform-origin:46.5px 45px"><path d="M46.5 45L49.88 39.15" style="stroke:var(--pa);stroke-width:1.8"/></g><circle cx="46.5" cy="45" r="1.5" style="fill:currentColor;stroke:none"/></svg><span class="serv-n" aria-hidden="true">01</span><span class="serv-tag">Étude sur site</span></div><div class="serv-body"><h3>Conseil et dimensionnement</h3><p>Étude de vos besoins réels en air avant tout investissement.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
-      <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="32" cy="58.6" rx="25" ry="2.3"/><path d="M4.5 33h55v6.5h-8.25v14h-6.5v-14H4.5z" style="fill:var(--pf)"/><rect x="2.75" y="31" width="2.5" height="10.5" rx=".9" style="fill:#fff"/><rect x="58.75" y="31" width="2.5" height="10.5" rx=".9" style="fill:#fff"/><rect x="42.75" y="53.25" width="11" height="2.75" rx=".9" style="fill:#fff"/><rect x="16.75" y="30.5" width="7.5" height="11.5" rx="1.5" style="fill:#fff"/><path d="M19.25 30.5v11.5M21.75 30.5v11.5"/><path class="sv-w sv-w1" d="M21.23 26.36A4.2 4.2 0 0 1 24.69 30.21" style="stroke:var(--pa);stroke-width:1.7"/><path class="sv-w sv-w2" d="M21.82 23.02A7.6 7.6 0 0 1 28.08 29.97" style="stroke:var(--pa);stroke-width:1.7"/><path class="sv-w sv-w3" d="M22.41 19.67A11 11 0 0 1 31.47 29.73" style="stroke:var(--pa);stroke-width:1.7"/><g transform="translate(36.5 17.5) rotate(-34)"><path d="M0-5.75 6.5-2.6v5.2L0 5.75z" style="fill:#fff"/><rect x="6.5" y="-3.75" width="13" height="7.5" rx="1.75" style="fill:var(--pf)"/><rect x="9.25" y="-1.6" width="5.5" height="3.2" rx=".6" style="fill:var(--pa);stroke:none"/><path d="M11.5 3.75l-4.4 7.9h4.6l3.8-7.9" style="fill:#fff"/></g></svg><span class="serv-n" aria-hidden="true">02</span><span class="serv-tag">Détection par ultrasons</span></div><div class="serv-body"><h3>Audit énergétique et fuites</h3><p>Recherche de fuites par ultrasons, mesure des consommations et plan d’action chiffré.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
-      <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="31" cy="58.6" rx="27" ry="2.3"/><path d="M18 23.75v-6.5h13.25M43 19.5h9.5v10.75" style="stroke:var(--pa);stroke-width:2.2"/><path class="sv-flow" d="M18 23.75v-6.5h13.25M43 19.5h9.5v10.75" style="stroke:#fff;stroke-width:.9"/><rect x="6.75" y="23.75" width="21" height="26.5" rx="2" style="fill:var(--pf)"/><rect x="19.25" y="27.5" width="5.25" height="4.25" rx=".8" style="fill:#fff"/><path d="M10.25 37.75h8.5M10.25 41h8.5M10.25 44.25h8.5"/><rect x="31.25" y="12.25" width="11.75" height="38" rx="5.875" style="fill:var(--pf)"/><circle cx="37.125" cy="22" r="2.75" style="fill:#fff"/><path d="M37.125 22l1.4-1.2" style="stroke:var(--pa)"/><rect x="46.75" y="30.25" width="11.5" height="20" rx="1.5" style="fill:var(--pf)"/><path d="M49.75 38.75h5.5M49.75 41.75h5.5M49.75 44.75h5.5"/><rect x="49.75" y="33.25" width="5.5" height="2.5" rx=".5" style="fill:#fff"/><path d="M3.75 50.25h56.5v4.5H3.75z" style="fill:#fff"/><path d="M11 52.5h4M24 52.5h4M37 52.5h4M50 52.5h4" style="stroke-width:1.2"/><g class="sv-badge" style="transform-origin:53px 13px"><circle cx="53" cy="13" r="8.25" style="fill:var(--pa);stroke:#fff;stroke-width:2.5"/><path d="M49.4 13.2l2.5 2.5 4.9-5" style="stroke:#fff;stroke-width:2"/></g></svg><span class="serv-n" aria-hidden="true">03</span><span class="serv-tag">Prémonté en atelier</span></div><div class="serv-body"><h3>Installation et mise en service</h3><p>Centrales prémontées en atelier, raccordées rapidement sur votre site.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
-      <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="31" cy="58.6" rx="24" ry="2.3"/><defs><clipPath id="sv-r1"><rect x="12" y="18.5" width="30" height="9" rx="4.5"/></clipPath><clipPath id="sv-r2"><rect x="12" y="30" width="30" height="9" rx="4.5"/></clipPath></defs><path d="M42.75 21h4.5M42.75 24.75h4.5" /><rect x="47.25" y="18.75" width="5" height="8.25" rx="1" style="fill:#fff"/><path d="M52.25 22.9h5" /><rect x="7.75" y="13.75" width="38.5" height="30" rx="5" style="fill:var(--pf)"/><rect x="12" y="18.5" width="30" height="9" rx="4.5" style="fill:#fff"/><rect x="12" y="30" width="30" height="9" rx="4.5" style="fill:#fff"/><g clip-path="url(#sv-r1)"><g class="sv-hx"><path d="M4 18.5l3.2 9M9 18.5l3.2 9M14 18.5l3.2 9M19 18.5l3.2 9M24 18.5l3.2 9M29 18.5l3.2 9M34 18.5l3.2 9M39 18.5l3.2 9M44 18.5l3.2 9M49 18.5l3.2 9" style="stroke-width:1.3"/></g></g><g clip-path="url(#sv-r2)"><g class="sv-hx sv-hx2"><path d="M7.2 30l-3.2 9M12.2 30l-3.2 9M17.2 30l-3.2 9M22.2 30l-3.2 9M27.2 30l-3.2 9M32.2 30l-3.2 9M37.2 30l-3.2 9M42.2 30l-3.2 9M47.2 30l-3.2 9M52.2 30l-3.2 9" style="stroke-width:1.3"/></g></g><rect x="12" y="18.5" width="30" height="9" rx="4.5"/><rect x="12" y="30" width="30" height="9" rx="4.5"/><path d="M12.75 43.75v4.5h28.5v-4.5"/><path d="M14.5 50.4c-1.75 2.35-2.7 3.85-2.7 5.2a2.7 2.7 0 0 0 5.4 0c0-1.35-.95-2.85-2.7-5.2z" style="fill:var(--pa);stroke:var(--pa)"/><g class="sv-wrench" style="transform-origin:36.5px 56.5px"><g transform="translate(36.5 56.5) rotate(-38) scale(1.75)" style="stroke-width:0.86"><path d="M1.2 1.2A1.2 1.2 0 0 1 1.2-1.2h7.05A3 3 0 0 1 14.3-1.1h-2.4v2.2h2.4a3 3 0 0 1-6.05.1z" style="fill:#fff;stroke:#fff;stroke-width:2.86"/><path d="M1.2 1.2A1.2 1.2 0 0 1 1.2-1.2h7.05A3 3 0 0 1 14.3-1.1h-2.4v2.2h2.4a3 3 0 0 1-6.05.1z" style="fill:var(--pf)"/></g></g></svg><span class="serv-n" aria-hidden="true">04</span><span class="serv-tag">Toutes marques</span></div><div class="serv-body"><h3>Maintenance multimarque</h3><p>Entretien préventif et curatif de vos équipements, toutes marques.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
-      <a class="serv urgent" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="30" cy="58.6" rx="24" ry="2.3"/><rect x="6.75" y="17.75" width="29.5" height="36.5" rx="2.5" style="fill:var(--pf)"/><rect x="10.75" y="22.25" width="13.5" height="9.5" rx="1.2" style="fill:#fff"/><path d="M17.5 24.4l3.1 5.35h-6.2z" style="fill:var(--pr);stroke:var(--pr);stroke-width:1"/><path d="M17.5 26.3v1.5" style="stroke:#fff;stroke-width:1"/><circle class="sv-ring" cx="30.25" cy="27" r="3.4" style="stroke:var(--pr);transform-origin:30.25px 27px"/><circle cx="30.25" cy="27" r="2.6" style="fill:var(--pr);stroke:var(--pr)"/><path d="M10.75 37.5h21.5M10.75 41h21.5M10.75 44.5h21.5M10.75 48h21.5" style="stroke-width:1.2"/><path d="M10 54.25v2.5M33 54.25v2.5"/><circle cx="47.5" cy="21.5" r="12.6" style="fill:#fff;stroke:none"/><circle cx="47.5" cy="21.5" r="10" style="fill:#fff"/><path d="M47.5 21.5L47.5 13.7A7.8 7.8 0 0 1 55.3 21.5z" style="fill:#FBE3DF;stroke:none"/><path d="M45.25 8.5h4.5M47.5 8.5v3M55.1 13.9l1.6-1.6"/><g class="sv-hand" style="transform-origin:47.5px 21.5px"><path d="M47.5 21.5L55.3 21.5" style="stroke:var(--pr);stroke-width:1.8"/></g><circle cx="47.5" cy="21.5" r="1.4" style="fill:currentColor;stroke:none"/></svg><span class="serv-n" aria-hidden="true">05</span><span class="serv-tag">Stock au dépôt</span></div><div class="serv-body"><h3>Dépannage et recherche de panne</h3><p>Une machine à l’arrêt&nbsp;? Nous puisons dans notre stock pour vous dépanner au plus vite.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
-      <a class="serv" href="#services"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="32" cy="58.6" rx="27" ry="2.3"/><g class="sv-old"><rect x="4.75" y="29.75" width="15.5" height="24.5" rx="1.5" style="stroke-dasharray:2.2 2.2;opacity:.5"/><path d="M8.25 44.75h8.5M8.25 48h8.5" style="opacity:.5"/></g><path class="sv-arrow" d="M12.5 25.5C14 15.5 22 11 31 13" style="stroke:var(--pa);stroke-width:1.8"/><path class="sv-arrow" d="M28 9.75l3.6 3.35-3.35 3.6" style="stroke:var(--pa);stroke-width:1.8"/><rect x="27.75" y="19.75" width="30.5" height="34.5" rx="2.5" style="fill:var(--pf)"/><rect x="31.75" y="24.25" width="9.5" height="6" rx="1" style="fill:#fff"/><path d="M31.75 37.5h10M31.75 41h10M31.75 44.5h10M31.75 48h10" style="stroke-width:1.2"/><rect x="44.75" y="24.25" width="10" height="24" rx="1.2" style="fill:#fff"/><g class="sv-bars"><path d="M47.25 29.25h5" style="stroke:var(--pa);stroke-width:2.6;stroke-linecap:butt"/><path d="M47.25 33.75h3.6" style="stroke:var(--pa);stroke-width:2.6;stroke-linecap:butt;opacity:.55"/><path d="M47.25 38.25h2.4" style="stroke:var(--pa);stroke-width:2.6;stroke-linecap:butt;opacity:.3"/></g><path d="M47.25 43.25h5" style="stroke-width:1.2"/><path d="M31 54.25v2.5M55 54.25v2.5"/></svg><span class="serv-n" aria-hidden="true">06</span><span class="serv-tag">Reprise de l’ancien</span></div><div class="serv-body"><h3>Remplacement et modernisation</h3><p>Renouvellement de vos équipements et reprise de votre ancien compresseur.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
-      <a class="serv" href="#" data-page="Location"><div class="serv-vis"><svg class="sv" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse class="gs" cx="34" cy="58.6" rx="26" ry="2.3"/><path class="sv-speed" d="M1.5 31.5h6M3.5 36.5h5.5M1.5 41.5h6" style="stroke:var(--pa);opacity:.75"/><g class="sv-truck"><path d="M11.75 47.25V44.5h30.5" /><rect x="13.75" y="24.75" width="23.5" height="19.75" rx="1.75" style="fill:var(--pf)"/><path d="M22.75 24.75v-2.5a2.75 2.75 0 0 1 5.5 0v2.5" /><path d="M17.25 30.25h9M17.25 33.5h9M17.25 36.75h9M17.25 40h9" style="stroke-width:1.2"/><rect x="29.25" y="29.25" width="4.75" height="3.5" rx=".6" style="fill:#fff"/><path d="M42.25 47.25V31.75h9.25l7.25 8v7.5" style="fill:#fff"/><path d="M45.25 34.75h5.25l4.5 5h-9.75z" style="fill:var(--pf)"/><path d="M11.75 47.25h47"/><circle cx="20" cy="48.5" r="4.25" style="fill:#fff"/><circle cx="20" cy="48.5" r="1.2" style="fill:currentColor;stroke:none"/><circle cx="50" cy="48.5" r="4.25" style="fill:#fff"/><circle cx="50" cy="48.5" r="1.2" style="fill:currentColor;stroke:none"/></g><circle cx="52.5" cy="13.5" r="9.75" style="fill:#fff;stroke:#fff;stroke-width:3"/><circle cx="52.5" cy="13.5" r="8.25" style="fill:#fff;stroke:var(--pa);stroke-width:1.8"/><path d="M52.5 9.25v4.25l3 1.9" /></svg><span class="serv-n" aria-hidden="true">07</span><span class="serv-tag">Livré sous 8 h</span></div><div class="serv-body"><h3>Location d’équipements</h3><p>Compresseurs de 2 à 45 kW, livrables sous 8 h depuis les Yvelines.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="serv" href="#services"><div class="serv-vis"><img class="serv-ph" src="{{img:serv-conseil}}" alt="Deux techniciens prennent des mesures sur site avant une installation" width="640" height="384" loading="lazy"><span class="serv-tag">Étude sur site</span></div><div class="serv-body"><h3>Conseil et dimensionnement</h3><p>Étude de vos besoins réels en air avant tout investissement.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="serv" href="#services"><div class="serv-vis"><img class="serv-ph" src="{{img:serv-audit}}" alt="Manomètres et vannes sur un réseau de fluides" width="640" height="384" loading="lazy"><span class="serv-tag">Détection par ultrasons</span></div><div class="serv-body"><h3>Audit énergétique et fuites</h3><p>Recherche de fuites par ultrasons, mesure des consommations et plan d’action chiffré.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="serv" href="#services"><div class="serv-vis"><img class="serv-ph" src="{{img:serv-installation}}" alt="Technicien en casque de chantier lors d’une mise en service" width="640" height="384" loading="lazy"><span class="serv-tag">Prémonté en atelier</span></div><div class="serv-body"><h3>Installation et mise en service</h3><p>Centrales prémontées en atelier, raccordées rapidement sur votre site.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="serv" href="#services"><div class="serv-vis"><img class="serv-ph" src="{{img:serv-maintenance}}" alt="Technicien au pupitre de commande d’une machine industrielle" width="640" height="384" loading="lazy"><span class="serv-tag">Toutes marques</span></div><div class="serv-body"><h3>Maintenance multimarque</h3><p>Entretien préventif et curatif de vos équipements, toutes marques.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="serv urgent" href="#services"><div class="serv-vis"><img class="serv-ph" src="{{img:serv-depannage}}" alt="Diagnostic au testeur dans une armoire électrique" width="640" height="384" loading="lazy"><span class="serv-tag">Stock au dépôt</span></div><div class="serv-body"><h3>Dépannage et recherche de panne</h3><p>Une machine à l’arrêt&nbsp;? Nous puisons dans notre stock pour vous dépanner au plus vite.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="serv" href="#services"><div class="serv-vis"><img class="serv-ph" src="{{img:serv-modernisation}}" alt="Chariot élévateur au chargement sur un quai d’entrepôt" width="640" height="384" loading="lazy"><span class="serv-tag">Reprise de l’ancien</span></div><div class="serv-body"><h3>Remplacement et modernisation</h3><p>Renouvellement de vos équipements et reprise de votre ancien compresseur.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="serv" href="#" data-page="Location"><div class="serv-vis"><img class="serv-ph" src="{{img:serv-location}}" alt="Camions de livraison stationnés sur un parc" width="640" height="384" loading="lazy"><span class="serv-tag">Livré sous 8 h</span></div><div class="serv-body"><h3>Location d’équipements</h3><p>Compresseurs de 2 à 45 kW, livrables sous 8 h depuis les Yvelines.</p><span class="prod-more">En savoir plus<svg class="i"><use href="#i-arrow"/></svg></span></div></a>
       <div class="serv serv-cta">
         <div><h3>Un projet ou une urgence&nbsp;?</h3><p>Un technicien vous répond et vous conseille.</p></div>
         <div class="cta-stack">

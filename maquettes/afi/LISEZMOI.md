@@ -46,10 +46,10 @@ Deux sections à fond blanc ne se suivent jamais.
 * Les questions fréquentes arrivent après le formulaire de demande de devis.
 * Photos : les visuels produits du catalogue ont été agrandis quatre fois (Real-ESRGAN) et détourés. Les huit gammes reçoivent ensuite le même traitement studio : même étalonnage, même cadre de 800 × 500, même ligne de sol, même ombre de groupe, sur un fond de studio commun. Les tubes AIRpipe sont recomposés en cascade (bleu, gris, vert) pour donner de la profondeur. Dans le hero, la gamme Gardner Denver est posée sur un socle et dépasse par le haut.
 * Matières : les produits, les besoins et les marques sont présentés en tableaux à filets fins plutôt qu'en cartes séparées. Trois arrondis (10, 16 et 24 px, plus 3 px pour les petites pastilles) et deux ombres (cartes posées, éléments flottants).
-* Couleur : un seul bleu nuit, un seul bleu d'action, des gris légèrement chauds. Les logos des marques sont en bleu nuit monochrome et reprennent leurs couleurs au survol. Le trait du logo AFI est repris derrière la carte de la zone d'intervention et derrière le formulaire de devis.
+* Couleur : un seul bleu nuit, un seul bleu d'action, des gris légèrement chauds. Les logos des marques sont en bleu nuit monochrome et reprennent leurs couleurs au survol. La vague du logo AFI est reprise dans le hero, la section Notre point fort, la carte « Un projet ou une urgence ? », Qui sommes-nous, la zone d'intervention, le formulaire de devis, les questions fréquentes et le pied de page.
 * Pictogrammes : une seule famille dessinée pour AFI, de la même main que les illustrations des services (grille de 64, trait arrondi, deux tons, accent rouge pour le dépannage), posée sur une plaque quadrillée façon plan technique : compresseur sur cuve, manomètre et clé, machine en défaut, camion de location, cartouche filtrante, fuite sur raccord, plan coté, centrale sur châssis, remplacement de machine. Les petites icônes d'interface (flèches, téléphone, menu) restent celles de Lucide.
 * Notre point fort : photo d'une centrale prémontée sur châssis avec cinq repères cliquables. Un clic ouvre une case qui décrit l'élément (sous la photo sur mobile) ; la touche Échap, la croix ou un clic ailleurs la referment. Les chiffres sont présentés en manomètres animés.
-* Services : chaque carte a une illustration dessinée pour le métier sur un fond quadrillé façon plan technique (profil de consommation et manomètre, détecteur de fuites à ultrasons, centrale sur châssis, bloc vis, arrêt d'urgence et chronomètre, étiquette énergie, utilitaire de location) et une étiquette qui résume l'atout du service. Au survol, l'illustration s'anime légèrement.
+* Services : chaque carte porte une vraie photo (mesures sur site, manomètres, technicien, pupitre machine, armoire électrique, quai de chargement, camions de livraison) avec une étiquette qui résume l’atout du service. Les photos sont libres de droits (licence CC0, pxhere), recadrées et étalonnées ensemble avec une légère dominante froide. Pour le site final, des photos des équipes et du dépôt AFI seront encore plus parlantes.
 * Formulaire de devis allégé : besoin, société, nom, téléphone, e-mail, code postal et message.
 * Mouvement : les sections apparaissent d'un seul bloc (sans effet de cases une à une), les chiffres clés se comptent au premier affichage (24 h, 85 %, 99 %, 11 départements, 24 h, 8 h) et un halo lumineux suit le pointeur sur les cartes. Tout est coupé si le visiteur a désactivé les animations, et les chiffres s'impriment à leur valeur finale.
 * Questions fréquentes : ouverture et fermeture animées, avec un filet bleu sur la question ouverte. Les animations sont coupées si le visiteur les a désactivées sur son appareil.
@@ -64,3 +64,17 @@ Deux sections à fond blanc ne se suivent jamais.
 3. Droit d'utiliser les logos et visuels des marques (Gardner Denver, Kaishan, ABAC, ATS, Pauchard, AIRpipe).
 4. Adresse du dépôt (le point de la carte et les rayons de 50 et 100 km sont placés à titre indicatif dans les Yvelines), horaires, nom de domaine et adresse e-mail de contact.
 5. Coquilles de la présentation à ne pas reprendre : « ATI » au lieu de « AFI », et le nom de l'ERP (« 2M OS »).
+
+## Crédits photo des services
+
+Photos sous licence CC0 (domaine public), sans attribution obligatoire.
+
+| Service | Fichier | Source |
+|---|---|---|
+| Conseil et dimensionnement | `serv-conseil.webp` | https://pxhere.com/en/photo/874653 |
+| Audit énergétique et fuites | `serv-audit.webp` | https://pxhere.com/en/photo/932625 |
+| Installation et mise en service | `serv-installation.webp` | https://pxhere.com/en/photo/1324058 |
+| Maintenance multimarque | `serv-maintenance.webp` | https://pxhere.com/en/photo/709108 |
+| Dépannage et recherche de panne | `serv-depannage.webp` | https://pxhere.com/en/photo/1056726 |
+| Remplacement et modernisation | `serv-modernisation.webp` | https://pxhere.com/en/photo/1072796 |
+| Location d’équipements | `serv-location.webp` | https://pxhere.com/en/photo/592606 |
