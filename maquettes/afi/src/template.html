@@ -26,7 +26,6 @@
   --bg:#FFFFFF; --bg-soft:#F4F4F0; --bg-tint:#EDF3FA; --line:#E2E2DC; --line-2:#ECECE6;
   --red:#C8372A; --red-soft:#FDEDEB;
   --idf:#0F4C8F; --ext:#3476BE;
-  --pf:#DCEAF8; --pa:#0A84D6; --pr:#C8372A; --pg-bg:#fff;
   --font-h:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-b:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-m:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
@@ -40,6 +39,9 @@
   --swoosh-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500' preserveAspectRatio='none'%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='0' x2='800' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='.32' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='800' height='500' fill='url(%23f)'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='none'%3E%3Cpath d='M-20 430C220 520 430 250 820 96' stroke='%230A84D6' stroke-opacity='0.42' stroke-width='2'/%3E%3Cpath d='M-20 462C250 530 480 300 820 176' stroke='%230E3A70' stroke-opacity='0.26' stroke-width='1.4'/%3E%3Cpath d='M-20 490C280 540 530 360 820 254' stroke='%230A84D6' stroke-opacity='0.26' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
   --swoosh-d:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500' preserveAspectRatio='none'%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='0' x2='800' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='.32' stop-color='white'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='800' height='500' fill='url(%23f)'/%3E%3C/mask%3E%3Cg mask='url(%23m)' fill='none'%3E%3Cpath d='M-20 430C220 520 430 250 820 96' stroke='%2338B6F0' stroke-opacity='0.34' stroke-width='2'/%3E%3Cpath d='M-20 462C250 530 480 300 820 176' stroke='%237FB8E6' stroke-opacity='0.2' stroke-width='1.4'/%3E%3Cpath d='M-20 490C280 540 530 360 820 254' stroke='%2338B6F0' stroke-opacity='0.2' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
   --ease:cubic-bezier(.2,.7,.2,1);
+  /* dégradé du logo AFI : bleu nuit en haut à gauche, bleu vif en bas à droite */
+  --grad-logo:linear-gradient(115deg,#0B3A80 0%,#0A5CB8 50%,#0A7ED6 100%);
+  --grad-text:linear-gradient(100deg,#0A2F68 0%,#0758AE 46%,#0A86D6 100%);
 }
 
 /* ---------- 1 · Base ---------- */
@@ -59,8 +61,6 @@ strong{font-weight:600}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
 .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .i-sm{width:16px;height:16px}
-.pg{width:36px;height:36px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;color:var(--navy-800);overflow:visible}
-.is-urgent,.urgent{--pa:var(--red);--pf:#FBE3DF}
 .nowrap{white-space:nowrap}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip{position:absolute;left:12px;top:-80px;z-index:3000;background:var(--navy-900);color:#fff;padding:10px 16px;border-radius:var(--r-s);font-weight:600}
@@ -71,8 +71,9 @@ strong{font-weight:600}
   transition:background-color .2s var(--ease),color .2s,border-color .2s,box-shadow .2s,transform .2s var(--ease)}
 .btn .i{width:18px;height:18px;transition:transform .2s var(--ease)}
 .btn:hover .i-go{transform:translateX(3px)}
-.btn-primary{background:var(--blue-600);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(4,14,28,.16)}
-.btn-primary:hover{background:var(--blue-700)}
+.btn-primary{background:var(--grad-logo) 0 0/150% 100%;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(4,14,28,.16);transition:background-position .45s var(--ease),box-shadow .2s,transform .2s var(--ease)}
+.on-dark .btn-primary{background-image:linear-gradient(115deg,#0A4C9C 0%,#0866C2 52%,#0A7AD2 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(255,255,255,.08)}
+.btn-primary:hover{background-position:100% 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -12px rgba(5,83,166,.75)}
 .btn-ghost{color:var(--ink);border:1.5px solid var(--line);background:#fff}
 .btn-ghost:hover{border-color:var(--blue-600);color:var(--blue-600)}
 .btn-outline{border:1.5px solid var(--blue-600);color:var(--blue-600);background:#fff}
@@ -140,17 +141,23 @@ strong{font-weight:600}
 .mega-in{display:grid;grid-template-columns:1fr 300px;gap:32px;padding-top:26px;padding-bottom:30px}
 .mega-head{display:flex;justify-content:space-between;align-items:center;margin:0 10px 12px}
 .mega-head p{font-family:var(--font-h);font-stretch:110%;font-weight:600;color:var(--ink)}
-.mega-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.mega-link{display:flex;align-items:center;gap:13px;padding:10px;border-radius:var(--r-s);transition:background-color .2s}
-.mega-link:hover{background:var(--bg-soft)}
-.mega-thumb{width:60px;height:60px;flex:none;border-radius:var(--r-s);background:var(--studio);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;gap:2px;padding:6px}
+.mega-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px}
+.mega-link{display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:var(--r-s)}
+.mega-thumb{width:60px;height:60px;flex:none;border-radius:var(--r-s);background:var(--studio);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;gap:2px;padding:6px;transition:border-color .25s,transform .35s var(--ease)}
 .mega-thumb img{min-width:0;max-width:100%;max-height:100%;width:auto;object-fit:contain}
-.mega-ico{--grid:rgba(10,42,85,.07);width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:var(--r-s);border:1px solid var(--line-2);
-  background:linear-gradient(var(--grid) 1px,transparent 1px) -1px -1px/8px 8px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) -1px -1px/8px 8px,#F8F8F5;transition:border-color .25s,background-color .25s}
-.mega-ico.urgent{--grid:rgba(200,55,42,.08);background-color:#FDF6F5}
-.mega-ico .pg{width:36px;height:36px}
-.mega-link:hover .mega-ico{border-color:#C9DCF0}
-.mega-link strong{display:block;font-family:var(--font-h);font-stretch:110%;font-weight:500;font-size:15px;line-height:1.25;color:var(--ink)}
+.mega-ico{position:relative;isolation:isolate;overflow:hidden;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:13px;color:#fff;
+  background:var(--grad-logo) 0 0/170% 170%;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -10px 18px -12px rgba(2,12,32,.7),0 10px 18px -12px rgba(5,70,150,.8);
+  transition:background-position .5s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
+.mega-ico::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' preserveAspectRatio='none'%3E%3Cpath d='M-4 37C10 27 25 22 52 15' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1.3'/%3E%3Cpath d='M-4 43C11 33 27 28 52 21' fill='none' stroke='%237FD0FF' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
+.mega-ico::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.36) 50%,transparent 62%);transform:translateX(-115%);transition:transform .7s var(--ease);pointer-events:none}
+.mi{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
+.mega-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#FF6B5C;box-shadow:0 0 0 2px rgba(255,255,255,.9);animation:pulse 2.2s infinite}
+.mega-link:hover .mega-ico,.mega-link:focus-visible .mega-ico{transform:translateY(-2px);background-position:100% 100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -10px 18px -12px rgba(2,12,32,.55),0 16px 26px -12px rgba(8,110,210,.85)}
+.mega-link:hover .mega-ico::after,.mega-link:focus-visible .mega-ico::after{transform:translateX(115%)}
+.mega-link:hover .mi,.mega-link:focus-visible .mi{transform:scale(1.07)}
+.mega-link:hover .mega-thumb,.mega-link:focus-visible .mega-thumb{border-color:#C9DCF0;transform:translateY(-2px)}
+.mega-link strong{display:block;width:fit-content;font-family:var(--font-h);font-stretch:110%;font-weight:500;font-size:15px;line-height:1.25;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:var(--ink);transition:color .25s}
+.mega-link:hover strong,.mega-link:focus-visible strong{color:transparent}
 .mega-link strong+span{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}
 .mega-aside{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:24px;border-radius:var(--r-m);color:rgba(255,255,255,.8);
   background:var(--navy-900)}
@@ -182,7 +189,7 @@ strong{font-weight:600}
 .hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(32px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(2.05rem,1.2rem + 2.4vw,3.1rem);line-height:1.07;letter-spacing:-.034em;margin-bottom:20px}
 .hero-txt{padding-top:clamp(8px,2vw,28px)}
-.grad{color:var(--blue-600)}
+.grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lead{max-width:640px;margin-bottom:26px;font-size:clamp(1.06rem,.98rem + .35vw,1.2rem);color:var(--text)}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
 .hero-facts{display:flex;flex-wrap:wrap;gap:6px 0;padding-top:20px;border-top:1px solid var(--line);max-width:560px}
@@ -236,29 +243,12 @@ strong{font-weight:600}
 .link-white{color:#fff;margin-top:4px}
 .link-white:hover{color:var(--cyan-400)}
 
-/* ---------- 7 · Qui sommes-nous ---------- */
-.apropos-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,72px);align-items:center}
-.apropos-card{order:-1}
-.apropos-txt h2{font-size:var(--h2);margin-bottom:18px}
-.apropos-txt>p:not([class]){font-size:17.5px;margin-bottom:22px}
-.metiers{display:grid;gap:10px;margin-bottom:28px}
-.metiers li{display:flex;align-items:flex-start;gap:11px;font-weight:600;color:var(--navy-800)}
-.metiers .i{width:20px;height:20px;margin-top:2px;padding:3px;border-radius:50%;background:var(--bg-tint);color:var(--blue-600);stroke-width:3}
-.apropos-card{overflow:hidden;border-radius:var(--r-l);background:#fff;border:1px solid var(--line-2);box-shadow:var(--sh-1)}
-.apropos-card img{width:100%;aspect-ratio:585/260;object-fit:cover}
-.engagements{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-2)}
-.engagement{padding:22px 22px 24px}
-.engagement+.engagement{border-left:1px solid var(--line-2)}
-.eng-n{display:block;margin-bottom:14px;font-family:var(--font-m);font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--blue-600)}
-.engagement h3{margin-bottom:7px;font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
-.engagement p{font-family:var(--font-h);font-stretch:110%;font-size:17.5px;font-weight:500;line-height:1.3;letter-spacing:-.012em;color:var(--ink)}
-
 /* ---------- 8 · Méthode atelier ---------- */
 .methode{position:relative;overflow:hidden;color:rgba(255,255,255,.8);
   background:var(--swoosh-d) no-repeat 100% 100%/100% 62%,radial-gradient(820px 520px at 88% 18%,rgba(38,98,168,.3),transparent 62%),var(--navy-900)}
-#apropos,#faq{position:relative;overflow:hidden}
-#apropos>.wrap,#faq>.wrap{position:relative;z-index:1}
-#apropos::after,#faq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(46%,380px);background:var(--swoosh-l) no-repeat 0 0/100% 100%;opacity:.55;pointer-events:none}
+#faq{position:relative;overflow:hidden}
+#faq>.wrap{position:relative;z-index:1}
+#faq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(46%,380px);background:var(--swoosh-l) no-repeat 0 0/100% 100%;opacity:.55;pointer-events:none}
 #faq::after{transform:scaleX(-1);opacity:.4;height:min(34%,260px)}
 .methode::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;
   -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
@@ -335,32 +325,38 @@ strong{font-weight:600}
 .sp-tag.urgent::before{background:#FF8A7D}
 .serv-btns{display:flex;flex-wrap:wrap;gap:10px}
 .serv-list{border-top:1px solid #D9D9D2}
-.srow{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) 22px;column-gap:18px;align-items:start;padding:26px 6px 26px 0;border-bottom:1px solid #D9D9D2;transition:padding-left .35s var(--ease)}
-.srow::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:3px;background:var(--blue-600);transform:scaleY(0);transform-origin:50% 0;transition:transform .35s var(--ease)}
+.srow{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) 22px;column-gap:18px;align-items:start;padding:26px 6px 26px 0;border-bottom:1px solid #D9D9D2}
+.srow::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:3px;background:linear-gradient(180deg,#0B3A80,#0A7ED6);transform:scaleY(0);transform-origin:50% 0;transition:transform .35s var(--ease)}
 .srow.urgent::before{background:var(--red)}
 .srow-n{padding-top:6px;font-family:var(--font-m);font-size:13px;font-weight:500;letter-spacing:.08em;color:var(--blue-600)}
 .srow.urgent .srow-n{color:var(--red)}
 .srow-ph{display:none}
-.srow h3{font-size:clamp(1.2rem,1.05rem + .45vw,1.42rem);letter-spacing:-.02em;transition:color .2s}
+.srow h3{width:fit-content;font-size:clamp(1.2rem,1.05rem + .45vw,1.42rem);letter-spacing:-.02em;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:var(--ink);transition:color .3s}
 .srow p{margin-top:6px;max-width:520px;font-size:16px;line-height:1.5;color:var(--muted)}
 .srow-arr{margin-top:6px;color:#A3A9B2;transition:transform .25s var(--ease),color .2s}
-.srow:hover,.srow.is-on,.srow:focus-visible{padding-left:16px}
+.srow-n,.srow-txt{transition:transform .35s var(--ease)}
+.srow-txt{padding-right:8px}
+.srow:hover :is(.srow-n,.srow-txt),.srow.is-on :is(.srow-n,.srow-txt),.srow:focus-visible :is(.srow-n,.srow-txt){transform:translateX(14px)}
 .srow:hover::before,.srow.is-on::before,.srow:focus-visible::before{transform:scaleY(1)}
-.srow:hover h3,.srow.is-on h3{color:var(--blue-700)}
+.srow:hover h3,.srow.is-on h3{color:transparent}
+.srow.urgent h3{background:none}
 .srow.urgent:hover h3,.srow.urgent.is-on h3{color:#A32A1F}
 .srow:hover .srow-arr,.srow.is-on .srow-arr{color:var(--blue-600);transform:translateX(4px)}
 .srow.urgent:hover .srow-arr,.srow.urgent.is-on .srow-arr{color:var(--red)}
 .srow:focus-visible{outline-offset:-3px}
 
-/* ---------- 9 bis · Bandeau dépôt ---------- */
-.band{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(480px,42vw,620px);background:var(--navy-950);color:rgba(255,255,255,.8)}
+/* ---------- 9 bis · Dépôt et zone d'intervention ---------- */
+.band{--idf:#1C68C4;--ext:#123F79;position:relative;isolation:isolate;overflow:hidden;color:rgba(255,255,255,.78);
+  background:radial-gradient(820px 560px at 80% 76%,rgba(28,104,196,.26),transparent 66%),var(--navy-950)}
+.band-top{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(460px,40vw,600px)}
 .band-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
-.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,20,40,.95) 0%,rgba(5,20,40,.9) 34%,rgba(5,20,40,.45) 62%,rgba(5,20,40,.12) 100%)}
-.band-in{width:100%;padding-top:clamp(64px,7vw,96px);padding-bottom:clamp(64px,7vw,96px)}
+.band-top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,20,40,.95) 0%,rgba(5,20,40,.9) 34%,rgba(5,20,40,.45) 62%,rgba(5,20,40,.12) 100%)}
+.band-top::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:-1;height:42%;background:linear-gradient(180deg,rgba(5,20,40,0) 0%,var(--navy-950) 100%)}
+.band-in{width:100%;padding-top:clamp(64px,7vw,96px);padding-bottom:clamp(36px,4vw,56px)}
 .band-txt{max-width:620px}
 .band-kicker{display:flex;align-items:center;gap:9px;margin-bottom:18px;font-size:15px;font-weight:600;color:#fff}
 .band-kicker .i{width:18px;height:18px;color:var(--cyan-400)}
-.band h2{color:#fff;font-size:var(--h2);margin-bottom:16px}
+.band-top h2{color:#fff;font-size:var(--h2);margin-bottom:16px}
 .band-txt>p:not([class]){font-size:17.5px;max-width:540px}
 .band-stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:34px;border-top:1px solid rgba(255,255,255,.2)}
 .band-stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px;padding:20px 30px 0 0}
@@ -382,74 +378,72 @@ strong{font-weight:600}
 .brand-tile:hover .lg-c{opacity:1}
 .excl{position:absolute;top:15px;left:0;right:0;text-align:center;font-family:var(--font-m);font-size:10.5px;font-weight:500;line-height:1;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--blue-600)}
 
-/* ---------- 11 · Zone d'intervention ---------- */
-.zone-grid{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(32px,5vw,72px);align-items:center}
-.zone-txt h2{font-size:var(--h2);margin-bottom:16px}
-.zone-txt>p:not([class]){font-size:17.5px;margin-bottom:28px}
-.deps-title{margin-bottom:10px;font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+/* ---------- 11 · Zone d'intervention (dans le bandeau du dépôt) ---------- */
+.band-zone{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(32px,5vw,80px);align-items:center;padding-top:clamp(28px,3vw,44px);padding-bottom:var(--sec-y)}
+.zone-h{margin-bottom:14px;font-size:clamp(1.4rem,1.1rem + .8vw,1.85rem);letter-spacing:-.022em;color:#fff}
+.zone-txt>p:not([class]){font-size:17px;margin-bottom:28px;max-width:500px}
+.deps-title{margin-bottom:10px;font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.58)}
 .deps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.dep-chip{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px 0 7px;border-radius:var(--r-s);background:#fff;border:1px solid var(--line);font-size:14.5px;font-weight:600;color:var(--navy-800);transition:border-color .2s,background-color .2s,box-shadow .2s}
-.dep-chip b{display:grid;place-items:center;min-width:29px;height:28px;padding:0 5px;border-radius:var(--r-xs);background:var(--idf);color:#fff;font-family:var(--font-m);font-size:12.5px;font-weight:500;transition:background-color .2s}
-.deps.ext .dep-chip b{background:var(--ext)}
-.dep-chip:hover,.dep-chip.is-hot{border-color:var(--blue-500);background:var(--bg-tint)}
-.dep-chip.is-hot b,.dep-chip[aria-pressed="true"] b{background:var(--blue-600)}
-.dep-chip[aria-pressed="true"]{box-shadow:0 0 0 3px rgba(10,132,214,.18)}
+.dep-chip{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px 0 7px;border-radius:var(--r-s);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);font-size:14.5px;font-weight:600;color:#fff;transition:border-color .2s,background-color .2s,box-shadow .2s}
+.dep-chip b{display:grid;place-items:center;min-width:29px;height:28px;padding:0 5px;border-radius:var(--r-xs);background:var(--idf);color:#fff;font-family:var(--font-m);font-size:12.5px;font-weight:500;transition:background-color .2s,color .2s}
+.deps.ext .dep-chip b{background:var(--ext);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.dep-chip:hover,.dep-chip.is-hot{border-color:rgba(56,182,240,.7);background:rgba(56,182,240,.1)}
+.deps .dep-chip.is-hot b,.deps .dep-chip[aria-pressed="true"] b{background:#fff;color:var(--navy-900);box-shadow:none}
+.dep-chip[aria-pressed="true"]{border-color:var(--cyan-400);box-shadow:0 0 0 3px rgba(56,182,240,.25)}
 .zone-txt .btn{margin-top:6px}
-#zone{position:relative;overflow:hidden}
 .zone-map{position:relative}
-.zone-map::before{content:"";position:absolute;left:-14%;right:-34%;top:12%;bottom:-8%;background:var(--swoosh-l) no-repeat 0 0/100% 100%;pointer-events:none}
-.map-card{position:relative;padding:16px 16px 12px;border-radius:var(--r-l);background:#fff;border:1px solid var(--line);box-shadow:var(--sh-1)}
-.map-stage{position:relative}
+.map-card{position:relative;padding:16px 16px 12px;border-radius:var(--r-l);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 60%);border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 80px -40px rgba(0,0,0,.65)}
+.map-stage{position:relative;overflow:hidden;border-radius:var(--r-m);background:#081C38}
 .carte{display:block;width:100%;height:auto}
-.carte .ctx path{fill:#EEF2F7;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
-.carte .ctx-lbl text{font:600 9.5px var(--font-b);fill:#8C9BAE;letter-spacing:.16em;text-transform:uppercase;text-anchor:middle}
-.carte .dep{stroke:#fff;stroke-width:1.1;stroke-linejoin:round;transition:fill .2s}
+.carte .ctx path{fill:#0B2344;stroke:#10305A;stroke-width:1.2;stroke-linejoin:round}
+.carte .ctx-lbl text{font:600 9.5px var(--font-b);fill:rgba(255,255,255,.34);letter-spacing:.16em;text-transform:uppercase;text-anchor:middle}
+.carte .dep{stroke:#061932;stroke-width:1.2;stroke-linejoin:round;transition:fill .2s}
 .carte .dep.idf{fill:var(--idf)}
 .carte .dep.ext{fill:var(--ext)}
-.carte .dep.pc{stroke:rgba(255,255,255,.45);stroke-width:.6}
-.carte .dep:hover,.carte .dep.is-hot{fill:var(--blue-500)}
-.carte .edge{fill:none;stroke:var(--navy-800);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.carte .riv path{fill:none;stroke:#8FD0F7;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.carte .rings circle{fill:none;stroke:var(--cyan-400);stroke-width:1.3;stroke-dasharray:3 4}
-.carte .ring-lbl rect{fill:#fff;stroke:#BFE3F8}
-.carte .ring-lbl text{font:500 10px var(--font-m);fill:#0B5DA8;text-anchor:middle;dominant-baseline:central}
+.carte .dep.pc{stroke:rgba(6,25,50,.55);stroke-width:.6}
+.carte .dep:hover,.carte .dep.is-hot{fill:#2F93E4}
+.carte .edge{fill:none;stroke:var(--cyan-400);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(56,182,240,.55))}
+.carte .riv path{fill:none;stroke:rgba(143,208,247,.5);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.carte .rings circle{fill:none;stroke:rgba(56,182,240,.6);stroke-width:1.3;stroke-dasharray:3 4}
+.carte .ring-lbl rect{fill:#0A2346;stroke:rgba(56,182,240,.45)}
+.carte .ring-lbl text{font:500 10px var(--font-m);fill:#8FD3F7;text-anchor:middle;dominant-baseline:central}
 .carte .nums text{font:500 16px var(--font-m);fill:#fff;text-anchor:middle}
-.carte .cities circle{fill:#fff;stroke:var(--navy-800);stroke-width:1.4}
-.carte .cities text{font:600 12.5px var(--font-b);fill:#fff;paint-order:stroke;stroke:rgba(7,28,56,.6);stroke-width:3px;stroke-linejoin:round}
+.carte .cities circle{fill:#fff;stroke:#051428;stroke-width:1.4}
+.carte .cities text{font:600 12.5px var(--font-b);fill:#fff;paint-order:stroke;stroke:rgba(5,20,40,.7);stroke-width:3px;stroke-linejoin:round}
 .carte .riv-lbl text{font:italic 600 11px var(--font-b);letter-spacing:.06em;text-anchor:middle}
-.carte .riv-lbl .on-light{fill:#2F7CC1}
-.carte .riv-lbl .on-mid,.carte .riv-lbl .on-dark{fill:#D6EEFC;paint-order:stroke;stroke:rgba(7,28,56,.35);stroke-width:2.5px;stroke-linejoin:round}
+.carte .riv-lbl .on-light{fill:rgba(143,208,247,.8)}
+.carte .riv-lbl .on-mid,.carte .riv-lbl .on-dark{fill:#D6EEFC;paint-order:stroke;stroke:rgba(5,20,40,.5);stroke-width:2.5px;stroke-linejoin:round}
 .carte .depot .halo{fill:url(#dep-glow)}
 .carte .depot .dot{fill:var(--cyan-400);stroke:#fff;stroke-width:3}
 .carte .depot .pulse{fill:rgba(56,182,240,.35);transform-box:fill-box;transform-origin:center;animation:depot 2.4s ease-out infinite}
 @keyframes depot{0%{transform:scale(.45);opacity:1}100%{transform:scale(2.3);opacity:0}}
-.carte .depot-lbl rect{fill:#fff;filter:drop-shadow(0 6px 10px rgba(11,31,58,.25))}
+.carte .depot-lbl rect{fill:#fff;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
 .carte .depot-lbl path{fill:#fff}
 .carte .depot-lbl text{font:600 13.5px var(--font-h);font-stretch:110%;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
-.carte .loupe-src{fill:rgba(255,255,255,.1);stroke:#fff;stroke-width:1.4}
+.carte .loupe-src{fill:rgba(255,255,255,.08);stroke:#fff;stroke-width:1.4}
 .carte .loupe-lead path{fill:none;stroke-linecap:round}
-.carte .loupe-lead .cas{stroke:rgba(255,255,255,.85);stroke-width:3}
-.carte .loupe-lead .ln{stroke:var(--navy-800);stroke-width:1;stroke-dasharray:3 3}
+.carte .loupe-lead .cas{stroke:rgba(5,20,40,.6);stroke-width:3}
+.carte .loupe-lead .ln{stroke:rgba(255,255,255,.75);stroke-width:1;stroke-dasharray:3 3}
 .carte .paris-pt{fill:#fff}
-.carte .loupe-bg{fill:#EEF2F7}
-.carte .loupe .ctxp{fill:#EEF2F7;stroke:#fff;stroke-width:1.2}
+.carte .loupe-bg{fill:#0A2142}
+.carte .loupe .ctxp{fill:#0C2648;stroke:#10305A;stroke-width:1.2}
 .carte .loupe .dep{stroke-width:1.4}
 .carte .loupe .dep.pcz{stroke-width:1.6}
-.carte .loupe .riv-z{fill:none;stroke:#8FD0F7;stroke-width:2}
-.carte .loupe-ring{fill:none;stroke:#fff;stroke-width:5;filter:drop-shadow(0 12px 20px rgba(11,31,58,.3))}
+.carte .loupe .riv-z{fill:none;stroke:rgba(143,208,247,.6);stroke-width:2}
+.carte .loupe-ring{fill:none;stroke:rgba(255,255,255,.92);stroke-width:4;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
 .carte .pc-num{font:500 12.5px var(--font-m);fill:#fff;text-anchor:middle}
-.carte .loupe-cap rect{fill:#fff;stroke:var(--line)}
-.carte .loupe-cap text{font:600 11.5px var(--font-b);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.carte .loupe-cap rect{fill:#0A2346;stroke:rgba(255,255,255,.22)}
+.carte .loupe-cap text{font:600 11.5px var(--font-b);fill:#fff;text-anchor:middle;dominant-baseline:central}
 .carte .riv,.carte .riv-z,.carte .edge,.carte .rings,.carte .nums,.carte .cities,.carte .riv-lbl,.carte .ctx-lbl,.carte .depot,.carte .depot-lbl,.carte .loupe-lead,.carte .loupe-src,.carte .paris-pt,.carte .pc-num,.carte .loupe-ring,.carte .loupe-cap{pointer-events:none}
-.map-tip{position:absolute;z-index:3;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--r-s);background:var(--navy-900);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:var(--sh-2)}
-.map-tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:var(--navy-900);transform:rotate(45deg)}
-.map-tip b{font-family:var(--font-m);font-weight:500;color:var(--cyan-400)}
+.map-tip{position:absolute;z-index:3;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--r-s);background:#fff;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 16px 30px -12px rgba(0,0,0,.55)}
+.map-tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#fff;transform:rotate(45deg)}
+.map-tip b{font-family:var(--font-m);font-weight:500;color:var(--blue-600)}
 .map-tip.show{opacity:1}
-.map-legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 6px 2px;font-size:13.5px;color:var(--muted)}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:14px 6px 2px;font-size:13.5px;color:rgba(255,255,255,.7)}
 .map-legend>span{display:inline-flex;align-items:center;gap:8px}
 .map-legend b{font-weight:inherit}
 .map-legend .sw{width:14px;height:14px;flex:none;border-radius:var(--r-xs);background:var(--idf)}
-.map-legend .sw.ext{background:var(--ext)}
+.map-legend .sw.ext{background:var(--ext);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .map-legend .sw.dp{border-radius:50%;background:var(--cyan-400);box-shadow:0 0 0 3px rgba(56,182,240,.25)}
 .map-legend .sw.ring{border-radius:50%;background:none;border:1.5px dashed var(--cyan-400)}
 
@@ -460,16 +454,17 @@ strong{font-weight:600}
 .faq-aside>p:not([class]){font-size:17px;margin-bottom:24px}
 .faq-aside .btns{display:flex;flex-wrap:wrap;gap:10px}
 .faq-list details{position:relative;border-bottom:1px solid var(--line)}
-.faq-list details::before{content:"";position:absolute;left:-16px;top:20px;bottom:20px;width:3px;border-radius:var(--r-xs);background:var(--blue-600);transform:scaleY(0);transform-origin:50% 0;transition:transform .4s var(--ease)}
+.faq-list details::before{content:"";position:absolute;left:-16px;top:20px;bottom:20px;width:3px;border-radius:var(--r-xs);background:linear-gradient(180deg,#0B3A80,#0A7ED6);transform:scaleY(0);transform-origin:50% 0;transition:transform .4s var(--ease)}
 .faq-list details[open]:not(.closing)::before{transform:scaleY(1)}
 .faq-list summary{transition:color .2s}
-.faq-list details[open]:not(.closing) summary{color:var(--blue-700)}
+.faq-list .q{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:var(--ink);transition:color .25s}
+.faq-list details[open]:not(.closing) .q,.faq-list summary:hover .q{color:transparent}
 .faq-list details:first-child{border-top:1px solid var(--line)}
 .faq-list summary{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 4px;cursor:pointer;list-style:none;font-family:var(--font-h);font-stretch:110%;font-weight:500;font-size:18px;line-height:1.35;color:var(--ink)}
 .faq-list summary::-webkit-details-marker{display:none}
-.faq-list summary:hover{color:var(--blue-700)}
+
 .plus{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);color:var(--blue-600);transition:transform .25s var(--ease),background-color .2s,border-color .2s,color .2s}
-.faq-list details[open]:not(.closing) .plus{transform:rotate(45deg);background:var(--blue-600);border-color:var(--blue-600);color:#fff}
+.faq-list details[open]:not(.closing) .plus{transform:rotate(45deg);background:var(--grad-logo);border-color:transparent;color:#fff}
 .faq-list .ans{overflow:hidden;padding:0 56px 24px 4px;font-size:16.5px}
 
 /* ---------- 13 · Devis ---------- */
@@ -503,7 +498,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 .chip span{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px;color:var(--navy-800);cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
 .chip span:hover{border-color:var(--blue-500)}
 .chip .ck{display:none;width:16px;height:16px;stroke-width:3}
-.chip input:checked+span{background:var(--blue-600);border-color:var(--blue-600);color:#fff}
+.chip input:checked+span{background:var(--grad-logo);border-color:transparent;color:#fff}
 .chip input:checked+span .ck{display:block}
 .chip input:focus-visible+span{outline:3px solid var(--blue-500);outline-offset:2px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
@@ -545,8 +540,6 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 .foot-brand p{max-width:320px;margin-bottom:18px;line-height:1.55}
 .foot-tel{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-h);font-stretch:110%;font-size:18px;font-weight:600;color:#fff}
 .foot-tel .i{color:var(--cyan-400)}
-.foot-client{display:inline-flex;align-items:center;gap:8px;margin-top:14px;color:#fff;font-weight:600}
-.foot-client .i{width:18px;height:18px;color:var(--cyan-400)}
 .footer h3{margin-bottom:16px;font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .footer ul{display:grid;gap:8px}
 .footer a:hover{color:#fff}
@@ -583,7 +576,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .foot-brand{grid-column:1/-1}
 }
 @media (max-width:980px){
-  .hero-in,.apropos-grid,.meth-top,.zone-grid,.faq-grid,.devis-grid,.serv-layout{grid-template-columns:1fr}
+  .hero-in,.meth-top,.faq-grid,.devis-grid,.serv-layout{grid-template-columns:1fr}
   .serv-layout{display:flex;flex-direction:column;gap:0}
   .serv-aside{display:contents}
   .js .serv-preview{display:none}
@@ -591,14 +584,15 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .serv-btns{order:2;margin-top:30px}
   .serv-btns .btn{flex:1 1 220px;justify-content:center}
   .srow{grid-template-columns:104px minmax(0,1fr);column-gap:16px;padding:18px 0}
-  .srow:hover,.srow.is-on,.srow:focus-visible{padding-left:0}
+  .srow-txt{padding-right:0}
+  .srow:hover :is(.srow-n,.srow-txt),.srow.is-on :is(.srow-n,.srow-txt),.srow:focus-visible :is(.srow-n,.srow-txt){transform:none}
   .srow::before{display:none}
   .srow-ph{display:block;grid-row:1/span 2;grid-column:1;width:104px;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:var(--r-s)}
   .srow-n{grid-column:2;padding-top:0;font-size:12px}
   .srow-txt{grid-column:2}
   .srow-arr{display:none}
   .srow.is-on h3,.srow.urgent.is-on h3{color:var(--ink)}
-  .band::before{background:linear-gradient(180deg,rgba(5,20,40,.72) 0%,rgba(5,20,40,.9) 55%,rgba(5,20,40,.96) 100%)}
+  .band-top::before{background:linear-gradient(180deg,rgba(5,20,40,.72) 0%,rgba(5,20,40,.9) 55%,rgba(5,20,40,.96) 100%)}
   .sec-head{grid-template-columns:1fr;align-items:start}
   .hero-visual{margin-top:8px}
   .hero-panel{aspect-ratio:1.6/1;padding-bottom:9%}
@@ -610,9 +604,8 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .prod-grid{grid-template-columns:repeat(2,1fr)}
   .prod-feat{grid-row:auto}
   .prod-feat .prod-img{aspect-ratio:16/9;flex:none;min-height:0}
-  .apropos-card{order:0}
   .faq-aside{position:static}
-  .zone-grid{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .band-zone{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:8px}
   .zone-txt{display:contents}
   .zone-map{order:1;margin:0 0 36px}
   .zone-txt>.deps-title,.zone-txt>.deps,.zone-txt>.btn{order:2}
@@ -625,8 +618,6 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .topbar-in{justify-content:center}
   .brand img{height:46px}
   :root{--hh:70px}
-  .btn-client{width:48px;padding:0}
-  .btn-client span{display:none}
   .head-actions .btn-primary{display:none}
   .hero-cta .btn{width:100%}
   .fc-stock{left:12px;bottom:-22px;padding:11px 16px 11px 11px}
@@ -658,9 +649,10 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .toast{bottom:96px}
 }
 @media (max-width:560px){
-  .band{display:block;min-height:0}
+  .band-top{display:block;min-height:0}
   .band-img{position:relative;display:block;height:230px;object-position:78% 60%}
-  .band::before{inset:0 0 auto;height:231px;background:linear-gradient(180deg,rgba(5,20,40,.2) 0%,rgba(5,20,40,.35) 55%,var(--navy-950) 100%)}
+  .band-top::before{inset:0 0 auto;height:231px;background:linear-gradient(180deg,rgba(5,20,40,.2) 0%,rgba(5,20,40,.35) 55%,var(--navy-950) 100%)}
+  .band-top::after{display:none}
   .band-in{padding-top:8px}
   .band-stats{grid-template-columns:1fr;margin-top:28px}
   .band-stats div{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:18px;padding:16px 0}
@@ -734,12 +726,11 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 
-<!-- Icônes d’interface (tracés Lucide) et pictogrammes métier dessinés pour AFI (grille 64, même famille que les illustrations services) -->
+<!-- Icônes d’interface (tracés Lucide) et pictogrammes métier du menu Services dessinés pour AFI (grille 24, trait 1,7, blancs sur le dégradé du logo) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
   <symbol id="i-click" viewBox="0 0 24 24"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.04 9.69a.5.5 0 0 1 .65-.65l11 4.5a.5.5 0 0 1-.07.95l-4.35 1.04a1 1 0 0 0-.74.74l-1.04 4.35a.5.5 0 0 1-.95.07z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
@@ -752,14 +743,14 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-  <symbol id="p-maintenance" viewBox="0 0 64 64"><rect x="5.5" y="12.5" width="40" height="31" rx="5" style="fill:var(--pf)"/><rect x="10.5" y="17.5" width="30" height="9" rx="4.5" style="fill:var(--pg-bg)"/><rect x="10.5" y="29.5" width="30" height="9" rx="4.5" style="fill:var(--pg-bg)"/><path d="M16.5 17.5l3 9M24.5 17.5l3 9M32.5 17.5l3 9M19.5 29.5l-3 9M27.5 29.5l-3 9M35.5 29.5l-3 9" style="stroke-width:1.8"/><path d="M45.5 24h6"/><path d="M14.5 48.6c-2 2.7-3.1 4.4-3.1 6a3.1 3.1 0 0 0 6.2 0c0-1.6-1.1-3.3-3.1-6z" style="fill:var(--pa);stroke:var(--pa);stroke-width:1.6"/><g transform="translate(36.5 57) rotate(-40) scale(1.9)" style="stroke-width:1.32"><path d="M1.2 1.2A1.2 1.2 0 0 1 1.2-1.2h7.05A3 3 0 0 1 14.3-1.1h-2.4v2.2h2.4a3 3 0 0 1-6.05.1z" style="fill:var(--pg-bg);stroke:var(--pg-bg);stroke-width:3.68"/><path d="M1.2 1.2A1.2 1.2 0 0 1 1.2-1.2h7.05A3 3 0 0 1 14.3-1.1h-2.4v2.2h2.4a3 3 0 0 1-6.05.1z" style="fill:var(--pf)"/></g></symbol>
-  <symbol id="p-depannage" viewBox="0 0 64 64"><rect x="5.5" y="17.5" width="30" height="37" rx="3" style="fill:var(--pf)"/><rect x="10.5" y="22.5" width="14" height="10" rx="1.5" style="fill:var(--pg-bg)"/><path d="M17.5 24.7l3.5 6h-7z" style="fill:var(--pr);stroke:var(--pr);stroke-width:1.2"/><circle cx="29.5" cy="27.5" r="2.9" style="fill:var(--pr);stroke:var(--pr)"/><path d="M10.5 40h20M10.5 46h20" style="stroke-width:2"/><path d="M10.5 54.5v3M30.5 54.5v3"/><circle cx="47" cy="22" r="13.75" style="fill:var(--pg-bg);stroke:none"/><circle cx="47" cy="22" r="11" style="fill:var(--pg-bg)"/><path d="M47 22V14.5A7.5 7.5 0 0 1 54.5 22z" style="fill:var(--pf);stroke:none"/><path d="M44.25 7.5h5.5M47 7.5V11"/><path d="M47 22h7.5" style="stroke:var(--pr);stroke-width:2.4"/><circle cx="47" cy="22" r="1.9" style="fill:currentColor;stroke:none"/></symbol>
-  <symbol id="p-location" viewBox="0 0 64 64"><path d="M1.5 31.5h5M3 37.5h4" style="stroke:var(--pa);stroke-width:2.2"/><path d="M9.5 47v-3h31"/><rect x="12.5" y="24.5" width="24" height="19.5" rx="2" style="fill:var(--pf)"/><path d="M21.5 24.5V22a3 3 0 0 1 6 0v2.5"/><path d="M16.5 31.5h9M16.5 37h9" style="stroke-width:2"/><rect x="28.5" y="29" width="4.5" height="4" rx=".8" style="fill:var(--pg-bg)"/><path d="M40.5 47V31.5h9.5l8.5 8.5v7" style="fill:var(--pg-bg)"/><path d="M43.5 34.5h5.5l5 5.5H43.5z" style="fill:var(--pf)"/><path d="M9.5 47h49"/><circle cx="19" cy="48.5" r="4.6" style="fill:var(--pg-bg)"/><circle cx="19" cy="48.5" r="1.3" style="fill:currentColor;stroke:none"/><circle cx="49" cy="48.5" r="4.6" style="fill:var(--pg-bg)"/><circle cx="49" cy="48.5" r="1.3" style="fill:currentColor;stroke:none"/><circle cx="52.5" cy="14" r="11" style="fill:var(--pg-bg);stroke:none"/><circle cx="52.5" cy="14" r="8.5" style="fill:var(--pg-bg);stroke:var(--pa)"/><path d="M52.5 9.5V14l3 2"/></symbol>
-  <symbol id="p-pieces" viewBox="0 0 64 64"><path d="M15.5 12.5v-4h8v4" style="fill:var(--pg-bg)"/><rect x="8.5" y="12.5" width="22" height="41" rx="4" style="fill:var(--pf)"/><path d="M8.5 20.5h22M8.5 45.5h22"/><path d="M14.5 26.5v13M19.5 26.5v13M24.5 26.5v13" style="stroke-width:2"/><path d="M57 21l-5 8.66H42L37 21l5-8.66h10z" style="fill:var(--pg-bg)"/><circle cx="47" cy="21" r="4" style="fill:var(--pf)"/><path d="M47 36.5c-4.2 5.6-6.5 9.2-6.5 12.4a6.5 6.5 0 0 0 13 0c0-3.2-2.3-6.8-6.5-12.4z" style="fill:var(--pf);stroke:var(--pa)"/><path d="M44.2 49.5a3 3 0 0 0 2.3 2.6" style="stroke:var(--pa);stroke-width:2"/></symbol>
-  <symbol id="p-audit" viewBox="0 0 64 64"><path d="M3 33.5h58v8H3z" style="fill:var(--pf)"/><rect x="15.5" y="30" width="9" height="15" rx="1.5" style="fill:var(--pg-bg)"/><path d="M21.04 24.09A6 6 0 0 1 25.97 29.37" style="stroke:var(--pa);stroke-width:2.4"/><path d="M22 18.67A11.5 11.5 0 0 1 31.44 28.8" style="stroke:var(--pa);stroke-width:2.4"/><g transform="translate(38.5 17.5) rotate(-34) scale(1.12)" style="stroke-width:2.23"><path d="M0-5.75 6.5-2.6v5.2L0 5.75z" style="fill:var(--pg-bg)"/><rect x="6.5" y="-3.75" width="13" height="7.5" rx="1.75" style="fill:var(--pf)"/><rect x="9.25" y="-1.6" width="5.5" height="3.2" rx=".6" style="fill:var(--pa);stroke:none"/><path d="M11.5 3.75l-4.4 7.9h4.6l3.8-7.9" style="fill:var(--pg-bg)"/></g></symbol>
-  <symbol id="p-conseil" viewBox="0 0 64 64"><path d="M10.5 6.5h22l8 8v42h-30z" style="fill:var(--pg-bg)"/><path d="M32.5 6.5v8h8"/><path d="M15.5 13h10" style="stroke-width:2;opacity:.55"/><path d="M15.5 40c2.3 0 3-7.5 5.3-7.5s2.5 4.3 4.8 4.3 3-10 5.3-10 2.7 3.4 4.6 3.4V46H15.5z" style="fill:var(--pf);stroke:none"/><path d="M15.5 22v24h20"/><path d="M15.5 40c2.3 0 3-7.5 5.3-7.5s2.5 4.3 4.8 4.3 3-10 5.3-10 2.7 3.4 4.6 3.4" style="stroke:var(--pa);stroke-width:2.6"/><circle cx="47" cy="46" r="13.25" style="fill:var(--pg-bg);stroke:none"/><circle cx="47" cy="46" r="10.5" style="fill:var(--pg-bg)"/><path d="M54.4 46A7.4 7.4 0 0 1 52.23 51.23" style="stroke:var(--pr);stroke-width:2.2"/><path d="M47 46L50.5 39.94" style="stroke:var(--pa);stroke-width:2.4"/><circle cx="47" cy="46" r="1.9" style="fill:currentColor;stroke:none"/></symbol>
-  <symbol id="p-installation" viewBox="0 0 64 64"><path d="M16.5 25v-6.5h12M39.5 19h12v12" style="stroke:var(--pa);stroke-width:2.6"/><rect x="5.5" y="25" width="21" height="25.5" rx="2" style="fill:var(--pf)"/><rect x="17" y="28.5" width="5.5" height="4.5" rx=".9" style="fill:var(--pg-bg)"/><path d="M9.5 39h9M9.5 44h9" style="stroke-width:2"/><rect x="28.5" y="12.5" width="11" height="38" rx="5.5" style="fill:var(--pf)"/><circle cx="34" cy="21.5" r="2.8" style="fill:var(--pg-bg)"/><rect x="44.5" y="31" width="13" height="19.5" rx="1.5" style="fill:var(--pf)"/><path d="M48 38.5h6M48 43.5h6" style="stroke-width:2"/><path d="M3 50.5h58v5H3z" style="fill:var(--pg-bg)"/><circle cx="53" cy="13" r="9" style="fill:var(--pa);stroke:var(--pg-bg);stroke-width:3"/><path d="M49 13.2l2.7 2.7 5.3-5.4" style="stroke:#fff;stroke-width:2.4"/></symbol>
-  <symbol id="p-modernisation" viewBox="0 0 64 64"><rect x="4.5" y="30.5" width="15" height="24" rx="1.5" style="stroke-dasharray:3 3.2;opacity:.5"/><path d="M12 26C13.5 16 21.5 11.5 30.5 13.5" style="stroke:var(--pa);stroke-width:2.4"/><path d="M27.2 10l3.6 3.4-3.4 3.6" style="stroke:var(--pa);stroke-width:2.4"/><rect x="27.5" y="19.5" width="31" height="35" rx="2.5" style="fill:var(--pf)"/><rect x="31.5" y="24" width="9.5" height="6.5" rx="1" style="fill:var(--pg-bg)"/><path d="M31.5 38h9.5M31.5 44h9.5" style="stroke-width:2"/><rect x="45" y="24" width="10" height="24" rx="1.2" style="fill:var(--pg-bg)"/><path d="M47.5 29.5h5" style="stroke:var(--pa);stroke-width:3;stroke-linecap:butt"/><path d="M47.5 35h3.6" style="stroke:var(--pa);stroke-width:3;stroke-linecap:butt;opacity:.55"/><path d="M47.5 40.5h2.4" style="stroke:var(--pa);stroke-width:3;stroke-linecap:butt;opacity:.3"/><path d="M31 54.5v3M55 54.5v3"/></symbol>
+  <symbol id="m-conseil" viewBox="0 0 24 24"><path d="M13 20.5H6.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H13l4 4v3.5"/><path d="M13 3.5v4h4"/><path d="M7.5 15l2.2-2.6 2 1.6 2.3-3"/><circle cx="17.5" cy="16.5" r="3"/><path d="m19.7 18.7 1.8 1.8"/></symbol>
+  <symbol id="m-audit" viewBox="0 0 24 24"><path d="M4.01 16.91A8.5 8.5 0 1 1 19.99 16.91"/><path d="M12 8V6.8M6.8 11l-1.04-.6M17.2 11l1.04-.6"/><circle cx="12" cy="14" r="1.5"/><path d="M12.96 12.85 15.4 9.95"/><path d="M8.5 20.5h7"/></symbol>
+  <symbol id="m-installation" viewBox="0 0 24 24"><rect x="3.5" y="9.5" width="7.5" height="9.5" rx="1.2"/><path d="M6 13h2.5M6 15.8h2.5"/><rect x="13.5" y="4.5" width="6.5" height="14.5" rx="3.25"/><path d="M11 12.5h2.5"/><path d="M2.5 19h19M4.5 19v1.8M19.5 19v1.8"/></symbol>
+  <symbol id="m-maintenance" viewBox="0 0 24 24"><path d="M10.34 5.82L10.64 3.41L13.36 3.41L13.66 5.82L15.2 6.46L17.11 4.96L19.04 6.89L17.54 8.8L18.18 10.34L20.59 10.64L20.59 13.36L18.18 13.66L17.54 15.2L19.04 17.11L17.11 19.04L15.2 17.54L13.66 18.18L13.36 20.59L10.64 20.59L10.34 18.18L8.8 17.54L6.89 19.04L4.96 17.11L6.46 15.2L5.82 13.66L3.41 13.36L3.41 10.64L5.82 10.34L6.46 8.8L4.96 6.89L6.89 4.96L8.8 6.46Z"/><path d="m9.2 12.1 1.9 1.9 3.7-3.9"/></symbol>
+  <symbol id="m-depannage" viewBox="0 0 24 24"><path d="M7 16.5V12a5 5 0 0 1 10 0v4.5"/><rect x="4.5" y="16.5" width="15" height="4" rx="1.2"/><path d="M12 2.5v2M4.6 5.6 6 7M19.4 5.6 18 7M2.5 12.5h1.8M19.7 12.5h1.8"/><path d="M10 12a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="m-modernisation" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/><path d="M19.71 9.2A8.2 8.2 0 0 0 5.72 6.73"/><path d="M5.72 3.53v3.2l3.15-.56"/><path d="M4.29 14.8A8.2 8.2 0 0 0 18.28 17.27"/><path d="M18.28 20.47v-3.2l-3.15.56"/></symbol>
+  <symbol id="m-location" viewBox="0 0 24 24"><path d="M13.5 16.5V6.5H4.2A1.2 1.2 0 0 0 3 7.7v8.8"/><path d="M13.5 9.5h3.8l3.2 3.6v3.4"/><path d="M3 16.5h1.6M8.4 16.5h6.2M18.4 16.5h2.1"/><circle cx="6.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></symbol>
+  <symbol id="m-pieces" viewBox="0 0 24 24"><rect x="3.5" y="6" width="8" height="14.5" rx="2"/><path d="M5.5 6V4.2a.7.7 0 0 1 .7-.7h2.6a.7.7 0 0 1 .7.7V6"/><path d="M6.3 9.5v7.5M8.7 9.5v7.5"/><path d="M17.5 8.5c-2.2 2.8-3.3 4.6-3.3 6.1a3.3 3.3 0 0 0 6.6 0c0-1.5-1.1-3.3-3.3-6.1z"/></symbol>
 </svg>
 
 <!-- Bandeau haut -->
@@ -813,14 +804,14 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
               <div>
                 <div class="mega-head"><p>Nos services</p><a class="link" href="#services">Tous les services<svg class="i"><use href="#i-arrow"/></svg></a></div>
                 <ul class="mega-grid">
-                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="pg" aria-hidden="true"><use href="#p-conseil"/></svg></span><span><strong>Conseil et dimensionnement</strong><span>Étude de vos besoins en air</span></span></a></li>
-                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="pg" aria-hidden="true"><use href="#p-audit"/></svg></span><span><strong>Audit énergétique</strong><span>Fuites et consommation</span></span></a></li>
-                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="pg" aria-hidden="true"><use href="#p-installation"/></svg></span><span><strong>Installation</strong><span>Prémontage en atelier</span></span></a></li>
-                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="pg" aria-hidden="true"><use href="#p-maintenance"/></svg></span><span><strong>Maintenance</strong><span>Préventive, toutes marques</span></span></a></li>
-                  <li><a class="mega-link" href="#services"><span class="mega-ico urgent"><svg class="pg" aria-hidden="true"><use href="#p-depannage"/></svg></span><span><strong>Dépannage</strong><span>Machine à l’arrêt</span></span></a></li>
-                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="pg" aria-hidden="true"><use href="#p-modernisation"/></svg></span><span><strong>Modernisation</strong><span>Remplacement, reprise</span></span></a></li>
-                  <li><a class="mega-link" href="#" data-page="Location"><span class="mega-ico"><svg class="pg" aria-hidden="true"><use href="#p-location"/></svg></span><span><strong>Location</strong><span>De 2 à 45 kW, sous 8 h</span></span></a></li>
-                  <li><a class="mega-link" href="#" data-page="Pièces détachées"><span class="mega-ico"><svg class="pg" aria-hidden="true"><use href="#p-pieces"/></svg></span><span><strong>Pièces détachées</strong><span>Kits, huiles, filtres</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#m-conseil"/></svg></span><span><strong>Conseil et dimensionnement</strong><span>Étude de vos besoins en air</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#m-audit"/></svg></span><span><strong>Audit énergétique</strong><span>Fuites et consommation</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#m-installation"/></svg></span><span><strong>Installation</strong><span>Prémontage en atelier</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#m-maintenance"/></svg></span><span><strong>Maintenance</strong><span>Préventive, toutes marques</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico urgent"><i class="mega-dot"></i><svg class="mi" aria-hidden="true"><use href="#m-depannage"/></svg></span><span><strong>Dépannage</strong><span>Machine à l’arrêt</span></span></a></li>
+                  <li><a class="mega-link" href="#services"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#m-modernisation"/></svg></span><span><strong>Modernisation</strong><span>Remplacement, reprise</span></span></a></li>
+                  <li><a class="mega-link" href="#" data-page="Location"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#m-location"/></svg></span><span><strong>Location</strong><span>De 2 à 45 kW, sous 8 h</span></span></a></li>
+                  <li><a class="mega-link" href="#" data-page="Pièces détachées"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#m-pieces"/></svg></span><span><strong>Pièces détachées</strong><span>Kits, huiles, filtres</span></span></a></li>
                 </ul>
               </div>
               <div class="mega-aside">
@@ -834,12 +825,11 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
         <li class="nav-item"><a class="nav-link" href="#" data-page="Location">Location</a></li>
         <li class="nav-item"><a class="nav-link" href="#marques">Marques</a></li>
         <li class="nav-item"><a class="nav-link" href="#" data-page="Réalisations">Réalisations</a></li>
-        <li class="nav-item"><a class="nav-link" href="#apropos">Qui sommes-nous&nbsp;?</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-page="Qui sommes-nous">Qui sommes-nous&nbsp;?</a></li>
       </ul>
     </nav>
 
     <div class="head-actions">
-      <a class="btn btn-ghost btn-client" href="#" data-toast="L’Espace client ouvrira avec l’Extranet AFI : documents, tarifs et commandes." aria-label="Espace client"><svg class="i"><use href="#i-user"/></svg><span>Espace client</span></a>
       <a class="btn btn-primary" href="#devis">Demander un devis</a>
       <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-mobile"><svg class="i"><use href="#i-menu"/></svg></button>
     </div>
@@ -867,14 +857,13 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <li><a class="d-link" href="#" data-page="Location">Location</a></li>
       <li><a class="d-link" href="#marques">Marques</a></li>
       <li><a class="d-link" href="#" data-page="Réalisations">Réalisations</a></li>
-      <li><a class="d-link" href="#apropos">Qui sommes-nous&nbsp;?</a></li>
+      <li><a class="d-link" href="#" data-page="Qui sommes-nous">Qui sommes-nous&nbsp;?</a></li>
       <li><a class="d-link" href="#" data-page="Actualités">Actualités</a></li>
     </ul>
   </div>
   <div class="drawer-foot">
     <a class="btn btn-primary btn-lg" href="#devis">Demander un devis</a>
     <a class="btn btn-urgent btn-lg" href="tel:+33782374830"><span class="pulse-dot"></span>Urgence&nbsp;: <strong class="nowrap">07 82 37 48 30</strong></a>
-    <a class="btn btn-ghost" href="#" data-toast="L’Espace client ouvrira avec l’Extranet AFI : documents, tarifs et commandes."><svg class="i"><use href="#i-user"/></svg>Espace client</a>
   </div>
 </div>
 
@@ -1064,44 +1053,47 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   </div>
 </section>
 
-<!-- Bandeau : le dépôt -->
-<section class="band" aria-labelledby="band-titre">
-  <img class="band-img" src="{{img:bandeau-depot}}" alt="Hall logistique avec portes de quai et camion en chargement" width="1680" height="784" loading="lazy">
-  <div class="wrap band-in">
-    <div class="band-txt rv">
-      <p class="band-kicker"><svg class="i"><use href="#i-pin"/></svg>Dépôt des Yvelines (78)</p>
-      <h2 id="band-titre">Le matériel est déjà au dépôt. Il arrive chez vous en moins de 24&nbsp;h.</h2>
-      <p>Compresseurs, sécheurs, filtres et pièces sont stockés chez nous : quand votre production en a besoin, rien n’attend une commande fournisseur.</p>
-      <dl class="band-stats">
-        <div><dt>pour livrer le matériel en stock</dt><dd><small class="lt">&lt;</small><span class="cnt" data-count="24">24</span><small>h</small></dd></div>
-        <div><dt>pour livrer un compresseur de location</dt><dd><span class="cnt" data-count="8">8</span><small>h</small></dd></div>
-        <div><dt>départements couverts</dt><dd><span class="cnt" data-count="11">11</span></dd></div>
-      </dl>
+<!-- Dépôt des Yvelines et zone d’intervention -->
+<section class="band on-dark" id="zone" aria-labelledby="band-titre">
+  <div class="band-top">
+    <img class="band-img" src="{{img:bandeau-depot}}" alt="Hall logistique avec portes de quai et camion en chargement" width="1680" height="784" loading="lazy">
+    <div class="wrap band-in">
+      <div class="band-txt rv">
+        <p class="band-kicker"><svg class="i"><use href="#i-pin"/></svg>Dépôt des Yvelines (78)</p>
+        <h2 id="band-titre">Le matériel est déjà au dépôt. Il arrive chez vous en moins de 24&nbsp;h.</h2>
+        <p>Compresseurs, sécheurs, filtres et pièces sont stockés chez nous : quand votre production en a besoin, rien n’attend une commande fournisseur.</p>
+        <dl class="band-stats">
+          <div><dt>pour livrer le matériel en stock</dt><dd><small class="lt">&lt;</small><span class="cnt" data-count="24">24</span><small>h</small></dd></div>
+          <div><dt>pour livrer un compresseur de location</dt><dd><span class="cnt" data-count="8">8</span><small>h</small></dd></div>
+          <div><dt>départements couverts</dt><dd><span class="cnt" data-count="11">11</span></dd></div>
+        </dl>
+      </div>
     </div>
   </div>
-</section>
-
-<!-- Qui sommes-nous -->
-<section class="sec" id="apropos" aria-labelledby="apropos-titre">
-  <div class="wrap apropos-grid">
-    <div class="apropos-txt rv">
-      <p class="eyebrow">Qui sommes-nous</p>
-      <h2 id="apropos-titre">Distributeur Gardner Denver et Kaishan, technicien toutes marques</h2>
-      <p>AFI accompagne les industriels de l’étude à la maintenance de leur production d’air comprimé. Notre exclusivité en Île-de-France ne nous limite pas : nous entretenons et dépannons toutes les marques du marché.</p>
-      <ul class="metiers">
-        <li><svg class="i"><use href="#i-check"/></svg>Vente de compresseurs, sécheurs, cuves et réseaux</li>
-        <li><svg class="i"><use href="#i-check"/></svg>Installation, mise en service et maintenance</li>
-        <li><svg class="i"><use href="#i-check"/></svg>Location, occasion et audits énergétiques</li>
+  <div class="wrap band-zone">
+    <div class="zone-txt rv">
+      <p class="eyebrow">Zone d’intervention</p>
+      <h3 class="zone-h">De Paris à Orléans, Chartres et Évreux</h3>
+      <p>Depuis le dépôt, nos techniciens et nos livraisons couvrent toute l’Île-de-France, l’Eure, l’Eure-et-Loir et le Loiret. Choisissez un département pour le situer sur la carte.</p>
+      <p class="deps-title" id="deps-idf">Île-de-France</p>
+      <ul class="deps" aria-labelledby="deps-idf">
+        <li><button class="dep-chip" type="button" data-dep="75" aria-pressed="false"><b>75</b>Paris</button></li><li><button class="dep-chip" type="button" data-dep="77" aria-pressed="false"><b>77</b>Seine-et-Marne</button></li><li><button class="dep-chip" type="button" data-dep="78" aria-pressed="false"><b>78</b>Yvelines</button></li><li><button class="dep-chip" type="button" data-dep="91" aria-pressed="false"><b>91</b>Essonne</button></li>
+        <li><button class="dep-chip" type="button" data-dep="92" aria-pressed="false"><b>92</b>Hauts-de-Seine</button></li><li><button class="dep-chip" type="button" data-dep="93" aria-pressed="false"><b>93</b>Seine-Saint-Denis</button></li><li><button class="dep-chip" type="button" data-dep="94" aria-pressed="false"><b>94</b>Val-de-Marne</button></li><li><button class="dep-chip" type="button" data-dep="95" aria-pressed="false"><b>95</b>Val-d’Oise</button></li>
       </ul>
-      <a class="link" href="#apropos">Découvrir AFI<svg class="i"><use href="#i-arrow"/></svg></a>
+      <p class="deps-title" id="deps-ext">Eure, Eure-et-Loir et Loiret</p>
+      <ul class="deps ext" aria-labelledby="deps-ext">
+        <li><button class="dep-chip" type="button" data-dep="27" aria-pressed="false"><b>27</b>Eure</button></li><li><button class="dep-chip" type="button" data-dep="28" aria-pressed="false"><b>28</b>Eure-et-Loir</button></li><li><button class="dep-chip" type="button" data-dep="45" aria-pressed="false"><b>45</b>Loiret</button></li>
+      </ul>
+      <a class="btn btn-primary" href="#devis">Nous contacter<svg class="i i-go"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="apropos-card rv">
-      <img src="{{img:salle-machines}}" alt="Salle des machines équipée d’un compresseur, d’un sécheur et d’un réservoir d’air comprimé" width="1240" height="551" loading="lazy">
-      <ul class="engagements">
-        <li class="engagement"><span class="eng-n">01</span><h3>Service client</h3><p>Être présent, vraiment.</p></li>
-        <li class="engagement"><span class="eng-n">02</span><h3>Proactivité</h3><p>Anticiper plutôt que subir.</p></li>
-        <li class="engagement"><span class="eng-n">03</span><h3>Fiabilité</h3><p>Tenir nos engagements.</p></li>
-      </ul>
+    <div class="zone-map rv">
+      <div class="map-card">
+        <div class="map-stage">
+          {{svg:carte-zone}}
+          <span class="map-tip" aria-hidden="true"></span>
+        </div>
+        <div class="map-legend"><span><i class="sw"></i><b>Île-de-France</b></span><span><i class="sw ext"></i><b>Eure, Eure-et-Loir, Loiret</b></span><span><i class="sw dp"></i><b>Dépôt AFI (position indicative)</b></span><span><i class="sw ring"></i><b>Rayons de 50 et 100&nbsp;km</b></span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -1123,35 +1115,6 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <li class="brand-tile"><img class="lg lg-m" src="{{img:marque-pauchard-nb}}" alt="" width="574" height="112" loading="lazy"><img class="lg lg-c" src="{{img:marque-pauchard}}" alt="Réservoirs X. Pauchard" width="574" height="112" loading="lazy"></li>
       <li class="brand-tile"><img class="lg lg-m" src="{{img:marque-airpipe-nb}}" alt="" width="470" height="104" loading="lazy"><img class="lg lg-c" src="{{img:marque-airpipe}}" alt="AIRpipe" width="470" height="104" loading="lazy"></li>
     </ul>
-    </div>
-  </div>
-</section>
-
-<!-- Zone d'intervention -->
-<section class="sec" id="zone" aria-labelledby="zone-titre">
-  <div class="wrap zone-grid">
-    <div class="zone-txt rv">
-      <h2 id="zone-titre">De Paris à Orléans, Chartres et Évreux, au départ des Yvelines</h2>
-      <p>Depuis notre dépôt des Yvelines, nous intervenons rapidement dans toute l’Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.</p>
-      <p class="deps-title" id="deps-idf">Île-de-France</p>
-      <ul class="deps" aria-labelledby="deps-idf">
-        <li><button class="dep-chip" type="button" data-dep="75" aria-pressed="false"><b>75</b>Paris</button></li><li><button class="dep-chip" type="button" data-dep="77" aria-pressed="false"><b>77</b>Seine-et-Marne</button></li><li><button class="dep-chip" type="button" data-dep="78" aria-pressed="false"><b>78</b>Yvelines</button></li><li><button class="dep-chip" type="button" data-dep="91" aria-pressed="false"><b>91</b>Essonne</button></li>
-        <li><button class="dep-chip" type="button" data-dep="92" aria-pressed="false"><b>92</b>Hauts-de-Seine</button></li><li><button class="dep-chip" type="button" data-dep="93" aria-pressed="false"><b>93</b>Seine-Saint-Denis</button></li><li><button class="dep-chip" type="button" data-dep="94" aria-pressed="false"><b>94</b>Val-de-Marne</button></li><li><button class="dep-chip" type="button" data-dep="95" aria-pressed="false"><b>95</b>Val-d’Oise</button></li>
-      </ul>
-      <p class="deps-title" id="deps-ext">Normandie et Centre-Val de Loire</p>
-      <ul class="deps ext" aria-labelledby="deps-ext">
-        <li><button class="dep-chip" type="button" data-dep="27" aria-pressed="false"><b>27</b>Eure</button></li><li><button class="dep-chip" type="button" data-dep="28" aria-pressed="false"><b>28</b>Eure-et-Loir</button></li><li><button class="dep-chip" type="button" data-dep="45" aria-pressed="false"><b>45</b>Loiret</button></li>
-      </ul>
-      <a class="btn btn-primary" href="#devis">Nous contacter<svg class="i i-go"><use href="#i-arrow"/></svg></a>
-    </div>
-    <div class="zone-map rv">
-      <div class="map-card">
-        <div class="map-stage">
-          {{svg:carte-zone}}
-          <span class="map-tip" aria-hidden="true"></span>
-        </div>
-        <div class="map-legend"><span><i class="sw"></i><b>Île-de-France</b></span><span><i class="sw ext"></i><b>Eure, Eure-et-Loir, Loiret</b></span><span><i class="sw dp"></i><b>Dépôt AFI (position indicative)</b></span><span><i class="sw ring"></i><b>Rayons de 50 et 100&nbsp;km</b></span></div>
-      </div>
     </div>
   </div>
 </section>
@@ -1232,27 +1195,27 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
     </div>
     <div class="faq-list rv">
       <details open>
-        <summary>Dans quels départements intervenez-vous&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <summary><span class="q">Dans quels départements intervenez-vous&nbsp;?</span><span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
         <div class="ans"><p>Depuis notre dépôt des Yvelines (78), nous intervenons dans toute l’Île-de-France (75, 77, 78, 91, 92, 93, 94 et 95), dans l’Eure (27), l’Eure-et-Loir (28) et le Loiret (45).</p></div>
       </details>
       <details>
-        <summary>Intervenez-vous sur toutes les marques de compresseurs&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <summary><span class="q">Intervenez-vous sur toutes les marques de compresseurs&nbsp;?</span><span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
         <div class="ans"><p>Oui. Nous assurons la maintenance préventive et curative de toutes les marques. Nous sommes également distributeur exclusif Gardner Denver et Kaishan en Île-de-France.</p></div>
       </details>
       <details>
-        <summary>Mon compresseur est en panne : que faire&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <summary><span class="q">Mon compresseur est en panne : que faire&nbsp;?</span><span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
         <div class="ans"><p>Appelez-nous au <a class="link" href="tel:+33782374830"><span class="nowrap">07 82 37 48 30</span></a>. Nous puisons dans notre stock pour vous dépanner au plus vite et pouvons livrer un compresseur de location sous 8 h depuis les Yvelines pour maintenir votre production.</p></div>
       </details>
       <details>
-        <summary>Compresseur lubrifié ou sans huile : lequel choisir&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <summary><span class="q">Compresseur lubrifié ou sans huile : lequel choisir&nbsp;?</span><span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
         <div class="ans"><p>Un compresseur sans huile produit un air de classe 0 selon la norme ISO&nbsp;8573-1, sans risque de contamination. Il s’impose dans l’agroalimentaire, la pharmacie, l’électronique, la peinture, la chimie ou le textile. Pour les autres usages, un compresseur à vis lubrifié reste souvent la solution la plus économique.</p></div>
       </details>
       <details>
-        <summary>Comment réduire la consommation électrique de mon air comprimé&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <summary><span class="q">Comment réduire la consommation électrique de mon air comprimé&nbsp;?</span><span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
         <div class="ans"><p>L’électricité est le premier coût d’un compresseur sur sa durée de vie. Notre audit détecte les fuites par ultrasons, mesure la consommation de votre station et chiffre un plan d’action avec son retour sur investissement.</p></div>
       </details>
       <details>
-        <summary>Comment financer un nouveau compresseur&nbsp;?<span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
+        <summary><span class="q">Comment financer un nouveau compresseur&nbsp;?</span><span class="plus"><svg class="i i-sm"><use href="#i-plus"/></svg></span></summary>
         <div class="ans"><p>Plusieurs solutions existent : la location longue durée avec entretien et dépannage inclus, le crédit-bail avec option d’achat et les primes énergie CEE, dont nous vous aidons à monter le dossier. Nous reprenons aussi votre ancien compresseur.</p></div>
       </details>
     </div>
@@ -1268,8 +1231,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <div class="foot-brand">
         <img src="{{img:logo-afi-blanc}}" alt="AFI Air Fluides Industrie" width="165" height="60" loading="lazy">
         <p>Vente, installation, maintenance et location d’équipements d’air comprimé pour l’industrie, en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.</p>
-        <a class="foot-tel" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a><br>
-        <a class="foot-client" href="#" data-toast="L’Espace client ouvrira avec l’Extranet AFI : documents, tarifs et commandes."><svg class="i"><use href="#i-user"/></svg>Espace client</a>
+        <a class="foot-tel" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a>
       </div>
       <div>
         <h3>Produits</h3>
@@ -1281,7 +1243,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       </div>
       <div>
         <h3>AFI</h3>
-        <ul><li><a href="#apropos">Qui sommes-nous&nbsp;?</a></li><li><a href="#marques">Nos marques</a></li><li><a href="#" data-page="Réalisations">Réalisations</a></li><li><a href="#" data-page="Actualités">Actualités</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#devis">Contact</a></li></ul>
+        <ul><li><a href="#" data-page="Qui sommes-nous">Qui sommes-nous&nbsp;?</a></li><li><a href="#marques">Nos marques</a></li><li><a href="#" data-page="Réalisations">Réalisations</a></li><li><a href="#" data-page="Actualités">Actualités</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#devis">Contact</a></li></ul>
       </div>
       <div>
         <h3>Zone d’intervention</h3>
