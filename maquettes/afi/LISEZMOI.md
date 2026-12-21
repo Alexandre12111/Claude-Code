@@ -27,6 +27,7 @@ Le script ajoute les espaces insécables de la typographie française et intègr
 | Produits | Blanc |
 | Notre point fort : prémontage et tests en atelier | Bleu nuit |
 | Services | Gris chaud |
+| Bandeau photo pleine largeur : le dépôt des Yvelines | Photo sous voile bleu nuit |
 | Qui sommes-nous | Blanc |
 | Marques | Gris chaud |
 | Zone d'intervention | Blanc |
@@ -34,24 +35,29 @@ Le script ajoute les espaces insécables de la typographie française et intègr
 | Questions fréquentes | Blanc |
 | Pied de page | Bleu nuit |
 
-Deux sections à fond blanc ne se suivent jamais.
+Deux sections à fond blanc ne se suivent jamais. Les en-têtes de section varient : titre et texte côte à côte (produits), titre dans une colonne fixe à gauche (services, marques), titre sur photo (bandeau), surtitre seulement là où il apporte une information (Notre point fort, Qui sommes-nous, Demande de devis).
 
 ## Parti pris
 
 * Fond clair, bleus du logo. Typographies : Archivo en largeur 110 % pour les titres, IBM Plex Mono pour les surtitres, les chiffres techniques et les références de marques, Source Sans 3 pour le texte. Les titres gardent la taille de la révision 4, seuls l'approche et les retours à la ligne ont été resserrés.
+* Hero plus calme : un titre, une phrase, deux boutons et trois faits (stock permanent, prémontage en atelier, maintenance toutes marques). Plus de pastille ni de carte flottante sur l’exclusivité, qui reste annoncée dans la barre du haut. Les compresseurs sont plus grands et débordent de leur socle.
+* Titres propres à AFI plutôt que génériques : « Toute la chaîne de l’air comprimé, du compresseur au réseau », « Du premier relevé au dépannage, une seule équipe technique », « Votre centrale arrive montée, testée, prête à raccorder », « De Paris à Orléans, Chartres et Évreux, au départ des Yvelines », etc. Même taille de titres qu’avant.
 * Accès immédiat aux deux besoins exprimés par le client. Le hero mène directement aux huit familles de produits. Les boutons « Demander un devis » et « Machine à l’arrêt ? » restent visibles dès l’arrivée, et les liens des menus cochent toujours le bon besoin dans le formulaire de devis.
 * « Espace client » et « Demander un devis » restent visibles dans l'en-tête fixe, comme le demande le cahier des charges.
 * Le numéro d'urgence apparaît dans le hero, dans le méga-menu Services et dans une barre fixe sur mobile.
 * Une page d'accueil allégée : Location, Pièces détachées, Réalisations et Actualités ont leur page dédiée, accessible par le menu (en-tête, méga-menu Services, menu mobile et pied de page). Sur la maquette, ces liens affichent un message en attendant la création des pages.
 * Les questions fréquentes arrivent après le formulaire de demande de devis.
 * Photos : les visuels produits du catalogue ont été agrandis quatre fois (Real-ESRGAN) et détourés. Les huit gammes reçoivent ensuite le même traitement studio : même étalonnage, même cadre de 800 × 500, même ligne de sol, même ombre de groupe, sur un fond de studio commun. Les tubes AIRpipe sont recomposés en cascade (bleu, gris, vert) pour donner de la profondeur. Dans le hero, la gamme Gardner Denver est posée sur un socle et dépasse par le haut.
-* Matières : les produits, les besoins et les marques sont présentés en tableaux à filets fins plutôt qu'en cartes séparées. Trois arrondis (10, 16 et 24 px, plus 3 px pour les petites pastilles) et deux ombres (cartes posées, éléments flottants).
-* Couleur : un seul bleu nuit, un seul bleu d'action, des gris légèrement chauds. Les logos des marques sont en bleu nuit monochrome et reprennent leurs couleurs au survol. La vague du logo AFI est reprise dans le hero, la section Notre point fort, la carte « Un projet ou une urgence ? », Qui sommes-nous, la zone d'intervention, le formulaire de devis, les questions fréquentes et le pied de page.
+* Produits : les compresseurs à vis, gamme exclusive en Île-de-France, occupent une grande carte avec leurs marques et un lien « Voir la gamme ». Les sept autres gammes n’ont plus de lien répété : toute la carte est cliquable et une flèche discrète s’anime au survol. Une case bleu nuit « Besoin d’aide pour choisir ? » termine la grille.
+* Matières : les produits et les marques sont présentés en tableaux à filets fins plutôt qu'en cartes séparées. Trois arrondis (10, 16 et 24 px, plus 3 px pour les petites pastilles) et deux ombres (cartes posées, éléments flottants).
+* Couleur : un seul bleu nuit, un seul bleu d'action, des gris légèrement chauds. Les logos des marques sont en bleu nuit monochrome et reprennent leurs couleurs au survol. La vague du logo AFI est reprise dans le hero, la section Notre point fort, la case « Besoin d’aide pour choisir ? », Qui sommes-nous, la zone d'intervention, le formulaire de devis, les questions fréquentes et le pied de page.
 * Pictogrammes : une seule famille dessinée pour AFI, de la même main que les illustrations des services (grille de 64, trait arrondi, deux tons, accent rouge pour le dépannage), posée sur une plaque quadrillée façon plan technique : compresseur sur cuve, manomètre et clé, machine en défaut, camion de location, cartouche filtrante, fuite sur raccord, plan coté, centrale sur châssis, remplacement de machine. Les petites icônes d'interface (flèches, téléphone, menu) restent celles de Lucide.
 * Notre point fort : photo d'une centrale prémontée sur châssis avec cinq repères cliquables. Un clic ouvre une case qui décrit l'élément (sous la photo sur mobile) ; la touche Échap, la croix ou un clic ailleurs la referment. Les chiffres sont présentés en manomètres animés.
-* Services : chaque carte porte une vraie photo liée à l’air comprimé (étude sur plan, manomètre et pressostats sur tuyauterie, local technique, ensemble filtre régulateur lubrificateur, technicien en intervention, ancien compresseur à pistons, compresseur mobile de chantier) avec une étiquette qui résume l’atout du service. Les photos sont libres de droits (licence CC0, pxhere), recadrées et étalonnées ensemble avec une légère dominante froide. Pour le site final, des photos des équipes et du dépôt AFI seront encore plus parlantes.
+* Services : liste éditoriale numérotée de 01 à 07. Sur ordinateur, le titre et les boutons restent fixes à gauche et la photo du service survolé (ou atteint au clavier) s’affiche en grand avec une étiquette qui résume son atout ; le dépannage est signalé en rouge. Sur mobile, chaque ligne porte sa vignette et les boutons arrivent après la liste. Photos liées à l’air comprimé : étude sur plan, manomètre et pressostats sur tuyauterie, centrale de pompes et tuyauteries inox sur châssis, ensemble filtre régulateur lubrificateur, technicien en intervention, vannes et tuyauteries neuves, compresseur mobile de chantier.
+* Bandeau du dépôt : photo pleine largeur d’un hall logistique avec un camion à quai, sous un voile bleu nuit, avec les chiffres de livraison (moins de 24 h pour le stock, 8 h pour la location, 11 départements). Il rompt le rythme entre les sections claires.
+* Photos libres de droits (licence CC0, pxhere), recadrées et étalonnées ensemble avec une légère dominante froide. Elles ne dépassent pas 1 200 px de large à la source : le bandeau est agrandi et adouci par le voile. Pour le site final, des photos des équipes, de l’atelier et du dépôt AFI seront bien plus parlantes.
 * Formulaire de devis allégé : besoin, société, nom, téléphone, e-mail, code postal et message.
-* Mouvement : les sections apparaissent d'un seul bloc (sans effet de cases une à une), les chiffres clés se comptent au premier affichage (24 h, 85 %, 99 %, 11 départements, 24 h, 8 h) et un halo lumineux suit le pointeur sur les cartes. Tout est coupé si le visiteur a désactivé les animations, et les chiffres s'impriment à leur valeur finale.
+* Mouvement : les sections apparaissent d'un seul bloc (sans effet de cases une à une), les chiffres clés se comptent au premier affichage (24 h, 85 %, 99 %, puis 24 h, 8 h et 11 départements dans le bandeau) et un halo lumineux suit le pointeur sur les cartes produits et les logos. La photo des services change en fondu. Tout est coupé si le visiteur a désactivé les animations, et les chiffres s'impriment à leur valeur finale.
 * Questions fréquentes : ouverture et fermeture animées, avec un filet bleu sur la question ouverte. Les animations sont coupées si le visiteur les a désactivées sur son appareil.
 * Zone d'intervention : carte vectorielle à deux niveaux (Île-de-France, puis Eure, Eure-et-Loir et Loiret), préfectures, Seine, Marne, Eure et Loire, rayons de 50 et 100 km autour du dépôt et loupe sur Paris et la petite couronne. Les puces des départements et la carte sont liées : survol, focus clavier ou clic mettent le département en évidence avec une info-bulle. Sources : contours des départements de france-geojson (IGN, Licence Ouverte) et cours d'eau de Natural Earth (domaine public).
 * SEO : mot-clé principal « air comprimé industriel Île-de-France », un seul H1, FAQ et LocalBusiness en JSON-LD.
@@ -64,8 +70,9 @@ Deux sections à fond blanc ne se suivent jamais.
 3. Droit d'utiliser les logos et visuels des marques (Gardner Denver, Kaishan, ABAC, ATS, Pauchard, AIRpipe).
 4. Adresse du dépôt (le point de la carte et les rayons de 50 et 100 km sont placés à titre indicatif dans les Yvelines), horaires, nom de domaine et adresse e-mail de contact.
 5. Coquilles de la présentation à ne pas reprendre : « ATI » au lieu de « AFI », et le nom de l'ERP (« 2M OS »).
+6. Contenus qui rendraient la page plus crédible : photos réelles (atelier, centrale prémontée, dépôt, techniciens, camion), une réalisation chiffrée (avant/après, économies d’énergie), logos de quelques clients avec leur accord, et confirmation des chiffres des manomètres (85 % et 99 %).
 
-## Crédits photo des services
+## Crédits photo
 
 Photos sous licence CC0 (domaine public), sans attribution obligatoire. Certaines laissent voir de petites marques de fabricants (filtre et compresseur mobile) : à remplacer par des photos AFI pour le site final.
 
@@ -73,8 +80,9 @@ Photos sous licence CC0 (domaine public), sans attribution obligatoire. Certaine
 |---|---|---|
 | Conseil et dimensionnement | `serv-conseil.webp` | https://pxhere.com/en/photo/1575623 |
 | Audit énergétique et fuites | `serv-audit.webp` | https://pxhere.com/en/photo/1278507 |
-| Installation et mise en service | `serv-installation.webp` | https://pxhere.com/en/photo/705160 |
+| Installation et mise en service | `serv-installation.webp` | https://pxhere.com/en/photo/1089325 |
 | Maintenance multimarque | `serv-maintenance.webp` | https://pxhere.com/en/photo/713607 |
 | Dépannage et recherche de panne | `serv-depannage.webp` | https://pxhere.com/en/photo/1700564 |
-| Remplacement et modernisation | `serv-modernisation.webp` | https://pxhere.com/en/photo/614858 |
+| Remplacement et modernisation | `serv-modernisation.webp` | https://pxhere.com/en/photo/1089323 |
 | Location d’équipements | `serv-location.webp` | https://pxhere.com/en/photo/589627 |
+| Bandeau du dépôt | `bandeau-depot.webp` | https://pxhere.com/en/photo/518921 |
