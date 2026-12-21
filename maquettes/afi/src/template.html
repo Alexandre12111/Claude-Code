@@ -144,7 +144,7 @@ strong{font-weight:600}
 .mega-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px}
 .mega-link{display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:var(--r-s)}
 .mega-thumb{width:60px;height:60px;flex:none;border-radius:var(--r-s);background:var(--studio);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;gap:2px;padding:6px;transition:border-color .25s,transform .35s var(--ease)}
-.mega-thumb img{min-width:0;max-width:100%;max-height:100%;width:auto;object-fit:contain}
+.mega-thumb img{min-width:0;max-width:100%;max-height:100%;width:auto;object-fit:contain;mix-blend-mode:multiply}
 .mega-ico{position:relative;isolation:isolate;overflow:hidden;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:13px;color:#fff;
   background:var(--grad-logo) 0 0/170% 170%;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -10px 18px -12px rgba(2,12,32,.7),0 10px 18px -12px rgba(5,70,150,.8);
   transition:background-position .5s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
@@ -211,37 +211,20 @@ strong{font-weight:600}
 .fc-stock strong+span{font-size:14.5px;color:var(--muted)}
 
 /* ---------- 6 · Produits ---------- */
-.prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
-.prod{position:relative;display:flex;flex-direction:column;background:#fff;transition:background-color .25s}
-.prod::before{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:2px;background:var(--blue-600);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}
-.prod:hover{background:#FCFCFA}
-.prod:hover::before,.prod:focus-visible::before{transform:scaleX(1)}
-.prod:focus-visible{outline-offset:-3px}
-.prod-img{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--studio);border-bottom:1px solid var(--line-2)}
-.prod-img img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 90%;transition:transform .5s var(--ease)}
-.prod:hover .prod-img img{transform:scale(1.035)}
-.prod-body{position:relative;display:flex;flex-direction:column;gap:6px;flex:1;padding:18px 48px 22px 20px}
+.prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.prod{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;transition:border-color .25s,box-shadow .35s var(--ease),transform .35s var(--ease)}
+.prod:hover{border-color:#C9D6E8;box-shadow:var(--sh-2,0 18px 40px -22px rgba(11,31,58,.28));transform:translateY(-3px)}
+.prod:focus-visible{outline-offset:3px}
+.prod-img{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--studio)}
+.prod-img img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;mix-blend-mode:multiply;transform-origin:50% 90%;transition:transform .5s var(--ease)}
+.prod:hover .prod-img img{transform:scale(1.04)}
+.prod-body{display:flex;flex-direction:column;gap:6px;flex:1;padding:18px 20px 20px;border-top:1px solid var(--line-2)}
 .prod-body h3{font-size:18px}
 .prod-body p{font-size:15.5px;line-height:1.45;color:var(--muted)}
-.prod-arr{position:absolute;top:20px;right:18px;width:18px;height:18px;color:#A3A9B2;transition:transform .25s var(--ease),color .2s}
-.prod:hover .prod-arr{color:var(--blue-600);transform:translateX(3px)}
-.prod-feat{grid-column:span 2;grid-row:span 2}
-.prod-feat .prod-img{aspect-ratio:auto;flex:1;min-height:300px}
-.prod-feat .prod-img img{position:absolute;inset:6% 4% 0;width:92%;height:94%}
-.prod-feat .prod-body{flex:none;gap:10px;padding:26px 30px 30px}
-.prod-feat h3{font-size:clamp(1.5rem,1.2rem + .8vw,1.85rem);letter-spacing:-.024em}
-.prod-feat .prod-body>p:not([class]){max-width:520px;font-size:17px;line-height:1.55;color:var(--text)}
-.prod-excl{font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-600)}
-.prod-brands{font-family:var(--font-m);font-size:12px;font-weight:500;line-height:1.45;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-700)}
-.prod-cta{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-family:var(--font-h);font-stretch:110%;font-weight:500;font-size:15.5px;color:var(--blue-600)}
-.prod-cta .i{width:17px;height:17px;transition:transform .2s var(--ease)}
-.prod:hover .prod-cta .i{transform:translateX(4px)}
-.prod-help{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:24px 22px 24px;color:rgba(255,255,255,.8);
-  background:var(--swoosh-d) no-repeat 0 100%/190% 80%,var(--navy-900)}
-.prod-help h3{color:#fff;font-size:19px}
-.prod-help p{font-size:15px;line-height:1.5}
-.link-white{color:#fff;margin-top:4px}
-.link-white:hover{color:var(--cyan-400)}
+.prod-brands{margin-top:auto;padding-top:10px;font-family:var(--font-m);font-size:11.5px;font-weight:500;line-height:1.45;letter-spacing:.06em;text-transform:uppercase;color:var(--navy-700)}
+.prod-more{display:inline-flex;align-items:center;gap:7px;padding-top:10px;font-family:var(--font-h);font-stretch:110%;font-weight:500;font-size:15px;color:var(--blue-600)}
+.prod-more .i{width:17px;height:17px;transition:transform .2s var(--ease)}
+.prod:hover .prod-more .i{transform:translateX(4px)}
 
 /* ---------- 8 · Méthode atelier ---------- */
 .methode{position:relative;overflow:hidden;color:rgba(255,255,255,.8);
@@ -250,8 +233,6 @@ strong{font-weight:600}
 #faq>.wrap{position:relative;z-index:1}
 #faq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:min(46%,380px);background:var(--swoosh-l) no-repeat 0 0/100% 100%;opacity:.55;pointer-events:none}
 #faq::after{transform:scaleX(-1);opacity:.4;height:min(34%,260px)}
-.methode::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;
-  -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
 .methode .wrap{position:relative}
 .meth-top{display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(36px,4.5vw,64px);align-items:center}
 .methode h2{color:#fff;font-size:var(--h2);margin-bottom:18px}
@@ -345,54 +326,50 @@ strong{font-weight:600}
 .srow.urgent:hover .srow-arr,.srow.urgent.is-on .srow-arr{color:var(--red)}
 .srow:focus-visible{outline-offset:-3px}
 
-/* ---------- 9 bis · Dépôt et zone d'intervention ---------- */
-.band{--idf:#1C68C4;--ext:#123F79;position:relative;isolation:isolate;overflow:hidden;color:rgba(255,255,255,.78);
-  background:radial-gradient(820px 560px at 80% 76%,rgba(28,104,196,.26),transparent 66%),var(--navy-950)}
-.band-top{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(460px,40vw,600px)}
+/* ---------- 9 bis · Dépôt et zone d'intervention (un seul écran) ---------- */
+.band{--idf:#1C68C4;--ext:#123F79;position:relative;isolation:isolate;overflow:hidden;color:rgba(255,255,255,.78);background:var(--navy-950)}
 .band-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
-.band-top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,20,40,.95) 0%,rgba(5,20,40,.9) 34%,rgba(5,20,40,.45) 62%,rgba(5,20,40,.12) 100%)}
-.band-top::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:-1;height:42%;background:linear-gradient(180deg,rgba(5,20,40,0) 0%,var(--navy-950) 100%)}
-.band-in{width:100%;padding-top:clamp(64px,7vw,96px);padding-bottom:clamp(36px,4vw,56px)}
-.band-txt{max-width:620px}
-.band-kicker{display:flex;align-items:center;gap:9px;margin-bottom:18px;font-size:15px;font-weight:600;color:#fff}
+.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,20,40,.96) 0%,rgba(5,20,40,.92) 42%,rgba(5,20,40,.74) 68%,rgba(5,20,40,.6) 100%),radial-gradient(700px 520px at 82% 60%,rgba(28,104,196,.28),transparent 70%)}
+.band-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,clamp(380px,31vw,470px));gap:clamp(32px,4.5vw,72px);align-items:center;padding-top:clamp(48px,5vw,76px);padding-bottom:clamp(48px,5vw,76px)}
+.band-txt{min-width:0}
+.band-kicker{display:flex;align-items:center;gap:9px;margin-bottom:16px;font-size:15px;font-weight:600;color:#fff}
 .band-kicker .i{width:18px;height:18px;color:var(--cyan-400)}
-.band-top h2{color:#fff;font-size:var(--h2);margin-bottom:16px}
-.band-txt>p:not([class]){font-size:17.5px;max-width:540px}
-.band-stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:34px;border-top:1px solid rgba(255,255,255,.2)}
-.band-stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px;padding:20px 30px 0 0}
-.band-stats div+div{padding-left:30px;border-left:1px solid rgba(255,255,255,.2)}
-.band-stats dd{font-family:var(--font-m);font-size:clamp(2rem,1.6rem + 1.1vw,2.7rem);font-weight:500;line-height:1;letter-spacing:-.04em;color:#fff}
+.band h2{max-width:620px;color:#fff;font-size:var(--h2);margin-bottom:14px}
+.band-txt>p:not([class]){font-size:17px;max-width:560px}
+.band-stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:26px}
+.band-stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px;padding:0 26px 0 0}
+.band-stats div+div{padding-left:26px;border-left:1px solid rgba(255,255,255,.2)}
+.band-stats dd{font-family:var(--font-m);font-size:clamp(1.8rem,1.5rem + .9vw,2.4rem);font-weight:500;line-height:1;letter-spacing:-.04em;color:#fff}
 .band-stats dd small{margin-left:2px;font-size:.5em;letter-spacing:0;color:var(--cyan-400)}
 .band-stats dd .lt{margin:0 2px 0 0;font-size:.62em;color:#fff}
-.band-stats dt{max-width:170px;font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.72)}
+.band-stats dt{max-width:160px;font-size:14px;line-height:1.35;color:rgba(255,255,255,.72)}
+.deps-box{margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)}
+@media (min-width:1101px) and (max-height:860px){.band-grid{padding-top:36px;padding-bottom:36px}.band-stats{margin-top:20px}.deps-box{margin-top:20px;padding-top:16px}}
 
 /* ---------- 10 · Marques ---------- */
 .brands-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(36px,5vw,80px);align-items:center}
 .brands-aside h2{font-size:var(--h2);margin-bottom:16px}
 .brands-aside .link{margin-top:22px}
-.brands{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
-.brand-tile{position:relative;height:150px;display:grid;place-items:center;padding:30px 24px 22px;background:var(--bg-soft);transition:background-color .3s}
-.brand-tile:hover{background:#fff}
-.brand-tile .lg{grid-area:1/1;max-height:50px;width:auto;object-fit:contain;transition:opacity .35s var(--ease)}
-.brand-tile .lg-c,.brand-tile:hover .lg-m{opacity:0}
-.brand-tile:hover .lg-c{opacity:1}
+.brands{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.brand-tile{position:relative;height:150px;display:grid;place-items:center;padding:30px 24px 22px;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);transition:border-color .25s,box-shadow .35s var(--ease),transform .35s var(--ease)}
+.brand-tile:hover{border-color:#C9D6E8;box-shadow:0 16px 34px -22px rgba(11,31,58,.3);transform:translateY(-2px)}
+.brand-tile .lg{max-height:50px;width:auto;object-fit:contain}
 .excl{position:absolute;top:15px;left:0;right:0;text-align:center;font-family:var(--font-m);font-size:10.5px;font-weight:500;line-height:1;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--blue-600)}
 
 /* ---------- 11 · Zone d'intervention (dans le bandeau du dépôt) ---------- */
-.band-zone{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(32px,5vw,80px);align-items:center;padding-top:clamp(28px,3vw,44px);padding-bottom:var(--sec-y)}
-.zone-h{margin-bottom:14px;font-size:clamp(1.4rem,1.1rem + .8vw,1.85rem);letter-spacing:-.022em;color:#fff}
-.zone-txt>p:not([class]){font-size:17px;margin-bottom:28px;max-width:500px}
-.deps-title{margin-bottom:10px;font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.58)}
-.deps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.dep-chip{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 14px 0 7px;border-radius:var(--r-s);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);font-size:14.5px;font-weight:600;color:#fff;transition:border-color .2s,background-color .2s,box-shadow .2s}
-.dep-chip b{display:grid;place-items:center;min-width:29px;height:28px;padding:0 5px;border-radius:var(--r-xs);background:var(--idf);color:#fff;font-family:var(--font-m);font-size:12.5px;font-weight:500;transition:background-color .2s,color .2s}
-.deps.ext .dep-chip b{background:var(--ext);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.dep-chip:hover,.dep-chip.is-hot{border-color:rgba(56,182,240,.7);background:rgba(56,182,240,.1)}
+.deps-title{margin-bottom:8px;font-family:var(--font-m);font-size:11.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.deps-title .deps-hint{margin-left:12px;font-style:normal;font-family:var(--font-b);font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.5)}
+.deps{display:grid;grid-template-columns:repeat(4,max-content);gap:2px 10px;margin:0 0 12px -8px}
+.deps.ext{margin-bottom:0}
+.dep-chip{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:4px 8px;border-radius:var(--r-s);font-size:14.5px;font-weight:500;color:#fff;text-align:left;transition:background-color .2s,color .2s}
+.dep-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dep-chip b{display:grid;place-items:center;flex:none;width:28px;height:22px;border-radius:var(--r-xs);background:var(--idf);color:#fff;font-family:var(--font-m);font-size:12px;font-weight:500;transition:background-color .2s,color .2s}
+.deps.ext .dep-chip b{background:var(--ext);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.dep-chip:hover,.dep-chip.is-hot{background:rgba(255,255,255,.08)}
 .deps .dep-chip.is-hot b,.deps .dep-chip[aria-pressed="true"] b{background:#fff;color:var(--navy-900);box-shadow:none}
-.dep-chip[aria-pressed="true"]{border-color:var(--cyan-400);box-shadow:0 0 0 3px rgba(56,182,240,.25)}
-.zone-txt .btn{margin-top:6px}
+.dep-chip[aria-pressed="true"]{background:rgba(56,182,240,.16);box-shadow:inset 0 0 0 1px rgba(56,182,240,.55)}
 .zone-map{position:relative}
-.map-card{position:relative;padding:16px 16px 12px;border-radius:var(--r-l);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 60%);border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 80px -40px rgba(0,0,0,.65)}
+.map-card{position:relative;padding:12px 12px 8px;border-radius:var(--r-l);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 60%);border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 80px -40px rgba(0,0,0,.65)}
 .map-stage{position:relative;overflow:hidden;border-radius:var(--r-m);background:#081C38}
 .carte{display:block;width:100%;height:auto}
 .carte .ctx path{fill:#0B2344;stroke:#10305A;stroke-width:1.2;stroke-linejoin:round}
@@ -439,7 +416,7 @@ strong{font-weight:600}
 .map-tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#fff;transform:rotate(45deg)}
 .map-tip b{font-family:var(--font-m);font-weight:500;color:var(--blue-600)}
 .map-tip.show{opacity:1}
-.map-legend{display:flex;flex-wrap:wrap;gap:8px 20px;padding:14px 6px 2px;font-size:13.5px;color:rgba(255,255,255,.7)}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:11px 4px 2px;font-size:12.5px;color:rgba(255,255,255,.7)}
 .map-legend>span{display:inline-flex;align-items:center;gap:8px}
 .map-legend b{font-weight:inherit}
 .map-legend .sw{width:14px;height:14px;flex:none;border-radius:var(--r-xs);background:var(--idf)}
@@ -555,7 +532,6 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 /* apparition au défilement */
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
-/* en cascade : les cartes arrivent l'une après l'autre ; dans les tableaux à filets, le cadre reste et le contenu monte */
 .cnt{display:inline-block;text-align:right}
 /* halo discret qui suit le pointeur */
 @media (hover:hover) and (pointer:fine){
@@ -566,6 +542,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 
 /* ---------- 15 · Responsive ---------- */
 @media (max-width:1279px){
+  .deps{grid-template-columns:repeat(3,max-content)}
   .nav{display:none}
   .burger{display:inline-flex}
   .head-actions{margin-left:auto}
@@ -592,7 +569,11 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .srow-txt{grid-column:2}
   .srow-arr{display:none}
   .srow.is-on h3,.srow.urgent.is-on h3{color:var(--ink)}
-  .band-top::before{background:linear-gradient(180deg,rgba(5,20,40,.72) 0%,rgba(5,20,40,.9) 55%,rgba(5,20,40,.96) 100%)}
+  .band::before{background:linear-gradient(180deg,rgba(5,20,40,.8) 0%,rgba(5,20,40,.93) 40%,rgba(5,20,40,.97) 100%)}
+  .band-grid{grid-template-columns:1fr;gap:40px}
+  .deps{grid-template-columns:repeat(4,max-content)}
+  .band-txt{max-width:none}
+  .zone-map{width:100%;max-width:520px}
   .sec-head{grid-template-columns:1fr;align-items:start}
   .hero-visual{margin-top:8px}
   .hero-panel{aspect-ratio:1.6/1;padding-bottom:9%}
@@ -602,14 +583,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .hero-img{width:min(100%,640px);margin-left:0}
   .fc-stock{left:16px}
   .prod-grid{grid-template-columns:repeat(2,1fr)}
-  .prod-feat{grid-row:auto}
-  .prod-feat .prod-img{aspect-ratio:16/9;flex:none;min-height:0}
   .faq-aside{position:static}
-  .band-zone{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:8px}
-  .zone-txt{display:contents}
-  .zone-map{order:1;margin:0 0 36px}
-  .zone-txt>.deps-title,.zone-txt>.deps,.zone-txt>.btn{order:2}
-  .zone-txt>.btn{align-self:flex-start}
 }
 @media (max-width:760px){
   body{font-size:16.5px;padding-bottom:78px}
@@ -621,13 +595,11 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .head-actions .btn-primary{display:none}
   .hero-cta .btn{width:100%}
   .fc-stock{left:12px;bottom:-22px;padding:11px 16px 11px 11px}
-  .prod-body{padding:14px 34px 16px 14px}
+  .prod-grid{gap:12px}
+  .prod-body{padding:14px 14px 16px}
   .prod-body h3{font-size:16px}
   .prod-body p{font-size:14px}
-  .prod-arr{top:15px;right:12px;width:16px;height:16px}
-  .prod-feat .prod-body{padding:20px 18px 22px}
-  .prod-feat .prod-body>p:not([class]){font-size:15.5px}
-  .prod-help{padding:18px 16px}
+  .prod-brands{font-size:10.5px;letter-spacing:.04em}
   .engagements{grid-template-columns:1fr}
   .engagement+.engagement{border-left:0;border-top:1px solid var(--line-2)}
   .engagement{display:grid;grid-template-columns:36px 1fr;column-gap:12px;padding:16px 18px}
@@ -649,13 +621,15 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
   .toast{bottom:96px}
 }
 @media (max-width:560px){
-  .band-top{display:block;min-height:0}
-  .band-img{position:relative;display:block;height:230px;object-position:78% 60%}
-  .band-top::before{inset:0 0 auto;height:231px;background:linear-gradient(180deg,rgba(5,20,40,.2) 0%,rgba(5,20,40,.35) 55%,var(--navy-950) 100%)}
-  .band-top::after{display:none}
-  .band-in{padding-top:8px}
-  .band-stats{grid-template-columns:1fr;margin-top:28px}
-  .band-stats div{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:18px;padding:16px 0}
+  .band-img{height:300px;object-position:78% 60%}
+  .band::before{background:linear-gradient(180deg,rgba(5,20,40,.35) 0px,rgba(5,20,40,.8) 200px,var(--navy-950) 300px)}
+  .band-grid{padding-top:150px}
+  .band-stats{grid-template-columns:1fr;margin-top:22px}
+  .deps{grid-template-columns:repeat(2,minmax(0,1fr));margin-left:-6px}
+  .dep-chip{padding:4px 6px;font-size:14px}
+  .dep-chip span{white-space:normal}
+  .deps-title .deps-hint{display:block;margin:4px 0 0}
+  .band-stats div{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:18px;padding:12px 0}
   .band-stats div+div{padding-left:0;border-left:0;border-top:1px solid rgba(255,255,255,.14)}
   .band-stats dd{min-width:104px}
   .band-stats dt{max-width:none}
@@ -779,13 +753,13 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
               <div>
                 <div class="mega-head"><p>Nos familles de produits</p><a class="link" href="#produits">Tout le catalogue<svg class="i"><use href="#i-arrow"/></svg></a></div>
                 <ul class="mega-grid">
-                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vis-lubrifies}}" alt=""></span><span><strong>Compresseurs à vis</strong><span>Lubrifiés, vitesse fixe ou variable</span></span></a></li>
-                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:sans-huile}}" alt=""></span><span><strong>Compresseurs sans huile</strong><span>Air classe 0</span></span></a></li>
-                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:pistons}}" alt=""></span><span><strong>Pistons et palettes</strong><span>Basse et haute pression</span></span></a></li>
-                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:secheur-adsorption}}" alt=""></span><span><strong>Sécheurs d’air</strong><span>Frigorifiques, adsorption, membrane</span></span></a></li>
-                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:filtre-b}}" alt=""><img src="{{img:purgeur}}" alt=""></span><span><strong>Filtration et traitement</strong><span>Filtres, séparateurs, purgeurs</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vignette-vis}}" alt=""></span><span><strong>Compresseurs à vis</strong><span>Lubrifiés, vitesse fixe ou variable</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vignette-sans-huile}}" alt=""></span><span><strong>Compresseurs sans huile</strong><span>Air classe 0</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vignette-pistons}}" alt=""></span><span><strong>Pistons et palettes</strong><span>Basse et haute pression</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vignette-secheurs}}" alt=""></span><span><strong>Sécheurs d’air</strong><span>Frigorifiques, adsorption, membrane</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vignette-filtration}}" alt=""></span><span><strong>Filtration et traitement</strong><span>Filtres, séparateurs, purgeurs</span></span></a></li>
                   <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:reservoirs}}" alt=""></span><span><strong>Réservoirs</strong><span>Cuves d’air comprimé</span></span></a></li>
-                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:azote}}" alt=""></span><span><strong>Azote et oxygène</strong><span>Générateurs sur site</span></span></a></li>
+                  <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:vignette-azote}}" alt=""></span><span><strong>Azote et oxygène</strong><span>Générateurs sur site</span></span></a></li>
                   <li><a class="mega-link" href="#produits"><span class="mega-thumb"><img src="{{img:reseaux-tubes}}" alt=""></span><span><strong>Réseaux et accessoires</strong><span>Tubes et raccords</span></span></a></li>
                 </ul>
               </div>
@@ -914,49 +888,38 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <p class="sec-intro">Huit gammes pour produire, traiter, stocker et distribuer votre air, chez un seul fournisseur. Chaque gamme présente ses caractéristiques, ses applications et sa documentation technique.</p>
     </div>
     <div class="prod-grid rv">
-      <a class="prod prod-feat" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-vis}}" alt="Compresseurs à vis Gardner Denver et Kaishan" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body">
-          <p class="prod-excl">Exclusivité Île-de-France</p>
-          <h3>Compresseurs à vis</h3>
-          <p>Lubrifiés, à vitesse fixe ou variable, pour une production d’air continue. Choisis selon votre consommation réelle, câblés et réglés dans notre atelier.</p>
-          <span class="prod-brands">Gardner Denver · Kaishan</span>
-          <span class="prod-cta">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-        </div>
+      <a class="prod" href="#produits">
+        <div class="prod-img"><img src="{{img:studio-vis}}" alt="Compresseur à vis lubrifié Kaishan KRSL 30" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Compresseurs à vis</h3><p>Lubrifiés, à vitesse fixe ou variable</p><span class="prod-brands">Gardner Denver · Kaishan</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
       <a class="prod" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-sans-huile}}" alt="Compresseur sans huile Gardner Denver PureAir" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body"><h3>Compresseurs sans huile</h3><p>Air 100 % pur, classe 0 (ISO&nbsp;8573-1)</p><svg class="i prod-arr" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+        <div class="prod-img"><img src="{{img:studio-sans-huile}}" alt="Compresseur à vis sans huile Kaishan KROF 200, air classe 0" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Compresseurs sans huile</h3><p>Air 100 % pur, classe 0 (ISO&nbsp;8573-1)</p><span class="prod-brands">Gardner Denver · Kaishan</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
       <a class="prod" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-pistons}}" alt="Compresseur à piston ABAC et compresseur à palettes" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body"><h3>Pistons et palettes</h3><p>Basse et haute pression</p><svg class="i prod-arr" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+        <div class="prod-img"><img src="{{img:studio-pistons}}" alt="Compresseur à piston ABAC Pro sur réservoir de 270 litres" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Compresseurs à pistons et palettes</h3><p>Basse et haute pression</p><span class="prod-brands">ABAC · AVM</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
       <a class="prod" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-secheurs}}" alt="Sécheur frigorifique et sécheur par adsorption ATS" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body"><h3>Sécheurs d’air comprimé</h3><p>Frigorifiques, par adsorption ou à membrane</p><svg class="i prod-arr" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+        <div class="prod-img"><img src="{{img:studio-secheurs}}" alt="Sécheur frigorifique ATS DGK et sécheur par adsorption ATS HGK" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Sécheurs d’air comprimé</h3><p>Frigorifiques, par adsorption ou à membrane</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
       <a class="prod" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-filtration}}" alt="Filtre d’air comprimé, séparateur eau huile et purgeur de condensats" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body"><h3>Filtration et traitement</h3><p>Filtres, séparateurs, purgeurs de condensats</p><svg class="i prod-arr" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+        <div class="prod-img"><img src="{{img:studio-filtration}}" alt="Filtres d’air comprimé ATS avec indicateur de colmatage" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Filtration et traitement</h3><p>Filtres, séparateurs, purgeurs de condensats</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
       <a class="prod" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-reservoirs}}" alt="Réservoirs d’air comprimé Pauchard horizontal et vertical" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body"><h3>Réservoirs d’air comprimé</h3><p>Cuves dimensionnées pour chaque installation</p><svg class="i prod-arr" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+        <div class="prod-img"><img src="{{img:studio-reservoirs}}" alt="Réservoirs d’air comprimé Pauchard horizontal et vertical" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Réservoirs d’air comprimé</h3><p>Cuves dimensionnées pour chaque installation</p><span class="prod-brands">Pauchard</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
       <a class="prod" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-azote}}" alt="Générateur d’azote ATS" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body"><h3>Azote et oxygène</h3><p>Azote jusqu’à 99,999 %, oxygène jusqu’à 99,5 %</p><svg class="i prod-arr" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+        <div class="prod-img"><img src="{{img:studio-azote}}" alt="Générateur d’azote ATS par adsorption PSA" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Générateurs d’azote et d’oxygène</h3><p>Azote jusqu’à 99,999 %, oxygène jusqu’à 99,5 %</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
       <a class="prod" href="#produits">
-        <div class="prod-img"><img src="{{img:studio-reseaux}}" alt="Tubes de réseau d’air comprimé AIRpipe" width="800" height="500" loading="lazy"></div>
-        <div class="prod-body"><h3>Réseaux et accessoires</h3><p>Tubes prédécoupés et raccords, préparés en atelier</p><svg class="i prod-arr" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+        <div class="prod-img"><img src="{{img:studio-reseaux}}" alt="Tubes de réseau d’air comprimé AIRpipe" width="960" height="600" loading="lazy"></div>
+        <div class="prod-body"><h3>Réseaux et accessoires</h3><p>Tubes prédécoupés et raccords, préparés en atelier</p><span class="prod-brands">AIRpipe</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
       </a>
-      <div class="prod-help">
-        <h3>Besoin d’aide pour choisir&nbsp;?</h3>
-        <p>Nous partons de votre consommation réelle avant de vous proposer une machine.</p>
-        <a class="link link-white" href="#devis" data-besoin="achat">Être conseillé<svg class="i"><use href="#i-arrow"/></svg></a>
-      </div>
     </div>
   </div>
 </section>
@@ -1055,36 +1018,27 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
 
 <!-- Dépôt des Yvelines et zone d’intervention -->
 <section class="band on-dark" id="zone" aria-labelledby="band-titre">
-  <div class="band-top">
-    <img class="band-img" src="{{img:bandeau-depot}}" alt="Hall logistique avec portes de quai et camion en chargement" width="1680" height="784" loading="lazy">
-    <div class="wrap band-in">
-      <div class="band-txt rv">
-        <p class="band-kicker"><svg class="i"><use href="#i-pin"/></svg>Dépôt des Yvelines (78)</p>
-        <h2 id="band-titre">Le matériel est déjà au dépôt. Il arrive chez vous en moins de 24&nbsp;h.</h2>
-        <p>Compresseurs, sécheurs, filtres et pièces sont stockés chez nous : quand votre production en a besoin, rien n’attend une commande fournisseur.</p>
-        <dl class="band-stats">
-          <div><dt>pour livrer le matériel en stock</dt><dd><small class="lt">&lt;</small><span class="cnt" data-count="24">24</span><small>h</small></dd></div>
-          <div><dt>pour livrer un compresseur de location</dt><dd><span class="cnt" data-count="8">8</span><small>h</small></dd></div>
-          <div><dt>départements couverts</dt><dd><span class="cnt" data-count="11">11</span></dd></div>
-        </dl>
+  <img class="band-img" src="{{img:bandeau-depot}}" alt="Hall logistique avec portes de quai et camion en chargement" width="1680" height="784" loading="lazy">
+  <div class="wrap band-grid">
+    <div class="band-txt rv">
+      <p class="band-kicker"><svg class="i"><use href="#i-pin"/></svg>Dépôt des Yvelines (78)</p>
+      <h2 id="band-titre">Le matériel est déjà au dépôt. Il arrive chez vous en moins de 24&nbsp;h.</h2>
+      <p>Compresseurs, sécheurs, filtres et pièces sont stockés chez nous. Nos techniciens et nos livraisons couvrent toute l’Île-de-France, l’Eure, l’Eure-et-Loir et le Loiret, de Paris à Orléans, Chartres et Évreux.</p>
+      <dl class="band-stats">
+        <div><dt>pour livrer le matériel en stock</dt><dd><small class="lt">&lt;</small><span class="cnt" data-count="24">24</span><small>h</small></dd></div>
+        <div><dt>pour livrer un compresseur de location</dt><dd><span class="cnt" data-count="8">8</span><small>h</small></dd></div>
+        <div><dt>départements couverts</dt><dd><span class="cnt" data-count="11">11</span></dd></div>
+      </dl>
+      <div class="deps-box">
+        <p class="deps-title" id="deps-idf">Île-de-France <em class="deps-hint">Choisissez un département pour le situer</em></p>
+        <ul class="deps" aria-labelledby="deps-idf">
+          <li><button class="dep-chip" type="button" data-dep="75" aria-pressed="false"><b>75</b><span>Paris</span></button></li><li><button class="dep-chip" type="button" data-dep="77" aria-pressed="false"><b>77</b><span>Seine-et-Marne</span></button></li><li><button class="dep-chip" type="button" data-dep="78" aria-pressed="false"><b>78</b><span>Yvelines</span></button></li><li><button class="dep-chip" type="button" data-dep="91" aria-pressed="false"><b>91</b><span>Essonne</span></button></li><li><button class="dep-chip" type="button" data-dep="92" aria-pressed="false"><b>92</b><span>Hauts-de-Seine</span></button></li><li><button class="dep-chip" type="button" data-dep="93" aria-pressed="false"><b>93</b><span>Seine-Saint-Denis</span></button></li><li><button class="dep-chip" type="button" data-dep="94" aria-pressed="false"><b>94</b><span>Val-de-Marne</span></button></li><li><button class="dep-chip" type="button" data-dep="95" aria-pressed="false"><b>95</b><span>Val-d’Oise</span></button></li>
+        </ul>
+        <p class="deps-title" id="deps-ext">Eure, Eure-et-Loir et Loiret</p>
+        <ul class="deps ext" aria-labelledby="deps-ext">
+          <li><button class="dep-chip" type="button" data-dep="27" aria-pressed="false"><b>27</b><span>Eure</span></button></li><li><button class="dep-chip" type="button" data-dep="28" aria-pressed="false"><b>28</b><span>Eure-et-Loir</span></button></li><li><button class="dep-chip" type="button" data-dep="45" aria-pressed="false"><b>45</b><span>Loiret</span></button></li>
+        </ul>
       </div>
-    </div>
-  </div>
-  <div class="wrap band-zone">
-    <div class="zone-txt rv">
-      <p class="eyebrow">Zone d’intervention</p>
-      <h3 class="zone-h">De Paris à Orléans, Chartres et Évreux</h3>
-      <p>Depuis le dépôt, nos techniciens et nos livraisons couvrent toute l’Île-de-France, l’Eure, l’Eure-et-Loir et le Loiret. Choisissez un département pour le situer sur la carte.</p>
-      <p class="deps-title" id="deps-idf">Île-de-France</p>
-      <ul class="deps" aria-labelledby="deps-idf">
-        <li><button class="dep-chip" type="button" data-dep="75" aria-pressed="false"><b>75</b>Paris</button></li><li><button class="dep-chip" type="button" data-dep="77" aria-pressed="false"><b>77</b>Seine-et-Marne</button></li><li><button class="dep-chip" type="button" data-dep="78" aria-pressed="false"><b>78</b>Yvelines</button></li><li><button class="dep-chip" type="button" data-dep="91" aria-pressed="false"><b>91</b>Essonne</button></li>
-        <li><button class="dep-chip" type="button" data-dep="92" aria-pressed="false"><b>92</b>Hauts-de-Seine</button></li><li><button class="dep-chip" type="button" data-dep="93" aria-pressed="false"><b>93</b>Seine-Saint-Denis</button></li><li><button class="dep-chip" type="button" data-dep="94" aria-pressed="false"><b>94</b>Val-de-Marne</button></li><li><button class="dep-chip" type="button" data-dep="95" aria-pressed="false"><b>95</b>Val-d’Oise</button></li>
-      </ul>
-      <p class="deps-title" id="deps-ext">Eure, Eure-et-Loir et Loiret</p>
-      <ul class="deps ext" aria-labelledby="deps-ext">
-        <li><button class="dep-chip" type="button" data-dep="27" aria-pressed="false"><b>27</b>Eure</button></li><li><button class="dep-chip" type="button" data-dep="28" aria-pressed="false"><b>28</b>Eure-et-Loir</button></li><li><button class="dep-chip" type="button" data-dep="45" aria-pressed="false"><b>45</b>Loiret</button></li>
-      </ul>
-      <a class="btn btn-primary" href="#devis">Nous contacter<svg class="i i-go"><use href="#i-arrow"/></svg></a>
     </div>
     <div class="zone-map rv">
       <div class="map-card">
@@ -1092,7 +1046,7 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
           {{svg:carte-zone}}
           <span class="map-tip" aria-hidden="true"></span>
         </div>
-        <div class="map-legend"><span><i class="sw"></i><b>Île-de-France</b></span><span><i class="sw ext"></i><b>Eure, Eure-et-Loir, Loiret</b></span><span><i class="sw dp"></i><b>Dépôt AFI (position indicative)</b></span><span><i class="sw ring"></i><b>Rayons de 50 et 100&nbsp;km</b></span></div>
+        <div class="map-legend"><span><i class="sw"></i><b>Île-de-France</b></span><span><i class="sw ext"></i><b>Eure, Eure-et-Loir, Loiret</b></span><span><i class="sw dp"></i><b>Dépôt AFI</b></span><span><i class="sw ring"></i><b>Rayons de 50 et 100&nbsp;km</b></span></div>
       </div>
     </div>
   </div>
@@ -1108,12 +1062,12 @@ legend small{font-family:var(--font-b);font-weight:400;font-size:14px;color:var(
       <a class="link" href="#marques">Découvrir nos marques<svg class="i"><use href="#i-arrow"/></svg></a>
     </div>
     <ul class="brands rv">
-      <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img class="lg lg-m" src="{{img:marque-gardner-denver-nb}}" alt="" width="655" height="216" loading="lazy"><img class="lg lg-c" src="{{img:marque-gardner-denver}}" alt="Gardner Denver" width="655" height="216" loading="lazy"></li>
-      <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img class="lg lg-m" src="{{img:marque-kaishan-nb}}" alt="" width="416" height="276" loading="lazy"><img class="lg lg-c" src="{{img:marque-kaishan}}" alt="Kaishan" width="416" height="276" loading="lazy"></li>
-      <li class="brand-tile"><img class="lg lg-m" src="{{img:marque-abac-nb}}" alt="" width="487" height="156" loading="lazy"><img class="lg lg-c" src="{{img:marque-abac}}" alt="ABAC" width="487" height="156" loading="lazy"></li>
-      <li class="brand-tile"><img class="lg lg-m" src="{{img:marque-ats-nb}}" alt="" width="615" height="156" loading="lazy"><img class="lg lg-c" src="{{img:marque-ats}}" alt="ATS Air Treatment Solutions" width="615" height="156" loading="lazy"></li>
-      <li class="brand-tile"><img class="lg lg-m" src="{{img:marque-pauchard-nb}}" alt="" width="574" height="112" loading="lazy"><img class="lg lg-c" src="{{img:marque-pauchard}}" alt="Réservoirs X. Pauchard" width="574" height="112" loading="lazy"></li>
-      <li class="brand-tile"><img class="lg lg-m" src="{{img:marque-airpipe-nb}}" alt="" width="470" height="104" loading="lazy"><img class="lg lg-c" src="{{img:marque-airpipe}}" alt="AIRpipe" width="470" height="104" loading="lazy"></li>
+      <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img class="lg" src="{{img:marque-gardner-denver}}" alt="Gardner Denver" width="655" height="216" loading="lazy"></li>
+      <li class="brand-tile"><span class="excl">Exclusivité IDF</span><img class="lg" src="{{img:marque-kaishan}}" alt="Kaishan" width="416" height="276" loading="lazy"></li>
+      <li class="brand-tile"><img class="lg" src="{{img:marque-abac}}" alt="ABAC" width="487" height="156" loading="lazy"></li>
+      <li class="brand-tile"><img class="lg" src="{{img:marque-ats}}" alt="ATS Air Treatment Solutions" width="615" height="156" loading="lazy"></li>
+      <li class="brand-tile"><img class="lg" src="{{img:marque-pauchard}}" alt="Réservoirs X. Pauchard" width="574" height="112" loading="lazy"></li>
+      <li class="brand-tile"><img class="lg" src="{{img:marque-airpipe}}" alt="AIRpipe" width="470" height="104" loading="lazy"></li>
     </ul>
     </div>
   </div>
