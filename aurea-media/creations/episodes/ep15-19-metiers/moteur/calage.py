@@ -62,6 +62,21 @@ for ph in script["phrases"]:
     toks = jetons(ph["sous_titre"])
     if len(mots_w) == len(toks):
         mots = [{"debut": round(t + w["a"], 3), "fin": round(t + w["b"], 3)} for w in mots_w]
+    elif mots_w:   # Whisper découpe autrement (« chat GPT ») : alignement lettre à lettre, chaque mot affiché garde son vrai temps
+        import difflib, unicodedata
+        nz = lambda x: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", x.lower()).encode("ascii", "ignore").decode())
+        A, B = [], []
+        for w in mots_w:
+            q = nz(w["w"]); A += [(c, w["a"] + (w["b"] - w["a"]) * i / len(q), w["a"] + (w["b"] - w["a"]) * (i + 1) / len(q)) for i, c in enumerate(q)]
+        for i, x in enumerate(toks): B += [(c, i) for c in nz(x)]
+        T0, T1 = {}, {}
+        for i, j2, n2 in difflib.SequenceMatcher(None, [x[0] for x in A], [x[0] for x in B], autojunk=False).get_matching_blocks():
+            for q in range(n2): k = B[j2 + q][1]; T0.setdefault(k, A[i + q][1]); T1[k] = A[i + q][2]
+        prec = mots_w[0]["a"]; mots = []
+        for k in range(len(toks)):
+            suiv = next((T0[q] for q in range(k + 1, len(toks)) if q in T0), mots_w[-1]["b"]); d0 = max(prec, T0.get(k, prec)); f0 = min(max(T1.get(k, suiv), d0 + .08), max(suiv, d0 + .08)); prec = f0
+            mots.append({"debut": round(t + d0, 3), "fin": round(t + f0, 3)})
+        print("   aligné :", " ".join(f"{x}@{m['debut'] - t:.2f}" for x, m in zip(toks, mots)))
     else:   # répartition proportionnelle entre le premier et le dernier mot entendu
         a0 = mots_w[0]["a"] if mots_w else 0; b1 = mots_w[-1]["b"] if mots_w else d
         poids = [len(x) + 2 for x in toks]; tot = sum(poids); c = t + a0; mots = []
