@@ -6,7 +6,8 @@ Générateur de la maquette du site AFI (Python 3, aucune dépendance).
     python3 build.py
 
 Assemble un prototype navigable en un seul fichier HTML (maquette-site-afi.html) :
-  1. src/template.html fournit l’en-tête, le pied de page, les styles et les scripts ;
+  1. src/template.html fournit l’en-tête, le pied de page et l’écran d’ouverture ;
+     les styles viennent de src/css/*.css et les scripts de src/js/*.js ;
   2. chaque page devient une « vue » (<div class="view" data-route="/produits">) :
      l’accueil vient de src/pages/accueil.html, les autres pages sont générées
      par src/pages_produits.py, src/pages_services.py et src/pages_afi.py ;
@@ -86,13 +87,47 @@ def typo_body(body):
     return "".join(out)
 
 
+# ---------- Styles, scripts et logo ----------
+def read(*path):
+    return open(os.path.join(SRCDIR, *path), encoding="utf-8").read().strip()
+
+
+def styles():
+    return "\n\n".join(read("css", f) for f in sorted(os.listdir(os.path.join(SRCDIR, "css"))) if f.endswith(".css"))
+
+
+LOGO_VARS = {"url(#afS)": "s", "url(#afA1)": "a1", "url(#afA2)": "a2", "url(#afF)": "f", "url(#afF2)": "f2", "url(#afI)": "i", "url(#afD)": "d",
+             "url(#afW1)": "w1", "url(#afW2)": "w2", "url(#afT)": "tb", "#0A2147": "t", "#7E828A": "l"}
+
+
+def logo_sprite():
+    """Le logo vectoriel devient un symbole dont chaque couleur peut être remplacée (version blanche en CSS)."""
+    svg = read("assets", "logo-afi.svg")
+    defs = re.search(r"<defs>(.*?)</defs>", svg, re.S).group(1)
+    groups = re.search(r"</defs>(.*)</svg>", svg, re.S).group(1)
+    for fill, var in LOGO_VARS.items():
+        groups = groups.replace(f'fill="{fill}"', f'style="fill:var(--l-{var},{fill})"')
+    uses = "".join(f'<use href="#{g}"/>' for g in ("lg-w", "lg-a", "lg-f", "lg-i", "lg-s", "lg-t"))
+    return (f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{defs}{groups}</defs>'
+            f'<symbol id="logo-afi" viewBox="40 96 1692 660">{uses}</symbol></svg>')
+
+
+def favicon():
+    """Icône d’onglet : le A et la vague du logo en blanc sur le dégradé bleu."""
+    svg = read("assets", "logo-afi.svg")
+    d = lambda g: " ".join(re.findall(r'd="([^"]+)"', re.search(rf'<g id="{g}">(.*?)</g>', svg, re.S).group(1)))
+    out = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#0B3A80'/><stop offset='1' stop-color='#0A7ED6'/></linearGradient>"
+           f"<rect width='64' height='64' rx='16' fill='url(#g)'/><clipPath id='c'><rect width='64' height='64' rx='16'/></clipPath><g clip-path='url(#c)'><g transform='translate(-23.6 -5.2) scale(.0775)' fill='#fff'><path d='{d('lg-a')}'/><path d='{d('lg-s')}'/></g></g></svg>")
+    return "data:image/svg+xml," + out.replace("%", "%25").replace("#", "%23").replace("<", "%3C").replace(">", "%3E").replace('"', "'")
+
+
 # ---------- Pages ----------
 def collect():
     home = dict(route="/", nav="", label="Accueil", parent=None,
                 title="Air comprimé industriel en Île-de-France | Compresseurs AFI",
                 desc="Air comprimé industriel en Île-de-France, Eure, Eure-et-Loir et Loiret : vente, installation, maintenance et location de compresseurs. Stock au dépôt (78).",
                 focus="air comprimé industriel", schema="LocalBusiness + FAQPage + WebSite",
-                html=open(os.path.join(SRCDIR, "pages", "accueil.html"), encoding="utf-8").read())
+                html=read("pages", "accueil.html").replace("{{gammes}}", pages_produits.gammes()))
     prod, serv, afi = pages_produits.views(), pages_services.views(), pages_afi.views()
     by = {v["route"]: v for v in afi}
     groups = [
@@ -156,21 +191,35 @@ def main():
         return f'data-img="{m.group(1)}"'
 
     page = re.sub(r'src="\{\{img:([\w-]+)\}\}"', src_attr, page)
+    for n in re.findall(r"'((?:gamme|tech)-[a-z-]+)'", read("js", "04-outils.js")):  # images choisies par les outils
+        need(n)
     left = re.findall(r"\{\{img:([\w-]+)\}\}", page)
     if left:
         sys.exit(f"Images hors attribut src : {left}")
     data = {n: base64.b64encode(open(os.path.join(ASSETS, n + ".webp"), "rb").read()).decode("ascii") for n in sorted(used)}
     page = page.replace("{{imgdata}}", "<script>window.AFI_IMG=" + json.dumps(data, separators=(",", ":")) + ";</script>")
 
-    # 3. SVG en ligne (carte de la zone d’intervention)
+    # 3. SVG en ligne (carte de la zone d’intervention) : identifiants propres à chaque exemplaire
+    seen = {}
+
     def svg(m):
-        path = os.path.join(ASSETS, m.group(1) + ".svg")
+        name = m.group(1)
+        path = os.path.join(ASSETS, name + ".svg")
         if not os.path.exists(path):
             sys.exit(f"SVG manquant : {path}")
-        used.add(m.group(1))
-        return re.sub(r"<\?xml[^>]*\?>\s*", "", open(path, encoding="utf-8").read()).strip()
+        used.add(name)
+        code = re.sub(r"<\?xml[^>]*\?>\s*", "", open(path, encoding="utf-8").read()).strip()
+        seen[name] = seen.get(name, 0) + 1
+        if seen[name] > 1:
+            for i in sorted(set(re.findall(r'\sid="([^"]+)"', code)), key=len, reverse=True):
+                code = re.sub(rf'(id="|#|labelledby="|describedby="| ){re.escape(i)}(?=["\s)])', rf"\g<1>{i}-{seen[name]}", code)
+        return code
 
     page = re.sub(r"\{\{svg:([\w-]+)\}\}", svg, page)
+
+    # 4. Logo, icône d’onglet, styles et scripts
+    page = page.replace("{{logo}}", logo_sprite()).replace("{{favicon}}", favicon()).replace("{{css}}", styles())
+    page = re.sub(r"\{\{js:([\w-]+)\}\}", lambda m: read("js", m.group(1) + ".js"), page)
 
     left = re.findall(r"\{\{[^}]+\}\}", page)
     if left:

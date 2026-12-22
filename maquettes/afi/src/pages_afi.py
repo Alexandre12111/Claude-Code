@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
 """Pages AFI : qui sommes-nous, marques, réalisations, actualités, article, contact, légales, 404."""
+import re
+import unicodedata
+
+import outils
 from composants import *
-from pages_produits import MARQUES, brand_tile
-from pages_services import cards, pcards
+from pages_produits import CHAINE, MARQUES, brand_tile, route
+from pages_services import PHOTOS, bande_zone, lie, tuile
 
 
 def todo(t):
@@ -11,56 +15,49 @@ def todo(t):
 
 # ---------- Qui sommes-nous ----------
 def qui():
-    crumb = [("Qui sommes-nous", None)]
-    vis = photo("bandeau-depot", "Quais de chargement et allée d’un dépôt logistique", 1680, 784,
-                badge=badge("dépôt", "78", "", "Stock dans les Yvelines", "Livraison en moins de 24 h"))
-    out = [phero("qui", crumb, 'AFI, fournisseur de compresseurs industriels <span class="grad">en Île-de-France</span>',
+    out = [phero("qui", [("Qui sommes-nous", None)], 'AFI, fournisseur de compresseurs industriels <span class="grad">en Île-de-France</span>',
                  "Air Fluides Industrie vend, installe, entretient et loue des équipements d’air comprimé pour les entreprises. Fournisseur de compresseurs industriels depuis son dépôt des Yvelines, AFI intervient dans toute l’Île-de-France, l’Eure, l’Eure-et-Loir et le Loiret.",
-                 btn_devis("Nous contacter", "achat") + btn_tel("btn btn-ghost btn-lg"), vis,
-                 kpis([("2", "exclusivités", "Gardner Denver et Kaishan en IDF"), ("&lt;&nbsp;24", "h", "livraison du matériel en stock"), ("8", "h", "pour une location de secours")]))]
-    metiers = [("conseil", "Vente et conseil", "Huit gammes de grands constructeurs, choisies après l’étude de vos besoins réels."),
-               ("installation", "Installation", "Des centrales prémontées en atelier, raccordées chez vous sur un créneau court."),
-               ("maintenance", "Maintenance et dépannage", "Entretien de toutes marques, pièces en stock et intervention rapide."),
-               ("location", "Location", "Des compresseurs de 2 à 45 kW livrés sous 8 h depuis le dépôt.")]
-    mc = "".join(f'<article class="card">{mico(i)}<h3>{t}</h3><p>{d}</p></article>' for i, t, d in metiers)
-    out.append(f'''<section class="sec" aria-labelledby="qui-metier">
-  <div class="wrap split">
-    <div class="prose rv"><h2 class="h2" id="qui-metier">Un seul interlocuteur pour tout votre air comprimé</h2>
+                 btn_devis("Nous contacter", "achat") + btn_tel("btn btn-line-white btn-lg"),
+                 photo=("bandeau-depot", "Quais de chargement et allée d’un dépôt logistique", 1680, 784),
+                 chiffres=[("2", "exclusivités", "Gardner Denver et Kaishan en IDF"), ('<span class="lt">&lt;</span>24', "h", "livraison du matériel en stock"), ("8", "h", "pour une location de secours")])]
+    metiers = [tuile("/produits", ("photo-livraison", "Chariot élévateur qui charge du matériel dans un camion", 1200, 750), "Vente et conseil", texte="Huit gammes de grands constructeurs, choisies après l’étude de vos besoins.", cls="haute"),
+               tuile("/services/installation-air-comprime", PHOTOS["installation-air-comprime"], "Installation", texte="Des centrales prémontées en atelier, raccordées sur un créneau court.", cls="haute"),
+               tuile("/services/maintenance-compresseurs", PHOTOS["maintenance-compresseurs"], "Maintenance et dépannage", texte="Toutes marques, avec les pièces en stock au dépôt.", cls="haute"),
+               tuile("/location-compresseur", PHOTOS["location"], "Location", texte="Des compresseurs de 2 à 45 kW livrés sous 8 h.", cls="haute")]
+    out.append(section("qui-metier", f'''<div class="pres rv"><h2 class="h2" id="qui-metier">Un seul interlocuteur pour tout votre air comprimé</h2><div class="prose">
       <p>AFI est née d’un constat simple : les entreprises industrielles perdent du temps et de l’argent à multiplier les prestataires pour leur air comprimé. Un fournisseur pour la machine, un autre pour l’installation, un troisième pour l’entretien, et personne qui connaît vraiment l’ensemble.</p>
       <p>Nous réunissons ces métiers dans une même équipe. Nos techniciens étudient votre besoin, préparent votre centrale dans notre atelier, l’installent, puis l’entretiennent. Ils connaissent votre site et votre historique, ce qui rend chaque intervention plus rapide.</p>
-      <p>Distributeur exclusif <a href="#/marques">Gardner Denver et Kaishan</a> en Île-de-France, nous travaillons aussi avec ABAC, AVM, ATS, Pauchard et AIRpipe pour couvrir toute la chaîne de l’air comprimé, du <a href="#/produits/compresseurs-a-vis">compresseur à vis</a> au <a href="#/produits/reseaux-air-comprime">réseau de distribution</a>.</p></div>
-    <div class="cards rv stg" style="--c:2">{mc}</div>
-  </div>
-</section>''')
+      <p>Distributeur exclusif <a href="#/marques">Gardner Denver et Kaishan</a> en Île-de-France, nous travaillons aussi avec ABAC, AVM, ATS, Pauchard et AIRpipe pour couvrir toute la chaîne de l’air comprimé, du <a href="#/produits/compresseurs-a-vis">compresseur à vis</a> au <a href="#/produits/reseaux-air-comprime">réseau de distribution</a>.</p></div></div>
+      <div class="rel rv" style="--c:4;margin-top:clamp(34px,4vw,56px)">{"".join(metiers)}</div>'''))
     out.append(f'''<section class="sec methode on-dark" aria-labelledby="qui-methode">
   <img class="meth-bg" src="{{{{img:fond-atelier}}}}" alt="" width="1920" height="1440" aria-hidden="true" loading="lazy">
+  {flux("nuit", n=12, a=1.0, b=.7, e0=.5, e1=.1, force=.75)}
   <div class="wrap">
-    <div class="sec-head rv"><div><p class="eyebrow">Notre méthode</p><h2 id="qui-methode" style="color:#fff">Prémonté en atelier, raccordé chez vous</h2></div>
-      <p class="sec-intro" style="color:rgba(255,255,255,.75)">Votre centrale est assemblée et essayée dans notre atelier avant d’arriver chez vous. Sur site, il ne reste qu’à la raccorder.</p></div>
+    {sec_head("qui-methode", "Prémonté en atelier, raccordé chez vous", "Votre centrale est assemblée et essayée dans notre atelier avant d’arriver chez vous. Sur site, il ne reste qu’à la raccorder.", eyebrow="Notre méthode")}
     {steps([("Relevé sur site", "Nous mesurons votre local, vos accès et vos points de raccordement."), ("Montage en atelier", "La centrale est assemblée au dépôt, à partir de vos cotes."), ("Contrôle au dépôt", "Essais, étanchéité et réglages avant la livraison."), ("Raccordement", "Pose et mise en service sur un créneau court.")])}
     <div class="btns rv" style="margin-top:36px"><a class="btn btn-line-white" href="#/services/installation-air-comprime">Découvrir notre méthode d’installation{GO}</a></div>
   </div>
 </section>''')
-    out.append(f'''<section class="sec" aria-labelledby="qui-oilfree">
-  <div class="wrap split">
-    <div class="rv">{studio("studio-sans-huile", "Compresseur à vis sans huile Kaishan KROF 200, air classe 0")}</div>
+    out.append(f'''<section class="sec sec-soft" aria-labelledby="qui-oilfree">
+  <div class="wrap split milieu">
+    <div class="vt-scene rv"><img class="vt-img" src="{{{{img:gamme-sans-huile}}}}" alt="Compresseur à vis sans huile Kaishan KROF 200, air classe 0" width="1400" height="900" loading="lazy">{loupe("vis")}</div>
     <div class="prose rv"><p class="eyebrow">Notre expertise</p><h2 class="h2" id="qui-oilfree">L’air sans huile, une spécialité</h2>
       <p>Agroalimentaire, pharmacie, électronique, peinture : dans ces secteurs, la moindre trace d’huile dans l’air peut altérer un produit. Nous maîtrisons les cinq technologies de compression sans huile, du piston sec à la vis à injection d’eau, pour fournir un air classe 0 selon la norme ISO 8573-1.</p>
       <p>Nous dimensionnons l’ensemble de la chaîne de traitement, compresseur, sécheur et filtration, pour garantir la qualité d’air exigée par votre production, et nous la suivons dans le temps.</p>
-      <div class="btns" style="margin-top:22px"><a class="btn btn-ghost" href="#/produits/compresseurs-sans-huile">Les compresseurs sans huile{GO}</a></div></div>
+      <div class="btns" style="margin-top:24px"><a class="btn btn-primary" href="#/produits/compresseurs-sans-huile">Les compresseurs sans huile{GO}</a></div></div>
   </div>
 </section>''')
-    out.append(section("qui-engagements", sec_head("qui-engagements", "Nos engagements", "Ce que vous pouvez attendre d’AFI, à chaque projet et à chaque intervention.") +
-                       checks([("Réactivité", "Un technicien joignable directement, une location de secours sous 8 h."), ("Stock local", "Matériel et pièces au dépôt des Yvelines, livrés en moins de 24 h."),
-                               ("Conseil honnête", "La machine dimensionnée sur vos besoins réels, pas sur notre catalogue."), ("Devis détaillés", "Chaque poste chiffré, reprise de l’ancien matériel comprise."),
-                               ("Sécurité", "Des interventions préparées et réalisées dans le respect des règles de votre site."), ("Efficacité énergétique", "Vitesse variable, récupération de chaleur, chasse aux fuites.")], two=True), "sec sec-soft"))
-    out.append(f'''<section class="sec" aria-labelledby="qui-zone">
+    out.append(f'''<section class="sec" aria-labelledby="qui-engagements">
   <div class="wrap split">
-    <div class="rv"><h2 class="h2" id="qui-zone">Notre zone d’intervention</h2></div>
-    <div class="prose rv"><p>Depuis notre dépôt des Yvelines (78), nous intervenons dans les huit départements d’Île-de-France ainsi que dans l’Eure (27), l’Eure-et-Loir (28) et le Loiret (45).</p>
-      <div class="btns" style="margin-top:20px"><a class="btn btn-ghost" href="#zone">{ico("pin")}Voir la carte</a><a class="btn btn-ghost" href="#/realisations">Nos réalisations{GO}</a></div></div>
+    <div class="split-aside rv"><h2 class="h2" id="qui-engagements">Ce que vous pouvez attendre de nous</h2><p class="sec-intro">Six engagements, à chaque projet et à chaque intervention.</p>{interlocuteur("clair")}</div>
+    <div class="rv">{checks([("Réactivité", "Un technicien joignable directement, une location de secours sous 8 h."), ("Stock local", "Matériel et pièces au dépôt des Yvelines, livrés en moins de 24 h."),
+                               ("Conseil honnête", "La machine dimensionnée sur vos besoins réels, pas sur notre catalogue."), ("Devis détaillés", "Chaque poste chiffré, reprise de l’ancien matériel comprise."),
+                               ("Sécurité", "Des interventions préparées et réalisées dans le respect des règles de votre site."), ("Efficacité énergétique", "Vitesse variable, récupération de chaleur, chasse aux fuites.")], two=True)}</div>
   </div>
 </section>''')
+    out.append(bande_zone("qui", "Un dépôt dans les Yvelines, onze départements couverts"))
+    out.append(section("qui-marques", sec_head("qui-marques", "Les constructeurs avec lesquels nous travaillons", "Deux exclusivités en Île-de-France et cinq spécialistes, pour chaque maillon de votre installation.", link=f'<br><a class="link" href="#/marques">Découvrir nos marques{ARR}</a>') +
+                       f'<ul class="brands sept rv">{"".join(brand_tile(k) for k in MARQUES)}</ul>', "sec sec-soft"))
     out.append(cta_band("qui-cta", "Travaillons ensemble", "Parlez-nous de votre installation : un technicien vous rappelle pour en discuter.", "achat"))
     return "\n".join(out)
 
@@ -82,33 +79,43 @@ BRAND_TXT = {
     "airpipe": ("Réseaux en tubes aluminium à raccords instantanés pour l’air comprimé, le vide et l’azote : une installation rapide, sans soudure, et un réseau évolutif.",
                 [("Réseaux et accessoires", "/produits/reseaux-air-comprime")]),
 }
+ORDRE = ["gardner-denver", "kaishan", "abac", "avm", "ats", "pauchard", "airpipe"]
+# Quelle marque pour quel maillon de l’installation
+MAILLONS = {"compresseurs-a-vis": "Gardner Denver, Kaishan, ABAC, AVM", "reservoirs-air-comprime": "Pauchard", "secheurs-air-comprime": "ATS", "filtration-air-comprime": "ATS",
+            "generateurs-azote-oxygene": "ATS", "reseaux-air-comprime": "AIRpipe"}
+
+
+def logo_marque(k):
+    name, img, w, h, _ = MARQUES[k]
+    return f'<img src="{{{{img:{img}}}}}" alt="{name}" width="{w}" height="{h}">' if img else f'<span class="txt-logo">{name}</span>'
 
 
 def marques():
-    crumb = [("Marques", None)]
-    vis = studio("hero-gamme", "Gamme de compresseurs à vis Gardner Denver", 1240, 676,
-                 badge("idf", "2", "", "Deux exclusivités", "Gardner Denver et Kaishan"))
-    out = [phero("pmarques", crumb, 'Distributeur <span class="grad">Gardner Denver et Kaishan</span> en Île-de-France',
+    mur = "".join(f'<li><a href="#marque-{k}" aria-label="{MARQUES[k][0]}">{logo_marque(k)}</a></li>' for k in ORDRE)
+    out = [phero("pmarques", [("Marques", None)], 'Distributeur <span class="grad">Gardner Denver et Kaishan</span> en Île-de-France',
                  "Distributeur Gardner Denver et Kaishan en exclusivité en Île-de-France, AFI s’appuie sur des constructeurs reconnus pour chaque maillon de votre installation : pistons ABAC, palettes AVM, traitement de l’air ATS, réservoirs Pauchard et réseaux AIRpipe.",
-                 btn_devis("Demander un devis", "achat") + btn_urgence(), vis,
-                 kpis([("7", "marques", "partenaires"), ("2", "exclusivités", "en Île-de-France"), ("8", "gammes", "du compresseur au réseau")]))]
-    rows = []
-    for k in ["gardner-denver", "kaishan", "abac", "avm", "ats", "pauchard", "airpipe"]:
-        name = MARQUES[k][0]
-        txt, pills_ = BRAND_TXT[k]
-        ps = "".join(pill(l, r) for l, r in pills_)
-        excl = '<p class="tagline" style="margin-bottom:6px">Distributeur exclusif en Île-de-France</p>' if MARQUES[k][4] else ""
-        rows.append(f'<article class="brand-row"><ul class="brands" style="grid-template-columns:1fr">{brand_tile(k)}</ul><div>{excl}<h3>{name}</h3><p>{txt}</p><div class="pills">{ps}</div></div></article>')
-    out.append(section("marques-liste", sec_head("marques-liste", "Nos marques partenaires", "Des constructeurs sélectionnés pour leur fiabilité, la disponibilité de leurs pièces et la qualité de leur support technique.") +
-                       f'<div class="brand-rows rv stg">{"".join(rows)}</div>', "sec sec-soft"))
+                 btn_devis("Demander un devis", "achat") + btn_urgence(), cls="avec-mur", apres=f'<ul class="mur" aria-label="Nos marques">{mur}</ul>',
+                 chiffres=[("7", "marques", "partenaires"), ("2", "exclusivités", "en Île-de-France"), ("8", "gammes", "du compresseur au réseau")])]
+    vis = {"gardner-denver": ("tech-vis-seche", "Compresseur sans huile Gardner Denver PureAir", 1000, 700), "kaishan": ("gamme-vis", "Compresseur à vis Kaishan KRSL 30", 1400, 900)}
+    duo = []
+    for k in ("gardner-denver", "kaishan"):
+        txt, liens = BRAND_TXT[k]
+        im, alt, w, h = vis[k]
+        duo.append(f'<article class="exclu" id="marque-{k}"><div class="ex-logo">{logo_marque(k)}</div><h3>{MARQUES[k][0]}, en exclusivité avec AFI</h3><p>{txt}</p>'
+                   f'<div class="pills">{"".join(pill(l, r) for l, r in liens)}</div><img class="ex-img" src="{{{{img:{im}}}}}" alt="{alt}" width="{w}" height="{h}" loading="lazy"></article>')
+    out.append(section("marques-duo", sec_head("marques-duo", "Deux constructeurs que vous ne trouverez que chez nous en Île-de-France", "Conseil, vente, installation et maintenance&nbsp;: AFI est l’interlocuteur unique de ces deux marques pour la région.") + f'<div class="duo rv">{"".join(duo)}</div>'))
+    rangs = "".join(f'<li class="rang" id="marque-{k}"><div class="rg-logo">{logo_marque(k)}</div><div><h3>{MARQUES[k][0]}</h3><p>{BRAND_TXT[k][0]}</p></div><div class="pills">{"".join(pill(l, r) for l, r in BRAND_TXT[k][1])}</div></li>' for k in ORDRE[2:])
+    out.append(section("marques-liste", sec_head("marques-liste", "Cinq spécialistes pour compléter votre installation", "Des constructeurs sélectionnés pour leur fiabilité, la disponibilité de leurs pièces et la qualité de leur support technique.") + f'<ul class="rangs rv">{rangs}</ul>', "sec sec-soft"))
+    li = "".join(f'<li><a class="maillon" href="#{route(s)}"><span class="maillon-img"><img src="{{{{img:{i}}}}}" alt="" width="1000" height="700" loading="lazy"></span><i aria-hidden="true"></i><strong>{t}</strong><span class="m-r">{MAILLONS[s]}</span></a></li>' for s, v, t, i in CHAINE)
+    out.append(section("marques-chaine", sec_head("marques-chaine", "Quelle marque pour quel équipement&nbsp;?", "Suivez l’air dans votre installation : chaque maillon a son spécialiste.") + f'<ol class="chaine rv" style="--n:{len(CHAINE)}">{li}</ol>'))
     others = ["Atlas Copco", "Kaeser", "Ingersoll Rand", "CompAir", "Boge", "Mattei", "Ceccato", "Mauguière"]
-    out.append(f'''<section class="sec" aria-labelledby="marques-autres">
-  <div class="wrap split">
-    <div class="rv"><h2 class="h2" id="marques-autres">Maintenance toutes marques</h2>
-      <p class="sec-intro">Votre parc compte d’autres marques&nbsp;? Nos techniciens les entretiennent et les dépannent aussi, avec des pièces d’origine ou de qualité équivalente.</p>
-      <div class="btns" style="margin-top:22px"><a class="btn btn-ghost" href="#/services/maintenance-compresseurs">La maintenance{GO}</a><a class="btn btn-ghost" href="#/services/depannage-compresseur">Le dépannage{GO}</a></div></div>
-    <div class="rv"><p class="tagline" style="margin-bottom:12px">Exemples de marques entretenues</p><div class="pills">{"".join(pill(o, muted=True) for o in others)}</div>
-      <p class="spec-note-out">Les marques citées appartiennent à leurs propriétaires respectifs. AFI n’en est pas distributeur.</p></div>
+    out.append(f'''<section class="sec sec-soft" aria-labelledby="marques-autres">
+  <div class="wrap split milieu">
+    <div class="rv"><h2 class="h2" id="marques-autres">Votre parc compte d’autres marques&nbsp;?</h2>
+      <p class="sec-intro">Nos techniciens les entretiennent et les dépannent aussi, avec des pièces d’origine ou de qualité équivalente.</p>
+      <div class="btns" style="margin-top:24px"><a class="btn btn-primary" href="#/services/maintenance-compresseurs">La maintenance{GO}</a><a class="btn btn-ghost" href="#/services/depannage-compresseur">Le dépannage</a></div></div>
+    <div class="rv"><ul class="autres">{"".join(f"<li>{o}</li>" for o in others)}</ul>
+      <p class="spec-note-out">Exemples de marques entretenues. Elles appartiennent à leurs propriétaires respectifs, AFI n’en est pas distributeur.</p></div>
   </div>
 </section>''')
     out.append(cta_band("marques-cta", "Un projet avec l’une de nos marques&nbsp;?", "Nous vous conseillons la technologie adaptée et vous remettons un devis détaillé.", "achat"))
@@ -146,24 +153,24 @@ CASES = [
 
 
 def realisations():
-    crumb = [("Réalisations", None)]
-    out = [phero("realisations", crumb, 'Réalisations air comprimé <span class="grad">chez nos clients</span>',
+    out = [phero("realisations", [("Réalisations", None)], 'Réalisations air comprimé <span class="grad">chez nos clients</span>',
                  "Installations clés en main, air sans huile, azote produit sur site, location de secours, audits : quelques réalisations air comprimé menées par AFI en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.",
-                 btn_devis("Parler de votre projet", "achat") + btn_urgence(), "",
-                 kpis([("5", "projets", "présentés"), ("4", "métiers", "installation, traitement, audit, location"), ("78", "", "un dépôt au cœur de la zone")]))]
+                 btn_devis("Parler de votre projet", "achat") + btn_urgence("Urgence&nbsp;:", cls="btn btn-line-white btn-lg"),
+                 photo=("outdoor", "Compresseur Gardner Denver en version extérieure, monté sur son réservoir", 900, 822),
+                 chiffres=[("−28", "%", "de consommation avec une vitesse variable"), ("1", "jour", "d’arrêt pour raccorder une centrale"), ("8", "h", "pour livrer une location")])]
     items = []
     for i, (cat, img, w, h, alt, tag, t, ctx, bes, sol, res) in enumerate(CASES):
-        flip = " flip" if i % 2 else ""
         rs = "".join(f"<div><b>{v}<small>{u}</small></b><span>{l}</span></div>" for v, u, l in res)
-        items.append(f'''<li class="case{flip}" data-cat="{cat}">
-  <div class="case-photo"><img src="{{{{img:{img}}}}}" alt="{alt}" width="{w}" height="{h}" loading="lazy"></div>
-  <div class="case-body"><span class="tagline">{tag}</span><h3>{t}</h3>
+        metier, lieu = tag.split(" · ")
+        items.append(f'''<li class="case" data-cat="{cat}">
+  <div class="cas-ph"><img src="{{{{img:{img}}}}}" alt="{alt}" width="{w}" height="{h}" loading="lazy"></div>
+  <div><p class="cas-tag">{metier}<b>{lieu}</b></p><h3>{t}</h3>
     <dl class="case-dl"><div><dt>Contexte</dt><dd>{ctx}</dd></div><div><dt>Besoin</dt><dd>{bes}</dd></div><div><dt>Solution</dt><dd>{sol}</dd></div></dl>
     <div class="case-res">{rs}</div></div>
 </li>''')
-    out.append(f'''<section class="sec sec-soft" aria-labelledby="real-liste">
+    out.append(f'''<section class="sec" aria-labelledby="real-liste">
   <div class="wrap">
-    {sec_head("real-liste", "Nos projets", "Filtrez par type de projet. Chaque réalisation présente le contexte, le besoin du client, la solution et les résultats.")}
+    {sec_head("real-liste", "Cinq projets, du besoin au résultat", "Pour chaque réalisation&nbsp;: le contexte, le besoin du client, la solution installée et ce qu’elle a changé.")}
     <div class="filters rv" data-for="real-cas" role="group" aria-label="Filtrer les réalisations">
       <button class="fbtn" type="button" data-cat="tout" aria-pressed="true">Tout <em>5</em></button>
       <button class="fbtn" type="button" data-cat="installation" aria-pressed="false">Installation <em>2</em></button>
@@ -172,7 +179,7 @@ def realisations():
       <button class="fbtn" type="button" data-cat="location" aria-pressed="false">Location <em>1</em></button>
       <span class="sr-only" aria-live="polite"></span>
     </div>
-    <ul class="cases" id="real-cas">{"".join(items)}</ul>
+    <ul class="cases rv" id="real-cas">{"".join(items)}</ul>
     <p class="spec-note-out">Maquette&nbsp;: projets présentés à titre d’exemple, à remplacer par les réalisations d’AFI et leurs photos.</p>
   </div>
 </section>''')
@@ -183,34 +190,33 @@ def realisations():
 # ---------- Actualités ----------
 ART = "/actualites/detecter-fuites-air-comprime"
 NEWS = [
-    ("conseils", "studio-vis", "studio", "Compresseur à vis Kaishan", "Conseil technique", "Vitesse variable : dans quels cas est-elle rentable&nbsp;?", "Profil de consommation, heures de marche, prix de l’énergie : les critères pour décider.", "2026-11-24", "24 novembre 2026"),
-    ("conseils", "studio-secheurs", "studio", "Sécheurs d’air comprimé ATS", "Conseil technique", "Quel point de rosée choisir pour votre réseau&nbsp;?", "Frigorifique ou adsorption : le bon niveau de séchage selon vos usages et votre réseau.", "2026-11-03", "3 novembre 2026"),
-    ("actualites", "studio-sans-huile", "studio", "Compresseur sans huile Kaishan", "Actualité", "Kaishan : la gamme sans huile disponible au dépôt", "Les compresseurs à vis sèche Kaishan rejoignent le stock du dépôt des Yvelines.", "2026-10-14", "14 octobre 2026"),
+    ("conseils", "gamme-vis", "studio", "Compresseur à vis Kaishan", "Conseil technique", "Vitesse variable : dans quels cas est-elle rentable&nbsp;?", "Profil de consommation, heures de marche, prix de l’énergie : les critères pour décider.", "2026-11-24", "24 novembre 2026"),
+    ("conseils", "gamme-secheurs", "studio", "Sécheurs d’air comprimé ATS", "Conseil technique", "Quel point de rosée choisir pour votre réseau&nbsp;?", "Frigorifique ou adsorption : le bon niveau de séchage selon vos usages et votre réseau.", "2026-11-03", "3 novembre 2026"),
+    ("actualites", "gamme-sans-huile", "studio", "Compresseur sans huile Kaishan", "Actualité", "Kaishan : la gamme sans huile disponible au dépôt", "Les compresseurs à vis sèche Kaishan rejoignent le stock du dépôt des Yvelines.", "2026-10-14", "14 octobre 2026"),
     ("conseils", "photo-gaines-alu", "", "Gaines métalliques d’un réseau de ventilation", "Conseil technique", "Récupérer la chaleur de son compresseur", "L’essentiel de l’énergie d’un compresseur finit en chaleur : comment la réutiliser.", "2026-09-22", "22 septembre 2026"),
     ("salons", "photo-ligne-production", "", "Ligne de production industrielle", "Salon", "Salons professionnels : où rencontrer AFI en 2027", "Les rendez-vous de l’industrie où notre équipe vous accueille.", "2026-09-01", "1er septembre 2026"),
-    ("conseils", "studio-reservoirs", "studio", "Réservoirs d’air comprimé Pauchard", "Conseil technique", "Réservoirs d’air comprimé : vos obligations de contrôle", "Inspections périodiques et requalification : ce que dit la réglementation.", "2026-08-25", "25 août 2026"),
+    ("conseils", "gamme-reservoirs", "studio", "Réservoirs d’air comprimé Pauchard", "Conseil technique", "Réservoirs d’air comprimé : vos obligations de contrôle", "Inspections périodiques et requalification : ce que dit la réglementation.", "2026-08-25", "25 août 2026"),
 ]
 
 
 def actualites():
-    crumb = [("Actualités", None)]
-    out = [phero("actualites", crumb, 'Actualités <span class="grad">air comprimé</span> et conseils techniques',
-                 "Conseils de nos techniciens, nouveautés des constructeurs et rendez-vous des salons : les actualités air comprimé d’AFI pour mieux choisir, entretenir et optimiser vos installations.", "", "")]
+    une = (f'<a class="une" href="#{ART}"><img src="{{{{img:photo-manometre}}}}" alt="Manomètre de pression sur une canalisation" width="1200" height="750">'
+           f'<span class="une-t"><small>Conseil technique, à la une</small><strong>Fuites d’air comprimé : comment les détecter et les réduire</strong>'
+           f'<span class="byline"><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}7 min de lecture</span></span></span>'
+           f'<span class="enc" aria-hidden="true"><span>{ico("arrow", "i i-go")}</span></span></a>')
+    out = [phero("actualites", [("Actualités", None)], 'Actualités <span class="grad">air comprimé</span> et conseils techniques',
+                 "Conseils de nos techniciens, nouveautés des constructeurs et rendez-vous des salons : les actualités air comprimé d’AFI pour mieux choisir, entretenir et optimiser vos installations.",
+                 f'<a class="btn btn-primary btn-lg" href="#{ART}">Lire l’article à la une{GO}</a>', cls="avec-une", apres=une)]
     toast = "Maquette&nbsp;: article d’exemple. Seul l’article sur les fuites d’air comprimé est rédigé."
     cards_ = []
     for cat, img, kind, alt, tag, t, d, iso, date in NEWS:
         st = " studio" if kind else ""
-        cards_.append(f'''<li class="pcard" data-cat="{cat}"><a class="pcard-link" href="#" data-toast="{toast}"><div class="pcard-img{st}"><img src="{{{{img:{img}}}}}" alt="{alt}" width="1200" height="750" loading="lazy"></div>
+        w, h = (1400, 900) if kind else (1200, 750)
+        cards_.append(f'''<li class="pcard" data-cat="{cat}"><a class="pcard-link" href="#" data-toast="{toast}"><div class="pcard-img{st}"><img src="{{{{img:{img}}}}}" alt="{alt}" width="{w}" height="{h}" loading="lazy"></div>
   <div class="pcard-body"><span class="tag">{tag}</span><h3>{t}</h3><p>{d}</p><time datetime="{iso}">{date}</time></div></a></li>''')
-    feat = f'''<article class="pcard feat rv"><div class="pcard-img"><img src="{{{{img:photo-manometre}}}}" alt="Manomètre de pression sur une canalisation" width="1200" height="750" loading="lazy"></div>
-  <div class="pcard-body"><span class="tag">Conseil technique · À la une</span><h3><a href="#{ART}">Fuites d’air comprimé : comment les détecter et les réduire</a></h3>
-  <p>Sur un réseau peu suivi, 20 à 30 % de l’air produit peut partir en fuites. Méthodes de détection, calcul du coût et plan d’action : le guide de nos techniciens.</p>
-  <p class="byline"><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}7 min de lecture</span></p>
-  <a class="btn btn-primary" href="#{ART}">Lire l’article{GO}</a></div></article>'''
-    out.append(f'''<section class="sec sec-soft" aria-labelledby="actu-liste">
+    out.append(f'''<section class="sec" aria-labelledby="actu-liste">
   <div class="wrap">
-    {feat}
-    <div class="sec-head rv" style="margin-top:clamp(48px,5vw,72px)"><div><h2 id="actu-liste">Tous les articles</h2></div></div>
+    {sec_head("actu-liste", "Tous les articles", "Des réponses concrètes, écrites par ceux qui installent et entretiennent les machines.")}
     <div class="filters rv" data-for="actu-cartes" role="group" aria-label="Filtrer les articles">
       <button class="fbtn" type="button" data-cat="tout" aria-pressed="true">Tout <em>6</em></button>
       <button class="fbtn" type="button" data-cat="conseils" aria-pressed="false">Conseils techniques <em>4</em></button>
@@ -218,7 +224,7 @@ def actualites():
       <button class="fbtn" type="button" data-cat="salons" aria-pressed="false">Salons <em>1</em></button>
       <span class="sr-only" aria-live="polite"></span>
     </div>
-    <ul class="pcards news rv stg" id="actu-cartes" style="--c:3">{"".join(cards_)}</ul>
+    <ul class="pcards rv" id="actu-cartes" style="--c:3">{"".join(cards_)}</ul>
   </div>
 </section>''')
     out.append(cta_band("actu-cta", "Une question technique&nbsp;?", "Nos techniciens vous répondent directement, que vous soyez client ou non.", "autre", "Poser une question"))
@@ -226,25 +232,16 @@ def actualites():
 
 
 def article():
-    crumb = [("Actualités", "/actualites"), ("Détecter les fuites", None)]
     toc = [("art-cout", "Pourquoi les fuites coûtent cher"), ("art-ou", "Où se cachent les fuites"), ("art-detecter", "Comment les détecter"),
            ("art-chiffrer", "Estimer le coût de vos fuites"), ("art-reduire", "Réparer et prévenir"), ("art-audit", "Faire appel à un audit")]
     toc_html = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc)
-    head = f'''<section class="phero solo" aria-labelledby="article-titre">
-  <img class="hero-bg" src="{{{{img:fond-hero}}}}" alt="" width="1920" height="1152" aria-hidden="true">
-  <div class="wrap">
-    {crumbs(crumb)}
-    <div class="phero-in"><div class="phero-txt">
-      <p class="eyebrow">Conseil technique</p>
-      <h1 id="article-titre">Fuites d’air comprimé : <span class="grad">comment les détecter et les réduire</span></h1>
-      <p class="lead">Les fuites d’air comprimé sont la première source de gaspillage d’une installation, et la plus facile à corriger. Voici comment les repérer, estimer ce qu’elles vous coûtent et les réduire durablement.</p>
-      <p class="byline"><span>Par l’équipe technique AFI</span><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}7 min de lecture</span></p>
-    </div></div>
-  </div>
-</section>'''
+    head = phero("article", [("Actualités", "/actualites"), ("Détecter les fuites", None)], 'Fuites d’air comprimé : <span class="grad">comment les détecter et les réduire</span>',
+                 "Les fuites d’air comprimé sont la première source de gaspillage d’une installation, et la plus facile à corriger. Voici comment les repérer, estimer ce qu’elles vous coûtent et les réduire durablement.",
+                 photo=("photo-manometre", "Manomètre de pression sur une canalisation", 1200, 750), eyebrow="Conseil technique", cls="art-hero",
+                 pied=f'<p class="byline"><span>Par l’équipe technique AFI</span><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}7 min de lecture</span></p>')
     body = f'''<section class="sec" aria-label="Article">
   <div class="wrap art-layout">
-    <article class="article rv">
+    <article class="article rv" data-lecture>
       <h2 id="art-cout">Pourquoi les fuites coûtent si cher</h2>
       <p>L’air comprimé est l’une des énergies les plus chères d’une usine : pour produire un kilowatt d’air utile, un compresseur consomme plusieurs kilowatts d’électricité. Chaque litre qui s’échappe a donc été payé, puis perdu.</p>
       <p>Or une fuite ne s’arrête jamais. Elle débite jour et nuit, week-ends compris, tant que le réseau reste sous pression. Sur un réseau peu suivi, les fuites représentent couramment <strong>20 à 30 % de l’air produit</strong>. Autrement dit, une partie de votre compresseur ne travaille que pour les alimenter.</p>
@@ -259,7 +256,7 @@ def article():
         <li>les vérins, les distributeurs et les joints des machines&nbsp;;</li>
         <li>les anciens réseaux en acier, aux filetages corrodés.</li>
       </ul>
-      <figure class="art-fig"><img src="{{{{img:photo-technicien}}}}" alt="Technicien qui contrôle une pièce d’un équipement d’air comprimé" width="1200" height="750" loading="lazy"><figcaption>Les raccords et les organes démontables concentrent la majorité des fuites.</figcaption></figure>
+      <figure class="art-fig"><img src="{{{{img:photo-vannes}}}}" alt="Vannes et brides boulonnées d’un réseau industriel" width="1000" height="800" loading="lazy"><figcaption>Les raccords et les organes démontables concentrent la majorité des fuites.</figcaption></figure>
       <h2 id="art-detecter">Comment les détecter</h2>
       <p>Les grosses fuites s’entendent, mais seulement quand l’atelier est à l’arrêt. Pendant la production, le bruit ambiant les masque. Trois méthodes se complètent&nbsp;:</p>
       <ul class="dots">
@@ -269,7 +266,7 @@ def article():
       </ul>
       <h2 id="art-chiffrer">Estimer le coût de vos fuites</h2>
       <p>Une méthode simple consiste à observer le compresseur quand plus aucune machine ne consomme d’air, par exemple en fin de journée. S’il continue à démarrer pour maintenir la pression, c’est qu’il alimente des fuites. La part de temps pendant laquelle il tourne en charge donne une estimation de la part de sa capacité perdue.</p>
-      <div class="callout"><strong>Exemple&nbsp;:</strong> un compresseur de 30 kW qui fonctionne 4 000 heures par an avec 25 % de fuites gaspille environ 30 000 kWh par an (30 × 4 000 × 0,25). Avec un kilowattheure à 0,15 €, cela représente environ 4 500 € par an, pour un seul compresseur.</div>
+      <div class="callout"><strong>Exemple&nbsp;:</strong> un compresseur de 30 kW qui fonctionne 4 000 heures par an avec 25 % de fuites gaspille environ 30 000 kWh par an (30 × 4 000 × 0,25). Avec un kilowattheure à 0,15 €, cela représente environ 4 500 € par an, pour un seul compresseur. <a href="#article-outil">Faites le calcul avec vos chiffres</a>.</div>
       <h2 id="art-reduire">Réparer et prévenir</h2>
       <p>Une campagne de réparation est souvent rentable en quelques mois : la plupart des fuites se corrigent en changeant un raccord, un flexible ou un joint. Pour que le gain dure, quelques habitudes suffisent&nbsp;:</p>
       <ul class="dots">
@@ -283,49 +280,26 @@ def article():
       <p>Un <a href="#/services/audit-energetique">audit air comprimé</a> combine la détection par ultrasons, la mesure de votre consommation réelle et un rapport chiffré qui classe les actions par retour sur investissement. Certaines actions d’économie d’énergie peuvent être financées en partie par les certificats d’économies d’énergie&nbsp;: l’<a href="https://www.ademe.fr" target="_blank" rel="noopener">ADEME</a> publie des guides utiles sur le sujet.</p>
       <p>Nos techniciens interviennent pendant que vos installations fonctionnent, sans arrêter la production. Pour aller plus loin, découvrez aussi notre service de <a href="#/services/maintenance-compresseurs">maintenance de compresseurs</a>.</p>
     </article>
-    <aside class="toc rv" aria-label="Sommaire de l’article">
+    <aside class="toc rv" aria-label="Sommaire de l’article" data-suivi>
       <p>Sommaire</p>
       <ol>{toc_html}</ol>
       <a class="btn btn-primary" href="#/contact" data-besoin="audit">Faire auditer mon réseau{GO}</a>
     </aside>
   </div>
 </section>'''
-    rel = section("article-rel", sec_head("article-rel", "Pour aller plus loin") + rel_links([
-        ("/services/audit-energetique", mico("audit"), "Audit énergétique", "Fuites et consommation"),
-        ("/produits/reseaux-air-comprime", thumb("reseaux-tubes"), "Réseaux et accessoires", "Tubes et raccords"),
-        ("/services/maintenance-compresseurs", mico("maintenance"), "Maintenance", "Préventive, toutes marques"),
-        ("/actualites", mico("conseil"), "Toutes les actualités", "Conseils et nouveautés")]), "sec sec-soft")
-    return head + "\n" + body + "\n" + rel + "\n" + cta_band("article-cta", "Combien vous coûtent vos fuites&nbsp;?", "Un audit vous donne la réponse en euros, et le plan d’action pour les réduire.", "audit")
+    outil_ = outils.fuites("article", "Et chez vous, combien&nbsp;?", "Reprenez le calcul de l’article avec vos propres chiffres&nbsp;: la part perdue se lit en euros et en mois de fonctionnement.")
+    rel = section("article-rel", sec_head("article-rel", "Pour aller plus loin", "Les services et les produits qui répondent à cet article.") +
+                  f'<div class="rel rv" style="--c:3">{lie("audit-energetique")}{lie("P:reseaux-air-comprime")}{lie("maintenance-compresseurs")}</div>', "sec sec-soft")
+    return head + "\n" + body + "\n" + outil_ + "\n" + rel + "\n" + cta_band("article-cta", "Combien vous coûtent vos fuites&nbsp;?", "Un audit vous donne la réponse en euros, et le plan d’action pour les réduire.", "audit")
 
 
 # ---------- Contact ----------
 def contact():
-    crumb = [("Contact", None)]
-    head = phero("contact", crumb, 'Contact et <span class="grad">devis air comprimé</span>',
-                 "Un projet, une panne, une question&nbsp;? Pour un devis air comprimé ou un conseil technique, écrivez-nous ou appelez directement un technicien AFI : nous vous répondons rapidement.",
-                 f'<a class="btn btn-primary btn-lg" href="#contact-form">Écrire au service technique{GO}</a>' + btn_urgence(), "")
     chips = "".join(f'<label class="chip"><input type="checkbox" name="besoin" value="{v}"><span>{ico("check", "i ck")}{t}</span></label>'
                     for v, t in [("achat", "Achat de matériel"), ("maintenance", "Maintenance"), ("depannage", "Dépannage"), ("location", "Location"), ("pieces", "Pièces détachées"), ("audit", "Audit énergétique"), ("autre", "Autre")])
-    form = f'''<section class="sec devis on-dark" id="contact-form" aria-labelledby="contact-form-titre">
-  <div class="wrap devis-grid">
-    <div class="devis-txt rv">
-      <p class="eyebrow">Demande de devis ou de contact</p>
-      <h2 id="contact-form-titre">Décrivez votre besoin, un technicien vous rappelle</h2>
-      <p>Quelques informations suffisent. Joignez si vous le pouvez une photo de la plaque signalétique de votre machine : nous gagnerons du temps.</p>
-      <div class="contact-list">
-        <a class="contact-item" href="tel:{TEL}"><span class="ci-ico urgent">{ico("phone")}</span><span><strong class="nowrap">{TEL_TXT}</strong><span>Machine à l’arrêt&nbsp;? Appelez directement.</span></span></a>
-        <div class="contact-item"><span class="ci-ico">{ico("pin")}</span><span><strong>Dépôt dans les Yvelines (78)</strong><span>Île-de-France, Eure, Eure-et-Loir et Loiret</span></span></div>
-      </div>
-      <h3 class="next-title">Comment ça se passe&nbsp;?</h3>
-      <ol class="next-steps">
-        <li><b>1</b><span><strong>Vous décrivez votre besoin</strong>Quelques champs, et une pièce jointe si vous le souhaitez.</span></li>
-        <li><b>2</b><span><strong>Un technicien vous rappelle</strong>Pour préciser l’usage, la puissance et les contraintes de votre site.</span></li>
-        <li><b>3</b><span><strong>Vous recevez votre devis</strong>Détaillé et sans engagement.</span></li>
-      </ol>
-    </div>
-    <div class="form-card rv">
+    form = f'''<div class="form-card" id="contact-form">
       <form class="js-form" id="form-contact" novalidate>
-        <h3>Votre demande</h3>
+        <h2 class="fc-h">Votre demande</h2>
         <p class="hint">Les champs marqués <span class="req">*</span> sont obligatoires.</p>
         <fieldset>
           <legend>Votre besoin <small>(plusieurs choix possibles)</small></legend>
@@ -347,34 +321,51 @@ def contact():
         </div>
       </form>
       {form_success()}
-    </div>
-  </div>
-</section>'''
-    info = f'''<section class="sec" aria-labelledby="contact-infos">
-  <div class="wrap">
-    {sec_head("contact-infos", "Nous joindre")}
-    <div class="info-grid rv stg">
-      <article class="card"><div class="person"><span class="person-av" aria-hidden="true">PD</span><div><h3>Prosper Ducloux</h3><p>Technico-commercial</p></div></div>
-        <p>Votre interlocuteur pour les projets, les devis et le suivi de votre installation.</p>
-        <span class="card-foot"><a class="link" href="tel:{TEL}">{ico("phone")}{TEL_TXT}</a></span></article>
-      <article class="card"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#i-pin"/></svg></span><h3>Dépôt et atelier</h3>
+    </div>'''
+    gauche = f'''<div class="contact-list">
+        <a class="contact-item" href="tel:{TEL}"><span class="ci-ico urgent">{ico("phone")}</span><span><strong class="nowrap">{TEL_TXT}</strong><span>Machine à l’arrêt&nbsp;? Appelez directement.</span></span></a>
+        <div class="contact-item"><span class="ci-ico">{ico("pin")}</span><span><strong>Dépôt dans les Yvelines (78)</strong><span>Île-de-France, Eure, Eure-et-Loir et Loiret</span></span></div>
+      </div>
+      <p class="next-title">Comment ça se passe&nbsp;?</p>
+      <ol class="next-steps">
+        <li><b>1</b><span><strong>Vous décrivez votre besoin</strong>Quelques champs, et une photo de la plaque signalétique si vous l’avez.</span></li>
+        <li><b>2</b><span><strong>Un technicien vous rappelle</strong>Pour préciser l’usage, la puissance et les contraintes de votre site.</span></li>
+        <li><b>3</b><span><strong>Vous recevez votre devis</strong>Détaillé et sans engagement.</span></li>
+      </ol>'''
+    head = phero("contact", [("Contact", None)], 'Contact et <span class="grad">devis air comprimé</span>',
+                 "Un projet, une panne, une question&nbsp;? Pour un devis air comprimé ou un conseil technique, écrivez-nous ou appelez directement un technicien AFI : nous vous répondons rapidement.",
+                 cls="contact-hero", sombre=True, apres=form, pied=gauche)
+    info = section("contact-infos", sec_head("contact-infos", "Au téléphone, au dépôt ou par écrit", "Le plus simple reste d’appeler : vous parlez directement à un technicien.") + f'''<div class="info-grid rv">
+      <article class="info"><h3>Votre interlocuteur</h3>{interlocuteur("clair")}<p>Pour les projets, les devis et le suivi de votre installation.</p></article>
+      <article class="info"><h3>Dépôt et atelier</h3>
         <p>{todo("Adresse du dépôt à confirmer")}<br>Yvelines (78)</p>
         <p>Retrait de pièces et de matériel sur rendez-vous.</p>
-        <span class="card-foot"><a class="link" href="#zone">{ico("pin")}Zone d’intervention</a></span></article>
-      <article class="card"><span class="mega-ico"><svg class="mi" aria-hidden="true"><use href="#i-clock"/></svg></span><h3>Horaires</h3>
-        <dl class="hours"><div><dt>Lundi au jeudi</dt><dd>8 h – 17 h 30</dd></div><div><dt>Vendredi</dt><dd>8 h – 16 h 30</dd></div><div><dt>Samedi, dimanche</dt><dd>Fermé</dd></div></dl>
-        <p style="margin-top:6px">{todo("Horaires et adresse e-mail à confirmer")}</p>
-        <span class="card-foot"><a class="link" href="#" data-toast="Maquette&nbsp;: l’adresse e-mail sera fournie par AFI.">{ico("mail")}E-mail</a></span></article>
-    </div>
-  </div>
-</section>'''
-    return head + "\n" + form + "\n" + info
+        <a class="link" href="#contact-zone">Voir la zone d’intervention{ARR}</a></article>
+      <article class="info"><h3>Horaires</h3>
+        <dl class="hours"><div><dt>Lundi au jeudi</dt><dd>8 h à 17 h 30</dd></div><div><dt>Vendredi</dt><dd>8 h à 16 h 30</dd></div><div><dt>Samedi, dimanche</dt><dd>Fermé</dd></div></dl>
+        <p style="margin-top:14px">{todo("Horaires et adresse e-mail à confirmer")}</p></article>
+    </div>''')
+    q = faq("contact-faq", [("Que faut-il indiquer dans ma demande&nbsp;?", "Votre activité, ce que l’air comprimé alimente et votre code postal suffisent pour commencer. Si vous avez déjà une machine, une photo de sa plaque signalétique nous fait gagner du temps."),
+                            ("Ma machine est à l’arrêt, que faire&nbsp;?", f"N’attendez pas une réponse écrite : appelez le {TEL_TXT}. Un technicien vous guide par téléphone et organise, si besoin, l’intervention ou la livraison d’un compresseur de location."),
+                            ("Le devis est-il payant&nbsp;?", "Non. L’étude de votre demande et le devis sont sans engagement, et chaque poste est détaillé pour que vous puissiez comparer.")],
+            "Avant de nous écrire", "Trois réponses aux questions que l’on nous pose le plus souvent.", soft=True)
+    return "\n".join([head, info, bande_zone("contact", "Nous venons jusqu’à vous"), q])
 
 
 # ---------- Pages légales ----------
 def legal_page(uid, label, h1, lead, body):
-    crumb = [(label, None)]
-    return phero(uid, crumb, h1, lead, "", "") + f'\n<section class="sec" aria-label="{label}"><div class="wrap"><div class="legal rv">{body}</div></div></section>'
+    """Texte à gauche, sommaire collant à droite construit d’après les titres."""
+    toc = []
+
+    def ancre(m):
+        t = re.sub(r"<[^>]+>|&nbsp;", " ", m.group(1)).strip()
+        i = uid + "-" + re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", t.lower()).encode("ascii", "ignore").decode()).strip("-")
+        toc.append(f'<li><a href="#{i}">{m.group(1)}</a></li>')
+        return f'<h2 id="{i}">{m.group(1)}</h2>'
+    body = re.sub(r"<h2>(.*?)</h2>", ancre, body)
+    return phero(uid, [(label, None)], h1, lead) + f'''
+<section class="sec" aria-label="{label}"><div class="wrap art-layout"><div class="legal rv">{body}</div>
+  <aside class="toc rv" aria-label="Sommaire" data-suivi><p>Sommaire</p><ol>{"".join(toc)}</ol></aside></div></section>'''
 
 
 def mentions():
@@ -431,10 +422,20 @@ def cookies():
 
 
 def not_found():
-    return f'''<section class="sec nf" aria-labelledby="nf-titre">
+    """La jauge retombe à zéro : plus de pression sur cette page."""
+    from math import cos, pi, sin
+    pt = lambda a, r: f"{100 - cos(a) * r:.1f} {100 - sin(a) * r:.1f}"
+    ticks = "".join(f'<path d="M{pt(pi * i / 20, 82)}L{pt(pi * i / 20, 72 if i % 4 == 0 else 77)}"/>' for i in range(21))
+    nombres = "".join(f'<text x="{100 - cos(pi * i / 5) * 60:.1f}" y="{103 - sin(pi * i / 5) * 60:.1f}">{i * 2}</text>' for i in range(6))
+    return f'''<section class="phero solo nf" aria-labelledby="nf-titre">
+  <img class="hero-bg" src="{{{{img:fond-hero}}}}" alt="" width="1920" height="1152" aria-hidden="true">
+  {flux("clair", n=13, a=.9, b=.36, e0=.55, e1=.08)}
   <div class="wrap">
-    <b aria-hidden="true">404</b>
-    <h1 id="nf-titre">Cette page n’existe pas ou a été déplacée</h1>
+    <div class="nf-jauge"><svg viewBox="0 0 200 122" role="img" aria-label="Manomètre à zéro bar">
+      <path class="nf-arc" d="M8 100A92 92 0 0 1 192 100"/><g class="nf-ticks">{ticks}</g><g class="nf-num">{nombres}</g>
+      <g class="nf-aig"><path d="M97 100 100 49l3 51z"/></g><circle cx="100" cy="100" r="7"/><text class="nf-bar" x="100" y="119">bar</text></svg></div>
+    <p class="eyebrow">Erreur 404</p>
+    <h1 id="nf-titre">Plus de pression par ici&nbsp;: cette page n’existe pas ou a été déplacée</h1>
     <p>L’adresse est peut-être incorrecte. Retrouvez nos produits et services à partir de l’accueil, ou contactez directement un technicien.</p>
     <div class="btns"><a class="btn btn-primary" href="#/">Retour à l’accueil{GO}</a><a class="btn btn-ghost" href="#/produits">Le catalogue</a><a class="btn btn-ghost" href="#/contact">Nous contacter</a></div>
   </div>
@@ -444,7 +445,7 @@ def not_found():
 def sitemap(groups):
     """groups : [(titre, [(route, libellé)])]."""
     cols = "".join(f'<div><h2>{t}</h2><ul>{"".join(f"<li><a href=\"#{r}\">{l}</a></li>" for r, l in items)}</ul></div>' for t, items in groups)
-    return phero("plan", [("Plan du site", None)], "Plan du site", "Toutes les pages du site d’AFI Air Fluides Industrie.", "", "") + \
+    return phero("plan", [("Plan du site", None)], "Plan du site", "Toutes les pages du site d’AFI Air Fluides Industrie.") + \
         f'\n<section class="sec" aria-label="Pages du site"><div class="wrap"><div class="sitemap rv">{cols}</div></div></section>'
 
 
@@ -487,3 +488,4 @@ def views():
              desc="Cette page n’existe pas ou a été déplacée. Retrouvez les produits et services d’AFI depuis l’accueil, ou contactez directement un technicien.",
              focus="", schema="", html=not_found()),
     ]
+

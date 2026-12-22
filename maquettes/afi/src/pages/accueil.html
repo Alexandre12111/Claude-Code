@@ -1,15 +1,7 @@
 <!-- Héros -->
 <section class="hero" aria-labelledby="hero-titre">
   <img class="hero-bg" src="{{img:fond-hero}}" alt="" width="1920" height="1152" aria-hidden="true" fetchpriority="low">
-  <svg class="hero-swoosh" viewBox="0 0 1440 340" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="sw1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#38B6F0" stop-opacity="0"/><stop offset=".35" stop-color="#38B6F0" stop-opacity=".55"/><stop offset=".75" stop-color="#0A84D6" stop-opacity=".35"/><stop offset="1" stop-color="#0062B8" stop-opacity="0"/></linearGradient>
-      <linearGradient id="sw2" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0A2A55" stop-opacity="0"/><stop offset=".4" stop-color="#0E3A70" stop-opacity=".35"/><stop offset="1" stop-color="#0E3A70" stop-opacity="0"/></linearGradient>
-    </defs>
-    <path d="M-40 268 C 300 352, 640 150, 1480 46" stroke="url(#sw1)" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/>
-    <path d="M-40 296 C 340 360, 700 196, 1480 104" stroke="url(#sw2)" stroke-width="1.5" fill="none" vector-effect="non-scaling-stroke"/>
-    <path d="M-40 320 C 400 368, 780 250, 1480 168" stroke="url(#sw1)" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
-  </svg>
+  <canvas class="flux" data-flux="clair" data-n="15" data-a="1.02" data-b=".52" data-e0=".74" data-e1=".1" data-c0=".16" data-c1=".66" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
     <div class="hero-txt">
       <h1 id="hero-titre">Votre partenaire <span class="grad">air comprimé industriel</span> en Île-de-France</h1>
@@ -24,9 +16,10 @@
         <li>Maintenance toutes marques</li>
       </ul>
     </div>
+    <div class="hero-plans" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="hero-visual">
       <div class="hero-panel">
-        <img class="hero-img" src="{{img:hero-centrale}}" alt="Compresseur à vis Kaishan, sécheur frigorifique et filtres ATS formant une centrale d’air comprimé" width="1600" height="900" fetchpriority="high">
+        <img class="hero-img" src="{{img:hero-gamme}}" alt="Compresseur à vis Kaishan, sécheur frigorifique et filtres ATS formant une centrale d’air comprimé" width="1700" height="930" fetchpriority="high">
       </div>
       <div class="float-card fc-stock">
         <span class="fc-num" aria-hidden="true"><i>moins de</i><span><span class="cnt" data-count="24">24</span><small>h</small></span></span>
@@ -43,46 +36,14 @@
       <h2 id="produits-titre">Toute la chaîne de l’air comprimé, du compresseur au réseau</h2>
       <p class="sec-intro">Huit gammes pour produire, traiter, stocker et distribuer votre air, chez un seul fournisseur. Chaque gamme présente ses caractéristiques, ses applications et sa documentation technique.<br><a class="link" href="#/produits">Tout le catalogue<svg class="i"><use href="#i-arrow"/></svg></a></p>
     </div>
-    <div class="prod-grid rv">
-      <a class="prod" href="#/produits/compresseurs-a-vis">
-        <div class="prod-img"><img src="{{img:studio-vis}}" alt="Compresseur à vis lubrifié Kaishan KRSL 30" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Compresseurs à vis</h3><p>Lubrifiés, à vitesse fixe ou variable</p><span class="prod-brands">Gardner Denver · Kaishan</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-      <a class="prod" href="#/produits/compresseurs-sans-huile">
-        <div class="prod-img"><img src="{{img:studio-sans-huile}}" alt="Compresseur à vis sans huile Kaishan KROF 200, air classe 0" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Compresseurs sans huile</h3><p>Air 100 % pur, classe 0 (ISO&nbsp;8573-1)</p><span class="prod-brands">Gardner Denver · Kaishan</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-      <a class="prod" href="#/produits/compresseurs-pistons-palettes">
-        <div class="prod-img"><img src="{{img:studio-pistons}}" alt="Compresseur à piston ABAC Pro sur réservoir de 270 litres" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Compresseurs à pistons et palettes</h3><p>Basse et haute pression</p><span class="prod-brands">ABAC · AVM</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-      <a class="prod" href="#/produits/secheurs-air-comprime">
-        <div class="prod-img"><img src="{{img:studio-secheurs}}" alt="Sécheur frigorifique ATS DGK et sécheur par adsorption ATS HGK" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Sécheurs d’air comprimé</h3><p>Frigorifiques, par adsorption ou à membrane</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-      <a class="prod" href="#/produits/filtration-air-comprime">
-        <div class="prod-img"><img src="{{img:studio-filtration}}" alt="Filtres d’air comprimé ATS avec indicateur de colmatage" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Filtration et traitement</h3><p>Filtres, séparateurs, purgeurs de condensats</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-      <a class="prod" href="#/produits/reservoirs-air-comprime">
-        <div class="prod-img"><img src="{{img:studio-reservoirs}}" alt="Réservoirs d’air comprimé Pauchard horizontal et vertical" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Réservoirs d’air comprimé</h3><p>Cuves dimensionnées pour chaque installation</p><span class="prod-brands">Pauchard</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-      <a class="prod" href="#/produits/generateurs-azote-oxygene">
-        <div class="prod-img"><img src="{{img:studio-azote}}" alt="Générateur d’azote ATS par adsorption PSA" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Générateurs d’azote et d’oxygène</h3><p>Azote jusqu’à 99,999 %, oxygène jusqu’à 99,5 %</p><span class="prod-brands">ATS</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-      <a class="prod" href="#/produits/reseaux-air-comprime">
-        <div class="prod-img"><img src="{{img:studio-reseaux}}" alt="Tubes de réseau d’air comprimé AIRpipe" width="960" height="600" loading="lazy"></div>
-        <div class="prod-body"><h3>Réseaux et accessoires</h3><p>Tubes prédécoupés et raccords, préparés en atelier</p><span class="prod-brands">AIRpipe</span><span class="prod-more">Voir la gamme<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
-      </a>
-    </div>
+    <div class="prod-grid rv">{{gammes}}</div>
   </div>
 </section>
 
 <!-- Notre point fort : prémontage en atelier -->
 <section class="sec methode on-dark" id="methode" aria-labelledby="methode-titre">
   <img class="meth-bg" src="{{img:fond-atelier}}" alt="" width="1920" height="1440" aria-hidden="true" loading="lazy">
+  <canvas class="flux" data-flux="nuit" data-a="1.05" data-b=".72" data-e0=".5" data-e1=".12" data-force=".8" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="meth-top">
       <div class="meth-txt rv">
@@ -162,13 +123,13 @@
       </div>
     </div>
     <ol class="serv-list rv">
-        <li><a class="srow" href="#/services/conseil-dimensionnement" data-tag="Étude sur site"><span class="srow-n">01</span><img class="srow-ph" src="{{img:serv-conseil}}" alt="Ingénieure qui étudie un plan d’implantation avant un projet d’air comprimé" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Conseil et dimensionnement</h3><p>Étude de vos besoins réels en air avant tout investissement.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="srow" href="#/services/audit-energetique" data-tag="Détection par ultrasons"><span class="srow-n">02</span><img class="srow-ph" src="{{img:serv-audit}}" alt="Manomètre et pressostats montés sur une tuyauterie industrielle" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Audit énergétique et fuites</h3><p>Recherche de fuites par ultrasons, mesure des consommations et plan d’action chiffré.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="srow" href="#/services/installation-air-comprime" data-tag="Prémonté en atelier"><span class="srow-n">03</span><img class="srow-ph" src="{{img:serv-installation}}" alt="Centrale de pompes et tuyauteries inox prémontée sur châssis" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Installation et mise en service</h3><p>Centrales prémontées en atelier, raccordées rapidement sur votre site.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="srow" href="#/services/maintenance-compresseurs" data-tag="Toutes marques"><span class="srow-n">04</span><img class="srow-ph" src="{{img:serv-maintenance}}" alt="Ensemble filtre, régulateur et lubrificateur d’air comprimé" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Maintenance multimarque</h3><p>Entretien préventif et curatif de vos équipements, toutes marques.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="srow urgent" href="#/services/depannage-compresseur" data-tag="Stock au dépôt"><span class="srow-n">05</span><img class="srow-ph" src="{{img:serv-depannage}}" alt="Technicien en casque qui contrôle un équipement avec ses flexibles de mesure" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Dépannage et recherche de panne</h3><p>Une machine à l’arrêt&nbsp;? Nous puisons dans notre stock pour vous dépanner au plus vite.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="srow" href="#/services/modernisation-compresseur" data-tag="Reprise de l’ancien"><span class="srow-n">06</span><img class="srow-ph" src="{{img:serv-modernisation}}" alt="Vannes et tuyauteries neuves sur une installation industrielle modernisée" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Remplacement et modernisation</h3><p>Renouvellement de vos équipements et reprise de votre ancien compresseur.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="srow" href="#/location-compresseur" data-tag="Livré sous 8 h"><span class="srow-n">07</span><img class="srow-ph" src="{{img:serv-location}}" alt="Compresseur mobile de chantier installé sur un site" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Location d’équipements</h3><p>Compresseurs de 2 à 45 kW, livrables sous 8 h depuis les Yvelines.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="srow" href="#/services/conseil-dimensionnement" data-tag="Étude sur site"><img class="srow-ph" src="{{img:serv-conseil}}" alt="Ingénieure qui étudie un plan d’implantation avant un projet d’air comprimé" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Conseil et dimensionnement</h3><p>Étude de vos besoins réels en air avant tout investissement.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="srow" href="#/services/audit-energetique" data-tag="Détection par ultrasons"><img class="srow-ph" src="{{img:serv-audit}}" alt="Manomètre et pressostats montés sur une tuyauterie industrielle" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Audit énergétique et fuites</h3><p>Recherche de fuites par ultrasons, mesure des consommations et plan d’action chiffré.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="srow" href="#/services/installation-air-comprime" data-tag="Prémonté en atelier"><img class="srow-ph" src="{{img:serv-installation}}" alt="Centrale de pompes et tuyauteries inox prémontée sur châssis" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Installation et mise en service</h3><p>Centrales prémontées en atelier, raccordées rapidement sur votre site.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="srow" href="#/services/maintenance-compresseurs" data-tag="Toutes marques"><img class="srow-ph" src="{{img:serv-maintenance}}" alt="Ensemble filtre, régulateur et lubrificateur d’air comprimé" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Maintenance multimarque</h3><p>Entretien préventif et curatif de vos équipements, toutes marques.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="srow urgent" href="#/services/depannage-compresseur" data-tag="Stock au dépôt"><img class="srow-ph" src="{{img:serv-depannage}}" alt="Technicien en casque qui contrôle un équipement avec ses flexibles de mesure" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Dépannage et recherche de panne</h3><p>Une machine à l’arrêt&nbsp;? Nous puisons dans notre stock pour vous dépanner au plus vite.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="srow" href="#/services/modernisation-compresseur" data-tag="Reprise de l’ancien"><img class="srow-ph" src="{{img:serv-modernisation}}" alt="Vannes et tuyauteries neuves sur une installation industrielle modernisée" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Remplacement et modernisation</h3><p>Renouvellement de vos équipements et reprise de votre ancien compresseur.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="srow" href="#/location-compresseur" data-tag="Livré sous 8 h"><img class="srow-ph" src="{{img:serv-location}}" alt="Compresseur mobile de chantier installé sur un site" width="880" height="528" loading="lazy"><span class="srow-txt"><h3>Location d’équipements</h3><p>Compresseurs de 2 à 45 kW, livrables sous 8 h depuis les Yvelines.</p></span><svg class="i srow-arr" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
     </ol>
   </div>
 </section>
@@ -232,6 +193,7 @@
 
 <!-- Demande de devis -->
 <section class="sec devis on-dark" id="devis" aria-labelledby="devis-titre">
+  <canvas class="flux" data-flux="nuit" data-a="1.08" data-b=".2" data-e0=".46" data-e1=".08" data-force=".7" aria-hidden="true"></canvas>
   <div class="wrap devis-grid">
     <div class="devis-txt rv">
       <p class="eyebrow">Demande de devis</p>
@@ -300,7 +262,7 @@
       <h2 id="faq-titre">Panne, marques, énergie : les questions fréquentes</h2>
       <p>Vous ne trouvez pas votre réponse&nbsp;? Notre équipe technique vous répond directement.</p>
       <div class="btns">
-        <a class="btn btn-primary" href="#devis">Poser une question</a>
+        <a class="btn btn-primary" href="#devis">Poser une question<svg class="i i-go"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="tel:+33782374830"><svg class="i"><use href="#i-phone"/></svg><span class="nowrap">07 82 37 48 30</span></a>
       </div>
     </div>

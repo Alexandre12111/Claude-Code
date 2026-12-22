@@ -1,0 +1,95 @@
+/* =====================================================================
+   AFI · Air Fluides Industrie · Maquette du site (v13 « Le souffle »)
+   Aurea Media · décembre 2026
+   01 Base · 02 Composants · 03 En-tête et pied · 04 Accueil · 05 Pages
+   06 Outils · 07 Ouverture et transitions · 08 Responsive
+
+   Le vocabulaire de forme vient du logo AFI :
+   · l’inclinaison des lettres (12,3°) : repères, séparateurs, coupe des photos ;
+   · la grande vague : écran d’ouverture, passage d’une page à l’autre, filets d’air ;
+   · le dégradé bleu nuit → bleu vif : actions et états actifs.
+   ===================================================================== */
+
+/* ---------- Jetons ---------- */
+:root{
+  --navy-950:#051428; --navy-900:#071C38; --navy-850:#08234A; --navy-800:#0A2A55; --navy-700:#0E3A70;
+  --blue-700:#00509A; --blue-600:#0062B8; --blue-500:#0A84D6; --cyan-400:#38B6F0; --cyan-200:#A8DEFF; --cyan-100:#E3F3FD;
+  --ink:#0B1F3A; --text:#3A4555; --muted:#5B6472;
+  --bg:#FFFFFF; --bg-soft:#F4F4F0; --bg-tint:#EDF3FA; --line:#E2E2DC; --line-2:#ECECE6;
+  --red:#C8372A; --red-soft:#FDEDEB; --green:#1D6E46;
+  --idf:#0F4C8F; --ext:#3476BE;
+  --font-h:'Saira',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-b:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --max:1320px; --pad:clamp(20px,4vw,48px); --gut:clamp(8px,1.15vw,18px);
+  --hh:86px;                                   /* hauteur réservée à l’en-tête flottant */
+  --sec-y:clamp(60px,7vw,104px);
+  --h2:clamp(1.75rem,1.15rem + 1.6vw,2.55rem);
+  --r-xs:3px; --r-s:10px; --r-m:16px; --r-l:22px; --r-xl:clamp(20px,2.3vw,34px);
+  --lean:-12.3deg; --tan:.218;                 /* inclinaison des lettres du logo */
+  --sh-1:0 1px 2px rgba(11,31,58,.05),0 12px 28px -18px rgba(11,31,58,.32);
+  --sh-2:0 2px 6px rgba(4,14,28,.06),0 40px 72px -36px rgba(4,14,28,.55);
+  --sh-3:0 1px 2px rgba(11,31,58,.05),0 26px 60px -34px rgba(11,31,58,.5);
+  --studio:radial-gradient(72% 64% at 50% 34%,#FFFFFF 0%,rgba(255,255,255,0) 72%),linear-gradient(180deg,#F8F8F5 0%,#ECECE6 100%);
+  --ease:cubic-bezier(.2,.7,.2,1); --ease-io:cubic-bezier(.65,0,.2,1);
+  /* dégradé du logo AFI : bleu nuit en haut à gauche, bleu vif en bas à droite */
+  --grad-logo:linear-gradient(115deg,#0B3A80 0%,#0A5CB8 50%,#0A7ED6 100%);
+  --grad-text:linear-gradient(100deg,#0A2F68 0%,#0758AE 46%,#0A86D6 100%);
+  --nuit:radial-gradient(1100px 620px at 92% -8%,rgba(28,104,196,.42),transparent 62%),radial-gradient(900px 560px at -6% 108%,rgba(18,86,168,.3),transparent 60%),linear-gradient(180deg,#081F40 0%,#06182F 100%);
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 14px);-webkit-text-size-adjust:100%}
+body{font-family:var(--font-b);font-size:17px;line-height:1.6;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+@supports (overflow:clip){body{overflow-x:clip}}
+img{display:block;max-width:100%;height:auto}
+img[data-img]:not([src]){visibility:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ul,ol{list-style:none}
+h1,h2,h3,h4{font-family:var(--font-h);color:var(--ink);line-height:1.15;letter-spacing:-.016em;font-weight:600;text-wrap:balance}
+h2{letter-spacing:-.024em}
+p{text-wrap:pretty}
+strong{font-weight:600}
+fieldset{border:0;min-width:0}
+:focus-visible{outline:3px solid var(--blue-500);outline-offset:3px;border-radius:var(--r-s)}
+.on-dark :focus-visible{outline-color:#fff}
+::selection{background:var(--blue-600);color:#fff}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-sm{width:16px;height:16px}
+.nowrap{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-80px;z-index:3000;background:var(--navy-900);color:#fff;padding:10px 16px;border-radius:var(--r-s);font-weight:600}
+.skip:focus{top:12px}
+.view [tabindex="-1"]:focus{outline:none}
+.is-filtered{display:none!important}
+
+/* ---------- Panneaux : chaque section colorée est une plaque arrondie posée sur le blanc ---------- */
+.hero,.phero,.sec-soft,.methode,.band,.devis,.outil-sec{position:relative;isolation:isolate;margin-inline:var(--gut);border-radius:var(--r-xl);overflow:hidden;overflow:clip}
+:is(.hero,.phero,.sec-soft,.methode,.band,.devis,.outil-sec)+:is(.sec-soft,.methode,.band,.devis,.outil-sec){margin-top:var(--gut)}
+.sec{padding:var(--sec-y) 0}
+.sec-soft{background:var(--bg-soft)}
+.methode,.outil-sec{color:rgba(255,255,255,.8);background:var(--nuit)}
+.sec>.wrap,.methode>.wrap,.outil-sec>.wrap{position:relative;z-index:1}
+
+/* filets d’air : lignes animées dessinées par flux.js dans la courbe du logo */
+.flux{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+
+/* photo en filigrane */
+.hero-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:62% 38%;opacity:.32;mix-blend-mode:multiply;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.4) 40%,#000 72%),linear-gradient(180deg,#000 55%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.14) 0%,rgba(0,0,0,.4) 40%,#000 72%),linear-gradient(180deg,#000 55%,transparent 100%);mask-composite:intersect}
+.meth-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.3;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 45%,#000 80%),linear-gradient(180deg,#000 50%,rgba(0,0,0,.2) 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 45%,#000 80%),linear-gradient(180deg,#000 50%,rgba(0,0,0,.2) 100%);mask-composite:intersect}
+
+/* ---------- Apparition au défilement : la section d’un seul bloc, jamais case par case ---------- */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+/* photos : dévoilées par une coupe inclinée comme les lettres du logo */
+.js .rvi{-webkit-clip-path:polygon(0 0,0 0,-24% 100%,-24% 100%);clip-path:polygon(0 0,0 0,-24% 100%,-24% 100%);transition:-webkit-clip-path 1s var(--ease-io),clip-path 1s var(--ease-io)}
+.js .rvi.in{-webkit-clip-path:polygon(0 0,124% 0,100% 100%,-24% 100%);clip-path:polygon(0 0,124% 0,100% 100%,-24% 100%)}
+.cnt{display:inline-block;text-align:right}

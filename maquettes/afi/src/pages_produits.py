@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Catalogue et pages des 8 gammes de produits (gabarit commun)."""
+import outils
 from composants import *
 
 MARQUES = {
@@ -25,24 +26,23 @@ def brand_tile(key):
 
 P = [
   dict(
-    slug="compresseurs-a-vis", label="Compresseurs à vis", sub="Lubrifiés, vitesse fixe ou variable", vignette="vignette-vis",
+    slug="compresseurs-a-vis", label="Compresseurs à vis", sub="Lubrifiés, vitesse fixe ou variable",
     focus="compresseur à vis", schema="Product (ItemList des modèles)",
     title="Compresseur à vis industriel | Vente et installation – AFI",
     desc="Compresseurs à vis lubrifiés Gardner Denver et Kaishan, à vitesse fixe ou variable, de 4 à 250 kW. En stock dans les Yvelines, installés en Île-de-France.",
     h1='Compresseurs <span class="grad">à vis</span> lubrifiés pour l’industrie',
     lead="Le compresseur à vis lubrifié produit un air continu, stable et économique pour vos ateliers et vos lignes de production. AFI, distributeur exclusif Gardner Denver et Kaishan en Île-de-France, le dimensionne, l’installe et l’entretient.",
-    img="studio-vis", alt="Compresseur à vis lubrifié Kaishan KRSL 30", card="Lubrifiés, à vitesse fixe ou variable",
-    kpis=[("4 à 250", "kW", "puissance selon modèle"), ("5 à 13", "bar", "pression de service"), ("&lt;&nbsp;24", "h", "livraison du matériel en stock")],
+    card="Lubrifiés, à vitesse fixe ou variable",
+    kpis=[("4 à 250", "kW", "puissance selon modèle"), ("5 à 13", "bar", "pression de service"), ('<span class="lt">&lt;</span>24', "h", "livraison du matériel en stock")],
     intro_h2="Le compresseur à vis, pilier de l’air comprimé industriel",
     intro=["Dans un compresseur à vis, deux rotors hélicoïdaux tournent l’un contre l’autre et compriment l’air en continu. L’huile injectée refroidit l’étage de compression, assure l’étanchéité entre les rotors et limite l’usure. Résultat : un débit régulier, un fonctionnement silencieux et une machine conçue pour tourner plusieurs milliers d’heures par an.",
            "C’est la technologie de référence dès que vos besoins dépassent quelques mètres cubes par minute ou que votre production tourne en continu. Nous choisissons la puissance, la pression et le type de régulation d’après votre consommation réelle, mesurée si besoin sur votre site."],
-    fig=("photo", [("vis-airend", "Bloc vis d’un compresseur en coupe : deux rotors hélicoïdaux", 1000, 802)], "Le bloc vis, cœur du compresseur : deux rotors hélicoïdaux compriment l’air en continu."),
     specs=[("Puissance moteur", "4 à 250 kW"), ("Débit d’air", "0,4 à 45 m³/min"), ("Pression de service", "5 à 13 bar"), ("Régulation", "Vitesse fixe ou variable"), ("Refroidissement", "Par air ou par eau selon modèle"), ("Niveau sonore", "Capotage insonorisé, dès 62 dB(A)"), ("Options", "Sécheur intégré, réservoir, récupération de chaleur")],
     tech_h2="Quatre façons d’installer un compresseur à vis",
-    techs=[("Vitesse fixe", "Le moteur tourne à régime constant. Simple et robuste, c’est la solution la plus économique quand votre consommation d’air est stable sur la journée.", "Consommation stable", "hero-gamme"),
-           ("Vitesse variable", "Le variateur adapte la vitesse du moteur à la demande d’air. Sur une consommation qui fluctue, l’économie d’énergie peut dépasser 30 % selon votre profil.", "Consommation variable", "vis-lubrifies"),
-           ("Sur réservoir, avec sécheur", "Compresseur, sécheur frigorifique et réservoir réunis sur un même socle. Idéal pour les ateliers qui manquent de place, y compris en version extérieure.", "4 à 22 kW", "outdoor"),
-           ("En conteneur ou sur skid", "Une centrale complète, prête à poser dans une cour ou sur un chantier, quand vous n’avez pas de local technique.", "Sur mesure", "conteneur")],
+    techs=[("Vitesse fixe", "Le moteur tourne à régime constant. Simple et robuste, c’est la solution la plus économique quand votre consommation d’air est stable sur la journée.", "Consommation stable"),
+           ("Vitesse variable", "Le variateur adapte la vitesse du moteur à la demande d’air. Sur une consommation qui fluctue, l’économie d’énergie peut dépasser 30 % selon votre profil.", "Consommation variable"),
+           ("Sur réservoir, avec sécheur", "Compresseur, sécheur frigorifique et réservoir réunis sur un même socle. Idéal pour les ateliers qui manquent de place, y compris en version extérieure.", "4 à 22 kW"),
+           ("En conteneur ou sur skid", "Une centrale complète, prête à poser dans une cour ou sur un chantier, quand vous n’avez pas de local technique.", "Sur mesure")],
     apps=[("Mécanique et usinage", "Machines-outils, outillage pneumatique, soufflage des pièces."), ("Plasturgie et emballage", "Presses, robots de manutention, filmeuses et ensacheuses."), ("Bois et ameublement", "Centres d’usinage, presses, cabines de vernissage."),
           ("Garages et carrosseries", "Outillage, pont élévateur, peinture avec traitement adapté."), ("Imprimerie", "Alimentation et séchage des presses offset et numériques."), ("Agroalimentaire", "Air de service, avec filtration adaptée lorsque l’air ne touche pas le produit.")],
     adv_h2="Les avantages du compresseur à vis",
@@ -57,25 +57,24 @@ P = [
     cta=("Un projet de compresseur à vis&nbsp;?", "Un technicien étudie votre consommation et vous propose la machine adaptée, avec reprise de votre ancien compresseur."),
   ),
   dict(
-    slug="compresseurs-sans-huile", label="Compresseurs sans huile", sub="Air classe 0", vignette="vignette-sans-huile",
+    slug="compresseurs-sans-huile", label="Compresseurs sans huile", sub="Air classe 0",
     focus="compresseur sans huile", schema="Product",
     title="Compresseur sans huile | Air classe 0 pour l’industrie – AFI",
     desc="Compresseurs sans huile Gardner Denver et Kaishan : air classe 0 selon ISO 8573-1 pour l’agroalimentaire, la pharmacie et l’électronique. Étude et pose par AFI.",
     h1='Compresseurs <span class="grad">sans huile</span>, un air classe 0',
     lead="Le compresseur sans huile produit un air totalement exempt d’huile, certifié classe 0 selon la norme ISO 8573-1. Il supprime tout risque de contamination de vos produits et s’impose dans l’agroalimentaire, la pharmacie ou l’électronique.",
-    img="studio-sans-huile", alt="Compresseur à vis sans huile Kaishan KROF 200, air classe 0", card="Air 100 % pur, classe 0 (ISO&nbsp;8573-1)",
+    card="Air 100 % pur, classe 0 (ISO&nbsp;8573-1)",
     kpis=[("Classe 0", "", "la plus exigeante de l’ISO 8573-1"), ("5", "technologies", "pour chaque débit et chaque usage"), ("0", "", "filtre déshuileur à remplacer")],
     intro_h2="Pourquoi passer à l’air sans huile&nbsp;?",
     intro=["Dans un compresseur lubrifié, même après filtration, des traces d’huile peuvent subsister dans l’air. Dans un compresseur sans huile, l’étage de compression fonctionne sans aucune lubrification au contact de l’air : il n’y a rien à retenir et aucun risque de pollution accidentelle.",
            "Pour les industries où l’air touche le produit, c’est une garantie de qualité et de conformité : pas de produit altéré, pas de rappel de lot. Moins de filtres signifie aussi moins de pertes de charge, moins d’entretien et des condensats plus simples à traiter."],
-    fig=("studio", [("sans-huile-ouvert", "Compresseur sans huile Gardner Denver, capot ouvert sur l’étage de compression", 603, 408)], "Compresseur sans huile capot ouvert : aucune lubrification au contact de l’air."),
     specs=[("Qualité d’air", "Classe 0 selon ISO 8573-1"), ("Technologies", "Piston sec, scroll, vis sèche, vis à injection d’eau, lobes"), ("Puissance", "1,5 à 250 kW"), ("Pression de service", "Jusqu’à 10 bar"), ("Régulation", "Vitesse fixe ou variable"), ("Condensats", "Sans huile, traitement simplifié")],
     tech_h2="Cinq technologies sans huile",
-    techs=[("Piston sec", "Pour les petits débits : laboratoires, cabinets dentaires, instrumentation.", "Petits débits", None),
-           ("Scroll", "Deux spirales compriment l’air sans contact. Très silencieux, idéal près des postes de travail.", "Silence", None),
-           ("Vis sèche", "Deux étages de compression sans huile pour les gros débits industriels, en vitesse fixe ou variable.", "Gros débits", None),
-           ("Vis à injection d’eau", "L’eau refroidit et assure l’étanchéité des rotors : rendement élevé en un seul étage.", "Rendement", None),
-           ("Lobes", "Soufflantes basse pression pour le transport pneumatique et le traitement de l’eau.", "Basse pression", None)],
+    techs=[("Piston sec", "Pour les petits débits : laboratoires, cabinets dentaires, instrumentation.", "Petits débits"),
+           ("Scroll", "Deux spirales compriment l’air sans contact. Très silencieux, idéal près des postes de travail.", "Silence"),
+           ("Vis sèche", "Deux étages de compression sans huile pour les gros débits industriels, en vitesse fixe ou variable.", "Gros débits"),
+           ("Vis à injection d’eau", "L’eau refroidit et assure l’étanchéité des rotors : rendement élevé en un seul étage.", "Rendement"),
+           ("Lobes", "Soufflantes basse pression pour le transport pneumatique et le traitement de l’eau.", "Basse pression")],
     apps=[("Agroalimentaire", "Emballage, remplissage, boissons."), ("Pharmacie", "Production de comprimés, conditionnement."), ("Électronique", "Semi-conducteurs, cartes électroniques."),
           ("Peinture", "Cabines de pulvérisation, carrosserie."), ("Chimie", "Procédés sensibles à la pollution."), ("Textile", "Métiers à tisser à jet d’air.")],
     adv_h2="Les avantages de l’air sans huile",
@@ -87,27 +86,26 @@ P = [
          ("Un compresseur sans huile coûte-t-il plus cher&nbsp;?", "À l’achat, oui. Mais il évite les filtres déshuileurs, leurs pertes de charge et leur remplacement, ainsi que le traitement des condensats huileux. Sur la durée de vie, l’écart se réduit fortement, et le risque de contamination disparaît."),
          ("Peut-on obtenir un air sans huile avec un compresseur lubrifié&nbsp;?", "Une filtration poussée avec charbon actif réduit fortement les traces d’huile, mais elle dépend de l’entretien des filtres. Pour un air en contact avec le produit, nous recommandons un compresseur sans huile.")],
     related=["compresseurs-a-vis", "secheurs-air-comprime", "filtration-air-comprime", "generateurs-azote-oxygene"],
-    cta=("Votre air touche-t-il vos produits&nbsp;?", "Nous évaluons la qualité d’air dont vous avez besoin et vous proposons la technologie sans huile la plus adaptée."),
+    cta=("Votre air <span class=\"nowrap\">touche-t-il</span> vos produits&nbsp;?", "Nous évaluons la qualité d’air dont vous avez besoin et vous proposons la technologie sans huile la plus adaptée."),
   ),
   dict(
-    slug="compresseurs-pistons-palettes", label="Pistons et palettes", sub="Basse et haute pression", vignette="vignette-pistons",
+    slug="compresseurs-pistons-palettes", label="Pistons et palettes", sub="Basse et haute pression",
     focus="compresseur à piston", schema="Product",
     title="Compresseur à piston et à palettes | ABAC, AVM – AFI",
     desc="Compresseurs à piston ABAC et à palettes AVM pour ateliers, garages et usages haute pression. Modèles sur réservoir en stock dans les Yvelines, livrés sous 24 h.",
     h1='Compresseurs <span class="grad">à piston et à palettes</span>',
     lead="Le compresseur à piston reste la solution simple et économique pour les ateliers, les garages et les besoins intermittents. AFI distribue les pistons ABAC et les compresseurs à palettes AVM, en basse comme en haute pression.",
-    img="studio-pistons", alt="Compresseur à piston ABAC Pro sur réservoir de 270 litres", card="Basse et haute pression",
+    card="Basse et haute pression",
     kpis=[("1,5 à 15", "kW", "puissance"), ("40", "bar", "en haute pression"), ("50 à 500", "L", "réservoirs associés")],
     intro_h2="Piston ou palettes : deux technologies éprouvées",
     intro=["Le compresseur à piston comprime l’air par le mouvement alternatif d’un ou plusieurs pistons, en un ou deux étages. Robuste et facile à entretenir, il convient aux usages intermittents : gonflage, outillage pneumatique, soufflette, petites machines.",
            "Le compresseur à palettes utilise un rotor muni de palettes qui glissent dans un stator. Plus silencieux et plus régulier qu’un piston, il supporte un fonctionnement prolongé tout en restant compact."],
-    fig=("studio", [("pistons", "Compresseur à piston ABAC sur réservoir mobile", 424, 382), ("palettes", "Compresseur à palettes sur châssis", 555, 382)], "À gauche, un compresseur à piston sur réservoir ; à droite, un compresseur à palettes, plus silencieux."),
     specs=[("Technologies", "Piston lubrifié, piston sec, palettes"), ("Puissance", "1,5 à 15 kW"), ("Pression de service", "10 bar en standard, jusqu’à 40 bar en haute pression"), ("Réservoir", "50 à 500 litres"), ("Alimentation", "Monophasée ou triphasée"), ("Montage", "Sur réservoir, mobile ou fixe")],
     tech_h2="Une gamme pour chaque usage",
-    techs=[("Piston monoétagé", "Jusqu’à 10 bar, pour les ateliers, les garages et l’outillage à usage intermittent.", "Jusqu’à 10 bar", None),
-           ("Piston biétagé", "Deux étages de compression : meilleur rendement, température plus basse, usage plus intensif.", "Usage intensif", None),
-           ("Haute pression", "Jusqu’à 40 bar pour le soufflage de bouteilles PET, les essais de pression ou le démarrage de moteurs.", "Jusqu’à 40 bar", None),
-           ("Palettes", "Silencieux et réguliers, les compresseurs à palettes AVM acceptent un service prolongé.", "Service prolongé", None)],
+    techs=[("Piston monoétagé", "Jusqu’à 10 bar, pour les ateliers, les garages et l’outillage à usage intermittent.", "Jusqu’à 10 bar"),
+           ("Piston biétagé", "Deux étages de compression : meilleur rendement, température plus basse, usage plus intensif.", "Usage intensif"),
+           ("Haute pression", "Jusqu’à 40 bar pour le soufflage de bouteilles PET, les essais de pression ou le démarrage de moteurs.", "Jusqu’à 40 bar"),
+           ("Palettes", "Silencieux et réguliers, les compresseurs à palettes AVM acceptent un service prolongé.", "Service prolongé")],
     apps=[("Garages et ateliers mécaniques", "Outillage pneumatique, gonflage, soufflage."), ("Carrosserie", "Pistolets de peinture, avec traitement de l’air adapté."), ("Artisans et BTP", "Modèles mobiles pour les chantiers."),
           ("Laboratoires et dentaire", "Piston sec pour un air sans huile en petit débit."), ("Soufflage PET", "Haute pression pour la fabrication de bouteilles."), ("Maintenance industrielle", "Air d’appoint ou de secours pour un atelier.")],
     adv_h2="Les avantages du piston et des palettes",
@@ -122,23 +120,22 @@ P = [
     cta=("Besoin d’un compresseur à piston&nbsp;?", "Les modèles courants sont en stock au dépôt des Yvelines. Dites-nous votre usage, nous vous conseillons le bon modèle."),
   ),
   dict(
-    slug="secheurs-air-comprime", label="Sécheurs d’air", sub="Frigorifiques, adsorption, membrane", vignette="vignette-secheurs",
+    slug="secheurs-air-comprime", label="Sécheurs d’air", sub="Frigorifiques, adsorption, membrane",
     focus="sécheur d’air comprimé", schema="Product",
     title="Sécheur d’air comprimé | Frigorifique, adsorption – AFI",
     desc="Sécheurs d’air comprimé ATS frigorifiques, par adsorption ou à membrane : protégez votre réseau, vos outils et votre production de l’humidité. Pose par AFI.",
     h1='Sécheurs <span class="grad">d’air comprimé</span>',
     lead="En sortie de compresseur, l’air comprimé est chargé d’eau. Le sécheur d’air comprimé la retire avant qu’elle ne corrode votre réseau, n’abîme vos outils ou ne dégrade vos produits. AFI installe les sécheurs ATS adaptés au point de rosée dont vous avez besoin.",
-    img="studio-secheurs", alt="Sécheur frigorifique ATS DGK et sécheur par adsorption ATS HGK", card="Frigorifiques, par adsorption ou à membrane",
+    card="Frigorifiques, par adsorption ou à membrane",
     kpis=[("+3", "°C", "point de rosée en frigorifique"), ("−70", "°C", "point de rosée possible en adsorption"), ("3", "technologies", "frigorifique, adsorption, membrane")],
     intro_h2="Pourquoi sécher l’air comprimé&nbsp;?",
     intro=["Un compresseur de 30 kW peut rejeter plusieurs dizaines de litres d’eau par jour, selon l’humidité ambiante. Sans traitement, cette eau se condense dans les canalisations : corrosion, gel, usure prématurée des outils pneumatiques, défauts de peinture, produits altérés.",
            "Le sécheur abaisse le point de rosée de l’air, autrement dit la température à laquelle l’eau se condense. Le bon choix dépend de votre usage : +3 °C suffit pour la plupart des ateliers, mais un réseau extérieur exposé au gel ou un procédé sensible demande un point de rosée négatif."],
-    fig=("studio", [("secheur-frigo", "Sécheur frigorifique ATS", 316, 382), ("secheur-adsorption", "Sécheurs par adsorption ATS à colonnes", 363, 382)], "Sécheur frigorifique (à gauche) et sécheurs par adsorption (à droite)."),
     specs=[("Sécheur frigorifique", "Point de rosée +3 °C"), ("Sécheur par adsorption", "Point de rosée −40 °C à −70 °C"), ("Sécheur à membrane", "Au point d’utilisation, sans électricité"), ("Régénération (adsorption)", "Sans chaleur, avec chaleur ou par soufflante"), ("Débits", "Des petits ateliers aux grandes salles des machines"), ("Options", "Purgeur électronique, préfiltration intégrée, économie d’énergie")],
     tech_h2="Trois technologies de séchage",
-    techs=[("Frigorifique", "Refroidit l’air pour condenser l’eau, puis le réchauffe. La solution standard pour les ateliers et l’industrie.", "Point de rosée +3 °C", None),
-           ("Par adsorption", "Un dessiccant retient la vapeur d’eau. Pour l’agroalimentaire, la pharmacie et les réseaux extérieurs exposés au gel.", "−40 °C à −70 °C", None),
-           ("À membrane", "Des fibres creuses laissent s’échapper la vapeur d’eau. Sans électricité, idéal au point d’utilisation ou pour un équipement isolé.", "Point d’utilisation", None)],
+    techs=[("Frigorifique", "Refroidit l’air pour condenser l’eau, puis le réchauffe. La solution standard pour les ateliers et l’industrie.", "Point de rosée +3 °C"),
+           ("Par adsorption", "Un dessiccant retient la vapeur d’eau. Pour l’agroalimentaire, la pharmacie et les réseaux extérieurs exposés au gel.", "−40 °C à −70 °C"),
+           ("À membrane", "Des fibres creuses laissent s’échapper la vapeur d’eau. Sans électricité, idéal au point d’utilisation ou pour un équipement isolé.", "Point d’utilisation")],
     apps=[("Peinture et carrosserie", "Un air sec évite cratères et défauts d’aspect."), ("Agroalimentaire", "Air sec et propre au contact des emballages."), ("Pharmacie et cosmétique", "Point de rosée négatif pour les procédés sensibles."),
           ("Automatismes", "Vérins et distributeurs protégés de la corrosion."), ("Réseaux extérieurs", "Pas de gel dans les canalisations en hiver."), ("Électronique", "Air très sec pour les procédés de fabrication.")],
     adv_h2="Les avantages d’un air sec",
@@ -153,23 +150,22 @@ P = [
     cta=("De l’eau dans votre réseau&nbsp;?", "Nous mesurons votre besoin et installons le sécheur adapté, avec la filtration qui l’accompagne."),
   ),
   dict(
-    slug="filtration-air-comprime", label="Filtration et traitement", sub="Filtres, séparateurs, purgeurs", vignette="vignette-filtration",
+    slug="filtration-air-comprime", label="Filtration et traitement", sub="Filtres, séparateurs, purgeurs",
     focus="filtration de l’air comprimé", schema="Product",
     title="Filtration de l’air comprimé | Filtres et purgeurs – AFI",
     desc="Filtration de l’air comprimé : filtres ATS, séparateurs eau/huile et purgeurs de condensats pour atteindre la classe de pureté exigée par votre production.",
     h1='Filtration de l’air comprimé <span class="grad">et traitement des condensats</span>',
     lead="Poussières, eau, traces d’huile : la filtration de l’air comprimé retient ce que le compresseur aspire et produit. AFI dimensionne la cascade de filtres ATS, les purgeurs et le traitement des condensats selon la qualité d’air exigée par votre production.",
-    img="studio-filtration", alt="Filtres d’air comprimé ATS avec indicateur de colmatage", card="Filtres, séparateurs, purgeurs de condensats",
+    card="Filtres, séparateurs, purgeurs de condensats",
     kpis=[("0,01", "µm", "filtration submicronique"), ("0,003", "mg/m³", "huile résiduelle avec charbon actif"), ("3", "étages", "de filtration en cascade")],
     intro_h2="Une cascade de filtres adaptée à chaque usage",
     intro=["Chaque filtre a un rôle précis. Le préfiltre arrête les particules et l’eau liquide, le filtre coalescent retient les aérosols d’huile, le filtre à charbon actif supprime les vapeurs d’huile et les odeurs. Leur combinaison détermine la classe de pureté de votre air selon la norme ISO 8573-1.",
            "Les condensats récupérés contiennent de l’eau chargée d’huile : ils ne doivent pas partir à l’égout sans traitement. Un séparateur eau/huile les traite sur place, et des purgeurs électroniques les évacuent sans gaspiller d’air comprimé."],
-    fig=None,
     specs=[("Filtration particulaire", "Jusqu’à 0,01 µm"), ("Filtration coalescente", "Huile résiduelle jusqu’à 0,01 mg/m³"), ("Charbon actif", "Vapeurs d’huile jusqu’à 0,003 mg/m³"), ("Purgeurs", "Électroniques à détection de niveau, temporisés, à flotteur"), ("Séparateurs eau/huile", "Pour les condensats de compresseurs lubrifiés"), ("Suivi", "Indicateur de colmatage sur chaque filtre")],
     tech_h2="Filtrer, purger, traiter",
-    techs=[("Filtres particulaires et coalescents", "Ils retiennent poussières, eau liquide et aérosols d’huile, en plusieurs finesses selon la classe visée.", "1 µm à 0,01 µm", "filtre-a"),
-           ("Filtres à charbon actif", "Ils suppriment les vapeurs d’huile et les odeurs, pour les usages les plus sensibles.", "Jusqu’à 0,003 mg/m³", "filtre-b"),
-           ("Purgeurs et séparateurs", "Les purgeurs évacuent les condensats sans perte d’air, le séparateur traite l’eau huileuse sur place.", "Condensats maîtrisés", "purgeur")],
+    techs=[("Filtres particulaires et coalescents", "Ils retiennent poussières, eau liquide et aérosols d’huile, en plusieurs finesses selon la classe visée.", "1 µm à 0,01 µm"),
+           ("Filtres à charbon actif", "Ils suppriment les vapeurs d’huile et les odeurs, pour les usages les plus sensibles.", "Jusqu’à 0,003 mg/m³"),
+           ("Purgeurs et séparateurs", "Les purgeurs évacuent les condensats sans perte d’air, le séparateur traite l’eau huileuse sur place.", "Condensats maîtrisés")],
     apps=[("Peinture", "Un air sans huile ni particules pour un aspect parfait."), ("Agroalimentaire", "Air propre au contact indirect des produits."), ("Pharmacie", "Filtration finale et stérile en point d’utilisation."),
           ("Air respirable", "Traitement spécifique pour les masques et cagoules."), ("Instrumentation", "Air de commande propre et sec."), ("Industrie générale", "Protection des machines et des outils.")],
     adv_h2="Les avantages d’une filtration bien dimensionnée",
@@ -184,23 +180,22 @@ P = [
     cta=("Quelle qualité d’air pour votre production&nbsp;?", "Nous définissons la classe de pureté nécessaire et la cascade de filtres qui l’atteint, sans perte de charge inutile."),
   ),
   dict(
-    slug="reservoirs-air-comprime", label="Réservoirs", sub="Cuves d’air comprimé", vignette="reservoirs",
+    slug="reservoirs-air-comprime", label="Réservoirs", sub="Cuves d’air comprimé",
     focus="réservoir d’air comprimé", schema="Product",
     title="Réservoir d’air comprimé | Cuves Pauchard sur mesure – AFI",
     desc="Réservoirs d’air comprimé Pauchard verticaux ou horizontaux, de 50 à 10 000 litres, galvanisés ou peints. Dimensionnement, pose et suivi réglementaire par AFI.",
     h1='Réservoirs <span class="grad">d’air comprimé</span>',
     lead="Le réservoir d’air comprimé stocke l’air produit, stabilise la pression du réseau et espace les démarrages du compresseur. AFI dimensionne et installe les cuves Pauchard, puis assure leur suivi réglementaire.",
-    img="studio-reservoirs", alt="Réservoirs d’air comprimé Pauchard horizontal et vertical", card="Cuves dimensionnées pour chaque installation",
+    card="Cuves dimensionnées pour chaque installation",
     kpis=[("50 à 10 000", "L", "capacités courantes"), ("11", "bar", "pression de service standard"), ("2", "finitions", "galvanisée ou peinte")],
     intro_h2="Bien dimensionner son réservoir",
     intro=["Un réservoir trop petit fait démarrer et s’arrêter le compresseur trop souvent, ce qui use le moteur et gaspille de l’énergie. Un réservoir bien dimensionné absorbe les pointes de consommation, stabilise la pression et laisse l’eau se condenser avant le sécheur.",
            "Son volume dépend du débit du compresseur, de sa régulation et de vos pointes de consommation : nous le calculons pour chaque installation, et ajoutons si besoin un réservoir tampon près des postes les plus gourmands."],
-    fig=None,
     specs=[("Capacités", "50 à 10 000 litres"), ("Pression de service", "11 bar en standard, autres pressions sur demande"), ("Montage", "Vertical ou horizontal"), ("Finition", "Galvanisée à chaud ou peinte"), ("Équipements", "Soupape, manomètre, purge automatique"), ("Conformité", "Directive équipements sous pression 2014/68/UE")],
     tech_h2="Un réservoir pour chaque emplacement",
-    techs=[("Réservoir vertical", "Encombrement au sol réduit : le choix courant en salle des machines.", "Gain de place", None),
-           ("Réservoir horizontal", "Sous un compresseur à piston, dans un local bas ou en extérieur.", "Faible hauteur", None),
-           ("Réservoir tampon", "Au plus près des postes à forte consommation, pour stabiliser la pression en bout de réseau.", "Pointes absorbées", None)],
+    techs=[("Réservoir vertical", "Encombrement au sol réduit : le choix courant en salle des machines.", "Gain de place"),
+           ("Réservoir horizontal", "Sous un compresseur à piston, dans un local bas ou en extérieur.", "Faible hauteur"),
+           ("Réservoir tampon", "Au plus près des postes à forte consommation, pour stabiliser la pression en bout de réseau.", "Pointes absorbées")],
     apps=[("Salles des compresseurs", "Stockage principal en sortie de production."), ("Ateliers à consommation variable", "Absorbe les pointes sans démarrer le compresseur."), ("Lignes de production", "Pression stable pour les machines sensibles."),
           ("Réseaux étendus", "Réservoir tampon en bout de ligne."), ("Air de secours", "Une réserve pour sécuriser un arrêt propre."), ("Haute pression", "Réservoirs spécifiques pour les installations à 40 bar.")],
     adv_h2="Les avantages d’un réservoir bien dimensionné",
@@ -215,23 +210,22 @@ P = [
     cta=("Quel volume de réservoir pour votre installation&nbsp;?", "Nous calculons la capacité adaptée à votre compresseur et à vos pointes, et assurons le suivi de vos cuves."),
   ),
   dict(
-    slug="generateurs-azote-oxygene", label="Azote et oxygène", sub="Générateurs sur site", vignette="vignette-azote",
+    slug="generateurs-azote-oxygene", label="Azote et oxygène", sub="Générateurs sur site",
     focus="générateur d’azote", schema="Product",
     title="Générateur d’azote et d’oxygène industriel | ATS – AFI",
     desc="Générateurs d’azote ATS jusqu’à 99,999 % et d’oxygène jusqu’à 99,5 % : produisez votre gaz sur site, sans bouteilles ni livraisons. Étude et installation AFI.",
     h1='Générateurs <span class="grad">d’azote et d’oxygène</span> sur site',
     lead="Un générateur d’azote produit votre gaz directement à partir de l’air comprimé, sans bouteilles ni livraisons. AFI installe les générateurs ATS par adsorption ou par membrane, en azote jusqu’à 99,999 % et en oxygène jusqu’à 99,5 %.",
-    img="studio-azote", alt="Générateur d’azote ATS par adsorption PSA", card="Azote jusqu’à 99,999 %, oxygène jusqu’à 99,5 %",
+    card="Azote jusqu’à 99,999 %, oxygène jusqu’à 99,5 %",
     kpis=[("99,999", "%", "pureté d’azote maximale"), ("99,5", "%", "pureté d’oxygène"), ("0", "", "bouteille à commander ni à manipuler")],
     intro_h2="Produire son gaz plutôt que l’acheter",
     intro=["Le générateur sépare les molécules de l’air comprimé : l’azote ou l’oxygène est conservé, le reste retourne dans l’atmosphère. Vous disposez d’un gaz à la pureté exacte dont vous avez besoin, disponible en permanence.",
            "Fini les commandes, la location des bouteilles ou de la cuve, les ruptures et les manipulations. Le coût du gaz se résume à l’électricité du compresseur et à l’entretien : l’investissement est généralement amorti en quelques années, selon votre consommation."],
-    fig=("photo", [("conteneur", "Centrale de production d’air comprimé installée dans un conteneur", 1000, 748)], "Production en conteneur : compresseur, réservoir, sécheur et traitement prêts à raccorder."),
     specs=[("Azote par adsorption (PSA)", "95 à 99,999 %"), ("Azote par membrane", "95 à 99,5 %"), ("Oxygène (PSA)", "Jusqu’à 99,5 % selon technologie"), ("Pression de sortie", "Jusqu’à 10 bar, surpression possible"), ("Installation", "Armoire, skid ou conteneur"), ("Supervision", "Écran tactile, analyseur de pureté intégré")],
     tech_h2="Trois procédés de production",
-    techs=[("Azote par adsorption (PSA)", "Deux colonnes de tamis moléculaire retiennent l’oxygène en alternance. Pureté jusqu’à 99,999 % pour les usages exigeants.", "Jusqu’à 99,999 %", None),
-           ("Azote par membrane", "L’air traverse des fibres creuses qui laissent passer l’oxygène plus vite que l’azote. Simple et compact, sans pièce en mouvement.", "95 à 99,5 %", None),
-           ("Oxygène (PSA)", "Un tamis zéolithe retient l’azote pour concentrer l’oxygène : pisciculture, traitement de l’eau, oxycoupage.", "Jusqu’à 99,5 %", None)],
+    techs=[("Azote par adsorption (PSA)", "Deux colonnes de tamis moléculaire retiennent l’oxygène en alternance. Pureté jusqu’à 99,999 % pour les usages exigeants.", "Jusqu’à 99,999 %"),
+           ("Azote par membrane", "L’air traverse des fibres creuses qui laissent passer l’oxygène plus vite que l’azote. Simple et compact, sans pièce en mouvement.", "95 à 99,5 %"),
+           ("Oxygène (PSA)", "Un tamis zéolithe retient l’azote pour concentrer l’oxygène : pisciculture, traitement de l’eau, oxycoupage.", "Jusqu’à 99,5 %")],
     apps=[("Découpe laser", "Azote haute pureté pour des coupes sans oxydation."), ("Emballage alimentaire", "Conditionnement sous atmosphère protectrice."), ("Vins et boissons", "Inertage des cuves et mise en bouteille."),
           ("Électronique", "Brasage et soudure sans oxydation."), ("Chimie", "Inertage des réservoirs et des procédés."), ("Eau et pisciculture", "Oxygène pour l’oxygénation et le traitement de l’eau.")],
     adv_h2="Les avantages de la production sur site",
@@ -246,23 +240,22 @@ P = [
     cta=("Vous achetez de l’azote en bouteilles&nbsp;?", "Nous comparons votre coût actuel avec une production sur site et vous présentons le retour sur investissement."),
   ),
   dict(
-    slug="reseaux-air-comprime", label="Réseaux et accessoires", sub="Tubes et raccords", vignette="reseaux-tubes",
+    slug="reseaux-air-comprime", label="Réseaux et accessoires", sub="Tubes et raccords",
     focus="réseau d’air comprimé", schema="Product",
     title="Réseau d’air comprimé | Tubes aluminium AIRpipe – AFI",
     desc="Réseau d’air comprimé en tubes aluminium AIRpipe : tubes prédécoupés en atelier, raccords instantanés, pertes de charge réduites. Conception et pose par AFI.",
     h1='Réseaux <span class="grad">d’air comprimé</span> et accessoires',
     lead="Un réseau d’air comprimé bien conçu amène la bonne pression à chaque poste, sans fuite ni perte de charge. AFI conçoit vos réseaux en tubes aluminium AIRpipe, prédécoupés et préparés en atelier, puis les installe rapidement sur votre site.",
-    img="studio-reseaux", alt="Tubes de réseau d’air comprimé AIRpipe bleus, gris et verts", card="Tubes prédécoupés et raccords, préparés en atelier",
-    kpis=[("0", "", "soudure ni filetage"), ("7", "%", "d’énergie en plus par bar de pression perdu"), ("&lt;&nbsp;24", "h", "livraison des tubes en stock")],
+    card="Tubes prédécoupés et raccords, préparés en atelier",
+    kpis=[("0", "", "soudure ni filetage"), ("7", "%", "d’énergie en plus par bar de pression perdu"), ('<span class="lt">&lt;</span>24', "h", "livraison des tubes en stock")],
     intro_h2="Le réseau, maillon souvent oublié de l’air comprimé",
     intro=["Un réseau sous-dimensionné, des tubes en acier corrodés ou des raccords qui fuient font perdre plusieurs dixièmes de bar entre le compresseur et vos machines. Pour compenser, on augmente la pression du compresseur, et chaque bar supplémentaire coûte environ 7 % d’énergie en plus.",
            "Les tubes aluminium AIRpipe offrent une surface intérieure lisse qui ne rouille pas, des raccords instantanés étanches et un réseau modifiable à tout moment. Nous relevons votre implantation, préparons les tubes en atelier et les posons en limitant l’arrêt de vos ateliers."],
-    fig=None,
     specs=[("Matériau", "Aluminium extrudé, intérieur lisse"), ("Raccordement", "Raccords instantanés, sans soudure ni filetage"), ("Fluides", "Air comprimé, vide, azote"), ("Couleurs", "Bleu, gris, vert selon le fluide"), ("Accessoires", "Descentes, enrouleurs, flexibles, raccords rapides, filtres régulateurs"), ("Préparation", "Tubes prédécoupés et repérés en atelier")],
     tech_h2="Du réseau principal au poste de travail",
-    techs=[("Réseau principal", "Une boucle fermée autour de l’atelier équilibre la pression en tout point.", "Pression équilibrée", None),
-           ("Descentes et points d’utilisation", "Chaque poste reçoit sa vanne, son filtre régulateur et son raccord rapide.", "Au poste", None),
-           ("Accessoires", "Enrouleurs, flexibles, pistolets de soufflage et raccords de sécurité.", "Sur stock", None)],
+    techs=[("Réseau principal", "Une boucle fermée autour de l’atelier équilibre la pression en tout point.", "Pression équilibrée"),
+           ("Descentes et points d’utilisation", "Chaque poste reçoit sa vanne, son filtre régulateur et son raccord rapide.", "Au poste"),
+           ("Accessoires", "Enrouleurs, flexibles, pistolets de soufflage et raccords de sécurité.", "Sur stock")],
     apps=[("Ateliers mécaniques", "Des descentes au plus près des postes."), ("Lignes de production", "Une pression stable pour chaque machine."), ("Garages", "Réseau apparent, modifiable selon l’aménagement."),
           ("Azote et vide", "Le même système pour vos autres fluides."), ("Extension de bâtiment", "Le réseau existant se prolonge sans soudure."), ("Remplacement de réseau acier", "Fini la rouille et les fuites des vieux tubes.")],
     adv_h2="Les avantages d’un réseau en aluminium",
@@ -278,123 +271,136 @@ P = [
   ),
 ]
 
+# Mise en scène de chaque gamme : visuel principal, image et schéma animé de chaque technologie,
+# photo de chaque application (dans l’ordre de P[…]["techs"] et P[…]["apps"]).
+VISUELS = {
+    "compresseurs-a-vis": dict(
+        scene=("gamme-vis", "Compresseur à vis lubrifié Kaishan KRSL 30"), nom="Compresseurs à vis",
+        techs=[(("tech-vis-fixe", "Compresseur à vis Kaishan KRSD 125 à vitesse fixe", 0), "vis"), (("tech-vis-variable", "Compresseur à vis Kaishan KRSP 350 à deux étages", 0), "vis"),
+               (("outdoor", "Compresseur Gardner Denver sur réservoir, en version extérieure", 1), None), (("conteneur", "Centrale d’air comprimé installée dans un conteneur", 1), None)],
+        secteurs=["usinage", "pet", "bois", "garage", "imprimerie", "agro"]),
+    "compresseurs-sans-huile": dict(
+        scene=("gamme-sans-huile", "Compresseur à vis sans huile Kaishan KROF 200, air classe 0"), nom="Compresseurs sans huile",
+        techs=[(("tech-piston-sec", "Compresseur à piston sec ABAC Oilfree sur réservoir", 0), "piston"), (None, "scroll"), (("gamme-sans-huile", "Compresseur à vis sèche Kaishan KROF 200", 0), "vis"),
+               (("tech-vis-seche", "Compresseur sans huile Gardner Denver PureAir", 0), "vis-eau"), (None, "lobes")],
+        secteurs=["agro", "pharma", "electronique", "peinture", "chimie", "textile"]),
+    "compresseurs-pistons-palettes": dict(
+        scene=("gamme-pistons", "Compresseurs à piston ABAC : modèle Pro sur réservoir de 270 litres et modèle compact"), nom="Compresseurs à pistons et palettes",
+        techs=[(("tech-monoetage", "Compresseur à piston ABAC compact, mobile", 0), "piston"), (("tech-bietage", "Compresseur à piston biétagé ABAC sur réservoir de 500 litres", 0), "bietage"), (None, "piston"), (None, "palettes")],
+        secteurs=["garage", "peinture", "btp", "labo", "pet", "salle"]),
+    "secheurs-air-comprime": dict(
+        scene=("gamme-secheurs", "Sécheur frigorifique ATS DGK et sécheur par adsorption ATS HGK"), nom="Sécheurs d’air comprimé",
+        techs=[(("tech-frigo", "Gamme de sécheurs frigorifiques ATS", 0), "frigo"), (("tech-adsorption", "Gamme de sécheurs par adsorption ATS à colonnes", 0), "adsorption"), (None, "membrane")],
+        secteurs=["peinture", "agro", "pharma", "automatismes", "chimie", "electronique"]),
+    "filtration-air-comprime": dict(
+        scene=("gamme-filtration", "Filtre à charbon actif, filtre avec indicateur de colmatage et séparateur ATS"), nom="Filtration et traitement",
+        techs=[(("tech-filtres", "Filtres coalescents ATS avec indicateur de colmatage", 0), "filtre"), (("tech-charbon", "Filtre à charbon actif ATS", 0), "charbon"), (("purgeur", "Purgeur électronique de condensats", 0), None)],
+        secteurs=["peinture", "agro", "pharma", "soudure", "labo", "production"]),
+    "reservoirs-air-comprime": dict(
+        scene=("gamme-reservoirs", "Réservoirs d’air comprimé Pauchard, horizontal et vertical"), nom="Réservoirs d’air comprimé",
+        techs=[(("tech-cuve-v", "Réservoir d’air comprimé vertical", 0), None), (("tech-cuve-h", "Réservoir d’air comprimé horizontal", 0), None), (("salle-machines", "Salle des machines avec compresseur, traitement et réservoir", 1), None)],
+        secteurs=["salle", "usinage", "production", "entrepot", "automatismes", "pet"]),
+    "generateurs-azote-oxygene": dict(
+        scene=("gamme-azote", "Générateurs d’azote et d’oxygène ATS par adsorption PSA"), nom="Générateurs d’azote et d’oxygène",
+        techs=[(("tech-azote", "Générateur d’azote ATS par adsorption PSA", 0), "psa-n2"), (None, "membrane-n2"), (("tech-oxygene", "Générateur d’oxygène ATS par adsorption PSA", 0), "psa-o2")],
+        secteurs=["laser", "agro", "vin", "electronique", "chimie", "eau"]),
+    "reseaux-air-comprime": dict(
+        scene=("gamme-reseaux", "Tubes de réseau d’air comprimé AIRpipe bleus, gris et verts"), nom="Réseaux et accessoires",
+        techs=[(("tech-tubes", "Tubes AIRpipe en aluminium bleu, du plus petit au plus gros diamètre", 0), None), (("serv-maintenance", "Filtre régulateur et manomètre au point d’utilisation", 1), None), (("photo-gaines-alu", "Réseau aluminium posé en hauteur dans un atelier", 1), None)],
+        secteurs=["usinage", "production", "garage", "labo", "entrepot", "salle"]),
+}
+
+
 BY = {p["slug"]: p for p in P}
-PHOTOS = {"outdoor", "conteneur", "skid", "salle-machines"}
 
 
 def route(slug):
     return f"/produits/{slug}"
 
 
-def rel_products(slugs, c=4):
-    return rel_links([(route(s), thumb(BY[s]["vignette"]), BY[s]["label"], BY[s]["sub"]) for s in slugs], c)
+def prod_card(slug):
+    """Carte d’une gamme : la même sur l’accueil, au catalogue et dans « Compléter votre installation »."""
+    p, v = BY[slug], VISUELS[slug]
+    marques = " · ".join(MARQUES[b][0].replace("ATS Air Treatment Solutions", "ATS").replace("Réservoirs X. Pauchard", "Pauchard") for b in p["brands"])
+    return (f'<a class="prod" href="#{route(slug)}"><div class="prod-top">{marques}</div>'
+            f'<div class="prod-img"><img src="{{{{img:{v["scene"][0]}}}}}" alt="{v["scene"][1]}" width="1400" height="900" loading="lazy"></div>'
+            f'<div class="prod-body"><h3>{v["nom"]}</h3><p>{p["card"]}</p></div><span class="enc" aria-hidden="true"><span>{ico("arrow", "i i-go")}</span></span></a>')
 
 
-def prod_card(p):
-    brands = " · ".join(MARQUES[b][0].replace("ATS Air Treatment Solutions", "ATS").replace("Réservoirs X. Pauchard", "Pauchard") for b in p["brands"])
-    name = p["h1"].replace('<span class="grad">', "").replace("</span>", "")
-    title = {"compresseurs-pistons-palettes": "Compresseurs à pistons et palettes", "generateurs-azote-oxygene": "Générateurs d’azote et d’oxygène",
-             "filtration-air-comprime": "Filtration et traitement", "reseaux-air-comprime": "Réseaux et accessoires",
-             "compresseurs-a-vis": "Compresseurs à vis", "compresseurs-sans-huile": "Compresseurs sans huile"}.get(p["slug"], name)
-    return (f'<a class="prod" href="#{route(p["slug"])}"><div class="prod-img"><img src="{{{{img:{p["img"]}}}}}" alt="{p["alt"]}" width="960" height="600" loading="lazy"></div>'
-            f'<div class="prod-body"><h3>{title}</h3><p>{p["card"]}</p><span class="prod-brands">{brands}</span><span class="prod-more">Voir la gamme{ARR}</span></div></a>')
+def gammes():
+    return "".join(prod_card(p["slug"]) for p in P)
+
+
+def marques_bande(keys):
+    """Case « marques » de la bande de chiffres clés."""
+    logos = []
+    for k in keys:
+        name, img, w, h, _ = MARQUES[k]
+        logos.append(f'<img src="{{{{img:{img}}}}}" alt="{name}" width="{w}" height="{h}">' if img else f'<span class="txt-logo">{name}</span>')
+    return f'<div class="k-marques"><dt>{"Marques distribuées" if len(keys) > 1 else "Marque distribuée"}</dt><dd>{"".join(logos)}</dd></div>'
 
 
 def product_page(p):
-    s = p["slug"]
-    crumb = [("Produits", "/produits"), (p["label"], None)]
-    vis = studio(p["img"], p["alt"])
-    ctas = btn_devis(besoin="achat") + btn_urgence()
-    out = [phero(s, crumb, p["h1"], p["lead"], ctas, vis, kpis(p["kpis"]))]
+    s, v = p["slug"], VISUELS[p["slug"]]
+    img, alt = v["scene"]
+    out = [phero(s, [("Produits", "/produits"), (p["label"], None)], p["h1"], p["lead"], btn_devis(besoin="achat") + btn_urgence(),
+                 scene=(img, alt, 1400, 900), chiffres=p["kpis"], extra=marques_bande(p["brands"])),
+           subnav(p["label"], [(f"{s}-pres", "Présentation"), (f"{s}-tech", "Technologies"), (f"{s}-fiche", "Caractéristiques"), (f"{s}-outil", outils.COURT[s]), (f"{s}-apps", "Applications"), (f"{s}-faq", "Questions")])]
 
-    # Présentation + caractéristiques
-    fig = ""
-    if p.get("fig"):
-        kind, imgs, cap = p["fig"]
-        tags = "".join(f'<img src="{{{{img:{i}}}}}" alt="{a}" width="{w}" height="{h}" loading="lazy">' for i, a, w, h in imgs)
-        box = f'<div class="fig-studio">{tags}</div>' if kind == "studio" else tags
-        fig = f'<figure class="art-fig">{box}<figcaption>{cap}</figcaption></figure>'
-    intro = "".join(f"<p>{t}</p>" for t in p["intro"])
-    out.append(f'''<section class="sec" aria-labelledby="{s}-pres">
-  <div class="wrap split">
-    <div class="prose rv"><h2 class="h2" id="{s}-pres">{p["intro_h2"]}</h2>{intro}{fig}</div>
-    <div class="rv"><h3 class="tagline" style="margin-bottom:14px">Caractéristiques de la gamme</h3>{spec_table(p["specs"], "Valeurs indicatives selon les modèles. Fiche détaillée sur demande.", "Caractéristiques de la gamme " + p["label"])}
-      <div class="btns" style="margin-top:20px">{btn_devis("Recevoir une offre", "achat", "btn btn-primary")}<a class="btn btn-ghost" href="#{s}-docs">{ico("file")}Documentation</a></div></div>
-  </div>
-</section>''')
+    out.append(presentation(f"{s}-pres-h", p["intro_h2"], p["intro"], p["adv"], ancre=f"{s}-pres"))
 
-    # Technologies
-    cards = []
-    for i, (t, d, foot, img) in enumerate(p["techs"], 1):
-        cover = " cover" if img in PHOTOS else ""
-        im = f'<div class="card-img{cover}"><img src="{{{{img:{img}}}}}" alt="" loading="lazy"></div>' if img and all(x[3] for x in p["techs"]) else ""
-        cards.append(f'<article class="card">{im}<span class="card-n">{i:02d}</span><h3>{t}</h3><p>{d}</p><span class="card-foot">{foot}</span></article>')
-    c = 4 if len(p["techs"]) == 4 else 3
-    out.append(section(f"{s}-tech", sec_head(f"{s}-tech", p["tech_h2"], "Chaque installation est différente : nous choisissons la technologie d’après votre usage réel.") +
-                       f'<div class="cards rv stg" style="--c:{c}">{"".join(cards)}</div>', "sec sec-soft"))
+    techs = [(t, d, pied, im, pr) for (t, d, pied), (im, pr) in zip(p["techs"], v["techs"])]
+    out.append(section(f"{s}-tech-h", sec_head(f"{s}-tech-h", p["tech_h2"], "Chaque installation est différente : nous choisissons la technologie d’après votre usage réel.") +
+                       vitrine(f"{s}-vt", techs), "sec sec-soft", f"{s}-tech"))
 
-    # Applications
-    out.append(section(f"{s}-apps", sec_head(f"{s}-apps", f"Pour quelles applications&nbsp;?", "Quelques exemples d’usages que nous équipons en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.") + sectors(p["apps"])))
+    n = len(p["specs"])
+    plus = f'<a href="#" data-toast="Maquette&nbsp;: les fiches techniques seront fournies par AFI et ses constructeurs."><span>Fiche technique de la gamme</span>{ico("download")}</a>'
+    out.append(section(f"{s}-fiche-h", sec_head(f"{s}-fiche-h", "Caractéristiques et documentation", "Valeurs indicatives selon les modèles. La fiche détaillée de chaque machine vous est remise avec notre offre.") +
+                       fiche(p["specs"], plus, large=n % 4 == 2) + docs(p["docs"], "en-ligne rv"), "sec", f"{s}-fiche"))
 
-    # Avantages (fond bleu nuit)
-    out.append(f'''<section class="sec methode on-dark" aria-labelledby="{s}-adv">
-  <img class="meth-bg" src="{{{{img:fond-atelier}}}}" alt="" width="1920" height="1440" aria-hidden="true" loading="lazy">
-  <div class="wrap split">
-    <div class="rv"><p class="eyebrow">Avantages</p><h2 class="h2" id="{s}-adv" style="color:#fff">{p["adv_h2"]}</h2>
-      <p class="meth-intro">Et avec AFI : un stock permanent au dépôt des Yvelines, des centrales prémontées et testées en atelier, et la même équipe pour l’entretien.</p></div>
-    <div class="rv">{checks(p["adv"], two=True)}</div>
-  </div>
-</section>''')
+    out.append(outils.PRODUITS[s](s))
 
-    # Marques + documentation
-    n = len(p["brands"])
-    tiles = "".join(brand_tile(b) for b in p["brands"])
-    out.append(f'''<section class="sec" aria-labelledby="{s}-marques">
-  <div class="wrap split">
-    <div class="rv"><h2 class="h2" id="{s}-marques">{"Les marques de la gamme" if n > 1 else "La marque de la gamme"}</h2>
-      <ul class="brands" style="grid-template-columns:repeat({n},minmax(0,1fr));max-width:{300 * n}px">{tiles}</ul>
-      <a class="link" href="#/marques" style="margin-top:20px">Toutes nos marques{ARR}</a></div>
-    <div class="rv" id="{s}-docs"><h2 class="h2">Documentation technique</h2>{docs(p["docs"])}</div>
-  </div>
-</section>''')
+    apps = [(f"sect-{i}", t, d) for i, (t, d) in zip(v["secteurs"], p["apps"])]
+    out.append(section(f"{s}-apps-h", sec_head(f"{s}-apps-h", "Pour quelles applications&nbsp;?", "Quelques exemples d’usages que nous équipons en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.") +
+                       secteurs(apps), "sec", f"{s}-apps"))
 
     out.append(faq(f"{s}-faq", p["faq"], "Questions fréquentes", soft=True))
-    out.append(section(f"{s}-rel", sec_head(f"{s}-rel", "Compléter votre installation", "Toute la chaîne de l’air comprimé, chez un seul fournisseur.", link=f'<br><a class="link" href="#/produits">Tout le catalogue{ARR}</a>') + rel_products(p["related"])))
-    out.append(cta_band(f"{s}-cta", p["cta"][0], p["cta"][1], "achat"))
+    out.append(section(f"{s}-rel", sec_head(f"{s}-rel", "Compléter votre installation", "Toute la chaîne de l’air comprimé, chez un seul fournisseur.", link=f'<br><a class="link" href="#/produits">Tout le catalogue{ARR}</a>') +
+                       f'<div class="prod-grid rv">{"".join(prod_card(r) for r in p["related"])}</div>'))
+    out.append(cta_band(f"{s}-cta", p["cta"][0], p["cta"][1], "achat", second=f'<a class="btn btn-line-white" href="#/produits">Voir les autres gammes</a>'))
     return "\n".join(out)
 
 
+# La chaîne de l’air comprimé, de la production au point d’utilisation
+CHAINE = [("compresseurs-a-vis", "Produire", "Compresseur", "gamme-vis"), ("reservoirs-air-comprime", "Stocker", "Réservoir", "tech-cuve-v"), ("secheurs-air-comprime", "Sécher", "Sécheur", "tech-frigo"),
+          ("filtration-air-comprime", "Filtrer", "Filtres", "tech-filtres"), ("generateurs-azote-oxygene", "Générer", "Azote, oxygène", "tech-azote"), ("reseaux-air-comprime", "Distribuer", "Réseau", "tech-tubes")]
+
+
+def chaine():
+    li = "".join(f'<li><a class="maillon" href="#{route(s)}"><span class="maillon-img"><img src="{{{{img:{i}}}}}" alt="" width="1000" height="700" loading="lazy"></span><i aria-hidden="true"></i><strong>{t}</strong><span class="m-r">{v}</span></a></li>'
+                 for s, v, t, i in CHAINE)
+    return f'<ol class="chaine rv" style="--n:{len(CHAINE)}">{li}</ol>'
+
+
 def catalogue():
-    crumb = [("Produits", None)]
-    vis = studio("hero-centrale", "Centrale d’air comprimé : compresseur à vis Kaishan, sécheur et filtres ATS", 1600, 900,
-                 badge("sous", "24", "h", "Livraison rapide", "Matériel en stock au dépôt"))
-    out = [phero("catalogue", crumb, 'Compresseurs industriels et <span class="grad">équipements d’air comprimé</span>',
+    out = [phero("catalogue", [("Produits", None)], 'Compresseurs industriels et <span class="grad">équipements d’air comprimé</span>',
                  "Du compresseur industriel au réseau de distribution, AFI fournit chaque maillon de votre installation d’air comprimé : huit gammes de grands constructeurs, sélectionnées pour leur fiabilité et disponibles en stock dans les Yvelines.",
-                 btn_devis("Être conseillé", "achat") + btn_urgence(), vis,
-                 kpis([("8", "gammes", "du compresseur au réseau"), ("7", "marques", "partenaires"), ("&lt;&nbsp;24", "h", "livraison du matériel en stock")]))]
-    cards = "".join(prod_card(p) for p in P)
+                 btn_devis("Être conseillé", "achat") + btn_urgence(), scene=("hero-gamme", "Centrale d’air comprimé : compresseur à vis Kaishan, sécheur et filtres ATS", 1700, 930),
+                 chiffres=[("8", "gammes", "du compresseur au réseau"), ("7", "marques", "partenaires"), ('<span class="lt">&lt;</span>24', "h", "livraison du matériel en stock")])]
     out.append(section("cat-gammes", sec_head("cat-gammes", "Produire, traiter, stocker et distribuer votre air",
                                               "Chaque gamme présente ses technologies, ses caractéristiques, ses applications et sa documentation technique.") +
-                       f'<div class="prod-grid rv stg">{cards}</div>'))
-    sur = [("outdoor", 900, 822, "Compresseur Gardner Denver installé en extérieur sur son réservoir", "Extérieur", "Compresseurs extérieurs", "Une machine capotée pour l’extérieur quand le local manque de place ou de ventilation."),
-           ("conteneur", 1000, 748, "Centrale d’air comprimé complète installée dans un conteneur", "Conteneur", "Air ou azote en conteneur", "Production complète livrée dans un conteneur, prête à raccorder sur votre site."),
+                       f'<div class="prod-grid rv">{gammes()}</div>'))
+    out.append(section("cat-chaine", sec_head("cat-chaine", "Suivez l’air, du compresseur au poste de travail", "Chaque maillon compte : un sécheur absent ou un tube trop petit, et c’est toute l’installation qui consomme davantage.") +
+                       chaine(), "sec sec-soft"))
+    out.append(outils.catalogue("cat"))
+    sur = [("conteneur", 1000, 748, "Centrale d’air comprimé complète installée dans un conteneur", "Conteneur", "Air ou azote en conteneur", "Production complète livrée dans un conteneur, prête à raccorder sur votre site."),
            ("skid", 1100, 663, "Centrale d’air comprimé prémontée sur châssis", "Skid", "Production sur skid", "Compresseur, réservoir, sécheur et filtres montés et testés sur un même châssis."),
+           ("outdoor", 900, 822, "Compresseur Gardner Denver installé en extérieur sur son réservoir", "Extérieur", "Compresseurs extérieurs", "Une machine capotée pour l’extérieur quand le local manque de place ou de ventilation."),
            ("salle-machines", 1240, 551, "Salle des machines avec compresseur, filtres, sécheur et réservoir", "Sur mesure", "Sur mesure ou embarqué", "Centrales spécifiques et compresseurs embarqués, étudiés selon vos contraintes.")]
     pc = "".join(f'<article class="pcard"><div class="pcard-img"><img src="{{{{img:{i}}}}}" alt="{a}" width="{w}" height="{h}" loading="lazy"></div>'
                  f'<div class="pcard-body"><span class="tag">{t}</span><h3>{h3}</h3><p>{d}</p></div></article>' for i, w, h, a, t, h3, d in sur)
-    out.append(f'''<section class="sec methode on-dark" aria-labelledby="cat-mesure">
-  <img class="meth-bg" src="{{{{img:fond-atelier}}}}" alt="" width="1920" height="1440" aria-hidden="true" loading="lazy">
-  <div class="wrap">
-    <div class="sec-head rv"><div><p class="eyebrow">Solutions sur mesure</p><h2 id="cat-mesure" style="color:#fff">Quand l’installation standard ne suffit pas</h2></div>
-      <p class="sec-intro" style="color:rgba(255,255,255,.75)">Pas de local technique, un site isolé, un besoin mobile : nous concevons et préparons en atelier des centrales adaptées à votre site.</p></div>
-    <div class="pcards rv stg" style="--c:4">{pc}</div>
-  </div>
-</section>''')
-    guide = [("Lubrifié ou sans huile&nbsp;?", "Si l’air touche vos produits, le sans huile supprime tout risque de contamination. Sinon, le compresseur à vis lubrifié reste le plus économique.", "/produits/compresseurs-sans-huile", "Compresseurs sans huile"),
-             ("Vitesse fixe ou variable&nbsp;?", "Une consommation qui varie dans la journée rend la vitesse variable rentable. Notre audit vous donne la réponse chiffrée.", "/services/audit-energetique", "Audit énergétique"),
-             ("Quel traitement d’air&nbsp;?", "La qualité d’air exigée par votre production détermine le sécheur et la cascade de filtres à installer.", "/produits/secheurs-air-comprime", "Sécheurs d’air")]
-    gc = "".join(f'<article class="card"><span class="card-n">{i:02d}</span><h3>{t}</h3><p>{d}</p><a class="link" href="#{r}" style="margin-top:auto;padding-top:8px">{l}{ARR}</a></article>' for i, (t, d, r, l) in enumerate(guide, 1))
-    out.append(section("cat-guide", sec_head("cat-guide", "Comment choisir votre équipement", "Trois questions à vous poser avant d’investir. Nos techniciens y répondent avec vous, sur site.") + f'<div class="cards rv stg">{gc}</div>', "sec sec-soft"))
+    out.append(section("cat-mesure", sec_head("cat-mesure", "Quand l’installation standard ne suffit pas", "Pas de local technique, un site isolé, un besoin mobile : nous concevons et préparons en atelier des centrales adaptées à votre site.") +
+                       f'<div class="pcards rv" style="--c:4">{pc}</div>'))
     out.append(cta_band("cat-cta", "Un projet d’air comprimé&nbsp;?", "Un technicien étudie vos besoins réels avant tout investissement et vous propose l’installation adaptée, reprise de l’ancien matériel comprise.", "achat"))
     return "\n".join(out)
 
