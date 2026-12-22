@@ -150,7 +150,6 @@ html.nav-cachee .subnav{top:10px}
 .fiche .f-plus a:hover{background:rgba(255,255,255,.1)}
 .fiche .f-plus .i{width:22px;height:22px}
 .fiche .f-pdf{display:flex;align-items:center;gap:10px;font-family:var(--font-b);font-size:15px;font-weight:500;color:rgba(255,255,255,.9)}
-.fiche .f-plus a:hover .i-go use{animation:filer .5s var(--ease)}
 .fiche .f-large{grid-column:span 2}
 .docs.en-ligne{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 .docs.en-ligne .doc{height:100%}

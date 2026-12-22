@@ -1,16 +1,17 @@
-# Maquette AFI · site complet (v13)
+# Maquette AFI · site complet (v14)
 
-Maquette navigable du futur site d'AFI (Air Fluides Industrie), distributeur, installateur et mainteneur d'équipements d'air comprimé industriel : page d'accueil et 29 pages intérieures, dans un seul fichier HTML, avec écran d'ouverture animé et 18 simulateurs.
+Maquette navigable du futur site d'AFI (Air Fluides Industrie), distributeur, installateur et mainteneur d'équipements d'air comprimé industriel : page d'accueil et 28 pages intérieures, dans un seul fichier HTML, avec écran d'ouverture animé et 18 simulateurs.
 
-## Ce que change la version 13
+## Ce que change la version 14
 
-* **Écran d'ouverture** construit sur le logo : l'air est aspiré dans la vague, la pression monte de 0 à 7 bar et remplit les lettres, puis le logo rejoint l'en-tête.
-* **Passage d'une page à l'autre** par la vague du logo.
-* **Une forme de marque unique**, tirée du logo : l'inclinaison des lettres (12,3°), la grande vague et le dégradé.
-* **30 pages reprises une par une** : en-têtes, sommaires de page, cartes, fiches techniques, formulaires, pied de page.
-* **18 simulateurs** : un par page produit et par page service, plus le catalogue, la location et l'article.
-* **15 schémas animés** qui montrent le mécanisme de chaque technologie (vis, palettes, scroll, adsorption…).
-* **Logo vectorisé**, photos détourées des machines, nouvelles photos d'en-tête et une photo par secteur d'activité.
+* **Flèches des boutons** : au survol, la flèche reste visible en permanence et avance de 3 pixels. Elle ne sort plus de sa case.
+* **Notre point fort** : nouvelle image de la centrale en haute définition (2 200 × 1 326 px), même cadrage et mêmes repères 1 à 5. Voir « Image de la centrale » plus bas.
+* **Services (accueil)** : plus de petites photos dans la liste. Seule la grande photo change avec la ligne survolée. Sur téléphone et tablette, elle est placée au-dessus de la liste.
+* **Pied de page** : le grand logo AFI du bas est retiré.
+* **Catalogue** : le bloc « Quand l'installation standard ne suffit pas » est retiré, et le configurateur passe avant la chaîne de l'air.
+* **Page Réalisations en pause** : retirée des menus, du pied de page et du plan du site. Pour la remettre partout, vider la liste `EN_PAUSE` au début de `build.py`, puis relancer le script.
+
+Toujours en place depuis la version 13 : l'écran d'ouverture construit sur le logo, le passage d'une page à l'autre par la vague, l'inclinaison des lettres reprise dans tout le site, 18 simulateurs et 15 schémas animés.
 
 Les demandes précédentes restent appliquées : même taille de titres, huit cartes produits égales, aucun quadrillage, aucun grain, aucune case qui apparaît une par une, pas de barre de recherche ni d'Espace client.
 
@@ -18,7 +19,7 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 
 | Fichier | Rôle |
 |---|---|
-| `maquette-site-afi.html` | Maquette autonome et navigable (30 pages, images intégrées) : s'ouvre d'un double clic, même sans connexion |
+| `maquette-site-afi.html` | Maquette autonome et navigable (29 pages, images intégrées) : s'ouvre d'un double clic, même sans connexion |
 | `seo-pages.md` | Tableau généré des balises SEO de chaque page (title, meta, H1, mot-clé, Schema) à reprendre dans Rank Math |
 | `src/template.html` | Enveloppe commune : écran d'ouverture, en-tête, méga-menus, pied de page |
 | `src/css/01…08` | Styles : base et jetons, composants, en-tête et pied, accueil, pages, outils, ouverture et transitions, responsive |
@@ -32,8 +33,9 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 | `src/outils.py` | Balisage des simulateurs (réglages, résultats, textes) |
 | `src/pages_produits.py` | Catalogue et les huit pages gammes |
 | `src/pages_services.py` | Vue d'ensemble des services, sept pages services et page Location |
-| `src/pages_afi.py` | Qui sommes-nous, marques, réalisations, actualités et article, contact, pages légales, plan du site et 404 |
+| `src/pages_afi.py` | Qui sommes-nous, marques, réalisations (en pause), actualités et article, contact, pages légales, plan du site et 404 |
 | `src/assets/` | Images WebP, logo vectoriel `logo-afi.svg` et carte SVG de la zone d'intervention |
+| `src/centrale-3d/` | Scène 3D de la centrale prémontée : caméra, volumes, matières, étiquettes |
 | `src/polices/` | Saira, Barlow et JetBrains Mono (sous-ensemble latin), intégrées au fichier. Licence SIL Open Font 1.1, https://openfontlicense.org |
 | `build.py` | Assemble la maquette autonome à partir des sources |
 
@@ -43,7 +45,7 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 python3 build.py
 ```
 
-Le script assemble les pages, ajoute les espaces insécables de la typographie française et intègre chaque image une seule fois : les balises `<img>` reçoivent leur image quand leur page s'affiche, ce qui garde le fichier léger malgré les 30 pages. Il affiche ensuite un contrôle SEO page par page et vérifie les liens internes, les ancres, les images sans ALT et les identifiants en double. Il réécrit enfin `seo-pages.md`.
+Le script assemble les pages, ajoute les espaces insécables de la typographie française et intègre chaque image une seule fois : les balises `<img>` reçoivent leur image quand leur page s'affiche, ce qui garde le fichier léger malgré les 29 pages. Il affiche ensuite un contrôle SEO page par page et vérifie les liens internes, les ancres, les images sans ALT et les identifiants en double. Il réécrit enfin `seo-pages.md`.
 
 ## Écran d'ouverture
 
@@ -65,7 +67,7 @@ Chaque page a sa propre adresse (`#/produits/compresseurs-a-vis`, `#/contact`…
 | Produits | Catalogue `/produits`, puis une page par gamme : compresseurs à vis, sans huile, pistons et palettes, sécheurs, filtration, réservoirs, azote et oxygène, réseaux |
 | Services | Vue d'ensemble `/services`, puis conseil et dimensionnement, audit énergétique, installation, maintenance, dépannage, modernisation, pièces détachées |
 | Location | `/location-compresseur` : cas d'usage, simulateur, parc filtrable et formulaire de devis de location |
-| AFI | Qui sommes-nous, marques, réalisations, actualités, article sur les fuites d'air comprimé, contact |
+| AFI | Qui sommes-nous, marques, actualités, article sur les fuites d'air comprimé, contact (réalisations : en pause) |
 | Informations | Mentions légales, politique de confidentialité, gestion des cookies, plan du site, page 404 |
 
 ## Identité
@@ -99,7 +101,7 @@ Chaque page a sa propre adresse (`#/produits/compresseurs-a-vis`, `#/contact`…
 * **Gamme de produits** (cahier des charges : pages homogènes) : machine détourée et chiffres clés, sommaire de page fixe, présentation, technologies avec schéma animé, fiche technique en cases et documents PDF, simulateur, applications en photos, questions fréquentes, place de la gamme dans la chaîne de l'air et gammes liées.
 * **Service** : en-tête à photo coupée selon l'inclinaison du logo, sommaire de page, présentation, étapes, simulateur, bloc propre au service (pannes, formules d'entretien, financement, pièces…), questions fréquentes et services liés. Le dépannage met le numéro d'urgence en premier.
 * **Location** : simulateur qui choisit la plus petite machine du parc couvrant le débit demandé, parc filtrable par version (seul, skid, conteneur), et formulaire prérempli avec la machine choisie.
-* **Réalisations** : filtres par type de projet ; contexte, besoin, solution et trois résultats chiffrés pour chaque cas.
+* **Réalisations** (en pause) : filtres par type de projet ; contexte, besoin, solution et trois résultats chiffrés pour chaque cas.
 * **Actualités** : article à la une, filtres et cartes. L'article sur les fuites est entièrement rédigé, avec sommaire fixe et simulateur.
 * **Contact** : formulaire complet, carte de Prosper Ducloux, dépôt et horaires. Les boutons « Demander un devis » de tout le site mènent à cette page et cochent le bon besoin.
 
@@ -127,7 +129,21 @@ Chaque simulateur se règle à la souris, au doigt ou au clavier, et son bouton 
 | Pièces détachées | Lire la plaque signalétique | Textes, sans calcul |
 | Location | Quel compresseur louer | Plus petite machine du parc qui couvre le débit |
 
-Sources des formules : [perte de charge](https://www.firgelliauto.com/blogs/engineering-calculators/compressed-air-pipe-pressure-drop-calculator), [débit de fuite](https://ctenergysavings.atlascopco.com/en/eliminate-air-leaks), [classes ISO 8573-1](https://www.atlascopco.com/fr-fr/compressors/wiki/compressed-air-articles/compressed-air-quality), [équipements sous pression, arrêté du 20 novembre 2017](https://aida.ineris.fr/reglementation/arrete-201117-relatif-suivi-service-equipements-sous-pression-recipients-a-pression). Le simulateur Réservoirs cite deux seuils réglementaires, 200 et 10 000 bar·L. Le second n'est que partiellement confirmé par ces sources : à vérifier avec AFI.
+**D'où viennent ces simulateurs.** Ils ne sont pas dans le cahier des charges : c'est une proposition d'Aurea Media pour qualifier les demandes et se démarquer des concurrents. Ils ne reposent sur aucune donnée constructeur d'AFI, de Gardner Denver ou de Kaishan.
+
+**Vitesse fixe ou variable.** Le calcul est `puissance × heures × (part absorbée en fixe − part absorbée en variable) × prix du kWh`. Les deux courbes sont des lois usuelles des compresseurs à vis. Elles ont été comparées au tableau 1 du [guide de mesure du département de l'Énergie américain](https://www.energy.gov/sites/prod/files/2015/01/f19/UMPChapter22-compressed-air-evaluation.pdf) (Uniform Methods Project, chapitre 22) :
+
+| Débit demandé | Fixe, petit réservoir | Fixe, grand réservoir | Fixe, simulateur | Variable, guide | Variable, simulateur |
+|---|---|---|---|---|---|
+| 20 % | 63 % | 42 % | 51 % | 24 à 28 % | 25 % |
+| 40 % | 81 % | 60 % | 65 % | 41 à 45 % | 44 % |
+| 60 % | 92 % | 76 % | 78 % | 60 % | 64 % |
+| 80 % | 98 % | 89 % | 89 % | 80 % | 83 % |
+| 100 % | 100 % | 100 % | 100 % | 100 % | 103 % |
+
+Le simulateur suit donc le cas d'une installation avec un réservoir bien dimensionné et n'exagère pas l'économie. Exemple à 30 kW, 4 000 h par an, 60 % de charge et 0,15 € le kWh : 2 530 € par an dans le simulateur, 2 880 € avec le tableau et un grand réservoir, 5 760 € avec un petit réservoir. Avant la mise en ligne, remplacer ces courbes par celles des fiches techniques des machines vendues par AFI.
+
+Sources des autres formules : [perte de charge](https://www.firgelliauto.com/blogs/engineering-calculators/compressed-air-pipe-pressure-drop-calculator), [débit de fuite](https://ctenergysavings.atlascopco.com/en/eliminate-air-leaks), [classes ISO 8573-1](https://www.atlascopco.com/fr-fr/compressors/wiki/compressed-air-articles/compressed-air-quality), [équipements sous pression, arrêté du 20 novembre 2017](https://aida.ineris.fr/reglementation/arrete-201117-relatif-suivi-service-equipements-sous-pression-recipients-a-pression). Le simulateur Réservoirs cite deux seuils réglementaires, 200 et 10 000 bar·L. Le second n'est que partiellement confirmé par ces sources : à vérifier avec AFI.
 
 ## SEO (Rank Math)
 
@@ -135,9 +151,10 @@ Chaque page a un seul H1, un mot-clé principal présent dans le SEO Title, la m
 
 ## Contrôles effectués
 
-* Les 30 pages sur huit largeurs d'écran (360 à 1 920 px) : aucune erreur, aucun débordement, aucune image manquante, aucun texte coupé.
-* Essais d'usage automatisés : ouverture, menus au clavier et au doigt, menu mobile, formulaires, filtres, carte, repères, questions fréquentes, bouton Précédent, 589 liens internes et les 18 simulateurs.
-* Contraste : environ 10 000 textes mesurés sur ordinateur et sur téléphone. Quelques textes très courts restent entre 4 et 4,5 sur téléphone, et les étiquettes de la carte s'appuient sur leur contour.
+* Les 29 pages sur huit largeurs d'écran (360 à 1 920 px) : aucune erreur, aucun débordement, aucune image manquante, aucun texte coupé.
+* Essais d'usage automatisés : ouverture, menus au clavier et au doigt, menu mobile, formulaires, filtres, carte, repères, questions fréquentes, bouton Précédent, 582 liens internes et les 18 simulateurs.
+* Flèches : les quinze modèles de boutons et de liens du site suivis image par image pendant le survol. La flèche reste dans sa case, opaque et lisible.
+* Contraste : environ 10 000 textes mesurés sur ordinateur et sur téléphone pour la version 13, puis à nouveau sur les pages modifiées. Quelques textes très courts restent entre 4 et 4,5 sur téléphone, et les étiquettes de la carte s'appuient sur leur contour.
 * Contrôles faits avec Chromium. **À faire sur le site final** : Safari et Firefox sur de vrais appareils, puis Core Web Vitals. Le passage de page en vague est remplacé par un changement simple sur les navigateurs qui ne le prennent pas en charge.
 
 ## Points à confirmer avec le client
@@ -148,11 +165,29 @@ Chaque page a un seul H1, un mot-clé principal présent dans le SEO Title, la m
 4. Marques par gamme : la carte « Compresseurs sans huile » montre un Kaishan KROF, les marques affichées sont donc « Gardner Denver · Kaishan ». À valider avec AFI.
 5. Adresse du dépôt (le point de la carte est placé à titre indicatif), horaires, nom de domaine et adresse e-mail de contact. Sur la page Contact et les pages légales, les informations manquantes sont surlignées en jaune.
 6. Coquilles de la présentation à ne pas reprendre : « ATI » au lieu de « AFI », et le nom de l'ERP (« 2M OS »).
-7. Contenus qui rendraient le site plus crédible : photos réelles (atelier, centrale prémontée, dépôt, techniciens, camion), une réalisation chiffrée, logos de quelques clients avec leur accord, et confirmation des chiffres (85 % et 99 %).
-8. Contenus d'exemple rédigés pour la maquette, à valider ou remplacer : le parc de location (références LOC, modèles et caractéristiques), les cinq réalisations et leurs résultats, les articles d'actualité (seul celui sur les fuites est rédigé), les trois formules d'entretien, les horaires, et les caractéristiques indicatives des gammes.
-9. Hypothèses des simulateurs (tableau plus haut) et conseils de la page Dépannage.
-10. Engagements à confirmer avant mise en ligne : étude et proposition sans engagement, priorité d'intervention sous contrat, livraison sous 8 h hors Île-de-France, marques entretenues citées sur la page Marques.
-11. Phase 2, non maquettée : boutique en ligne et espace client (extranet), prévus plus tard par le cahier des charges.
+7. Image de la centrale : c'est une reconstitution en 3D. L'image d'origine en haute définition, ou mieux une vraie photo d'une centrale montée par AFI, la remplacera avantageusement.
+8. Contenus qui rendraient le site plus crédible : photos réelles (atelier, centrale prémontée, dépôt, techniciens, camion), une réalisation chiffrée, logos de quelques clients avec leur accord, et confirmation des chiffres (85 % et 99 %).
+9. Contenus d'exemple rédigés pour la maquette, à valider ou remplacer : le parc de location (références LOC, modèles et caractéristiques), les cinq réalisations et leurs résultats (page en pause), les articles d'actualité (seul celui sur les fuites est rédigé), les trois formules d'entretien, les horaires, et les caractéristiques indicatives des gammes.
+10. Hypothèses des simulateurs (tableau plus haut) et conseils de la page Dépannage.
+11. Engagements à confirmer avant mise en ligne : étude et proposition sans engagement, priorité d'intervention sous contrat, livraison sous 8 h hors Île-de-France, marques entretenues citées sur la page Marques.
+12. Phase 2, non maquettée : boutique en ligne et espace client (extranet), prévus plus tard par le cahier des charges.
+
+## Image de la centrale
+
+L'image de la présentation AFI ne fait que 513 × 309 px : l'agrandir ne pouvait pas donner un résultat net. La même scène a donc été reconstruite en 3D, puis calculée en haute définition :
+
+* La caméra est calée sur l'image d'origine (écart moyen de 1 px) : les repères 1 à 5 tombent aux mêmes endroits.
+* Compresseur, réservoir, sécheur, filtres, tuyauterie et châssis reprennent la disposition et les proportions d'origine. Les détails illisibles sur l'original (afficheurs, manomètre, plaque, visserie) sont interprétés : ce ne sont pas des caractéristiques à garantir.
+* Le logo Gardner Denver vient du fichier déjà utilisé dans le bloc Marques.
+
+Pour changer l'angle, la lumière ou la taille (environ un quart d'heure de calcul sur quatre cœurs) :
+
+```bash
+pip install bpy==5.3.1 pillow
+python3 src/centrale-3d/etiquettes.py
+python3 src/centrale-3d/scene.py centrale.png 2200 220
+python3 src/centrale-3d/finition.py centrale.png src/assets/skid.webp
+```
 
 ## Crédits photo
 

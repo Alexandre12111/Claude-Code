@@ -128,7 +128,7 @@
 .cf-t strong{display:block;margin:3px 0 3px;padding-right:44px;font-family:var(--font-h);font-size:17.5px;font-weight:600;line-height:1.24;color:var(--ink)}
 .cf-t>span{display:block;padding-right:40px;font-size:15px;line-height:1.4;color:var(--muted)}
 .config .i-go{position:absolute;right:16px;bottom:16px;width:38px;height:38px;padding:10px;border-radius:12px;background:var(--bg-tint);color:var(--blue-600);transition:background-color .25s,color .25s}
-.config a:hover .i-go{background:var(--blue-600);color:#fff}
+.config a:hover .i-go{background:#CFE3F7}
 
 /* diagnostic de panne */
 .diag h3{margin-bottom:6px;color:#fff;font-size:clamp(1.35rem,1.15rem + .8vw,1.8rem)}

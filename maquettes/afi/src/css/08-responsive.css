@@ -61,8 +61,8 @@
   .fc-stock{left:16px}
   .serv-layout{display:flex;flex-direction:column;gap:0}
   .serv-aside{display:contents}
-  .js .serv-preview{display:none}
-  .serv-list{order:1;margin-top:18px}
+  .serv-preview{width:100%;margin:24px 0 0}
+  .serv-list{order:1;width:100%;margin-top:18px}
   .serv-btns{order:2;margin-top:26px}
   .serv-btns .btn{flex:1 1 220px}
   .band::before{background:linear-gradient(180deg,rgba(5,20,40,.8) 0%,rgba(5,20,40,.93) 40%,rgba(5,20,40,.97) 100%)}
@@ -139,6 +139,7 @@
   :root{--hh:78px}
   body{font-size:16.5px;padding-bottom:84px}
   .mobile-bar{display:flex}
+  .footer{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
   .tb-links{display:none}
   .topbar-in{justify-content:center;min-height:38px;padding:0 16px;font-size:13px;text-align:center}
   .tb-msg::before{display:none}
@@ -165,11 +166,10 @@
   .prod-body p{font-size:14.5px;line-height:1.38}
   .prod .enc{width:56px;height:56px;border-top-left-radius:21px;--nr:16px}
   .prod .enc>span{width:46px;height:46px;border-radius:15px}
-  .srow{grid-template-columns:96px minmax(0,1fr);column-gap:16px;padding:12px 0;align-items:center}
+  .srow{grid-template-columns:minmax(0,1fr) 40px;column-gap:12px;padding:15px 0}
   .srow:hover,.srow.is-on,.srow:focus-visible{background:none;box-shadow:none}
-  .srow::before{left:112px;right:0}
-  .srow-ph{width:96px;height:74px}
-  .srow-arr{display:none}
+  .srow::before,.srow.is-on::before{left:0;right:0;opacity:1!important}
+  .srow-arr,.srow.is-on .srow-arr{width:40px;height:40px;padding:11px;border-radius:12px;background:#fff;color:var(--blue-600)}
   .srow.is-on h3{color:var(--ink)}
   .srow.urgent h3,.srow.urgent.is-on h3{color:#A32A1F}
   .gauges{gap:10px}
@@ -344,7 +344,7 @@
 /* ---------- Impression ---------- */
 @media print{
   .js .rv,.js .rvi{opacity:1;transform:none;-webkit-clip-path:none;clip-path:none}
-  .ouverture,.topbar,.site-header,.mobile-bar,.subnav,.flux,.toast,.foot-logo{display:none!important}
+  .ouverture,.topbar,.site-header,.mobile-bar,.subnav,.flux,.toast{display:none!important}
   main{margin-top:0}
   .phero,.hero{padding-top:20px}
 }

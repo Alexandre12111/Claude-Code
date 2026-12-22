@@ -137,22 +137,27 @@ def favicon():
 
 
 # ---------- Pages ----------
+# Pages en pause : retirées du site, des menus et du plan. Vider la liste les remet partout.
+EN_PAUSE = ["/realisations"]
+
+
 def collect():
     home = dict(route="/", nav="", label="Accueil", parent=None,
                 title="Air comprimé industriel en Île-de-France | Compresseurs AFI",
                 desc="Air comprimé industriel en Île-de-France, Eure, Eure-et-Loir et Loiret : vente, installation, maintenance et location de compresseurs. Stock au dépôt (78).",
                 focus="air comprimé industriel", schema="LocalBusiness + FAQPage + WebSite",
                 html=read("pages", "accueil.html").replace("{{gammes}}", pages_produits.gammes()))
-    prod, serv, afi = pages_produits.views(), pages_services.views(), pages_afi.views()
+    prod, serv = pages_produits.views(), pages_services.views()
+    afi = [v for v in pages_afi.views() if v["route"] not in EN_PAUSE]
     by = {v["route"]: v for v in afi}
     groups = [
         ("Produits", [(v["route"], v["label"]) for v in prod]),
         ("Services", [(v["route"], v["label"]) for v in serv]),
-        ("AFI", [("/", "Accueil")] + [(r, by[r]["label"]) for r in ("/qui-sommes-nous", "/marques", "/realisations", "/actualites", "/actualites/detecter-fuites-air-comprime", "/contact")]),
+        ("AFI", [("/", "Accueil")] + [(r, by[r]["label"]) for r in ("/qui-sommes-nous", "/marques", "/realisations", "/actualites", "/actualites/detecter-fuites-air-comprime", "/contact") if r in by]),
         ("Informations", [(r, by[r]["label"]) for r in ("/mentions-legales", "/politique-de-confidentialite", "/cookies")]),
     ]
     plan = dict(route="/plan-du-site", nav="", label="Plan du site", parent=None, title="Plan du site | AFI Air Fluides Industrie",
-                desc="Plan du site d’AFI Air Fluides Industrie : toutes les pages produits, services, réalisations, actualités et informations pratiques en un coup d’œil.",
+                desc="Plan du site d’AFI Air Fluides Industrie : toutes les pages produits, services, marques, actualités et informations pratiques en un coup d’œil.",
                 focus="", schema="WebPage", html=pages_afi.sitemap(groups))
     afi_main = [v for v in afi if v["route"] != "/404"]
     return [home] + prod + serv + afi_main + [plan, by["/404"]]
@@ -185,6 +190,8 @@ def main():
     src = open(SRC, encoding="utf-8").read()
     views = collect()
     src = src.replace("{{views}}", "\n".join(wrap(v) for v in views))
+    for r in EN_PAUSE:
+        src = re.sub(rf'<li[^>]*><a[^>]*href="#{re.escape(r)}"[^>]*>[^<]*</a></li>\s*', "", src)
 
     # 1. Typographie, dans le body seulement
     head, sep, body = src.partition("<body>")
@@ -208,6 +215,7 @@ def main():
     page = re.sub(r'src="\{\{img:([\w-]+)\}\}"', src_attr, page)
     for n in re.findall(r"'((?:gamme|tech)-[a-z-]+)'", read("js", "04-outils.js")):  # images choisies par les outils
         need(n)
+    page = re.sub(r'data-ph="\{\{img:([\w-]+)\}\}"', lambda m: src_attr(m).replace("data-img", "data-ph"), page)  # photos affichées au survol
     left = re.findall(r"\{\{img:([\w-]+)\}\}", page)
     if left:
         sys.exit(f"Images hors attribut src : {left}")

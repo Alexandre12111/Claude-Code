@@ -374,20 +374,19 @@
   const preview = $('.serv-preview');
   if (preview) {
     const layers = $$('img', preview), spTag = $('.sp-tag', preview), rows = $$('.srow');
-    let on = null, layer = 0;
+    let on = rows[0], layer = 0;
     const showRow = row => {
       if (row === on) return;
       rows.forEach(r => r.classList.toggle('is-on', r === row));
       layer ^= 1;
       const next = layers[layer], prev = layers[layer ^ 1];
-      next.src = imgUrl($('.srow-ph', row).dataset.img);
-      prev.classList.remove('on'); next.classList.remove('on'); void next.offsetWidth; if (on) next.classList.add('on'); next.style.zIndex = 1; prev.style.zIndex = 0;
+      next.src = imgUrl(row.dataset.ph); next.alt = row.dataset.alt; prev.alt = '';
+      prev.classList.remove('on'); next.classList.remove('on'); void next.offsetWidth; next.classList.add('on'); next.style.zIndex = 1; prev.style.zIndex = 0;
       spTag.textContent = row.dataset.tag;
       spTag.classList.toggle('urgent', row.classList.contains('urgent'));
       on = row;
     };
     rows.forEach(r => ['mouseenter', 'focus'].forEach(ev => r.addEventListener(ev, () => showRow(r))));
-    showRow(rows[0]);
   }
 
   /* ---------- Revoir l’ouverture (pour la présentation de la maquette) ---------- */

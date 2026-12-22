@@ -390,17 +390,9 @@ def catalogue():
     out.append(section("cat-gammes", sec_head("cat-gammes", "Produire, traiter, stocker et distribuer votre air",
                                               "Chaque gamme présente ses technologies, ses caractéristiques, ses applications et sa documentation technique.") +
                        f'<div class="prod-grid rv">{gammes()}</div>'))
+    out.append(outils.catalogue("cat"))
     out.append(section("cat-chaine", sec_head("cat-chaine", "Suivez l’air, du compresseur au poste de travail", "Chaque maillon compte : un sécheur absent ou un tube trop petit, et c’est toute l’installation qui consomme davantage.") +
                        chaine(), "sec sec-soft"))
-    out.append(outils.catalogue("cat"))
-    sur = [("conteneur", 1000, 748, "Centrale d’air comprimé complète installée dans un conteneur", "Conteneur", "Air ou azote en conteneur", "Production complète livrée dans un conteneur, prête à raccorder sur votre site."),
-           ("skid", 1100, 663, "Centrale d’air comprimé prémontée sur châssis", "Skid", "Production sur skid", "Compresseur, réservoir, sécheur et filtres montés et testés sur un même châssis."),
-           ("outdoor", 900, 822, "Compresseur Gardner Denver installé en extérieur sur son réservoir", "Extérieur", "Compresseurs extérieurs", "Une machine capotée pour l’extérieur quand le local manque de place ou de ventilation."),
-           ("salle-machines", 1240, 551, "Salle des machines avec compresseur, filtres, sécheur et réservoir", "Sur mesure", "Sur mesure ou embarqué", "Centrales spécifiques et compresseurs embarqués, étudiés selon vos contraintes.")]
-    pc = "".join(f'<article class="pcard"><div class="pcard-img"><img src="{{{{img:{i}}}}}" alt="{a}" width="{w}" height="{h}" loading="lazy"></div>'
-                 f'<div class="pcard-body"><span class="tag">{t}</span><h3>{h3}</h3><p>{d}</p></div></article>' for i, w, h, a, t, h3, d in sur)
-    out.append(section("cat-mesure", sec_head("cat-mesure", "Quand l’installation standard ne suffit pas", "Pas de local technique, un site isolé, un besoin mobile : nous concevons et préparons en atelier des centrales adaptées à votre site.") +
-                       f'<div class="pcards rv" style="--c:4">{pc}</div>'))
     out.append(cta_band("cat-cta", "Un projet d’air comprimé&nbsp;?", "Un technicien étudie vos besoins réels avant tout investissement et vous propose l’installation adaptée, reprise de l’ancien matériel comprise.", "achat"))
     return "\n".join(out)
 

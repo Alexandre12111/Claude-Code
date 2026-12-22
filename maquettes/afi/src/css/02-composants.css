@@ -8,22 +8,21 @@
 .btn-lg{--h:56px;padding:0 24px;font-size:16.5px;border-radius:15px}
 .btn-sm{--h:44px;padding:0 15px;font-size:14.5px;border-radius:11px}
 .btn-sm .i{width:16px;height:16px}
-/* flèche dans sa case : elle sort à droite et revient par la gauche au survol */
+/* flèche dans sa case : toujours visible, elle avance de quelques pixels au survol */
 .btn:has(.i-go){gap:16px;padding-right:7px}
 .btn-lg:has(.i-go){gap:20px;padding-right:8px}
-.btn .i-go{width:calc(var(--h) - 14px);height:calc(var(--h) - 14px);padding:calc((var(--h) - 32px) / 2);border-radius:8px;background:rgba(255,255,255,.16);transition:background-color .25s,color .25s}
+.btn .i-go{width:calc(var(--h) - 14px);height:calc(var(--h) - 14px);padding:calc((var(--h) - 32px) / 2);border-radius:8px;background:rgba(255,255,255,.16);transition:background-color .25s}
 .btn-lg .i-go{width:40px;height:40px;padding:11px;border-radius:10px}
-.i-go use{transform:none}
-.btn:hover .i-go use{animation:filer .5s var(--ease)}
-@keyframes filer{0%{transform:none}48%{transform:translateX(34px)}49%{transform:translateX(-34px)}100%{transform:none}}
+:is(.i-go,.enc .i,.srow-arr) use{transition:transform .35s var(--ease)}
+:is(.btn:hover .i-go,.config a:hover .i-go,a:hover>.enc .i,.pcard:hover .enc .i,.srow:hover .srow-arr) use{transform:translateX(3px)}
 .btn-primary{background:var(--grad-logo) 0 0/170% 100%;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(4,14,28,.16)}
 .on-dark .btn-primary{background-image:linear-gradient(115deg,#0A4C9C 0%,#0866C2 52%,#0A7AD2 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 1px rgba(255,255,255,.08)}
 .btn-primary:hover{background-position:100% 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 28px -14px rgba(5,83,166,.85)}
-.btn-primary:hover .i-go{background:#fff;color:var(--blue-600)}
+.btn-primary:hover .i-go{background:rgba(255,255,255,.28)}
 .btn-ghost{color:var(--ink);border:1.5px solid #D6D9DD;background:#fff}
 .btn-ghost:hover{border-color:var(--blue-600);color:var(--blue-600)}
 .btn-ghost .i-go{background:var(--bg-tint);color:var(--blue-600)}
-.btn-ghost:hover .i-go{background:var(--blue-600);color:#fff}
+.btn-ghost:hover .i-go,.btn-white:hover .i-go{background:#CFE3F7}
 .btn-urgent{background:#fff;color:var(--ink);border:1.5px solid #EFC6C1}
 .btn-urgent strong{color:var(--red);font-weight:600}
 .btn-urgent:hover{border-color:var(--red);background:#FFFAF9}
@@ -81,7 +80,6 @@
 .enc>span{position:absolute;right:0;bottom:0;width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:var(--grad-logo) 0 0/200% 100%;color:#fff;overflow:hidden;transition:background-position .5s var(--ease),transform .35s var(--ease),box-shadow .35s}
 .enc>span .i{width:21px;height:21px}
 a:hover>.enc>span,.pcard:hover .enc>span{background-position:100% 0;box-shadow:0 12px 22px -12px rgba(8,96,190,.95)}
-a:hover>.enc use,.pcard:hover .enc use{animation:filer .5s var(--ease)}
 
 /* ---------- Cartes produits (accueil, catalogue, gammes liées) ---------- */
 .prod-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
