@@ -120,7 +120,7 @@
       [logo, blanc].forEach(l => l.animate(vol, { duration: 680, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'both' }));
       fond.animate({ clipPath: [v.dessus(v.haut, v.y0), v.dessus(v.haut, v.y1)] }, o);
       const n = nuit.animate({ clipPath: [v.dessus(v.bas, v.y0), v.dessus(v.bas, v.y1)] }, { ...o, delay: 70 });
-      setTimeout(() => racine.classList.add('pret'), 430);
+      setTimeout(() => { racine.classList.add('pret'); finir(); }, 430);   // la page s’anime dès que la vague la découvre
       n.onfinish = () => terminer(el);
       setTimeout(() => terminer(el), 1500);   // sécurité
     };

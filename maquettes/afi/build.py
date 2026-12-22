@@ -14,7 +14,8 @@ Assemble un prototype navigable en un seul fichier HTML (maquette-site-afi.html)
   3. la typographie française est appliquée au texte visible (espaces insécables
      avant ? ! : ; % et entre un nombre et son unité) ;
   4. chaque image src/assets/nom.webp n’est intégrée qu’une fois (base64) :
-     les balises <img> la reçoivent quand leur page s’affiche.
+     les balises <img> la reçoivent quand leur page s’affiche ; les polices
+     de src/polices/ sont intégrées aussi, le fichier ne charge rien du réseau.
 
 Le script affiche ensuite un contrôle SEO par page (title, meta, H1, mot-clé)
 et vérifie les liens internes, les ancres et les identifiants en double.
@@ -94,6 +95,20 @@ def read(*path):
 
 def styles():
     return "\n\n".join(read("css", f) for f in sorted(os.listdir(os.path.join(SRCDIR, "css"))) if f.endswith(".css"))
+
+
+# Polices intégrées (sous-ensemble latin, licence SIL Open Font 1.1) : même rendu partout, même hors connexion
+POLICES = [("Saira", "saira", "400 700", "normal"), ("Barlow", "barlow-400", "400", "normal"), ("Barlow", "barlow-500", "500", "normal"), ("Barlow", "barlow-600", "600", "normal"),
+           ("Barlow", "barlow-600i", "600", "italic"), ("JetBrains Mono", "jetbrains-mono", "400 600", "normal")]
+
+
+def polices():
+    regles = []
+    for famille, fichier, graisse, style in POLICES:
+        with open(os.path.join(SRCDIR, "polices", fichier + ".woff2"), "rb") as f:
+            donnees = base64.b64encode(f.read()).decode("ascii")
+        regles.append(f"@font-face{{font-family:'{famille}';font-style:{style};font-weight:{graisse};font-display:block;src:url(data:font/woff2;base64,{donnees}) format('woff2')}}")
+    return "\n".join(regles)
 
 
 LOGO_VARS = {"url(#afS)": "s", "url(#afA1)": "a1", "url(#afA2)": "a2", "url(#afF)": "f", "url(#afF2)": "f2", "url(#afI)": "i", "url(#afD)": "d",
@@ -218,7 +233,7 @@ def main():
     page = re.sub(r"\{\{svg:([\w-]+)\}\}", svg, page)
 
     # 4. Logo, icône d’onglet, styles et scripts
-    page = page.replace("{{logo}}", logo_sprite()).replace("{{favicon}}", favicon()).replace("{{css}}", styles())
+    page = page.replace("{{logo}}", logo_sprite()).replace("{{favicon}}", favicon()).replace("{{css}}", polices() + "\n" + styles())
     page = re.sub(r"\{\{js:([\w-]+)\}\}", lambda m: read("js", m.group(1) + ".js"), page)
 
     left = re.findall(r"\{\{[^}]+\}\}", page)

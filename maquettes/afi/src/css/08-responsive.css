@@ -208,6 +208,7 @@
   .fiche .f-plus a{padding:18px 16px;font-size:16px}
   .secteurs{gap:12px}
   .secteur{aspect-ratio:auto;min-height:210px;padding:16px 16px 18px}
+  .secteur::before{background:linear-gradient(180deg,rgba(5,20,40,.08) 4%,rgba(5,20,40,.72) 38%,rgba(5,20,40,.93) 100%)}
   .secteur h3{font-size:17px}
   .secteur p{font-size:14px}
   .vt-tab{padding:16px 18px}
@@ -215,6 +216,7 @@
   .fleet,.pcards{grid-template-columns:minmax(0,1fr)}
   .rel,.rel[style*="--c:4"]{grid-template-columns:minmax(0,1fr)}
   .rel-serv,.rel-serv.haute{min-height:220px}
+  .rel-serv::before{background:linear-gradient(180deg,rgba(5,20,40,0) 10%,rgba(5,20,40,.7) 48%,rgba(5,20,40,.93) 100%)}
   .lignes li{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
   .checks.two,.split>div>.checks.two{grid-template-columns:minmax(0,1fr);gap:22px}
   .rang{grid-template-columns:minmax(0,1fr);gap:12px;padding:24px 0}
@@ -233,6 +235,7 @@
   .article h2{margin-top:36px}
   .callout{padding:18px 20px;font-size:16.5px}
   .une{padding:24px 24px 26px;min-height:340px}
+  .une::before{background:linear-gradient(180deg,rgba(5,20,40,0) 14%,rgba(5,20,40,.7) 50%,rgba(5,20,40,.93) 100%)}
   .une .enc{display:none}
   .case-dl div{grid-template-columns:minmax(0,1fr);gap:2px}
 
