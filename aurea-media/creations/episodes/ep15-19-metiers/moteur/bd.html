@@ -1,0 +1,216 @@
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>window.BD = { dot: 2.4 }; const EP = new URLSearchParams(location.search).get("ep");</script>
+<script src="fontdata.js"></script><script src="engine.js"></script><script src="gaspard.js"></script><script src="human.js"></script>
+<script src="ui.js"></script><script src="stickers.js"></script><script src="bg_kitchen.js"></script><script src="bg_atelier.js"></script><script src="bg_sets.js"></script><script src="bg_metiers.js"></script><script src="fiches.js"></script><script src="../sites/captures/positions.js"></script>
+<script src="ep_common.js"></script><script src="ep_scenes.js"></script><script src="bd.js"></script><script>document.write(`<script src="../${EP}/timing.js"><\/script>`)</script><script src="tl.js"></script><script src="bd_panels.js"></script><script src="scenes.js"></script><script src="bd_fx.js"></script>
+<script>
+// ================== épisodes 15 à 19 : cases plein écran, grands textes et final ==================
+const out = document.getElementById('c'), X = out.getContext('2d');
+const PS = {}; // état des cases
+async function init() {
+  for (const f of ['800 40px "Shantell"', '700 40px "Bricolage"', '800 40px "Bricolage"', '600 30px "Geist Mono"', '700 30px "Geist Mono"', '600 30px Geist', '100px Bangers', `800 60px "Plus Jakarta Sans"`, `700 30px "Plus Jakarta Sans"`, `600 30px "Plus Jakarta Sans"`, '400 22px Roboto']) await document.fonts.load(f);
+  A.fA1 = flatBG(1080, 1920, '#3A4A70', '#1B2440', '#121A30', '#4A5C88');
+  A.fA2 = flatBG(1080, 1920, '#EDBE50', '#C08A2C', '#8A5A12', '#F6D27A');
+  Object.assign(Human.SPECS.moi, SCENE.moi || {}); await SCENE.init();
+  const MO = SCENE.fonds || {};
+  A.fC = flatBG(1080, 1920, '#2F5FB0', '#16305F', '#0C1E40', '#4A7BC4');
+  A.fD = flatBG(1080, 1920, '#1F8A72', '#0E4A40', '#07302A', '#36A88C');
+  A.fE = flatBG(1080, 1920, ...(MO.E || ['#D9693A', '#8E3517', '#5E1E0A', '#EE8A5C']));
+  A.fF = flatBG(1080, 1920, ...(MO.F || ['#E9B949', '#A87420', '#7A4A08', '#F6D27A']));
+  A.fG = flatBG(1080, 1920, '#1C2238', '#080A14', '#04060C', '#262E4C');
+  A.fH = flatBG(1080, 1920, '#F0C55C', '#C08A2C', '#8A5A12', '#FBE09A');
+  A.g = {};
+  for (const f of Object.keys(POS[FI.m])) A.g[f] = await loadImg(`../sites/captures/${FI.m}/${f}.webp`);
+  A.logo = await loadImg('assets/aurea_logo_hd.png');
+  A.paper = BDK.paper(PAGE.w / 2 | 0, PAGE.h / 2 | 0);
+  A.grain = E.grain();
+  for (const id in PANELS) PS[id] = { cv: E.canvas(PANELS[id].w * PANELS[id].k, PANELS[id].h * PANELS[id].k) };
+  return true;
+}
+async function renderPanel(id, t, o2) {
+  const P = PANELS[id], c = E.canvas(P.w * P.k, P.h * P.k), g = c.getContext('2d');
+  await RENDER[id](g, t, P, o2 || {});
+  return c;
+}
+async function panelImage(id, t) {
+  const P = PANELS[id], S = PS[id];
+  if (t < P.live[0]) { if (!S.pre) S.pre = await renderPanel(id, P.live[0]); return S.pre; }
+  if (t > P.live[1]) { if (!S.post) S.post = await renderPanel(id, P.live[1]); return S.post; }
+  const g = S.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+  await RENDER[id](g, t, P, {});
+  return S.cv;
+}
+
+// ---------------- caméra ----------------
+// zoom jamais inférieur à 1,04 : on ne voit aucun morceau des cases voisines pendant une scène
+const SHOTS = (() => {
+  const C = Object.values(PANELS).map((p) => [[p.x + 540, p.y + 960], 1.04, 1.09]); C.push([[PAGE.w / 2, PAGE.h / 2], 0.238, 0.239]);
+  return C.map(([c, z0, z1], i) => ({ t0: i ? FX.TR[i - 1].m1 : 0, t1: i < FX.TR.length ? FX.TR[i].m0 : 99, c, z0, z1 }));
+})();
+const toS = (cam, x, y) => ({ x: 540 + (x - cam.x) * cam.z, y: 960 + (y - cam.y) * cam.z });
+
+// ---------------- textes à l'écran : sous-titres, pastille d'appel, grands numéros ----------------
+// découpage à la main, par groupes de sens (nombre de mots par sous-titre, numéros « 1. » exclus) : ~1,2 s chacun
+const CUTS = Object.assign({ l00: [3, 2, 3, 3], l02: [5, 2, 3], l06: [2, 4, 5, 2, 3, 2, 4, 3] }, FI.cuts);
+const FSM = Math.min(200, Math.round(1560 / FI.MOT.length));   // taille du mot clé final
+const CAPS = (() => {
+  const out = [];
+  for (const id of Object.keys(VT)) {
+    if (id === 'l07') continue;
+    const L = VT[id], mots = L.w.map((w, i) => i).filter((i) => !/^\d\.$/.test(L.w[i]));
+    const cuts = CUTS[id] || [mots.length];
+    if (cuts.reduce((x, y) => x + y, 0) !== mots.length) throw new Error('CUTS ' + id + ' : ' + mots.length + ' mots');
+    let k = 0; cuts.forEach((n) => { out.push({ id, idx: mots.slice(k, k + n) }); k += n; });
+  }
+  out.forEach((c, n) => {
+    const L = VT[c.id], nx = out[n + 1];
+    c.t0 = L.m[c.idx[0]][0] - 0.06;
+    c.t1 = nx && nx.id === c.id ? VT[nx.id].m[nx.idx[0]][0] - 0.06 : Math.min(L.f + 0.3, nx ? VT[nx.id].m[nx.idx[0]][0] - 0.06 : 1e9);
+  });
+  out[0].t0 = -1;   // la première phrase est déjà affichée à la première image
+  return out;
+})();
+function captionLayout(g, words, fs, maxW) {
+  g.font = `800 ${fs}px ${BDK.TITLE}`;
+  const sp = fs * 0.28, lines = [[]]; let w = 0;
+  words.forEach((o) => { const ww = g.measureText(o.s).width + (o.hl ? fs * 0.36 : 0); if (lines[lines.length - 1].length && w + sp + ww > maxW) { lines.push([]); w = 0; } lines[lines.length - 1].push(Object.assign(o, { ww })); w += (w ? sp : 0) + ww; });
+  if (lines.length === 2) {   // coupe équilibrée : jamais un petit mot seul sur la deuxième ligne
+    const all = lines.flat(), lw = (l) => l.reduce((a, o) => a + o.ww, 0) + sp * (l.length - 1); let best = null;
+    for (let k = 1; k < all.length; k++) { const A1 = all.slice(0, k), B1 = all.slice(k), m = Math.max(lw(A1), lw(B1)); if (!best || m < best.m) best = { m, l: [A1, B1] }; }
+    return { lines: best.l, sp };
+  }
+  return { lines, sp };
+}
+// grands sous-titres : 2 lignes au plus, tous les mots pleinement lisibles (jamais grisés), mot clé sur fond doré,
+// le mot prononcé grossit légèrement ; un voile sombre derrière garantit le contraste sur tous les décors.
+function drawCaptions(g, t) {
+  if (t > TL.tr7 + 0.1) return;
+  const c = CAPS.find((x) => t >= x.t0 && t < x.t1);
+  const v = g.createLinearGradient(0, 120, 0, 640); v.addColorStop(0, 'rgba(8,8,10,.62)'); v.addColorStop(0.7, 'rgba(8,8,10,.45)'); v.addColorStop(1, 'rgba(8,8,10,0)'); g.fillStyle = v; g.fillRect(0, 0, 1080, 640);
+  if (!c) return;
+  const L = VT[c.id], h = new Set(L.h || []), words = [];
+  c.idx.forEach((i) => {
+    const s = L.w[i].toUpperCase().replace(/ ([?!:])/g, '\u202F$1'), prev = words[words.length - 1];
+    if (prev && /^(h|€)[.,!?]?$/i.test(L.w[i])) { prev.s += '\u00A0' + s; prev.hl = prev.hl || h.has(i); prev.te = L.m[i][1]; return; }
+    words.push({ s, hl: h.has(i), ts: L.m[i][0], te: L.m[i][1] });
+  });
+  let fs = c === CAPS[0] ? 164 : 128, R; do { R = captionLayout(g, words, fs, 950); if (R.lines.length <= 2 && R.lines.every((l) => l.reduce((a, o) => a + o.ww, 0) + R.sp * (l.length - 1) <= 960)) break; fs -= 4; } while (fs > 80);
+  const { lines, sp } = R;
+  const P = ST.pop(t, c.t0, 1e9, { freq: 3.0, damp: 12, rot0: 0, tilt: 0 }); if (!P) return;
+  const lh = fs * 1.2, y0 = 415 - (lines.length - 1) * lh / 2;
+  g.save(); g.translate(540, 415); const ks = 0.8 + 0.2 * P.s; g.scale(ks, ks); g.translate(0, y0 - 415); g.globalAlpha = Math.min(1, 0.4 + P.a); g.textBaseline = 'middle'; g.lineJoin = 'round';
+  lines.forEach((ln, li) => {
+    const tot = ln.reduce((a, o) => a + o.ww, 0) + sp * (ln.length - 1); let x = -tot / 2; const y = li * lh;
+    ln.forEach((o) => {
+      const on = prog(t, o.ts - 0.05, o.ts + 0.05) * (1 - prog(t, o.te, o.te + 0.12)), k = 1 + 0.05 * on, pad = fs * 0.18;
+      g.save(); g.translate(x + o.ww / 2, y); g.scale(k, k); g.font = `800 ${fs}px ${BDK.TITLE}`;
+      if (o.hl) {
+        g.save(); g.rotate(-0.012); g.fillStyle = '#0E0D0B'; ST.rr(g, -o.ww / 2 + 7, -fs * 0.57 + 9, o.ww, fs * 1.12, 18); g.fill();
+        g.fillStyle = BDK.GOLD; ST.rr(g, -o.ww / 2, -fs * 0.57, o.ww, fs * 1.12, 18); g.fill(); g.lineWidth = 6; g.strokeStyle = '#0E0D0B'; g.stroke(); g.restore();
+        g.fillStyle = '#141412'; g.fillText(o.s, -o.ww / 2 + pad, 4);
+      } else { g.lineWidth = fs * 0.2; g.strokeStyle = '#0E0D0B'; g.strokeText(o.s, -o.ww / 2, 4); g.fillStyle = '#FFFFFF'; g.fillText(o.s, -o.ww / 2, 4); }
+      g.restore(); x += o.ww + sp;
+    });
+  });
+  g.restore();
+}
+function bulleIcone(c, fs) { c.fillStyle = BDK.OR; c.beginPath(); c.ellipse(0, -1, fs * 0.5, fs * 0.4, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-fs * 0.22, fs * 0.28); c.lineTo(-fs * 0.36, fs * 0.55); c.lineTo(-fs * 0.02, fs * 0.36); c.fill(); c.fillStyle = '#141412'; [-1, 0, 1].forEach((k) => { c.beginPath(); c.arc(k * fs * 0.17, -1, fs * 0.055, 0, 7); c.fill(); }); }
+function drawCtaPill(g, t) {
+  if (t < TL.tr3 || t > TL.tr7) return;   // dès le point 2, au dessus de la légende Instagram
+  const vb = g.createLinearGradient(0, 1400, 0, 1640), av = 0.94 * prog(t, TL.tr3, TL.tr3 + 0.4) * (1 - prog(t, TL.tr5, TL.tr5 + 0.3)); vb.addColorStop(0, 'rgba(8,8,10,0)'); vb.addColorStop(0.35, `rgba(8,8,10,${av * 0.8})`); vb.addColorStop(1, `rgba(8,8,10,${av})`); g.fillStyle = vb; g.fillRect(0, 1400, 1080, 520);   // pied sombre : le contenu s'arrête avant le bandeau
+  BDK.pill(g, 500, 1500, 'Commente ' + FI.MOT, t, TL.p2a, { fs: 56, rot0: -0.2, tilt: 0, icon: bulleIcone });
+}
+function drawBigNumbers(g, t) {
+  [[TL.un, '1'], [TL.deux, '2'], [TL.trois, '3']].forEach(([t0, n]) => {
+    const P = ST.pop(t, t0 - 0.04, t0 + 0.62, { freq: 2.6, damp: 7, rot0: -0.25, tilt: -0.05, outDur: 0.14 }); if (!P) return;
+    g.save(); g.globalAlpha = P.a * 0.45; const gr = g.createRadialGradient(540, 1000, 40, 540, 1000, 620); gr.addColorStop(0, 'rgba(10,10,10,.9)'); gr.addColorStop(1, 'rgba(10,10,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920); g.restore();
+    g.save(); g.translate(540, 1060); g.rotate(P.rot); g.scale(P.s, P.s); g.globalAlpha = P.a;
+    BDK.burstLines(g, 0, -60, 260, 620, 40, t, { color: BDK.OR, alpha: 0.55 });
+    g.font = '560px Bangers'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    g.fillStyle = '#0E0D0B'; g.fillText(n, 22, 220 + 22);
+    g.lineWidth = 34; g.strokeStyle = '#0E0D0B'; g.strokeText(n, 0, 220);
+    const fg = g.createLinearGradient(0, -200, 0, 220); fg.addColorStop(0, '#FFF3C4'); fg.addColorStop(0.55, '#F4CF57'); fg.addColorStop(1, '#C9A961'); g.fillStyle = fg; g.fillText(n, 0, 220);
+    g.restore();
+  });
+}
+
+// ---------------- final : Gaspard sort de la planche, l'appel s'affiche pendant que la voix le dit ----------------
+function gaspFinal(t) {
+  const t0 = TL.FIN, tl = t0 + 0.62;
+  const wv = SM(t, [[tl + 0.25, 0], [tl + 0.5, 1]]);
+  const wave = t > tl + 0.5 ? Math.sin((t - tl - 0.5) * 2 * Math.PI * 1.6) : 0;
+  let sq = 1; if (t < tl) sq = 1.12; else { const v = t - tl; sq = 1 - 0.16 * Math.exp(-v * 9) * Math.cos(v * 26); }
+  const lid = Math.max(0.06, blinkAt(t, tl + 1.3), blinkAt(t, tl + 3.6));
+  return { x: 0, y: 0, s: 1, squash: sq, lean: t < tl ? -6 : SM(t, [[tl, 4], [tl + 0.3, -1]]), bob: t > tl ? Math.sin(t * 2.6) * 2 : 0,
+    head: { turn: 0.12, rot: (t < tl ? 6 : -3) + wave * 3 },
+    face: { mouth: t < tl ? 'open' : 'smile', mouthOpen: 0.6, lidL: lid, lidR: lid, px: .2, browL: { dy: -8, rot: 2 }, browR: { dy: -10, rot: 4 } },
+    armR: t < tl ? { sh: 150, el: 15, hand: 'open' } : { sh: lerp(20, 150, wv), el: lerp(-10, -18 + wave * 24, wv), hand: wv > 0.3 ? 'open' : 'relax', hrot: wave * 10 },
+    armL: t < tl ? { sh: 70, el: 20, hand: 'open' } : { sh: SM(t, [[tl, 60], [tl + 0.35, 18], [tl + 0.7, 26]]), el: E.lag(t, [[tl, 10], [tl + 0.35, -8], [tl + 0.7, -108]], 0.05), hand: t > tl + 0.5 ? 'fist' : 'open' },
+    tail: 14 + Math.sin(t * 2 * Math.PI * 1.1) * 9, legs: t < tl ? { l: 18, r: 10 } : {}, shadow: false };
+}
+function finalPose(t, cam) {
+  const t0 = TL.FIN, tl = t0 + 0.62, u = clamp((t - t0) / (tl - t0));
+  const start = toS(cam, PANELS.H.x + 215, PANELS.H.y + 1775), sc0 = 1.0 * cam.z, end = { x: 540, y: 1840 }, sc1 = 0.92;
+  const e = ease.out(u);
+  return { x: lerp(start.x, end.x, e), y: lerp(start.y, end.y, e) - Math.sin(u * Math.PI) * 480, s: lerp(sc0, sc1, ease.io(u)) };
+}
+function texteFinal(g, txt, x, y, fs, col, t, t0, o = {}) {
+  const P = ST.pop(t, t0, 1e9, { freq: o.freq || 2.4, damp: 7, rot0: o.rot0 ?? -0.2, tilt: o.tilt ?? 0 }); if (!P) return null;
+  g.save(); g.translate(x, y); g.rotate(P.rot); g.scale(P.s, P.s); g.globalAlpha = P.a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.font = o.font || `800 ${fs}px ${BDK.TITLE}`;
+  if (o.glow) { g.save(); g.shadowColor = o.glow; g.shadowBlur = 50; g.fillStyle = col; g.fillText(txt, 0, 0); g.restore(); }
+  g.lineWidth = o.lw ?? 14; g.strokeStyle = '#0E0D0B'; if (g.lineWidth) g.strokeText(txt, 0, 0);
+  if (o.grad) { const gr = g.createLinearGradient(0, -fs / 2, 0, fs / 2); o.grad.forEach(([s, c]) => gr.addColorStop(s, c)); g.fillStyle = gr; } else g.fillStyle = col;
+  g.fillText(txt, 0, 0); g.restore(); return P;
+}
+async function drawFinal(g, t, cam) {
+  if (t < TL.FIN) return;
+  const u = t - TL.FIN, dim = clamp(u / 0.45);
+  g.fillStyle = `rgba(10,10,10,${0.8 * dim})`; g.fillRect(0, 0, 1080, 1920);
+  const gl = g.createRadialGradient(540, 900, 30, 540, 900, 900); gl.addColorStop(0, `rgba(201,169,97,${0.3 * dim})`); gl.addColorStop(1, 'rgba(201,169,97,0)'); g.fillStyle = gl; g.fillRect(0, 0, 1080, 1920);
+  if (u > 0.5) { g.save(); g.globalAlpha = clamp((u - 0.5) / 0.3); BDK.burstLines(g, 540, 930, 300, 760, 48, t, { color: BDK.OR, alpha: 0.4 }); g.restore(); }
+  ST.ring(g, t, TL.FIN + 0.62, 540, 1700, BDK.OR, 300);
+  const fp = (tt) => { const p = gaspFinal(tt), q = finalPose(tt, cam); p.x = q.x; p.y = q.y; p.s = q.s; return p; };
+  const spr = await E.blurredSprite((tt) => Gaspard(fp(tt)), t, u < 0.66 ? 6 : 1, 0.35 / 30, Gaspard.defs);
+  g.drawImage(spr, 0, 0);
+  FX.finalSous(g, t);
+    texteFinal(g, 'Tu veux un', 540, 330, 96, '#FFFFFF', t, TL.tas - 0.05, { lw: 20 });
+  texteFinal(g, 'site similaire ?', 540, 440, 110, BDK.GOLD, t, TL.simi - 0.1, { lw: 22 });
+  texteFinal(g, 'Commente', 540, 600, 104, '#FFFFFF', t, TL.commente - 0.05, { rot0: 0.2, lw: 20 });
+  texteFinal(g, FI.MOT, 540, 760, FSM, BDK.OR, t, TL.motcle - 0.05, { font: `${FSM}px Bangers`, lw: 28, glow: 'rgba(244,207,87,.65)', grad: [[0, '#FFF3C4'], [0.55, '#F4CF57'], [1, '#C9A961']], freq: 2.0, rot0: -0.3, tilt: -0.03 });
+  const C = ST.pop(t, TL.maquette - 0.1, 1e9, { freq: 2.2, damp: 8, rot0: -0.1, tilt: 0 });
+  if (C) {
+    g.save(); g.translate(540, 950); g.scale(C.s, C.s); g.globalAlpha = C.a; g.font = `800 74px ${BDK.TITLE}`; const tx = 'Maquette GRATUITE', bw = g.measureText(tx).width + 110, bh = 146;
+    g.save(); g.shadowColor = 'rgba(201,169,97,.5)'; g.shadowBlur = 40; g.fillStyle = BDK.GOLD; ST.rr(g, -bw / 2, -bh / 2, bw, bh, bh / 2); g.fill(); g.restore(); g.lineWidth = 7; g.strokeStyle = '#0E0D0B'; ST.rr(g, -bw / 2, -bh / 2, bw, bh, bh / 2); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#141412'; g.fillText(tx, 0, 4); g.restore();
+  }
+}
+
+window.renderFrame = async function (t) {
+  const cam = window.__cam ? Object.assign({ sx: 0, sy: 0, rot: 0 }, window.__cam) : FX.cam(t);
+  const G = FX.scene();
+  G.fillStyle = '#0A0A0A'; G.fillRect(0, 0, 1080, 1920); { const gg = G.createRadialGradient(780, 260, 40, 700, 500, 1300); gg.addColorStop(0, 'rgba(201,169,97,.28)'); gg.addColorStop(1, 'rgba(201,169,97,0)'); G.fillStyle = gg; G.fillRect(0, 0, 1080, 1920); }
+  G.save(); G.translate(540 + cam.sx, 960 + cam.sy); G.rotate(cam.rot); G.scale(cam.z, cam.z); G.translate(-cam.x, -cam.y);
+  G.save(); G.shadowColor = 'rgba(0,0,0,.7)'; G.shadowBlur = 70; G.shadowOffsetY = 24; G.fillStyle = BDK.PAPER; G.fillRect(0, 0, PAGE.w, PAGE.h); G.restore();
+  G.drawImage(A.paper, 0, 0, PAGE.w, PAGE.h);
+  const m = 160 / cam.z, vx0 = cam.x - 540 / cam.z - m, vx1 = cam.x + 540 / cam.z + m, vy0 = cam.y - 960 / cam.z - m, vy1 = cam.y + 960 / cam.z + m;
+  for (const id in PANELS) {
+    const P = PANELS[id];
+    if (P.x > vx1 || P.x + P.w < vx0 || P.y > vy1 || P.y + P.h < vy0) continue;
+    const img = await panelImage(id, t);
+    G.drawImage(img, P.x, P.y, P.w, P.h);
+    BDK.frame(G, P.x, P.y, P.w, P.h, 8);
+  }
+  G.restore();
+  G.save(); G.translate(cam.sx, cam.sy); await drawFinal(G, t, cam); FX.final(G, t); G.restore();
+  const v = FX.composer(X, t);
+  FX.ecran(X, t, v);
+  drawBigNumbers(X, t);
+  drawCaptions(X, t);
+  drawCtaPill(X, t);
+  E.drawGrain(X, A.grain, t, 0.05);
+  return out.toDataURL('image/jpeg', 0.92);
+};
+window.ready = init();
+</script></body></html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Sites des cinq entreprises fictives (épisodes 15 à 19), écrits en grand pour rester lisibles sur un téléphone.
+     ?m=couvreur|garagiste|peintre|paysagiste|menuisier & ecran=accueil | p2 | p2b | p3 | p3b | p3c -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site</title>
+<link rel="stylesheet" href="polices/polices.css"><link rel="stylesheet" href="commun.css">
+<style>
+.page{padding-top:47px;min-height:844px;background:#f5f6f8}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#fff;border-bottom:1px solid #e6e9ee}
+.marque{display:flex;align-items:center;gap:11px;font:700 22px 'Bricolage Grotesque',Geist,sans-serif}.marque i{width:42px;height:42px;border-radius:12px;background:var(--c);display:grid;place-items:center}
+.burger{width:26px;height:16px;border-top:3px solid #14202e;border-bottom:3px solid #14202e}
+h1,h2{font-family:'Bricolage Grotesque',Geist,sans-serif;margin:0;letter-spacing:-.6px}
+.titre{padding:14px 14px 12px 88px;font-size:38px;line-height:1.02}
+.bouton{margin:14px 16px 0;height:70px;border-radius:20px;background:#17a264;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font:700 26px Geist;box-shadow:0 8px 22px rgba(23,162,100,.4)}
+.bouton.c{background:var(--c);box-shadow:none}
+.hero{height:300px;position:relative;overflow:hidden}.hero img{width:100%;height:100%;object-fit:cover}.hero div{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,24,.05),rgba(8,20,24,.88));display:flex;flex-direction:column;justify-content:flex-end;padding:20px;color:#fff}.hero h1{font-size:40px;line-height:1.02}.hero p{margin:8px 0 0;font:500 19px Geist}
+.avis{margin:16px 16px 0;background:#fff;border-radius:20px;border:1px solid #e6e9ee;padding:16px 18px;display:flex;align-items:center;gap:14px;font:600 19px/1.2 Geist}.avis b{font:800 44px 'Bricolage Grotesque'}em{font-style:normal;color:#f2a900;letter-spacing:1px;font-size:22px;display:block}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 16px 0}.trio div{background:#fff;border:1px solid #e6e9ee;border-radius:20px;padding:15px 16px;font:600 17px/1.2 Geist;color:#51606f}.trio b{display:block;font:800 23px 'Bricolage Grotesque';color:var(--c)}
+.grand{margin:0 14px;height:330px;border-radius:24px;overflow:hidden;position:relative;background:#ddd}.grand img{width:100%;height:100%;object-fit:cover;display:block}
+.et{position:absolute;top:14px;font:800 26px 'Bricolage Grotesque';padding:8px 18px;border-radius:14px;color:#fff}
+.bloc{margin:0 14px;background:#fff;border:1px solid #e6e9ee;border-radius:24px;padding:20px}
+.ok{display:flex;align-items:center;gap:12px;font:600 21px/1.2 Geist;padding:11px 0;border-top:1px solid #eceff3}.ok:before{content:"✓";width:32px;height:32px;border-radius:50%;background:#dff4e8;color:#13754a;display:grid;place-items:center;font-weight:800;flex:none}
+.jour{display:flex;align-items:center;gap:8px;padding:13px 0;border-top:1px solid #eceff3}.jour:first-child{border:0;padding-top:0}.jour p{margin:0;width:78px;font:700 22px Geist}.jour span{flex:1;text-align:center;padding:14px 0;border-radius:14px;font:700 21px Geist;background:#e0f4ea;color:#136b43}.jour s{flex:1;text-align:center;padding:14px 0;border-radius:14px;font:600 21px Geist;background:#eef0f3;color:#a9b1bb}
+.ferme{margin:14px 14px 12px 88px;background:#fbe3df;color:#a5281a;border-radius:18px;padding:12px 16px;font:700 21px/1.15 Geist}
+.galerie{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}.galerie div{height:176px;border-radius:20px;overflow:hidden;position:relative}.galerie img{width:100%;height:100%;object-fit:cover}.galerie b{position:absolute;left:10px;top:10px;background:#fff;border-radius:12px;padding:5px 13px;font:700 20px Geist}
+.photos3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 4px}.photos3 div{height:112px;border-radius:16px;overflow:hidden;border:3px dashed #c3b5dc;display:grid;place-items:center;font:400 46px Geist;color:#a48fcb;background:#f7f3fc}.photos3 .p{border:0}.photos3 img{width:100%;height:100%;object-fit:cover}
+.carte{height:262px;position:relative;overflow:hidden;background:#e8e4da}.carte .tuiles{position:absolute;left:-190px;top:-125px;width:768px;height:512px;display:grid;grid-template-columns:repeat(3,256px);filter:saturate(.55) brightness(1.05)}.carte .tuiles img{width:256px;height:256px;display:block}
+.zone{position:absolute;left:85px;top:12px;width:220px;height:220px;border-radius:50%;background:rgba(44,122,59,.22);border:4px solid var(--c)}.osm{position:absolute;right:6px;bottom:4px;font:9px Roboto;color:#5f6368;background:rgba(255,255,255,.7);padding:1px 4px}
+.villes{margin:-30px 14px 0;position:relative;background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 10px 30px rgba(20,32,46,.16)}.villes p{margin:0;font:600 19px Geist;color:#51606f}.villes b{display:block;font:800 46px/1.05 'Bricolage Grotesque';color:var(--c)}.villes span{font:600 18px Geist;color:#51606f}
+.com{margin:0 14px 10px;background:#fff;border:1px solid #e6e9ee;border-radius:22px;padding:15px 18px;font:500 21px/1.28 Geist}.com b{font:700 21px Geist;display:flex;justify-content:space-between;margin-bottom:4px}
+.note{display:flex;align-items:center;gap:14px;padding:8px 18px 12px 88px;font:600 19px/1.2 Geist}.note b{font:800 62px/1 'Bricolage Grotesque'}
+.conf{text-align:center;padding:26px 18px}.conf i{width:92px;height:92px;border-radius:50%;background:#17a264;display:grid;place-items:center;margin:0 auto 12px;color:#fff;font:800 54px Geist}.conf h2{font-size:36px}.conf p{margin:8px 0 0;font:600 23px/1.3 Geist;color:#51606f}.conf b{display:block;font:800 46px/1.05 'Bricolage Grotesque';color:var(--c);margin-top:10px}
+.sign{height:120px;border-bottom:3px solid #14202e;margin:6px 10px 0}
+.gros{margin:16px;height:150px;border-radius:32px;background:#17a264;color:#fff;display:flex;align-items:center;justify-content:center;gap:18px;font:800 48px 'Bricolage Grotesque';box-shadow:0 12px 30px rgba(23,162,100,.45)}
+</style></head><body>
+<div class="statut" style="background:#fff"><span id="heure"></span><span>●●●● <i></i></span></div><div id="c"></div>
+<script src="donnees.js"></script><script>
+const e=new URLSearchParams(location.search).get('ecran'),m=SM_;document.documentElement.style.setProperty('--c',m.coul);document.getElementById('heure').textContent=m.heure;
+const im=n=>`<img src="photos/${n}.webp">`,ic=(s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${m.ico}</svg>`;
+const tel=(s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>`;
+const nav=`<div class="nav"><div class="marque"><i>${ic()}</i>${m.nom}</div><div class="burger"></div></div>`,app=`<div class="bouton" id="appel">${tel()}Appeler</div>`;
+const accueil=`${nav}<div class="hero">${im(m.photos[0])}<div><h1>${m.h1}</h1><p>${m.p}</p></div></div><div class="avis" id="avis"><b>4,9</b><span><em>★★★★★</em>${m.avis} avis Google</span></div><div class="trio">${m.duo.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>${app}`;
+const pastille=(t,c,s)=>`<span class="et" style="background:${c};${s}">${t}</span>`;
+const S={
+ couvreur:{
+  p2:`${nav}<h2 class="titre">Mes chantiers</h2><div class="grand" id="cible">${im('couv-1')}${pastille('AVANT','#a5281a','left:14px')}</div><div class="ok" style="padding:16px 22px">Toiture refaite à Clamart</div>`,
+  p2b:`${nav}<h2 class="titre">Mes chantiers</h2><div class="grand" id="cible">${im('couv-2')}${pastille('APRÈS','#13754a','right:14px')}</div><div class="ok" style="padding:16px 22px">Toiture refaite à Clamart</div>`,
+  p3:`${nav}<h2 class="titre">Mes garanties</h2><div class="bloc" id="cible"><div style="display:flex;gap:16px;align-items:center;margin-bottom:14px"><svg width="92" height="104" viewBox="0 0 92 104"><path d="M46 3 88 18v32c0 26-18 43-42 51C22 93 4 76 4 50V18z" fill="${m.coul}"/><path d="m27 52 14 15 26-30" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="font:800 34px/1.02 'Bricolage Grotesque'">Assurance<br>décennale</div></div><div class="ok">Travaux couverts 10 ans</div><div class="ok">Attestation à jour</div></div>${app}`},
+ garagiste:{
+  p2:`${nav}<h2 class="titre">Créneaux libres</h2><div class="bloc" id="cible"><div class="jour"><p>Lundi</p><span>8:00</span><s>10:00</s><span>14:00</span></div><div class="jour"><p>Mardi</p><s>8:00</s><span>10:30</span><span>16:00</span></div><div class="jour"><p>Merc.</p><span>9:00</span><span>11:00</span><s>15:00</s></div><div class="jour"><p>Jeudi</p><s>8:30</s><span>13:30</span><span>17:00</span></div></div>`,
+  p3:`${nav}<div class="ferme" id="ferme">Garage fermé<br>Ouvre lundi à 8:00</div><div class="bloc" id="cible"><div style="font:600 21px Geist;color:#51606f">Votre rendez-vous</div><div style="font:800 46px/1.1 'Bricolage Grotesque';color:${m.coul}">Lundi, 8:00</div><div class="ok" style="margin-top:12px">Diagnostic voyant moteur</div><div class="ok">Sarah · Clio</div></div><div class="bouton c" id="appel">Réserver</div>`,
+  p3b:`${nav}<div class="ferme" id="ferme">Garage fermé<br>Ouvre lundi à 8:00</div><div class="bloc conf" id="cible"><i>✓</i><h2>C’est réservé !</h2><b>Lundi, 8:00</b><p>À lundi, Sarah</p></div>`},
+ peintre:{
+  p2:`${nav}<h2 class="titre">Mes chantiers</h2><div class="galerie" id="cible">${[['Salon','peint-hero'],['Cuisine','peint-2'],['Bureau','peint-1'],['Séjour','peint-3']].map(([a,b])=>`<div>${im(b)}<b>${a}</b></div>`).join('')}</div>`,
+  p3:`${nav}<h2 class="titre">Mon devis</h2><div class="bloc" id="cible"><div style="font:700 23px Geist">Ajoutez vos photos</div><div class="photos3" id="ph"><div>+</div><div>+</div><div>+</div></div><div class="ok" style="margin-top:12px">Appartement, 62 m²</div><div class="ok">Emménage dans 1 mois</div></div><div class="bouton c" id="appel">Recevoir mon devis</div>`,
+  p3b:`${nav}<h2 class="titre">Mon devis</h2><div class="bloc" id="cible"><div style="font:700 23px Geist">Ajoutez vos photos</div><div class="photos3" id="ph"><div class="p">${im('mur-1')}</div><div class="p">${im('mur-2')}</div><div class="p">${im('mur-3')}</div></div><div class="ok" style="margin-top:12px">Appartement, 62 m²</div><div class="ok">Emménage dans 1 mois</div></div><div class="bouton c" id="appel">Recevoir mon devis</div>`,
+  p3c:`${nav}<div class="titre" style="font:800 38px 'Bricolage Grotesque'">Devis accepté</div><div class="bloc" id="cible"><div class="ok" style="border:0">Salon, chambre, cuisine</div><div class="ok">Prêt dans un mois</div><div style="font:600 20px Geist;color:#51606f;margin-top:14px">Signature du client</div><div class="sign" id="sign"></div><div style="font:600 20px Geist;margin:8px 10px 0">Thomas</div></div>`},
+ paysagiste:{
+  p2:`${nav}<div class="carte"><div class="tuiles">${['0_0','1_0','2_0','0_1','1_1','2_1'].map(x=>`<img src="carte/${x}.png">`).join('')}</div><div class="zone" id="zone"></div><span class="osm">© OpenStreetMap</span></div><div class="villes" id="cible"><p>Je travaille à</p><b>Clamart</b><span>et dans les villes voisines</span></div>`,
+  p3:`${nav}<div class="note" id="note"><b>4,9</b><span><em>★★★★★</em>142 avis clients</span></div><div id="cible"><div class="com"><b>Karine <em>★★★★★</em></b>Mon jardin est méconnaissable. Merci !</div><div class="com"><b>Olivier <em>★★★★★</em></b>Ponctuel et soigné.</div></div>${app}`},
+ menuisier:{
+  p2:accueil.replace('id="avis"','id="cible"'),
+  p3:`${nav}<div class="hero" style="height:215px">${im('men-hero')}<div><h1 style="font-size:34px">Votre dressing sur mesure</h1></div></div><div class="gros" id="cible">${tel(48)}Appeler</div><div class="trio" style="margin-top:0">${m.duo.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>`}};
+document.getElementById('c').innerHTML=`<div class="page">${e==='accueil'?accueil:S[m.mot][e]}</div>`;
+</script></body></html>

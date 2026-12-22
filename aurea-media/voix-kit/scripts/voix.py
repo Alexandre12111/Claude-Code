@@ -30,7 +30,7 @@ def norme(t):
     t = unicodedata.normalize('NFD', t); t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
     t = re.sub(r"[^a-z' ]+", ' ', t.replace('-', ' '))
     # homophones fréquents acceptés (même prononciation)
-    for a, b in ((r"\bces\b", 'ses'), (r"\bc'est\b", 'ses'), (r"\bchangerai\b", 'changerais'), (r"\bimages?\b", 'image'), (r"\bchantiers?\b", 'chantier'), (r"\bgou ?gueule?s?\b", 'google'), (r"\b(tchatte?|tchat|chat) ?(ge pe te|gpt|g p t)\b", 'chatgpt'), (r"\bclaudes?\b", 'claude')):
+    for a, b in ((r"\bces\b", 'ses'), (r"\bc'est\b", 'ses'), (r"\bchangerai\b", 'changerais'), (r"\bimages?\b", 'image'), (r"\bchantiers?\b", 'chantier'), (r"\bgou ?gueule?s?\b", 'google'), (r"\b(tchatte?|tchat|chat) ?(ge pe te|gpt|g p t)\b", 'chatgpt'), (r"\bclaudes?\b", 'claude'), (r"\bavis\b", 'avis'), (r"\bcarime?s?\b", 'karim'), (r"\bsara\b", 'sarah'), (r"\b(tomas|thoma)\b", 'thomas'), (r"\bnadya\b", 'nadia')):
         t = re.sub(a, b, t)
     return ' '.join(t.split())
 
@@ -44,6 +44,12 @@ def main():
     torch.load = lambda *a, **k: _charge(*a, **{**k, 'map_location': torch.device('cpu')})
     tts = ChatterboxMultilingualTTS.from_pretrained(device=torch.device('cpu'))
     asr = whisper.load_model('medium')
+    # TIMBRE=memo-3-chaleureux : l'intonation reste celle de la référence « ancienne », le timbre vient d'un vrai mémo (ressemblance
+    # aux 5 mémos : 0,70 -> 0,85 et 0,81 -> 0,89 sur deux phrases d'essai, même clarté pour Whisper). Aucun effet ajouté.
+    if os.environ.get('TIMBRE'):
+        t, _ = librosa.load(str(ICI / 'memos' / (os.environ['TIMBRE'] + '.flac')), sr=24000); t = librosa.effects.trim(t, top_db=35)[0][:240000]
+        gen = tts.s3gen.embed_ref(torch.from_numpy(np.clip(t * (.1 / np.sqrt(np.mean(t ** 2))), -1, 1)), 24000, device='cpu')
+        _inf = tts.s3gen.inference; tts.s3gen.inference = lambda speech_tokens, ref_dict, **k: _inf(speech_tokens=speech_tokens, ref_dict=gen, **k)
     # empreinte de la voix réelle : les 5 mémos nettoyés
     memos = [librosa.load(str(p), sr=16000)[0] for p in sorted((ICI / 'memos').glob('memo-*.flac'))]   # empreinte : tes 5 mémos originaux
     cible = np.mean(tts.ve.embeds_from_wavs(memos, sample_rate=16000), 0); cible /= np.linalg.norm(cible)

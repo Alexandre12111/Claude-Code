@@ -1,0 +1,81 @@
+{
+ "titre": "ep15-couvreur : si j'étais couvreur",
+ "fin": {
+  "texte_ecran": "Commente COUVREUR",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais couvreur, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *couvreur,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep15f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Il pleut dans le salon de Karim. Il tape couvreur sur Google.",
+   "sous_titre": "Il pleut dans le *salon* de *Karim.* Il tape *couvreur* sur *Google.*",
+   "source": [
+    "sortie_ep15f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep15f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il voit les photos de mes chantiers, avant et après.",
+   "sous_titre": "*2.* Il voit les *photos* de mes *chantiers,* *avant et après.*",
+   "source": [
+    "sortie_ep15f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il voit mon assurance décennale, directement sur mon site.",
+   "sous_titre": "*3.* Il voit mon *assurance décennale,* directement sur mon *site.*",
+   "source": [
+    "sortie_ep15f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc il m'appelle, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc il *m'appelle,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep15f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep15f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente COUVREUR, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *COUVREUR,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep15f",
+    7
+   ]
+  }
+ ]
+}

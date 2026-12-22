@@ -1,0 +1,19 @@
+# Épisodes 15 à 19 « Si j'étais … »
+
+Même trame que l'épisode 14 (accroche, une situation, trois points, la solution, « Commente MÉTIER »), cinq univers : couvreur, garagiste, peintre, paysagiste, menuisier.
+
+| Dossier | Contenu |
+|---|---|
+| `moteur/` | code commun : `fiches.js` (mots repères et découpage par épisode), `tl.js` (temps), `scenes.js` (scènes par métier), `bg_metiers.js` (décors), `couverture.js` (miniatures), `son/` |
+| `sites/` | pages Google, ChatGPT, téléphone et sites des cinq entreprises fictives ; `node capturer.js [métier]` |
+| `epXX-métier/` | `script.json` (texte validé), `timing.js`, `LEGENDES.md`, miniature |
+
+Fabrication d'un épisode, depuis `moteur/`, avec `export EP=ep15-couvreur` :
+
+1. voix : `../../../../voix-kit` (`TIMBRE=memo-3-chaleureux`), puis `NEUTRE=1 RESTAURE=1 python3 calage.py <kit> <dossier>`
+2. `python3 faire_timing.py && node dump_tl.js`
+3. `python3 son/voix.py && python3 son/musique.py && python3 son/mix.py`
+4. `node rendu.js film ../$EP/film.mp4 --workers 4`, puis ajout du son avec ffmpeg
+5. `node couverture.js`
+
+Les voix, les vidéos et les fichiers de calage ne sont pas versionnés.

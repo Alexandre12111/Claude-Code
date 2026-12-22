@@ -1,0 +1,81 @@
+{
+ "titre": "ep17-peintre : si j'étais peintre",
+ "fin": {
+  "texte_ecran": "Commente PEINTRE",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais peintre, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *peintre,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep17f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Thomas emménage dans un mois. Il tape peintre sur Google.",
+   "sous_titre": "*Thomas* emménage dans *un mois.* Il tape *peintre* sur *Google.*",
+   "source": [
+    "sortie_ep17f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep17f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il voit mes chantiers, pièce par pièce.",
+   "sous_titre": "*2.* Il voit mes *chantiers,* *pièce par pièce.*",
+   "source": [
+    "sortie_ep17f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il m'envoie trois photos, et il demande son devis en deux minutes.",
+   "sous_titre": "*3.* Il m'envoie *trois photos,* et il demande son *devis* en *deux minutes.*",
+   "source": [
+    "sortie_ep17f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc il signe avec moi, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc il *signe* avec moi, et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep17f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep17f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente PEINTRE, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *PEINTRE,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep17f",
+    7
+   ]
+  }
+ ]
+}

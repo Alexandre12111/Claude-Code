@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Épisode 14 : conversation avec un assistant IA (reproduction de l'interface mobile, réponse et entreprise fictives). ?etape=1|2 -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ChatGPT</title>
+<link rel="stylesheet" href="polices/polices.css"><link rel="stylesheet" href="commun.css">
+<style>
+.haut{padding:51px 18px 12px;display:flex;align-items:center;justify-content:space-between;font:600 24px Geist}
+.haut i{width:26px;height:15px;border-top:3px solid #0d0d0d;border-bottom:3px solid #0d0d0d}
+.moi{margin:18px 16px 0 60px;background:#f0f0f0;border-radius:26px;padding:16px 20px;font:400 23px/1.3 Geist;color:#0d0d0d}
+.rep{padding:24px 18px 0;font:400 23px/1.36 Geist;color:#0d0d0d}
+.fiche{margin:16px 16px 0;border:1.5px solid #dcdcdc;border-radius:24px;padding:18px 20px}
+.fiche h3{margin:0;font:700 30px Geist;letter-spacing:-.4px}.fiche .n{font:600 20px Geist;margin-top:5px}.fiche .n em{font-style:normal;color:#f2a900}
+.fiche ul{margin:12px 0 0;padding:0;list-style:none;font:500 21px/1.5 Geist}.fiche li:before{content:"✓";color:#10a37f;font-weight:800;margin-right:10px}
+.saisie{position:fixed;left:14px;right:14px;bottom:34px;height:58px;border-radius:29px;background:#f0f0f0;display:flex;align-items:center;padding:0 22px;font:400 19px Geist;color:#8f8f8f}
+</style></head><body><div class="statut" style="background:#fff"><span id="heure">23:05</span><span>●●●● <i></i></span></div>
+<div class="haut"><i></i><span>ChatGPT</span><span style="width:26px"></span></div>
+<div class="moi" id="question"></div>
+<div id="r"></div><div class="saisie">Poser une question</div>
+<script src="donnees.js"></script><script>document.getElementById('heure').textContent=SM_.heure;document.getElementById('question').textContent=SM_.q;
+if(new URLSearchParams(location.search).get('etape')==='2')document.getElementById('r').innerHTML=`<div class="rep">Je te conseille :</div><div class="fiche" id="fiche"><h3>${SM_.nom}</h3><div class="n"><em>★</em> 4,9 · ${SM_.avis} avis</div><ul>${SM_.rep.map(x=>`<li>${x}</li>`).join('')}</ul></div>`</script></body></html>

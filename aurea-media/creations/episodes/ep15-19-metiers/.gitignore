@@ -1,0 +1,10 @@
+voix/
+*.wav
+*.mp4
+*.mid
+calage.json
+tl.json
+audio/
+node_modules/
+__pycache__/
+.rendu-*

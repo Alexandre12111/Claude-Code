@@ -1,0 +1,81 @@
+{
+ "titre": "ep18-paysagiste : si j'étais paysagiste",
+ "fin": {
+  "texte_ecran": "Commente PAYSAGISTE",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais paysagiste, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *paysagiste,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep18f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Le jardin de Nadia est une jungle. Elle tape paysagiste sur Google.",
+   "sous_titre": "Le jardin de *Nadia* est une *jungle.* Elle tape *paysagiste* sur *Google.*",
+   "source": [
+    "sortie_ep18f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Elle me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Elle me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep18f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Elle voit que je travaille dans sa ville.",
+   "sous_titre": "*2.* Elle voit que je *travaille* dans *sa ville.*",
+   "source": [
+    "sortie_ep18f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Elle lit les avis de mes clients, directement sur mon site.",
+   "sous_titre": "*3.* Elle lit les *avis* de mes *clients,* directement sur mon *site.*",
+   "source": [
+    "sortie_ep18f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc elle m'appelle, et toi, tu n'as jamais su qu'elle te cherchait.",
+   "sous_titre": "Donc elle *m'appelle,* et *toi,* tu n'as *jamais su* qu'elle te *cherchait.*",
+   "source": [
+    "sortie_ep18f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep18f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente PAYSAGISTE, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *PAYSAGISTE,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep18f",
+    7
+   ]
+  }
+ ]
+}
