@@ -1,6 +1,6 @@
 # Épisode 14 « Si j'étais serrurier » : légendes
 
-Statut : **en attente de validation par Alexandre**. Rien n'est publié ni programmé. Texte de la voix validé le 22/12. Format BD plein écran (nouveau) : une seule idée par plan, grands sous titres jamais grisés, téléphones en gros plan, fin sans fondu au noir. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
+Statut : **validé par Alexandre le 22/12**, programmé le mardi 22/12 à 18 h 45 sur Facebook et Instagram. Texte de la voix validé le 22/12. Format BD plein écran (nouveau) : une seule idée par plan, grands sous titres jamais grisés, téléphones en gros plan, fin sans fondu au noir. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
 
 ## Instagram et Facebook (Reels)
 
