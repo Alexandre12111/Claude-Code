@@ -237,9 +237,9 @@ async function renderG(g, t) {
 function gaspH(t) {
   const t0 = TL.solution - 0.25, tl = t0 + 0.42, u = clamp((t - t0) / 0.42), lid = Math.max(0.06, blinkAt(t, tl + 1.3), blinkAt(t, tl + 3.9), blinkAt(t, tl + 6));
   const sq = t < tl ? 1.1 : 1 - 0.14 * Math.exp(-(t - tl) * 9) * Math.cos((t - tl) * 26), mon = SM(t, [[tl, 0], [tl + 0.3, 1]]);
-  return { x: lerp(-260, 215, ease.out(u)), y: 1880 - Math.sin(u * Math.PI) * 190, s: 1.12, squash: sq, lean: t < tl ? 8 : 1, bob: Math.sin(t * 2.6) * 3, head: { turn: 0.3, rot: 2 + Math.sin(t * 2.1) * 2 },
+  return { x: lerp(-260, 215, ease.out(u)), y: 1775 - Math.sin(u * Math.PI) * 190, s: 1.12, squash: sq, lean: t < tl ? 8 : 1, bob: Math.sin(t * 2.6) * 3, head: { turn: 0.3, rot: 2 + Math.sin(t * 2.1) * 2 },
     face: { mouth: Math.sin(t * 9) > 0 && t < VT.l06.f ? 'open' : 'smile', mouthOpen: 0.45, lidL: lid, lidR: lid, px: 0.6, browL: { dy: -8 }, browR: { dy: -9 } },
-    armR: { sh: lerp(20, 112, mon) + Math.sin(t * 3) * 5, el: -14, hand: 'open', front: true }, armL: { sh: 26, el: -100, hand: 'fist' }, tail: 14 + Math.sin(t * 7) * 9, legs: {}, shadow: false };
+    armR: { sh: lerp(20, 112, mon) + Math.sin(t * 3) * 5, el: -14, hand: 'open', front: true }, armL: { sh: 26, el: -100, hand: 'fist' }, tail: 14 + Math.sin(t * 7) * 9, legs: {}, shadow: true };
 }
 function carteIA(g, y, nom, coul, t, t0, t1) {
   const q = ease.back(prog(t, t0 - 0.12, t0 + 0.24)), s = prog(t, t1, t1 + 0.22); if (q <= 0 || s >= 1) return;
@@ -255,7 +255,7 @@ function notifH(g, y, txt, ic, t, t0) {
 }
 async function renderH(g, t) {
   g.drawImage(A.fH, 0, 0); g.save(); BDK.burstLines(g, 700, 1150, 420, 1000, 40, t, { color: '#FFF3C4', alpha: 0.45 }); g.restore();
-  const tc = TL.donne - 0.15;   // fin des trois cartes
+  const tc = TL.donne - 0.05;   // fin des trois cartes
   const pt = gros(g, t, { x: 712, top: 640, sc: 1.1, rot: 0.02, enter: (t - TL.site2 + 0.35) / 0.42 }, (c) => { const sy = lerp(0, 300, ease.io(prog(t, TL.donne, TL.envie + 0.1))); fondEcran(c, '#f5f6f8'); img(c, A.g.accueil, sy); glowRect(c, [16, 874 - sy, 508, 108], '#F4CF57', prog(t, TL.envie - 0.2, TL.envie) * pulse(t)); });
   const spr = await E.blurredSprite((x) => Gaspard(gaspH(x)), t, t < TL.solution + 0.3 ? 5 : 1, 0.3 / 30, Gaspard.defs); g.drawImage(spr, 0, 0);
   FX.eclat(g, 300, 900, 180, t, TL.perf - 0.15, TL.pense - 0.05, { c1: '#FFF3D0', c2: '#F6E3B0', n: 15, sx: 1.4, seed: 7, tilt: -0.08 });

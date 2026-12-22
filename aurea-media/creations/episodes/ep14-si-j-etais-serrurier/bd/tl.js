@@ -16,7 +16,7 @@ const TL = (() => {
   o.donc = w0('l05', 0); o.appelle = w0('l05', 2); o.toi = w0('l05', 4); o.jamais = w0('l05', 7); o.cherchait = w0('l05', 11);
   o.tr5 = w0('l05', 3) - 0.12;      // F → G (toi, dans le noir)
   o.tr6 = L.l05.f + 0.20;           // G → H (la solution)
-  o.solution = w0('l06', 1); o.site2 = w0('l06', 3); o.perf = w0('l06', 5); o.pense = w0('l06', 6); o.google3 = w0('l06', 12); o.chat2 = w0('l06', 15); o.claude = w0('l06', 17); o.envie = w0('l06', 21); o.donne = w0('l06', 18); o.contacter = w0('l06', 24);
+  o.solution = w0('l06', 1); o.site2 = w0('l06', 3); o.perf = w0('l06', 5); o.pense = w0('l06', 6); o.google3 = w0('l06', 12); o.chat2 = w0('l06', 15); o.claude = w0('l06', 17); o.envie = w0('l06', 21); o.donne = w0('l06', 20); o.contacter = w0('l06', 24);
   o.tr7 = L.l06.f + 0.05;           // recul sur toute la planche
   o.FIN = Math.max(o.tr7 + 0.45, L.l07.d - 0.12);
   o.tas = w0('l07', 0); o.simi = w0('l07', 3); o.commente = w0('l07', 5); o.motcle = w0('l07', 6); o.maquette = w0('l07', 12);

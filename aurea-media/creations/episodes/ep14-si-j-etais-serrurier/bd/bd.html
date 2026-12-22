@@ -73,6 +73,11 @@ function captionLayout(g, words, fs, maxW) {
   g.font = `800 ${fs}px ${BDK.TITLE}`;
   const sp = fs * 0.28, lines = [[]]; let w = 0;
   words.forEach((o) => { const ww = g.measureText(o.s).width + (o.hl ? fs * 0.36 : 0); if (lines[lines.length - 1].length && w + sp + ww > maxW) { lines.push([]); w = 0; } lines[lines.length - 1].push(Object.assign(o, { ww })); w += (w ? sp : 0) + ww; });
+  if (lines.length === 2) {   // coupe équilibrée : jamais un petit mot seul sur la deuxième ligne
+    const all = lines.flat(), lw = (l) => l.reduce((a, o) => a + o.ww, 0) + sp * (l.length - 1); let best = null;
+    for (let k = 1; k < all.length; k++) { const A1 = all.slice(0, k), B1 = all.slice(k), m = Math.max(lw(A1), lw(B1)); if (!best || m < best.m) best = { m, l: [A1, B1] }; }
+    return { lines: best.l, sp };
+  }
   return { lines, sp };
 }
 // grands sous-titres : 2 lignes au plus, tous les mots pleinement lisibles (jamais grisés), mot clé sur fond doré,
@@ -144,7 +149,7 @@ function gaspFinal(t) {
 }
 function finalPose(t, cam) {
   const t0 = TL.FIN, tl = t0 + 0.62, u = clamp((t - t0) / (tl - t0));
-  const start = toS(cam, PANELS.H.x + 215, PANELS.H.y + 1880), sc0 = 1.0 * cam.z, end = { x: 540, y: 1840 }, sc1 = 0.92;
+  const start = toS(cam, PANELS.H.x + 215, PANELS.H.y + 1775), sc0 = 1.0 * cam.z, end = { x: 540, y: 1840 }, sc1 = 0.92;
   const e = ease.out(u);
   return { x: lerp(start.x, end.x, e), y: lerp(start.y, end.y, e) - Math.sin(u * Math.PI) * 480, s: lerp(sc0, sc1, ease.io(u)) };
 }
