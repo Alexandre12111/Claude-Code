@@ -16,10 +16,10 @@
     { i: 0, m0: TL.tr0, m1: TL.tr0 + 0.42, type: 'fouet', dip: 0.06 },
     { i: 1, m0: TL.tr1, m1: TL.tr1 + 0.46, type: 'fouet', dip: 0.06 },
     { i: 2, m0: TL.tr2, m1: TL.tr2 + 0.38, type: 'fouet', dip: 0.05 },
-    { i: 3, m0: TL.tr3, m1: TL.tr3 + 0.30, r1: TL.tr3 + 0.68, type: 'trame' },
+    { i: 3, m0: TL.tr3, m1: TL.tr3 + 0.42, type: 'fouet', dip: 0.06 },
     { i: 4, m0: TL.tr4, m1: TL.tr4 + 0.42, type: 'fouet', dip: 0.06 },
     { i: 5, m0: TL.tr5, m1: TL.tr5 + 0.38, type: 'fouet', dip: 0.05 },
-    { i: 6, m0: TL.tr6, m1: TL.tr6 + 0.30, r1: TL.tr6 + 0.68, type: 'trame' },
+    { i: 6, m0: TL.tr6, m1: TL.tr6 + 0.42, type: 'fouet', dip: 0.06 },
     { i: 7, m0: TL.tr7, m1: TL.FIN, type: 'recul' }];
   FX.TR = TR;
   // impacts : moins de secousses qu'aux épisodes précédents, pour que le texte reste lisible

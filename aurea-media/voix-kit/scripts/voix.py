@@ -30,7 +30,7 @@ def norme(t):
     t = unicodedata.normalize('NFD', t); t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
     t = re.sub(r"[^a-z' ]+", ' ', t.replace('-', ' '))
     # homophones fréquents acceptés (même prononciation)
-    for a, b in ((r"\bces\b", 'ses'), (r"\bc'est\b", 'ses'), (r"\bchangerai\b", 'changerais'), (r"\bimages?\b", 'image'), (r"\bchantiers?\b", 'chantier'), (r"\bgou ?gueule?s?\b", 'google')):
+    for a, b in ((r"\bces\b", 'ses'), (r"\bc'est\b", 'ses'), (r"\bchangerai\b", 'changerais'), (r"\bimages?\b", 'image'), (r"\bchantiers?\b", 'chantier'), (r"\bgou ?gueule?s?\b", 'google'), (r"\b(tchatte?|tchat|chat) ?(ge pe te|gpt|g p t)\b", 'chatgpt'), (r"\bclaudes?\b", 'claude')):
         t = re.sub(a, b, t)
     return ' '.join(t.split())
 

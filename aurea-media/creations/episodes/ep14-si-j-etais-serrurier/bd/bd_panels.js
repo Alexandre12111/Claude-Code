@@ -229,13 +229,13 @@ async function renderG(g, t) {
   g.drawImage(A.fG, 0, 0); halo(g, 735, 1150, 640, '120,150,230', 0.30);
   await human(g, 'toi', toiG, t);
   gros(g, t, { x: 752, top: 660, sc: 1.0, rot: 0.03, enter: (t - TL.tr5 - 0.05) / 0.42 }, (c) => { fondEcran(c, '#080a14'); img(c, A.g.vide, 40); glowRect(c, [26, 399, 487, 178], '#E0553D', prog(t, TL.jamais - 0.1, TL.jamais + 0.1) * pulse(t)); });
-  FX.eclat(g, 560, 1310, 185, t, TL.cherchait - 0.05, 99, { c1: '#FFD9CE', c2: '#FFB9A6', n: 15, sx: 1.6, seed: 2, tilt: -0.05 });
-  BDK.sfx(g, '1 CLIENT PERDU', 560, 1310, t, TL.cherchait - 0.05, Object.assign({ fs: 92, rot: -0.05 }, ROUGE));
+  FX.eclat(g, 690, 1325, 185, t, TL.cherchait - 0.05, 99, { c1: '#FFD9CE', c2: '#FFB9A6', n: 15, sx: 1.6, seed: 2, tilt: -0.05 });
+  BDK.sfx(g, '1 CLIENT PERDU', 690, 1325, t, TL.cherchait - 0.05, Object.assign({ fs: 92, rot: -0.05 }, ROUGE));
 }
 
 // ---------- H · la solution ----------
 function gaspH(t) {
-  const t0 = TL.solution - 0.25, tl = t0 + 0.42, u = clamp((t - t0) / 0.42), lid = Math.max(0.06, blinkAt(t, tl + 1.3), blinkAt(t, tl + 3.9), blinkAt(t, tl + 6));
+  const t0 = TL.tr6 + 0.04, tl = t0 + 0.42, u = clamp((t - t0) / 0.42), lid = Math.max(0.06, blinkAt(t, tl + 1.3), blinkAt(t, tl + 3.9), blinkAt(t, tl + 6));
   const sq = t < tl ? 1.1 : 1 - 0.14 * Math.exp(-(t - tl) * 9) * Math.cos((t - tl) * 26), mon = SM(t, [[tl, 0], [tl + 0.3, 1]]);
   return { x: lerp(-260, 215, ease.out(u)), y: 1775 - Math.sin(u * Math.PI) * 190, s: 1.12, squash: sq, lean: t < tl ? 8 : 1, bob: Math.sin(t * 2.6) * 3, head: { turn: 0.3, rot: 2 + Math.sin(t * 2.1) * 2 },
     face: { mouth: Math.sin(t * 9) > 0 && t < VT.l06.f ? 'open' : 'smile', mouthOpen: 0.45, lidL: lid, lidR: lid, px: 0.6, browL: { dy: -8 }, browR: { dy: -9 } },

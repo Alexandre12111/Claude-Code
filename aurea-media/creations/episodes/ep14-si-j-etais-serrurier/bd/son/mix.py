@@ -292,13 +292,13 @@ def bruitages():
         place(pop(480 + 45 * k, 0.1), s, -25, -0.4); place(pop(760 + 60 * k, 0.09), s + 0.62, -23, 0.4)
     place(tampon(), TL['clients'], -19, 0.2)
     # --- Julie dehors, la porte, 23 h
-    place_balade(whoosh(0.6, 240, 3200, 0.55), TL['tr0'] - 0.06, -17, -0.5, 0.5)
-    place(tampon(), TL['bloquee'] - 0.03, -15, 0.3); place(vent_froid(1.8, 1), TL['julie'], -29, 0.3)
-    for k in range(3): place(coup_sourd(190, 120, 0.12, 0.8), TL['bloquee'] + 0.42 + 0.17 * k, -23, 0.35)   # la poignée secouée
+    place_balade(whoosh(0.6, 240, 3200, 0.55), TL['tr0'] - 0.10, -20, -0.5, 0.5)
+    place(tampon(), TL['bloquee'] - 0.03, -23, 0.3); place(vent_froid(1.8, 1), TL['julie'], -36, 0.3)
+    for k in range(3): place(coup_sourd(190, 120, 0.12, 0.8), TL['bloquee'] + 0.42 + 0.17 * k, -28, 0.35)   # la poignée secouée
     place(cloche((784, 1175), 0.9, 0.0), TL['h23'], -24, -0.2)
     # --- Google
-    place_balade(whoosh(0.6, 240, 3200, 0.55), TL['tr1'] - 0.06, -17, 0.5, -0.5)
-    place(frappe(9, max(0.35, TL['motF'] - TL['mot'])), TL['mot'], -22, 0.2)
+    place_balade(whoosh(0.6, 240, 3200, 0.55), TL['tr1'] - 0.10, -22, 0.5, -0.5)
+    place(frappe(9, max(0.35, TL['motF'] - TL['mot'])), TL['mot'], -33, 0.2)
     for k, o in enumerate([TL['un'], TL['deux'], TL['trois']]):
         place(gros_pop(), o - 0.02, -18, 0.0); place(cloche((1046.5 * 2 ** (k / 6), 1568 * 2 ** (k / 6)), 0.6, 0.05), o + 0.05, -25, 0.2)
     place(whoosh(0.4, 400, 3800, 0.5), TL['trouve'] - 0.3, -25, 0.2)
@@ -316,7 +316,7 @@ def bruitages():
     place(whoosh(0.7, 2600, 180, 0.4), TL['tr5'] - 0.04, -18)
     place(bwomp(), TL['cherchait'] + 0.02, -21, 0.1)
     # --- la solution
-    place(whoosh(0.4, 600, 5200, 0.8), TL['tr6'] - 0.02, -22); place(gros_pop(), TL['solution'] + 0.15, -19, -0.3)
+    place(whoosh(0.4, 600, 5200, 0.8), TL['tr6'] - 0.02, -22); place(gros_pop(), TL['tr6'] + 0.46, -20, -0.3)
     place(tampon(), TL['perf'] - 0.15, -18, -0.3)
     for k, o in enumerate([TL['google3'], TL['chat2'], TL['claude']]): place(cloche((1174.7 * 2 ** (k / 6), 1760 * 2 ** (k / 6)), 0.6, 0.05), o + 0.18, -23, -0.2 + 0.2 * k)
     for o in [TL['envie'], TL['contacter']]: place(notif(), o, -22, -0.3)

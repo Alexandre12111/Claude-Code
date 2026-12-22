@@ -49,3 +49,10 @@ Alexandre veut pouvoir confier les vidéos sans les relire : chaque défaut doit
    souffle de 20 dB (fondus de 25 ms). Le contrôle doit finir à zéro avant `son.py`.
 3. Niveau : environ −14,5 LUFS intégrés, crête vraie sous −1 dBTP ; audio AAC 128 kb/s au plus (Instagram).
 4. Aperçus image par image aux moments clés : aucun texte ne chevauche les sous-titres, aucune page vide.
+
+## Rétention : texte gros, débit normal (demande d'Alexandre, 22/12, modèle : ép. 14)
+- **Première image complète et nette** : le métier en très grand dès la première image, sans zoom flou.
+- **Sous titres** : 2 lignes au plus, 4 à 5 mots, 100 px environ, tous les mots pleinement visibles (jamais grisés), mots clés sur fond doré.
+- **Une idée par plan, en plein écran** : aucun morceau de case voisine, téléphones en gros plan, un changement visuel toutes les 2 à 4 s.
+- **Voix au débit normal** : réglage `ancienne@0.6/0.3`, environ 3,5 mots par seconde, 0,5 à 0,65 s de pause entre les idées.
+- « Commente MOT » en bas (y 1500), jamais sous l'interface d'Instagram ; fin sans fondu au noir.
