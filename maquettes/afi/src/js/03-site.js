@@ -39,8 +39,9 @@
 
   /* ---------- Menu mobile ---------- */
   const drawer = $('#menu-mobile'), burger = $('.burger');
-  const openDrawer = () => { drawer.classList.add('open'); burger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; $('.drawer-close', drawer).focus(); };
-  const closeDrawer = (refocus = true) => { if (!drawer.classList.contains('open')) return; drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; if (refocus) burger.focus(); };
+  const dehors = on => [...document.body.children].forEach(e => { if (e !== drawer && !e.matches('script,style,.toast')) e.inert = on; });
+  const openDrawer = () => { drawer.classList.add('open'); dehors(true); burger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; $('.drawer-close', drawer).focus(); };
+  const closeDrawer = (refocus = true) => { if (!drawer.classList.contains('open')) return; drawer.classList.remove('open'); dehors(false); burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; if (refocus) burger.focus(); };
   burger.addEventListener('click', openDrawer);
   $('.drawer-close', drawer).addEventListener('click', () => closeDrawer());
   $$('a', drawer).forEach(a => a.addEventListener('click', () => closeDrawer(false)));
@@ -329,10 +330,21 @@
     const set = btn => {
       btns.forEach(b => { const on = b === btn; b.setAttribute('aria-expanded', on); document.getElementById(b.getAttribute('aria-controls')).classList.toggle('open', on); });
       photo.classList.toggle('has-open', !!btn);
+      // sur petit écran la carte s’ouvre sous la photo : le bloc lui fait de la place
+      const c = btn && document.getElementById(btn.getAttribute('aria-controls'));
+      photo.style.marginBottom = c && c.offsetTop >= photo.clientHeight ? c.offsetTop - photo.clientHeight + c.offsetHeight + 18 + 'px' : '';
     };
+    window.addEventListener('resize', () => { if (photo.classList.contains('has-open')) set($('.hs[aria-expanded="true"]', photo)); });
     const close = refocus => { const b = $('.hs[aria-expanded="true"]', photo); set(null); if (refocus && b) b.focus(); };
     btns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); set(b.getAttribute('aria-expanded') === 'true' ? null : b); }));
     $$('.hs-close', photo).forEach(c => c.addEventListener('click', e => { e.stopPropagation(); close(true); }));
+    $$('.hs-card', photo).forEach((c, i) => {
+      const k = (i + 1) % btns.length, b = document.createElement('button');
+      b.type = 'button'; b.className = 'hs-next'; b.setAttribute('aria-label', 'Suivant, ' + btns[k].getAttribute('aria-label').toLowerCase());
+      b.innerHTML = `<span>${i + 1}/${btns.length}</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>`;
+      b.addEventListener('click', e => { e.stopPropagation(); set(btns[k]); $$('.hs-next', photo)[k].focus({ preventScroll: true }); });
+      $('.hs-spec', c).append(b);
+    });
     document.addEventListener('click', e => { if (photo.classList.contains('has-open') && !e.target.closest('.hs-card')) close(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && photo.classList.contains('has-open')) close(true); });
   });

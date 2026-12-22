@@ -107,7 +107,7 @@ def catalogue(uid):
     noms = ["Compresseur", "Réservoir", "Sécheur", "Filtration"]
     l = '<ol class="config">' + "".join(f'<li><a href="#/produits" data-config="{i}"><span class="cf-img"><img alt="" width="1000" height="700"></span><span class="cf-t"><small>{n}</small><strong></strong><span></span></span>{ico("arrow", "i i-go")}</a></li>' for i, n in enumerate(noms)) + "</ol>"
     return outil(uid, "guide", "Quatre questions, une première configuration", "Répondez comme vous le feriez au téléphone : la chaîne complète se compose sous vos yeux, du compresseur aux filtres.",
-                 r, l, "Première orientation : un technicien confirme chaque choix d’après votre consommation réelle.", bouton="Demander un devis pour cette configuration")
+                 r, l, "Première orientation : un technicien confirme chaque choix d’après votre consommation réelle.", bouton="Chiffrer cette configuration")
 
 
 # ---------- Services ----------

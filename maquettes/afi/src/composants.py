@@ -65,6 +65,10 @@ def kpis(items, cls="bande", extra=""):
     return f'<dl class="kpis {cls}" style="--k:{len(items) + bool(extra)}">{"".join(out)}{extra}</dl>'
 
 
+# cadrage des photos d’en-tête dont le sujet n’est pas au centre
+CADRAGE = {"photo-mise-en-service": ' style="object-position:74% 50%"'}
+
+
 def phero(uid, crumb, h1, lead, ctas="", scene=None, photo=None, chiffres=None, extra="", apres="", eyebrow="", cls="", sombre=False, pied=""):
     """En-tête de page.
     scene : (image détourée, alt, largeur, hauteur) posée devant les barres inclinées, fond clair ;
@@ -76,7 +80,7 @@ def phero(uid, crumb, h1, lead, ctas="", scene=None, photo=None, chiffres=None, 
     fond = droite = bande = ""
     if photo:
         img, alt, w, h = photo
-        fond = (f'<div class="ph-photo"><div class="ph-coupe"><img src="{{{{img:{img}}}}}" alt="{alt}" width="{w}" height="{h}"></div><i class="ph-trait"></i></div>'
+        fond = (f'<div class="ph-photo"><div class="ph-coupe"><img src="{{{{img:{img}}}}}" alt="{alt}" width="{w}" height="{h}"{CADRAGE.get(img, "")}></div><i class="ph-trait"></i></div>'
                 + flux("nuit", n=11, a=1.02, b=.5, e0=.5, e1=.05, c0=.1, c1=.62, force=.8))
         pied = kpis(chiffres, "pied") if chiffres else pied
     elif sombre:

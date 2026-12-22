@@ -108,18 +108,20 @@
     glisse: { sur: 'courbe', lit: (x, y, w) => ({ charge: Math.round((20 + (x - 46) / (w - 62) * 80) / 5) * 5 }) },
     dessin: {
       courbe(w, h, v, r, d) {
-        const L = 46, R = 16, T = 14, B = 34, X = l => L + (l - .2) / .8 * (w - L - R), Y = p => h - B - p / 1.06 * (h - T - B);
+        const L = 46, R = 16, T = 14, B = 34, X = l => L + (l - .2) / .8 * (w - L - R), Y = p => h - B - p / 1.06 * (h - T - B), charge = x => .2 + (x - L) / (w - L - R) * .8;
         let s = '';
         [0, .25, .5, .75, 1].forEach(p => { s += trait(L, Y(p), w - R, Y(p)) + txt(L - 10, Y(p) + 4, fr(p * d.kw, d.kw < 40 && p % .5 ? 1 : 0), 'end', 'n'); });
-        (w < 460 ? [.2, .6, 1] : [.2, .4, .6, .8, 1]).forEach((l, i, t) => { s += txt(X(l), h - 10, fr(l * 100) + '&nbsp;%' + (i === t.length - 1 && w > 380 ? ' de charge' : ''), i ? (i === t.length - 1 ? 'end' : 'middle') : 'start', 'n'); });
+        (w < 620 ? [.2, .6, 1] : [.2, .4, .6, .8, 1]).forEach((l, i, t) => { s += txt(X(l), h - 10, fr(l * 100) + '&nbsp;%' + (i === t.length - 1 && w > 380 ? ' de charge' : ''), i ? (i === t.length - 1 ? 'end' : 'middle') : 'start', 'n'); });
         s += txt(L - 10, 9, 'kW', 'end', 'n');
         const pts = f => Array.from({ length: 41 }, (_, i) => { const l = .2 + i * .02; return `${X(l).toFixed(1)} ${Y(f(l)).toFixed(1)}`; });
         const a = pts(pFixe), b = pts(pVar);
         s += `<path class="aire" d="M${a.join('L')}L${b.slice().reverse().join('L')}Z"/><path class="ref" d="M${a.join('L')}"/><path class="ac" d="M${b.join('L')}"/>`;
         const x = X(d.l), y1 = Y(pFixe(d.l)), y2 = Y(pVar(d.l)), g = x > w * .72, dx = g ? -13 : 13, an = g ? 'end' : 'start';
-        s += txt(X(.24), Y(pFixe(.24)) - 14, 'Vitesse fixe', 'start', 'f') + txt(X(.24) + (w < 460 ? 26 : 40), Y(pVar(.24)) + 26, 'Vitesse variable', 'start', 'f');
+        // les libellés suivent la pente : au-dessus de la courbe grise, sous la courbe bleue, sans jamais les couper
+        const xf = L + 12, xv = X(.24) + (w < 460 ? 26 : 40);
+        s += txt(xf, Y(pFixe(charge(xf + 78))) - 9, 'Vitesse fixe', 'start', 'f') + txt(xv, Y(pVar(charge(xv))) + 24, 'Vitesse variable', 'start', 'f');
         s += `<path class="gr" style="stroke:rgba(255,255,255,.5)" d="M${x.toFixed(1)} ${T}V${h - B}"/><circle class="pt" cx="${x.toFixed(1)}" cy="${y1.toFixed(1)}" r="7" fill="${REF}"/><circle class="pt" cx="${x.toFixed(1)}" cy="${y2.toFixed(1)}" r="7" fill="${AC}"/>`;
-        if (d.l > .33) s += txt(x + dx, y1 - 9, fr(d.kw * pFixe(d.l), 1) + '&nbsp;kW', an, 'n f') + txt(x + dx, y2 + 20, fr(d.kw * pVar(d.l), 1) + '&nbsp;kW', an, 'n f');
+        if (d.l > .33) s += txt(x + dx, g ? y1 - 11 : Math.min(y1 - 20, Y(pFixe(Math.min(1, charge(x + 68)))) - 6), fr(d.kw * pFixe(d.l), 1) + '&nbsp;kW', an, 'n f') + txt(x + dx, y2 + (g ? 40 : 20), fr(d.kw * pVar(d.l), 1) + '&nbsp;kW', an, 'n f');
         return [s, `Puissance absorbée à ${v.charge} % de charge : ${fr(v.kw * pFixe(v.charge / 100), 1)} kW en vitesse fixe, ${fr(v.kw * pVar(v.charge / 100), 1)} kW en vitesse variable.`];
       }
     }
@@ -365,10 +367,13 @@
   monte('guide', {
     calcul(v, box) {
       const P = '#/produits/', sh = v.contact === 'oui', petit = v.taille === 'petit', long = v.duree !== 'court';
-      const comp = sh ? ['Compresseur sans huile', petit ? 'Piston sec ou scroll, air classe 0' : 'Vis sèche ou à injection d’eau, air classe 0', 'compresseurs-sans-huile', petit ? 'tech-piston-sec' : 'gamme-sans-huile']
-        : petit ? (long && v.duree === 'continu' ? ['Compresseur à palettes', 'Silencieux, il accepte un service prolongé', 'compresseurs-pistons-palettes', 'gamme-pistons'] : ['Compresseur à piston', long ? 'Biétagé, sur réservoir' : 'Monoétagé, mobile ou fixe', 'compresseurs-pistons-palettes', long ? 'tech-bietage' : 'tech-monoetage'])
-          : v.varie === 'oui' ? ['Compresseur à vis, vitesse variable', 'Il suit votre consommation au plus près', 'compresseurs-a-vis', 'gamme-vis'] : ['Compresseur à vis, vitesse fixe', 'Simple et économique à charge stable', 'compresseurs-a-vis', 'tech-vis-fixe'];
-      const res = petit ? ['Réservoir de 200 à 500 litres', 'Souvent intégré sous le compresseur', 'tech-cuve-h'] : v.taille === 'moyen' ? ['Réservoir de 500 à 1 000 litres', 'Vertical, pour gagner de la place', 'tech-cuve-v'] : ['Réservoir de 2 000 litres et plus', 'Complété par un tampon près des pointes', 'tech-cuve-v'];
+      const varie = v.varie === 'oui', nuit = v.duree === 'continu';
+      const comp = sh ? ['Compresseur sans huile', petit ? (long ? 'Piston sec ou scroll, air classe 0' : 'Piston sec sur roues, air classe 0') : `Vis sèche ou à eau, vitesse ${varie ? 'variable' : 'fixe'}`, 'compresseurs-sans-huile', petit ? 'tech-piston-sec' : varie ? 'gamme-sans-huile' : 'tech-vis-seche']
+        : petit ? (nuit ? ['Compresseur à palettes', 'Silencieux, il accepte un service prolongé', 'compresseurs-pistons-palettes', 'gamme-pistons'] : ['Compresseur à piston', long ? 'Biétagé, sur réservoir' : 'Monoétagé, mobile ou fixe', 'compresseurs-pistons-palettes', long ? 'tech-bietage' : 'tech-monoetage'])
+          : varie ? ['Compresseur à vis, vitesse variable', nuit ? 'Avec une machine de secours en service continu' : 'Il suit votre consommation au plus près', 'compresseurs-a-vis', 'gamme-vis'] : ['Compresseur à vis, vitesse fixe', nuit ? 'Avec une machine de secours en service continu' : 'Simple et économique à charge stable', 'compresseurs-a-vis', 'tech-vis-fixe'];
+      const res = petit ? (varie ? ['Réservoir de 500 litres', 'Il absorbe vos pointes de consommation', 'tech-cuve-h'] : ['Réservoir de 200 à 500 litres', 'Souvent intégré sous le compresseur', 'tech-cuve-h'])
+        : v.taille === 'moyen' ? (long ? ['Réservoir de 500 à 1 000 litres', 'Vertical, pour gagner de la place', 'tech-cuve-v'] : ['Réservoir de 1 000 litres', 'Il couvre vos besoins courts sans relancer', 'tech-cuve-v'])
+          : ['Réservoir de 2 000 litres et plus', long ? 'Complété par un tampon près des pointes' : 'Il couvre vos besoins courts sans relancer', 'tech-cuve-v'];
       const sec = v.contact === 'non' ? ['Sécheur frigorifique', 'Point de rosée à +3 °C', 'tech-frigo'] : ['Sécheur par adsorption', 'Point de rosée à −40 °C', 'tech-adsorption'];
       const fil = v.contact === 'non' ? ['Filtres 1 µm et 0,01 µm', 'Pour l’outillage et les automatismes', 'tech-filtres'] : sh ? ['Filtration finale', 'Particules et stérilisation au point d’utilisation', 'gamme-filtration'] : ['Filtres fins et charbon actif', 'Huile résiduelle jusqu’à 0,003 mg/m³', 'gamme-filtration'];
       const liste = [comp, [res[0], res[1], 'reservoirs-air-comprime', res[2]], [sec[0], sec[1], 'secheurs-air-comprime', sec[2]], [fil[0], fil[1], 'filtration-air-comprime', fil[2]]];

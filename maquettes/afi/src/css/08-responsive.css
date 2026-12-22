@@ -6,13 +6,18 @@
   .burger{display:inline-flex}
   .head-actions{margin-left:auto}
   .deps{grid-template-columns:repeat(3,max-content)}
-  .chaine{grid-template-columns:repeat(var(--n,7),minmax(132px,1fr))}
+  .chaine{grid-template-columns:repeat(var(--n,7),minmax(118px,1fr))}
   .k-marques dd{gap:14px}
 }
 @media (max-width:1180px){
-  .prod-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .fiche{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fiche .f-plus{grid-column:span 2}          /* la case bleue complète toujours la dernière rangée */
+  .fiche .f-large{grid-column:span 3}
   .rel-serv.haute{min-height:270px}
+  .kpis.bande .k-marques{grid-column:1/-1;padding-left:0;border-top:1px solid rgba(11,31,58,.1)}
+  .kpis.bande .k-marques::before{display:none}
+  .kpis.bande:has(.k-marques){grid-template-columns:repeat(calc(var(--k,3) - 1),minmax(0,1fr))}
+  .hero-img{width:108%;margin-left:-6%}
   .rel{grid-template-columns:repeat(min(var(--c,3),3),minmax(0,1fr))}
   .rel[style*="--c:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
   .brands.sept{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -34,7 +39,7 @@
   .chaine{overflow-x:auto;overscroll-behavior-x:contain;margin-inline:calc(var(--pad) * -1);padding:6px var(--pad) 14px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 40px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 40px),transparent 100%)}
   .chaine::-webkit-scrollbar{display:none}
   .chaine li{scroll-snap-align:center}
-  .chaine::before{display:none}
+  .chaine::before,.chaine::after{display:none}
   .chaine li::before{content:"";position:absolute;left:0;right:0;top:148px;height:8px;background:linear-gradient(90deg,#C6D6E6,#8FC0EA)}
   .chaine li:first-child::before{left:50%}
   .chaine li:last-child::before{right:50%}
@@ -79,9 +84,6 @@
   .ph-coupe::after{background:linear-gradient(180deg,rgba(6,24,47,.12) 0%,rgba(6,24,47,.2) 100%)}
   .phero.dark .phero-in{padding-bottom:30px}
   .phero.dark .crumbs{margin-top:20px}
-  .kpis.bande .k-marques{grid-column:1/-1;padding-left:0;border-top:1px solid rgba(11,31,58,.1)}
-  .kpis.bande .k-marques::before{display:none}
-  .kpis.bande:has(.k-marques){grid-template-columns:repeat(calc(var(--k,3) - 1),minmax(0,1fr))}
 
   /* sommaire de page : une piste qui défile */
   .sub-nom,.sub-in .btn{display:none}
@@ -119,6 +121,17 @@
   .sitemap{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pcard.feat{grid-template-columns:minmax(0,1fr)}
   .contact-hero .form-card{margin-top:6px}
+}
+
+/* tablette : la carte reste à côté de la liste, le bloc tient dans l’écran */
+@media (min-width:761px) and (max-width:980px){
+  .band-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:30px}
+  .band-stats div{padding-right:22px}
+  .band-stats div+div::before{left:-12px}
+  .deps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zone-map{max-width:none}
+  .info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .info-grid>:first-child{grid-column:1/-1}
 }
 
 /* ---------- Téléphone ---------- */
@@ -163,9 +176,6 @@
   .gauge{padding:16px 12px 14px}
   .gauge figcaption>span{font-size:14px}
   .skid figcaption{display:grid}
-  .hs-card,.hs-card.l,.hs-card.r,.hs-card.up{--dx:0;--ty:-6px;left:0;right:0;top:calc(100% + 12px);width:auto;transform-origin:var(--x) 0}
-  .hs-card.open{--ty:0}
-  .hs-card.l::before,.hs-card.r::before{top:0;right:auto;left:clamp(14px,calc(var(--x) - 6px),calc(100% - 26px))}
   .brands{grid-template-columns:repeat(2,minmax(0,1fr))}
   .brand-tile{height:112px;padding:28px 18px 18px}
   .fields{grid-template-columns:minmax(0,1fr)}
@@ -191,6 +201,9 @@
   .kpis.pied>div{padding-right:8px}
   .kpis.pied>div+div{padding-left:20px}
   .fiche{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fiche .f-plus{grid-column:auto}
+  .f-ext{display:none}
+  .fiche .f-large{grid-column:span 2}
   .fiche dl>div{min-height:104px;padding:18px 16px;justify-content:flex-start;gap:8px}
   .fiche .f-plus a{padding:18px 16px;font-size:16px}
   .secteurs{gap:12px}
@@ -322,6 +335,7 @@
   .js .rvi{-webkit-clip-path:none;clip-path:none}
   .js .steps:not(.in)::after{transform:none}
   .js:not(.pret) .view:not([hidden]) :is(.hero-txt,.phero-txt,.hero-visual,.ph-visual,.ph-scene){opacity:1;transform:none}
+  .js:not(.pret) .hero-plans i{transform:skewX(var(--lean))}
 }
 
 /* ---------- Impression ---------- */

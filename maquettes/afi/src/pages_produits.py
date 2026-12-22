@@ -354,7 +354,7 @@ def product_page(p):
                        vitrine(f"{s}-vt", techs), "sec sec-soft", f"{s}-tech"))
 
     n = len(p["specs"])
-    plus = f'<a href="#" data-toast="Maquette&nbsp;: les fiches techniques seront fournies par AFI et ses constructeurs."><span>Fiche technique de la gamme</span>{ico("download")}</a>'
+    plus = f'<a href="#" data-toast="Maquette&nbsp;: les fiches techniques seront fournies par AFI et ses constructeurs."><span>Fiche technique de la gamme</span><span class="f-pdf">{ico("download")}<span>Télécharger<span class="f-ext">, PDF</span></span></span></a>'
     out.append(section(f"{s}-fiche-h", sec_head(f"{s}-fiche-h", "Caractéristiques et documentation", "Valeurs indicatives selon les modèles. La fiche détaillée de chaque machine vous est remise avec notre offre.") +
                        fiche(p["specs"], plus, large=n % 4 == 2) + docs(p["docs"], "en-ligne rv"), "sec", f"{s}-fiche"))
 
