@@ -1,14 +1,25 @@
-# Maquette AFI · site complet (v15)
+# Maquette AFI · site complet (v16)
 
-Maquette navigable du futur site d'AFI (Air Fluides Industrie), distributeur, installateur et mainteneur d'équipements d'air comprimé industriel : page d'accueil et 28 pages intérieures, dans un seul fichier HTML, avec écran d'ouverture animé.
+Maquette navigable du futur site d'AFI (Air Fluides Industrie), distributeur, installateur et mainteneur d'équipements d'air comprimé industriel : page d'accueil et 27 pages intérieures, dans un seul fichier HTML, avec écran d'ouverture animé.
 
-## Ce que change la version 15
+## Ce que change la version 16
 
-* **Simulateurs retirés** : les 18 simulateurs (huit pages gammes, catalogue, sept pages services, location, article sur les fuites) sont supprimés, avec leurs liens, leurs textes et leur code. Ils ne figuraient pas dans la demande du client.
-* **Pages gammes** : « Pour quelles applications ? » passe sur fond bleu nuit, pour que deux sections blanches ne se suivent pas à l'endroit libéré.
-* **Page Installation** : le chiffre du dossier AFI « 85 % de temps gagné sur le chantier » reste affiché, dans les chiffres clés de l'en-tête.
-* **Article sur les fuites** : durée de lecture ramenée à 3 min, d'après la longueur réelle du texte.
-* **Chiffres clés sur téléphone** : un nombre long (« 50 à 10 000 L », page Réservoirs) ne touche plus le chiffre suivant.
+Tout ce que le cahier des charges et le devis prévoient pour 2028 est retiré de la maquette : le client ne peut plus croire que c'est inclus dans la première livraison.
+
+* **Location** : page retirée, avec ses entrées dans le menu, le menu mobile, le pied de page et le plan du site, ses tuiles, la case « Location » des formulaires et toutes les phrases qui la citaient (textes, balises SEO et données structurées). « Location longue durée » reste dans les solutions de financement, comme dans la présentation AFI.
+* **Matériel d'occasion** : plus aucune mention.
+* **Boutique en ligne, espace client, connexion à Dolibarr** : rien n'était visible, sauf le mot « ERP » dans une note de la politique de confidentialité. Il est retiré.
+* **Page Dépannage** : le bloc « machine de secours » laisse la place à « Avant d'appeler, si vous le pouvez », quatre gestes qui aident le technicien.
+* **Mise en page rééquilibrée** : menu Services en huit cases pleines, liste des services de l'accueil alignée sur la colonne de gauche, trois puis quatre grandes tuiles sur la page Services, deux chiffres au lieu de trois dans le bloc du dépôt.
+* **Corrections au passage** : coupe inclinée des photos présente partout, tuiles plus lisibles sur tablette, chiffres clés qui ne se touchent plus sur petit ordinateur.
+
+**Remettre la page Location en 2028** : elle est gardée dans `src/pages_location.py`. Retirer `/location-compresseur` de la liste `EN_PAUSE` au début de `build.py`, puis relancer le script : la page et ses liens de menu, de pied de page et de plan reviennent. Les tuiles, la case des formulaires et les phrases sont à reprendre dans la version 15 (commit `b5969ac`).
+
+## Rappel de la version 15
+
+* **Simulateurs retirés** : les 18 simulateurs sont supprimés, avec leurs liens, leurs textes et leur code. Ils ne figuraient pas dans la demande du client.
+* **Pages gammes** : « Pour quelles applications ? » passe sur fond bleu nuit, pour que deux sections blanches ne se suivent pas.
+* **Page Installation** : le chiffre du dossier AFI « 85 % de temps gagné sur le chantier » est affiché dans les chiffres clés de l'en-tête.
 
 ## Rappel de la version 14
 
@@ -16,7 +27,7 @@ Maquette navigable du futur site d'AFI (Air Fluides Industrie), distributeur, in
 * **Notre point fort** : image de la centrale en haute définition (2 200 × 1 326 px), avec les mêmes repères 1 à 5. Voir « Image de la centrale » plus bas.
 * **Services (accueil)** : plus de petites photos dans la liste. Seule la grande photo change avec la ligne survolée.
 * **Retraits** : grand logo AFI du pied de page et bloc « Quand l'installation standard ne suffit pas » du catalogue.
-* **Page Réalisations en pause** : retirée des menus, du pied de page et du plan du site. Pour la remettre partout, vider la liste `EN_PAUSE` au début de `build.py`, puis relancer le script.
+* **Page Réalisations en pause** : retirée des menus, du pied de page et du plan du site. Pour la remettre partout, retirer `/realisations` de la liste `EN_PAUSE` au début de `build.py`, puis relancer le script.
 
 Toujours en place depuis la version 13 : l'écran d'ouverture construit sur le logo, le passage d'une page à l'autre par la vague, l'inclinaison des lettres reprise dans tout le site et 15 petits schémas animés qui montrent le principe des technologies.
 
@@ -26,7 +37,7 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 
 | Fichier | Rôle |
 |---|---|
-| `maquette-site-afi.html` | Maquette autonome et navigable (29 pages, images intégrées) : s'ouvre d'un double clic, même sans connexion |
+| `maquette-site-afi.html` | Maquette autonome et navigable (28 pages, images intégrées) : s'ouvre d'un double clic, même sans connexion |
 | `seo-pages.md` | Tableau généré des balises SEO de chaque page (title, meta, H1, mot-clé, Schema) à reprendre dans Rank Math |
 | `src/template.html` | Enveloppe commune : écran d'ouverture, en-tête, méga-menus, pied de page |
 | `src/css/` | Styles : base et jetons, composants, en-tête et pied, accueil, pages, ouverture et transitions, responsive |
@@ -37,7 +48,8 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 | `src/pages/accueil.html` | Contenu de la page d'accueil |
 | `src/composants.py` | Briques communes des pages intérieures |
 | `src/pages_produits.py` | Catalogue et les huit pages gammes |
-| `src/pages_services.py` | Vue d'ensemble des services, sept pages services et page Location |
+| `src/pages_services.py` | Vue d'ensemble des services et sept pages services |
+| `src/pages_location.py` | Page Location, en attente pour 2028 (absente de la maquette) |
 | `src/pages_afi.py` | Qui sommes-nous, marques, réalisations (en pause), actualités et article, contact, pages légales, plan du site et 404 |
 | `src/assets/` | Images WebP, logo vectoriel `logo-afi.svg` et carte SVG de la zone d'intervention |
 | `src/centrale-3d/` | Scène 3D de la centrale prémontée : caméra, volumes, matières, étiquettes |
@@ -50,7 +62,7 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 python3 build.py
 ```
 
-Le script assemble les pages, ajoute les espaces insécables de la typographie française et intègre chaque image une seule fois : les balises `<img>` reçoivent leur image quand leur page s'affiche, ce qui garde le fichier léger malgré les 29 pages. Il affiche ensuite un contrôle SEO page par page et vérifie les liens internes, les ancres, les images sans ALT et les identifiants en double. Il réécrit enfin `seo-pages.md`.
+Le script assemble les pages, ajoute les espaces insécables de la typographie française et intègre chaque image une seule fois : les balises `<img>` reçoivent leur image quand leur page s'affiche, ce qui garde le fichier léger malgré les 28 pages. Il affiche ensuite un contrôle SEO page par page et vérifie les liens internes, les ancres, les images sans ALT et les identifiants en double. Il réécrit enfin `seo-pages.md`.
 
 ## Écran d'ouverture
 
@@ -71,7 +83,6 @@ Chaque page a sa propre adresse (`#/produits/compresseurs-a-vis`, `#/contact`…
 | Accueil | `/` |
 | Produits | Catalogue `/produits`, puis une page par gamme : compresseurs à vis, sans huile, pistons et palettes, sécheurs, filtration, réservoirs, azote et oxygène, réseaux |
 | Services | Vue d'ensemble `/services`, puis conseil et dimensionnement, audit énergétique, installation, maintenance, dépannage, modernisation, pièces détachées |
-| Location | `/location-compresseur` : cas d'usage, parc filtrable et formulaire de devis de location |
 | AFI | Qui sommes-nous, marques, actualités, article sur les fuites d'air comprimé, contact (réalisations : en pause) |
 | Informations | Mentions légales, politique de confidentialité, gestion des cookies, plan du site, page 404 |
 
@@ -90,7 +101,7 @@ Chaque page a sa propre adresse (`#/produits/compresseurs-a-vis`, `#/contact`…
 | Hero | Photo d'un site industriel en filigrane, plans inclinés aux couleurs du logo derrière les machines |
 | Produits | Blanc, huit cartes égales |
 | Notre point fort : prémontage et tests en atelier | Bleu nuit, tuyauteries en filigrane, centrale avec cinq repères cliquables |
-| Services | Gris chaud, liste des sept services et grande photo du service survolé |
+| Services | Gris chaud, liste de six services et grande photo du service survolé |
 | Dépôt des Yvelines et zone d'intervention | Photo sous voile bleu nuit, départements cliquables et carte |
 | Marques | Gris chaud, logos en couleur |
 | Demande de devis | Bleu nuit |
@@ -104,24 +115,26 @@ Chaque page a sa propre adresse (`#/produits/compresseurs-a-vis`, `#/contact`…
 ## Pages intérieures
 
 * **Gamme de produits** (cahier des charges : pages homogènes) : machine détourée et chiffres clés, sommaire de page fixe, présentation, technologies avec schéma animé, fiche technique en cases et documents PDF, applications en photos sur fond bleu nuit, questions fréquentes et gammes liées.
-* **Service** : en-tête à photo coupée selon l'inclinaison du logo, sommaire de page, présentation, étapes, bloc propre au service (machine de secours, formules d'entretien, financement, pièces…), questions fréquentes et services liés. Le dépannage met le numéro d'urgence en premier.
-* **Location** : parc filtrable par version (seul, skid, conteneur), et formulaire prérempli avec la machine choisie.
+* **Service** : en-tête à photo coupée selon l'inclinaison du logo, sommaire de page, présentation, étapes, bloc propre au service (formules d'entretien, financement, pièces, conseils avant d'appeler…), questions fréquentes et services liés. Le dépannage met le numéro d'urgence en premier.
+* **Location** (en attente, 2028) : parc filtrable par version (seul, skid, conteneur), et formulaire prérempli avec la machine choisie.
 * **Réalisations** (en pause) : filtres par type de projet ; contexte, besoin, solution et trois résultats chiffrés pour chaque cas.
 * **Actualités** : article à la une, filtres et cartes. L'article sur les fuites est entièrement rédigé, avec sommaire fixe.
 * **Contact** : formulaire complet, carte de Prosper Ducloux, dépôt et horaires. Les boutons « Demander un devis » de tout le site mènent à cette page et cochent le bon besoin.
 
 ## SEO (Rank Math)
 
-Chaque page a un seul H1, un mot-clé principal présent dans le SEO Title, la meta description, le H1 et l'introduction, des SEO Titles de 49 à 61 caractères et des metas de 151 à 161 caractères. Le détail est dans `seo-pages.md`. Les slugs reprennent le mot-clé (`/location-compresseur`, `/services/depannage-compresseur`, `/produits/secheurs-air-comprime`…). Schema conseillé : Product sur les gammes, Service sur les services, FAQPage là où il y a des questions fréquentes, BreadcrumbList partout, BlogPosting pour l'article, LocalBusiness pour l'accueil et le contact. Les pages légales, le plan du site et la 404 n'ont pas de mot-clé : elles peuvent passer en noindex. La balise `noindex` de la maquette est volontaire : elle sera retirée sur le site final.
+Chaque page a un seul H1, un mot-clé principal présent dans le SEO Title, la meta description, le H1 et l'introduction, des SEO Titles de 49 à 61 caractères et des metas de 146 à 161 caractères. Le détail est dans `seo-pages.md`. Les slugs reprennent le mot-clé (`/services/depannage-compresseur`, `/produits/secheurs-air-comprime`, `/contact`…). Le mot-clé « location compresseur industriel » du cahier des charges aura sa page en 2028. Schema conseillé : Product sur les gammes, Service sur les services, FAQPage là où il y a des questions fréquentes, BreadcrumbList partout, BlogPosting pour l'article, LocalBusiness pour l'accueil et le contact. Les pages légales, le plan du site et la 404 n'ont pas de mot-clé : elles peuvent passer en noindex. La balise `noindex` de la maquette est volontaire : elle sera retirée sur le site final.
 
 ## Contrôles effectués
 
-* Les 29 pages sur huit largeurs d'écran (360 à 1 920 px) : aucune erreur, aucun débordement, aucune image manquante, aucun texte coupé.
-* Essais d'usage automatisés : ouverture, menus au clavier et au doigt, menu mobile, formulaires, filtres, carte, repères, questions fréquentes, bouton Précédent, 73 liens de sommaire et 560 liens internes.
-* Simulateurs : plus aucun curseur, bloc, lien ni texte de simulateur sur les 29 pages.
+* Les 28 pages sur huit largeurs d'écran (360 à 1 920 px) : aucune erreur, aucun débordement, aucune image manquante, aucun texte coupé.
+* Essais d'usage automatisés : ouverture, menus au clavier et au doigt, menu mobile, formulaires, filtres, carte, repères, questions fréquentes, bouton Précédent, 68 liens de sommaire et 524 liens internes.
+* Éléments prévus pour 2028 : plus aucune page, aucun lien, aucun texte, aucun champ, aucune balise SEO. L'ancienne adresse de la page Location affiche la page 404.
+* Simulateurs : plus aucun curseur, bloc, lien ni texte de simulateur sur les 28 pages.
+* Pages en attente (Location et Réalisations) : remises en ligne dans une copie d'essai, elles s'affichent et leurs filtres fonctionnent.
 * Fonds : contrôlés page par page, jamais deux sections blanches à la suite.
-* Flèches : les treize modèles de boutons et de liens du site suivis image par image pendant le survol. La flèche reste dans sa case, opaque et lisible.
-* Contraste : environ 10 000 textes mesurés sur ordinateur et sur téléphone pour la version 13, puis à nouveau sur les pages modifiées à chaque version (environ 2 900 textes pour la version 15, tous au-dessus du seuil).
+* Flèches : les quatorze modèles de boutons et de liens du site suivis image par image pendant le survol. La flèche reste dans sa case, opaque et lisible.
+* Contraste : environ 10 000 textes mesurés sur ordinateur et sur téléphone pour la version 13, puis à nouveau sur les pages modifiées à chaque version (environ 3 000 textes pour la version 16, tous au-dessus du seuil).
 * Contrôles faits avec Chromium. **À faire sur le site final** : Safari et Firefox sur de vrais appareils, puis Core Web Vitals. Le passage de page en vague est remplacé par un changement simple sur les navigateurs qui ne le prennent pas en charge.
 
 ## Points à confirmer avec le client
@@ -134,10 +147,12 @@ Chaque page a un seul H1, un mot-clé principal présent dans le SEO Title, la m
 6. Coquilles de la présentation à ne pas reprendre : « ATI » au lieu de « AFI », et le nom de l'ERP (« 2M OS »).
 7. Image de la centrale : c'est une reconstitution en 3D. L'image d'origine en haute définition, ou mieux une vraie photo d'une centrale montée par AFI, la remplacera avantageusement.
 8. Contenus qui rendraient le site plus crédible : photos réelles (atelier, centrale prémontée, dépôt, techniciens, camion), une réalisation chiffrée, logos de quelques clients avec leur accord, et confirmation des chiffres (85 % et 99 %).
-9. Contenus d'exemple rédigés pour la maquette, à valider ou remplacer : le parc de location (références LOC, modèles et caractéristiques), les cinq réalisations et leurs résultats (page en pause), les articles d'actualité (seul celui sur les fuites est rédigé), les trois formules d'entretien, les horaires, les caractéristiques indicatives des gammes et les ordres de grandeur du métier cités dans les pages Audit, Modernisation et l'article (20 à 30 % de fuites, 7 % d'énergie par bar, plus de 30 % d'économie en vitesse variable).
-10. Conseils de la page Dépannage (« Avant d'appeler, si vous le pouvez »), à faire relire par un technicien.
-11. Engagements à confirmer avant mise en ligne : étude et proposition sans engagement, priorité d'intervention sous contrat, livraison sous 8 h hors Île-de-France, marques entretenues citées sur la page Marques.
-12. Phase 2, non maquettée : boutique en ligne et espace client (extranet), prévus plus tard par le cahier des charges.
+9. Contenus d'exemple rédigés pour la maquette, à valider ou remplacer : les quatre réalisations et leurs résultats (page en pause), les articles d'actualité (seul celui sur les fuites est rédigé), les trois formules d'entretien, les horaires, les caractéristiques indicatives des gammes et les ordres de grandeur du métier cités dans les pages Audit, Modernisation et l'article (20 à 30 % de fuites, 7 % d'énergie par bar, plus de 30 % d'économie en vitesse variable).
+10. Page Dépannage : les conseils « Avant d'appeler, si vous le pouvez » et les étapes de l'intervention, à faire relire par un technicien.
+11. Engagements à confirmer avant mise en ligne : étude et proposition sans engagement, priorité d'intervention sous contrat, marques entretenues citées sur la page Marques.
+12. Prévu pour 2028 et absent de la maquette : location, matériel d'occasion, boutique en ligne, espace client (extranet) et connexion à Dolibarr.
+13. « Location d'équipements » figure aussi dans la liste des services du cahier des charges (chapitre 4.4), alors que la rubrique Location est datée de 2028 (chapitre 4.6). La maquette suit la date de 2028. Si AFI veut l'annoncer dès maintenant, une simple page de présentation suffit.
+14. Fiches techniques PDF des pages produits : gardées, car demandées dans la description du catalogue (chapitre 4.3) et dans le premier message du client. Le tableau des phases cite aussi la « documentation » en phase 2 : à clarifier.
 
 ## Image de la centrale
 
@@ -168,7 +183,7 @@ Photos sous licence CC0 (domaine public, pxhere), sans attribution obligatoire. 
 | Maintenance multimarque | `serv-maintenance` | https://pxhere.com/en/photo/713607 |
 | Dépannage | `serv-depannage`, `photo-depannage` | https://pxhere.com/en/photo/1700564 |
 | Remplacement et modernisation | `serv-modernisation`, `photo-vannes` | https://pxhere.com/en/photo/1089323 |
-| Location | `serv-location`, `photo-location` | https://pxhere.com/en/photo/589627 |
+| Page Location (en attente) | `serv-location`, `photo-location` | https://pxhere.com/en/photo/589627 |
 | Mise en service | `photo-mise-en-service` | https://pxhere.com/en/photo/1089319 |
 | Bandeau du dépôt | `bandeau-depot` | https://pxhere.com/en/photo/518921 |
 | Fond du premier bloc | `fond-hero` | https://pxhere.com/en/photo/773286 |
@@ -176,8 +191,8 @@ Photos sous licence CC0 (domaine public, pxhere), sans attribution obligatoire. 
 | Conseil (en-tête de page) | `photo-releve-site` | https://pxhere.com/en/photo/874653 |
 | Audit énergétique, article sur les fuites | `photo-manometre` | https://pxhere.com/en/photo/745884 |
 | Pièces détachées, secteur entrepôt | `photo-entrepot`, `sect-entrepot` | https://pxhere.com/en/photo/1072797 |
-| Réalisation location | `photo-livraison` | https://pxhere.com/en/photo/1072796 |
-| Réalisation air sans huile | `photo-laboratoire` | https://pxhere.com/en/photo/1005209 |
+| Qui sommes-nous, vente et conseil | `photo-livraison` | https://pxhere.com/en/photo/1072796 |
+| Réalisation air sans huile (page en pause) | `photo-laboratoire` | https://pxhere.com/en/photo/1005209 |
 | Services, réalisation audit, secteur production | `photo-ligne-production`, `sect-production` | https://pxhere.com/en/photo/1013940 |
 | Article sur la récupération de chaleur | `photo-gaines-alu` | https://pxhere.com/en/photo/1099465 |
 

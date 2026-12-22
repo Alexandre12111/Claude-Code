@@ -13,8 +13,8 @@
 .btn-lg:has(.i-go){gap:20px;padding-right:8px}
 .btn .i-go{width:calc(var(--h) - 14px);height:calc(var(--h) - 14px);padding:calc((var(--h) - 32px) / 2);border-radius:8px;background:rgba(255,255,255,.16);transition:background-color .25s}
 .btn-lg .i-go{width:40px;height:40px;padding:11px;border-radius:10px}
-:is(.i-go,.enc .i,.srow-arr) use{transition:transform .35s var(--ease)}
-:is(.btn:hover .i-go,a:hover>.enc .i,.pcard:hover .enc .i,.srow:hover .srow-arr) use{transform:translateX(3px)}
+:is(.i-go,.enc .i,.srow-arr,.mega-tous .i) use{transition:transform .35s var(--ease)}
+:is(.btn:hover .i-go,a:hover>.enc .i,.pcard:hover .enc .i,.srow:hover .srow-arr,.mega-tous:hover .i) use{transform:translateX(3px)}
 .btn-primary{background:var(--grad-logo) 0 0/170% 100%;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(4,14,28,.16)}
 .on-dark .btn-primary{background-image:linear-gradient(115deg,#0A4C9C 0%,#0866C2 52%,#0A7AD2 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 1px rgba(255,255,255,.08)}
 .btn-primary:hover{background-position:100% 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 28px -14px rgba(5,83,166,.85)}
@@ -68,6 +68,9 @@
   transition:background-position .5s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
 .mega-ico::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' preserveAspectRatio='none'%3E%3Cpath d='M-4 37C10 27 25 22 52 15' fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='1.3'/%3E%3Cpath d='M-4 43C11 33 27 28 52 21' fill='none' stroke='%237FD0FF' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
 .mega-ico::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.36) 50%,transparent 62%);transform:translateX(-115%);transition:transform .7s var(--ease);pointer-events:none}
+/* case claire : lien d’ensemble qui ferme la grille */
+.mega-ico.clair{color:var(--blue-600);background:var(--bg-tint);box-shadow:none}
+.mega-ico.clair::before,.mega-ico.clair::after{display:none}
 .mi{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
 .mega-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#FF6B5C;box-shadow:0 0 0 2px rgba(255,255,255,.9);animation:pulse 2.2s infinite}
 

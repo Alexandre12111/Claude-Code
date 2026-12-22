@@ -10,7 +10,8 @@ Assemble un prototype navigable en un seul fichier HTML (maquette-site-afi.html)
      les styles viennent de src/css/*.css et les scripts de src/js/*.js ;
   2. chaque page devient une « vue » (<div class="view" data-route="/produits">) :
      l’accueil vient de src/pages/accueil.html, les autres pages sont générées
-     par src/pages_produits.py, src/pages_services.py et src/pages_afi.py ;
+     par src/pages_produits.py, src/pages_services.py et src/pages_afi.py
+     (src/pages_location.py, prévue pour 2028, est en attente) ;
   3. la typographie française est appliquée au texte visible (espaces insécables
      avant ? ! : ; % et entre un nombre et son unité) ;
   4. chaque image src/assets/nom.webp n’est intégrée qu’une fois (base64) :
@@ -38,6 +39,7 @@ SEO = os.path.join(ROOT, "seo-pages.md")
 sys.dont_write_bytecode = True
 sys.path.insert(0, SRCDIR)
 import pages_afi  # noqa: E402
+import pages_location  # noqa: E402
 import pages_produits  # noqa: E402
 import pages_services  # noqa: E402
 
@@ -137,18 +139,19 @@ def favicon():
 
 
 # ---------- Pages ----------
-# Pages en pause : retirées du site, des menus et du plan. Vider la liste les remet partout.
-EN_PAUSE = ["/realisations"]
+# Pages en pause, retirées du site, des menus et du plan. Enlever une route de la liste remet sa page.
+EN_PAUSE = ["/realisations",           # en attente des vrais projets d’AFI
+            "/location-compresseur"]   # rubrique prévue pour 2028
 
 
 def collect():
     home = dict(route="/", nav="", label="Accueil", parent=None,
                 title="Air comprimé industriel en Île-de-France | Compresseurs AFI",
-                desc="Air comprimé industriel en Île-de-France, Eure, Eure-et-Loir et Loiret : vente, installation, maintenance et location de compresseurs. Stock au dépôt (78).",
+                desc="Air comprimé industriel en Île-de-France, Eure, Eure-et-Loir et Loiret : vente, installation, maintenance et dépannage de compresseurs. Stock au dépôt (78).",
                 focus="air comprimé industriel", schema="LocalBusiness + FAQPage + WebSite",
                 html=read("pages", "accueil.html").replace("{{gammes}}", pages_produits.gammes()))
-    prod, serv = pages_produits.views(), pages_services.views()
-    afi = [v for v in pages_afi.views() if v["route"] not in EN_PAUSE]
+    actives = lambda vues: [v for v in vues if v["route"] not in EN_PAUSE]
+    prod, serv, afi = pages_produits.views(), actives(pages_services.views() + pages_location.views()), actives(pages_afi.views())
     by = {v["route"]: v for v in afi}
     groups = [
         ("Produits", [(v["route"], v["label"]) for v in prod]),
@@ -192,6 +195,11 @@ def main():
     src = src.replace("{{views}}", "\n".join(wrap(v) for v in views))
     for r in EN_PAUSE:
         src = re.sub(rf'<li[^>]*><a[^>]*href="#{re.escape(r)}"[^>]*>[^<]*</a></li>\s*', "", src)
+
+    # Pictogrammes jamais appelés (pages en pause) : absents du fichier
+    for sid in re.findall(r'<symbol id="([\w-]+)"', src):
+        if f'"#{sid}"' not in src:
+            src = re.sub(rf'\s*<symbol id="{sid}".*?</symbol>', "", src, count=1, flags=re.S)
 
     # 1. Typographie, dans le body seulement
     head, sep, body = src.partition("<body>")

@@ -19,7 +19,9 @@
   .kpis.bande:has(.k-marques){grid-template-columns:repeat(calc(var(--k,3) - 1),minmax(0,1fr))}
   .hero-img{width:108%;margin-left:-6%}
   .rel{grid-template-columns:repeat(min(var(--c,3),3),minmax(0,1fr))}
-  .rel[style*="--c:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rel[style*="--c:4"],.rel.sept{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rel.sept>*,.rel.sept>:nth-child(n+4){grid-column:auto}
+  .rel.sept>:last-child{grid-column:1/-1}
   .brands.sept{grid-template-columns:repeat(4,minmax(0,1fr))}
   .foot-grid{grid-template-columns:repeat(4,1fr)}
   .foot-brand{grid-column:1/-1}
@@ -62,7 +64,7 @@
   .serv-layout{display:flex;flex-direction:column;gap:0}
   .serv-aside{display:contents}
   .serv-preview{width:100%;margin:24px 0 0}
-  .serv-list{order:1;width:100%;margin-top:18px}
+  .serv-list{order:1;grid-auto-rows:auto;width:100%;margin-top:18px}
   .serv-btns{order:2;margin-top:26px}
   .serv-btns .btn{flex:1 1 220px}
   .band::before{background:linear-gradient(180deg,rgba(5,20,40,.8) 0%,rgba(5,20,40,.93) 40%,rgba(5,20,40,.97) 100%)}
@@ -100,7 +102,10 @@
   .constats{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 0}
   .constats li:nth-child(odd){padding-left:0}
   .constats li:nth-child(odd)::before{display:none}
-  .pl-photo{min-height:0;aspect-ratio:16/9;border-radius:var(--r-xl)}
+  .ph-lignes{grid-auto-rows:auto}
+  .rel[style*="--c:3"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rel[style*="--c:3"]>:last-child{grid-column:1/-1}
+  .pl-photo{aspect-ratio:16/9;border-radius:var(--r-xl)}
   .pl-photo img{-webkit-clip-path:none;clip-path:none}
   .formules{grid-template-columns:minmax(0,1fr);gap:14px}
   .formule .btn{align-self:flex-start}
@@ -212,7 +217,7 @@
   .vt-tab{padding:16px 18px}
   .vt-tab-d>p{padding:0 18px}
   .fleet,.pcards{grid-template-columns:minmax(0,1fr)}
-  .rel,.rel[style*="--c:4"]{grid-template-columns:minmax(0,1fr)}
+  .rel,.rel[style*="--c:3"],.rel[style*="--c:4"],.rel.sept{grid-template-columns:minmax(0,1fr)}
   .rel-serv,.rel-serv.haute{min-height:220px}
   .rel-serv::before{background:linear-gradient(180deg,rgba(5,20,40,0) 10%,rgba(5,20,40,.7) 48%,rgba(5,20,40,.93) 100%)}
   .lignes li{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}

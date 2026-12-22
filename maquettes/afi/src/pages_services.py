@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Vue d’ensemble des services, 7 pages services et page Location."""
+"""Vue d’ensemble des services et 7 pages services."""
 import os
 import re
 
@@ -13,9 +13,9 @@ def lignes(items):
     return '<ul class="lignes">' + "".join(f"<li><strong>{t}</strong><span>{d}</span></li>" for t, d in items) + "</ul>"
 
 
-def photo_lignes(img, alt, items):
+def photo_lignes(img, alt, items, w=880, h=528):
     """Grande photo à gauche, points étudiés à droite."""
-    return (f'<div class="ph-lignes rv"><div class="pl-photo"><img src="{{{{img:{img}}}}}" alt="{alt}" width="880" height="528" loading="lazy"></div>{lignes(items)}</div>')
+    return (f'<div class="ph-lignes rv"><div class="pl-photo"><img src="{{{{img:{img}}}}}" alt="{alt}" width="{w}" height="{h}" loading="lazy"></div>{lignes(items)}</div>')
 
 
 def constats(items):
@@ -120,9 +120,9 @@ S = [
                           ("conteneur", 1000, 748, "Centrale d’air comprimé installée dans un conteneur", "Conteneur", "Centrale en conteneur", "Quand vous n’avez pas de local : une production complète, livrée dans un conteneur.")]),
     noms=("Notre méthode", "Types de centrales"),
     faq=[("Quel délai pour une installation complète&nbsp;?", "Il dépend de la disponibilité du matériel et de la complexité de la centrale. Les machines courantes sont en stock au dépôt ; nous vous donnons un planning précis dans la proposition."),
-         ("Faut-il arrêter la production pendant les travaux&nbsp;?", "Le moins longtemps possible : la centrale arrive prête, et le raccordement se fait sur un créneau convenu avec vous, souvent en dehors des heures de production. Un compresseur de location peut assurer la transition."),
+         ("Faut-il arrêter la production pendant les travaux&nbsp;?", "Le moins longtemps possible : la centrale arrive prête, et le raccordement se fait sur un créneau convenu avec vous, souvent en dehors des heures de production. Quand la place le permet, l’ancienne installation reste en service jusqu’au raccordement."),
          ("Reprenez-vous l’ancien matériel&nbsp;?", "Oui, nous pouvons reprendre votre ancien compresseur. Sa valeur de reprise vient en déduction de votre devis.")],
-    related=["conseil-dimensionnement", "maintenance-compresseurs", "P:reseaux-air-comprime", "L:location"],
+    related=["conseil-dimensionnement", "maintenance-compresseurs", "modernisation-compresseur", "P:reseaux-air-comprime"],
     besoin="achat",
     cta=("Un projet d’installation&nbsp;?", "Nous relevons votre site et vous remettons une proposition complète, du matériel au raccordement."),
   ),
@@ -158,27 +158,28 @@ S = [
     photo=("photo-depannage", "Technicien en casque qui contrôle un équipement avec ses flexibles de mesure"),
     focus="dépannage compresseur",
     title="Dépannage compresseur | Intervention rapide en IDF – AFI",
-    desc="Dépannage compresseur toutes marques en Île-de-France : diagnostic par un technicien, pièces en stock au dépôt et compresseur de location sous 8 h si besoin.",
+    desc="Dépannage compresseur toutes marques en Île-de-France : un technicien vous répond, pose le diagnostic et répare avec les pièces en stock au dépôt.",
     h1='Dépannage compresseur <span class="grad">et recherche de panne</span>',
-    lead="Une machine à l’arrêt, c’est une production qui attend. Pour un dépannage compresseur, appelez directement un technicien AFI : diagnostic, pièces en stock au dépôt des Yvelines et, si besoin, un compresseur de location pour redémarrer.",
-    kpis=[("8", "h", "pour livrer un compresseur de secours"), ("2 à 45", "kW", "compresseurs de location"), ('<span class="lt">&lt;</span>24', "h", "livraison des pièces en stock")],
+    lead="Une machine à l’arrêt, c’est une production qui attend. Pour un dépannage compresseur, appelez directement un technicien AFI : il pose le diagnostic avec vous, puis intervient avec les pièces en stock au dépôt des Yvelines.",
+    kpis=[("1", "appel", "un technicien vous répond"), ("Toutes", "marques", "compresseurs, sécheurs et filtres"), ('<span class="lt">&lt;</span>24', "h", "livraison des pièces en stock")],
     intro_h2="Votre compresseur s’est arrêté&nbsp;?",
     intro=["Appelez-nous directement : un technicien vous répond, pose les premières questions et vous guide si un contrôle simple peut suffire. Sinon, nous organisons l’intervention avec les pièces probables, pour réparer dès le premier passage.",
-           "Si la réparation demande du temps, un compresseur de location peut être livré et raccordé sous 8 h depuis notre dépôt : votre production repart pendant que nous remettons votre machine en état."],
-    before=[("Noter le code défaut", "Le message ou le voyant affiché sur le pupitre."), ("Relever la plaque signalétique", "Marque, modèle, numéro de série et heures de marche."),
-            ("Vérifier l’alimentation", "Disjoncteur, arrêt d’urgence et sectionneur."), ("Ne pas réarmer en boucle", "Un défaut répété peut aggraver la panne.")],
+           "S’il manque une pièce, nous la sortons de notre stock ou nous la commandons en urgence auprès du constructeur, et nous vous donnons un délai clair. Et si la réparation ne vaut pas la peine, nous vous le disons avant d’engager les frais."],
     benefits=[("Un interlocuteur direct", "Vous parlez à un technicien, pas à une plateforme."), ("Des pièces en stock", "Au dépôt des Yvelines, pour réparer dès le premier passage."),
-              ("Une machine de secours", "Un compresseur de location livré sous 8 h si nécessaire."), ("Toutes marques", "Nous intervenons aussi sur les machines que nous n’avons pas vendues.")],
+              ("Un avis honnête", "Réparer ou remplacer : nous vous disons ce qui est le plus rentable."), ("Toutes marques", "Nous intervenons aussi sur les machines que nous n’avons pas vendues.")],
     steps_h2="De votre appel à la remise en route",
     steps=[("Appel et prédiagnostic", "Un technicien qualifie la panne avec vous, par téléphone."), ("Intervention sur site", "Diagnostic complet et réparation avec les pièces probables."),
-           ("Réparation ou pièce", "Pièce en stock ou commandée en urgence auprès du constructeur."), ("Solution de secours", "Un compresseur de location pour ne pas arrêter la production.")],
-    extra_h2="Une machine de secours pendant la réparation",
-    extra=lambda: secours(),
-    noms=("De l’appel à la remise en route", "Machine de secours"),
+           ("Réparation ou pièce", "Pièce en stock ou commandée en urgence auprès du constructeur."), ("Essais et remise en route", "La machine est contrôlée en charge avant notre départ.")],
+    extra_h2="Avant d’appeler, si vous le pouvez",
+    extra_intro="Quatre points qui aident le technicien à venir avec les bonnes pièces. Si le temps presse, appelez tout de suite.",
+    extra=lambda: photo_lignes("photo-mise-en-service", "Pupitre d’une installation industrielle avec ses boutons de mise en service et de mise hors service",
+                               [("Noter le code défaut", "Le message ou le voyant affiché sur le pupitre, et les heures de marche."), ("Relever la plaque signalétique", "Marque, modèle et numéro de série. Une photo suffit."),
+                                ("Vérifier l’alimentation", "Disjoncteur, sectionneur et arrêt d’urgence."), ("Ne pas réarmer en boucle", "Un défaut qui revient peut aggraver la panne.")], 1000, 800),
+    noms=("De l’appel à la remise en route", "Avant d’appeler"),
     faq=[("Intervenez-vous sur toutes les marques&nbsp;?", "Oui, nous dépannons les principales marques de compresseurs, sécheurs et équipements de traitement d’air, y compris celles que nous ne distribuons pas."),
-         ("Proposez-vous une intervention prioritaire&nbsp;?", "Les clients sous contrat de maintenance bénéficient d’une priorité d’intervention. Dans tous les cas, appelez-nous : nous cherchons la solution la plus rapide, y compris une location."),
-         ("Et si la réparation n’est pas rentable&nbsp;?", "Nous vous le disons. Nous chiffrons alors un remplacement, avec reprise de l’ancienne machine et, si besoin, une location pendant le délai de livraison.")],
-    related=["L:location", "maintenance-compresseurs", "pieces-detachees", "modernisation-compresseur"],
+         ("Proposez-vous une intervention prioritaire&nbsp;?", "Les clients sous contrat de maintenance bénéficient d’une priorité d’intervention. Dans tous les cas, appelez-nous : nous cherchons avec vous la solution la plus rapide."),
+         ("Et si la réparation n’est pas rentable&nbsp;?", "Nous vous le disons. Nous chiffrons alors un remplacement, avec reprise de l’ancienne machine. Le matériel en stock au dépôt est livré en moins de 24 h.")],
+    related=["maintenance-compresseurs", "pieces-detachees", "modernisation-compresseur", "audit-energetique"],
     besoin="depannage",
     cta=("Machine à l’arrêt&nbsp;?", "Appelez directement un technicien AFI. Pour une demande moins urgente, écrivez-nous."),
   ),
@@ -195,14 +196,14 @@ S = [
     intro=["Un compresseur ancien peut encore tourner, mais à quel prix&nbsp;? Les technologies récentes consomment nettement moins, en particulier en vitesse variable lorsque la demande d’air fluctue.",
            "Des pannes qui se répètent, des pièces difficiles à trouver, une machine qui tourne à vide ou une facture d’électricité qui grimpe sans hausse d’activité sont autant de signes. Un <a href=\"#/services/audit-energetique\">audit de votre installation</a> permet de trancher, chiffres à l’appui."],
     benefits=[("Des économies d’énergie", "Une machine récente, dimensionnée sur vos besoins actuels."), ("Une fiabilité retrouvée", "Fini les arrêts imprévus d’une machine en fin de vie."),
-              ("Un financement adapté", "Achat, location longue durée, crédit-bail ou primes CEE."), ("Une production préservée", "Centrale prémontée et location pendant la transition.")],
+              ("Un financement adapté", "Achat, location longue durée, crédit-bail ou primes CEE."), ("Une production préservée", "Une centrale prémontée en atelier, raccordée sur un créneau court.")],
     steps_h2="Un remplacement sans rupture",
-    steps=[("Diagnostic de l’existant", "État de vos machines et mesure de votre consommation réelle."), ("Proposition", "Machine neuve ou d’occasion révisée, réseau et traitement d’air."),
-           ("Remplacement", "Centrale préparée en atelier, location si besoin pendant les travaux."), ("Reprise de l’ancien", "Démontage, enlèvement et valeur de reprise déduite du devis.")],
+    steps=[("Diagnostic de l’existant", "État de vos machines et mesure de votre consommation réelle."), ("Proposition", "Machine, traitement d’air et réseau, chiffrés poste par poste."),
+           ("Remplacement", "Centrale préparée en atelier, puis raccordée sur un créneau court."), ("Reprise de l’ancien", "Démontage, enlèvement et valeur de reprise déduite du devis.")],
     extra_h2="Financer votre nouvelle installation",
     extra=lambda: finance(),
     noms=("Déroulé du remplacement", "Financement"),
-    faq=[("Neuf ou occasion&nbsp;?", "Une machine d’occasion révisée peut convenir pour un usage d’appoint ou un budget serré. Pour une production principale, le neuf apporte la garantie constructeur et les dernières avancées en consommation. Nous vous conseillons selon votre usage."),
+    faq=[("Combien de temps faut-il pour remplacer un compresseur&nbsp;?", "Cela dépend de la machine et de votre local. Le matériel en stock au dépôt est livré en moins de 24 h, la centrale est préparée dans notre atelier, puis le raccordement se fait sur un créneau convenu avec vous, souvent en dehors des heures de production."),
          ("La vitesse variable est-elle toujours rentable&nbsp;?", "Non : elle l’est quand votre consommation varie au cours de la journée. Si votre compresseur tourne en permanence à pleine charge, une vitesse fixe bien dimensionnée suffit. Une mesure de consommation permet de trancher."),
          ("Que devient mon ancien compresseur&nbsp;?", "Nous le démontons et l’enlevons. S’il a encore de la valeur, elle est déduite de votre devis ; sinon, il est orienté vers une filière de recyclage.")],
     related=["audit-energetique", "conseil-dimensionnement", "installation-air-comprime", "P:compresseurs-a-vis"],
@@ -234,14 +235,12 @@ S = [
     faq=[("Comment trouver la bonne référence&nbsp;?", "Envoyez-nous une photo de la plaque signalétique de votre machine : marque, modèle et numéro de série suffisent pour identifier les pièces. Un technicien vérifie la compatibilité avant la commande."),
          ("Livrez-vous partout&nbsp;?", "Nous livrons en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret. Les pièces peuvent aussi être retirées au dépôt des Yvelines."),
          ("Pouvez-vous monter les pièces&nbsp;?", "Oui, nos techniciens peuvent réaliser la révision complète. C’est aussi l’occasion de contrôler l’ensemble de l’installation.")],
-    related=["maintenance-compresseurs", "depannage-compresseur", "P:filtration-air-comprime", "L:location"],
+    related=["maintenance-compresseurs", "depannage-compresseur", "modernisation-compresseur", "P:filtration-air-comprime"],
     besoin="pieces",
     cta=("Une pièce à commander&nbsp;?", "Envoyez-nous la référence de votre machine : nous vous confirmons la disponibilité et le délai."),
   ),
 ]
 SBY = {s["slug"]: s for s in S}
-
-LOC = dict(route="/location-compresseur", label="Location", sub="De 2 à 45 kW, sous 8 h", icon="location")
 
 # Photo de chaque service : (image, alt, largeur, hauteur)
 PHOTOS = {
@@ -252,7 +251,6 @@ PHOTOS = {
     "depannage-compresseur": ("serv-depannage", "Technicien en casque qui contrôle un équipement avec ses flexibles de mesure", 880, 528),
     "modernisation-compresseur": ("serv-modernisation", "Vannes et tuyauteries neuves sur une installation industrielle modernisée", 880, 528),
     "pieces-detachees": ("photo-entrepot", "Allées de stockage d’un entrepôt avec un chariot élévateur", 1200, 750),
-    "location": ("serv-location", "Compresseur mobile de chantier installé sur un site", 880, 528),
 }
 
 
@@ -275,8 +273,6 @@ def lie(key):
         s = key[2:]
         img, alt = VISUELS[s]["scene"]
         return tuile(f"/produits/{s}", (img, alt, 1400, 900), VISUELS[s]["nom"], PROD[s]["sub"], cls="clair")
-    if key == "L:location":
-        return tuile(LOC["route"], PHOTOS["location"], "Location", LOC["sub"])
     s = SBY[key]
     return tuile(sroute(key), PHOTOS[key], s["label"], s["sub"], urgent=s.get("urgent", False))
 
@@ -304,14 +300,7 @@ def finance():
     return constats(items)
 
 
-def secours():
-    return (f'<article class="pcard feat rv"><div class="pcard-img"><img src="{{{{img:outdoor}}}}" alt="Compresseur Gardner Denver sur réservoir, installé en extérieur" width="900" height="822" loading="lazy"></div>'
-            f'<div class="pcard-body"><span class="tag">Livrée sous 8 h</span><h3>Votre production repart, le temps que nous réparions la vôtre</h3>'
-            f'<p>Nous livrons et raccordons un compresseur de 2 à 45 kW depuis le dépôt des Yvelines. Vous le gardez le temps nécessaire, quelques jours ou plusieurs semaines.</p>'
-            f'<div class="btns" style="margin-top:14px"><a class="btn btn-primary" href="#{LOC["route"]}">Voir le parc de location{GO}</a></div></div></article>')
-
-
-RECENTES = {"photo-centrale", "photo-mise-en-service", "photo-depannage", "photo-vannes", "photo-location"}  # 1000 × 800
+RECENTES = {"photo-centrale", "photo-mise-en-service", "photo-depannage", "photo-vannes"}  # 1000 × 800
 
 
 def service_page(s):
@@ -323,16 +312,15 @@ def service_page(s):
     else:
         ctas = btn_devis(besoin=s["besoin"]) + btn_tel("btn btn-line-white btn-lg")
     e, x = s["noms"]
+    blocs = [(f"{k}-etapes", e, s["steps_h2"], "", steps(s["steps"])), (f"{k}-plus", x, s["extra_h2"], s.get("extra_intro", ""), s["extra"]())]
+    if urgent:  # machine à l’arrêt : ce qu’il faut relever avant d’appeler passe devant les étapes
+        blocs.reverse()
     out = [phero(k, [("Services", "/services"), (s["label"], None)], s["h1"], s["lead"], ctas, photo=(img, alt, w, h), chiffres=s["kpis"]),
-           subnav(s["label"], [(f"{k}-pres", "Présentation"), (f"{k}-etapes", e), (f"{k}-plus", x), (f"{k}-faq", "Questions")],
-                  cta=btn_urgence("Appeler&nbsp;:", "btn btn-urgent btn-sm") if urgent else None)]
-    intro = list(s["intro"])
-    if s.get("before"):
-        lis = "".join(f"<li><strong>{t}.</strong> {d}</li>" for t, d in s["before"])
-        intro.append(f'<div class="callout"><strong>Avant d’appeler, si vous le pouvez</strong><ul class="dots">{lis}</ul></div>')
-    out.append(presentation(f"{k}-pres-h", s["intro_h2"], intro, s["benefits"], ancre=f"{k}-pres"))
-    out.append(section(f"{k}-etapes-h", sec_head(f"{k}-etapes-h", s["steps_h2"]) + steps(s["steps"]), "sec sec-soft", f"{k}-etapes"))
-    out.append(section(f"{k}-plus-h", sec_head(f"{k}-plus-h", s["extra_h2"]) + s["extra"](), "sec", f"{k}-plus"))
+           subnav(s["label"], [(f"{k}-pres", "Présentation")] + [(i, nom) for i, nom, *_ in blocs] + [(f"{k}-faq", "Questions")],
+                  cta=btn_urgence("Appeler&nbsp;:", "btn btn-urgent btn-sm") if urgent else None),
+           presentation(f"{k}-pres-h", s["intro_h2"], s["intro"], s["benefits"], ancre=f"{k}-pres")]
+    for i, _, titre, texte, corps in blocs:
+        out.append(section(f"{i}-h", sec_head(f"{i}-h", titre, texte) + corps, "sec sec-soft" if len(out) == 3 else "sec", i))
     out.append(faq(f"{k}-faq", s["faq"], "Questions fréquentes", soft=True))
     out.append(section(f"{k}-rel", sec_head(f"{k}-rel", "Pour aller plus loin", "La même équipe suit votre installation du premier relevé au remplacement de la machine.", link=f'<br><a class="link" href="#/services">Tous les services{ARR}</a>') +
                        f'<div class="rel rv" style="--c:{len(s["related"])}">{"".join(lie(r) for r in s["related"])}</div>'))
@@ -364,178 +352,38 @@ TXT = {"conseil-dimensionnement": "Vos besoins réels mesurés avant tout invest
 
 def overview():
     out = [phero("pservices", [("Services", None)], 'Services <span class="grad">air comprimé</span>, de l’étude au dépannage',
-                 "Conseil, installation, maintenance, dépannage, location : les services air comprimé d’AFI couvrent toute la vie de vos équipements, avec une seule équipe basée dans les Yvelines et des pièces en stock au dépôt.",
+                 "Conseil, audit, installation, maintenance, dépannage : les services air comprimé d’AFI couvrent toute la vie de vos équipements, avec une seule équipe basée dans les Yvelines et des pièces en stock au dépôt.",
                  btn_devis(besoin="maintenance") + btn_urgence("Urgence&nbsp;:", cls="btn btn-line-white btn-lg"),
                  photo=("photo-ligne-production", "Ligne de production industrielle avec un chariot élévateur", 1200, 750),
-                 chiffres=[("8", "services", "sur tout le cycle de vie"), ("8", "h", "pour une location de secours"), ("11", "", "départements couverts")])]
+                 chiffres=[("7", "services", "sur tout le cycle de vie"), ('<span class="lt">&lt;</span>24', "h", "livraison des pièces en stock"), ("11", "", "départements couverts")])]
     tuiles = [tuile(sroute(s["slug"]), PHOTOS[s["slug"]], s["label"], texte=TXT[s["slug"]], urgent=s.get("urgent", False), cls="haute") for s in S]
-    tuiles.insert(6, tuile(LOC["route"], PHOTOS["location"], "Location", texte="De 2 à 45 kW, livrés et raccordés sous 8 h.", cls="haute"))
-    out.append(section("serv-liste", sec_head("serv-liste", "Huit services pour un air comprimé sans interruption",
+    out.append(section("serv-liste", sec_head("serv-liste", "Sept services pour un air comprimé sans interruption",
                                               "Chaque service peut être souscrit seul, ou combiné dans un contrat qui couvre toute votre installation.") +
-                       f'<div class="rel rv" style="--c:4">{"".join(tuiles)}</div>'))
+                       f'<div class="rel sept rv">{"".join(tuiles)}</div>'))
     out.append(f'''<section class="sec methode on-dark" aria-labelledby="serv-cycle">
   <img class="meth-bg" src="{{{{img:fond-atelier}}}}" alt="" width="1920" height="1440" aria-hidden="true" loading="lazy">
   {flux("nuit", n=12, a=1.0, b=.7, e0=.5, e1=.1, force=.75)}
   <div class="wrap">
     {sec_head("serv-cycle", "Toute la vie de votre installation, suivie par la même équipe", "Vos techniciens connaissent votre site du premier relevé au remplacement de la machine&nbsp;: moins de temps perdu à chaque intervention.", eyebrow="Un seul interlocuteur")}
-    {steps([("Conseil", "Vos besoins mesurés, la bonne machine choisie."), ("Installation", "Centrale prémontée en atelier, raccordée chez vous."), ("Maintenance", "Entretien préventif selon vos heures de marche."), ("Dépannage", "Diagnostic, pièces en stock, machine de secours."), ("Modernisation", "Remplacement, reprise et financement.")])}
+    {steps([("Conseil", "Vos besoins mesurés, la bonne machine choisie."), ("Installation", "Centrale prémontée en atelier, raccordée chez vous."), ("Maintenance", "Entretien préventif selon vos heures de marche."), ("Dépannage", "Diagnostic, pièces en stock, remise en route."), ("Modernisation", "Remplacement, reprise et financement.")])}
   </div>
 </section>''')
     out.append(section("serv-fin", sec_head("serv-fin", "Quatre façons de financer votre projet", "Nous construisons avec vous le montage adapté à votre trésorerie, reprise de l’ancien matériel comprise.") + finance(), "sec sec-soft"))
     out.append(bande_zone("serv", "Nos techniciens partent du même dépôt que votre matériel"))
     out.append(faq("serv-faq", [("Intervenez-vous sur toutes les marques&nbsp;?", "Oui. Nous distribuons Gardner Denver, Kaishan, ABAC, AVM, ATS, Pauchard et AIRpipe, et nous entretenons et dépannons aussi les autres marques du marché."),
-                                ("Peut-on souscrire un seul service&nbsp;?", "Bien sûr : une étude, un audit, une révision ou une location ponctuelle. Un contrat global reste le plus simple pour un parc de plusieurs machines."),
-                                ("Comment vous joindre en cas d’urgence&nbsp;?", f"Appelez le {TEL_TXT} : un technicien vous répond directement et organise l’intervention ou la livraison d’un compresseur de location.")],
+                                ("Peut-on souscrire un seul service&nbsp;?", "Bien sûr : une étude, un audit, une révision ou une simple commande de pièces. Un contrat global reste le plus simple pour un parc de plusieurs machines."),
+                                ("Comment vous joindre en cas d’urgence&nbsp;?", f"Appelez le {TEL_TXT} : un technicien vous répond directement, pose un premier diagnostic et organise l’intervention.")],
                    "Questions fréquentes"))
     out.append(cta_band("serv-cta", "Parlons de votre installation", "Un technicien vous rappelle pour comprendre votre besoin et vous proposer le bon service.", "maintenance"))
-    return "\n".join(out)
-
-
-# ---------- Location ----------
-UNITS = [
-    ("LOC-02", "simple", "gamme-pistons", 1400, 900, "Compresseurs à piston ABAC sur réservoir", "ABAC", "Pro B6000 270 L", "Piston sur réservoir", "2,2", "15", "10", "1,6 × 0,6 × 1,2 m", "Chantiers, outillage, gonflage"),
-    ("LOC-11", "simple", "outdoor", 900, 822, "Compresseur Gardner Denver à vis sur réservoir, en extérieur", "Gardner Denver", "Série E, 11 kW", "Vis sur réservoir", "11", "100", "10", "1,9 × 0,8 × 1,6 m", "Remplacement d’un compresseur d’atelier"),
-    ("LOC-15", "simple", "tech-vis-variable", 1000, 700, "Compresseur à vis à vitesse variable", "Kaishan", "Vitesse variable, 15 kW", "Vis, vitesse variable", "15", "140", "13", "1,1 × 0,8 × 1,3 m", "Consommation variable, pic d’activité"),
-    ("LOC-30", "simple", "gamme-vis", 1400, 900, "Compresseur à vis Kaishan KRSL 30", "Kaishan", "KRSL 30", "Vis lubrifiée", "30", "290", "8", "1,5 × 1,0 × 1,4 m", "Ligne de production, secours"),
-    ("LOC-22S", "skid", "skid", 1100, 663, "Centrale d’air comprimé sur skid avec sécheur et réservoir", "Gardner Denver", "Skid 22 kW, sécheur et réservoir", "Centrale sur skid", "22", "210", "10", "3,2 × 1,2 × 2,0 m", "Travaux, arrêt de salle des machines"),
-    ("LOC-45C", "conteneur", "conteneur", 1000, 748, "Centrale d’air comprimé installée dans un conteneur", "Gardner Denver", "Conteneur 45 kW tout équipé", "Centrale en conteneur", "45", "450", "8", "Conteneur 20 pieds", "Site sans local, longue durée"),
-]
-
-
-def unit_card(u):
-    ref, cat, img, w, h, alt, brand, model, typ, kw, m3, bar, dim, apps = u
-    specs = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in [("Puissance", f"{kw} kW"), ("Débit", f"{m3} m³/h"), ("Pression", f"{bar} bar"), ("Dimensions", dim)])
-    cover = " cover" if img in ("outdoor", "skid", "conteneur") else ""
-    return f'''<li class="unit" data-cat="{cat}">
-  <div class="unit-img{cover}"><img src="{{{{img:{img}}}}}" alt="{alt}" width="{w}" height="{h}" loading="lazy"></div>
-  <div class="unit-body">
-    <p class="unit-ref"><span>{ref}</span><span class="ok">Disponible</span></p>
-    <h3>{brand}<span>{model}, {typ[0].lower() + typ[1:]}</span></h3>
-    <dl class="unit-specs">{specs}</dl>
-    <p class="unit-apps">{apps}</p>
-    <div class="unit-foot"><a class="btn btn-primary btn-sm" href="#loc-demande" data-unit="{ref}">Demander ce matériel</a><a class="btn btn-ghost btn-sm" href="#" data-toast="Maquette&nbsp;: la fiche technique sera fournie par AFI.">{ico("file")}Fiche</a></div>
-  </div>
-</li>'''
-
-
-def location_form():
-    opts = "".join(f'<option value="{u[0]}">{u[0]} · {u[6]} {u[7]}</option>' for u in UNITS)
-
-    def sel(name, label, options, req=True, err="Choisissez une option."):
-        o = "".join(f'<option value="{v}">{t}</option>' for v, t in options)
-        r = ' required aria-describedby="l-e-' + name + '"' if req else ""
-        e = f'<span class="err" id="l-e-{name}">{ico("alert")}{err}</span>' if req else ""
-        rq = '<span class="req">*</span>' if req else '<span class="opt">(facultatif)</span>'
-        return f'<div class="field"><label for="l-{name}">{label} {rq}</label><select id="l-{name}" name="{name}"{r}><option value="">Choisir…</option>{o}</select>{e}</div>'
-    chips = "".join(f'<label class="chip"><input type="radio" name="transport" value="{v}"{" checked" if i == 0 else ""}><span>{ico("check", "i ck")}{t}</span></label>'
-                    for i, (v, t) in enumerate([("livraison-installation", "Livraison et raccordement"), ("livraison", "Livraison seule"), ("retrait", "Retrait au dépôt")]))
-    return f'''<section class="sec devis on-dark" id="loc-demande" aria-labelledby="loc-form-titre">
-  {flux("nuit", n=12, a=1.08, b=.2, e0=.46, e1=.08, force=.7)}
-  <div class="wrap devis-grid">
-    <div class="devis-txt rv">
-      <p class="eyebrow">Devis de location</p>
-      <h2 id="loc-form-titre">Demandez votre compresseur de location</h2>
-      <p>Indiquez le matériel souhaité, la durée et le lieu : nous vous confirmons la disponibilité et le prix rapidement. Pour une urgence, appelez directement.</p>
-      <div class="contact-list">
-        <a class="contact-item" href="tel:{TEL}"><span class="ci-ico urgent">{ico("phone")}</span><span><strong class="nowrap">{TEL_TXT}</strong><span>Location urgente&nbsp;? Appelez directement.</span></span></a>
-        <div class="contact-item"><span class="ci-ico">{ico("truck")}</span><span><strong>Livré sous 8 h</strong><span>Depuis le dépôt des Yvelines (78)</span></span></div>
-      </div>
-      <h3 class="next-title">Comment se passe une location&nbsp;?</h3>
-      <ol class="next-steps">
-        <li><b>1</b><span><strong>Votre demande</strong>Par téléphone ou avec le formulaire&nbsp;: besoin, durée et lieu.</span></li>
-        <li><b>2</b><span><strong>Le bon matériel</strong>Nous vous confirmons la machine, le prix et le délai.</span></li>
-        <li><b>3</b><span><strong>Livraison et raccordement</strong>Livrée et raccordée sous 8 h, prête à produire.</span></li>
-        <li><b>4</b><span><strong>Reprise</strong>Nous venons rechercher la machine à la fin de la location.</span></li>
-      </ol>
-    </div>
-    <div class="form-card rv">
-      <form class="js-form" id="form-location" novalidate>
-        <h3>Demande de devis de location</h3>
-        <p class="hint">Les champs marqués <span class="req">*</span> sont obligatoires.</p>
-        <fieldset>
-          <legend>Votre matériel</legend>
-          <div class="fields">
-            <div class="field full"><label for="l-materiel">Matériel souhaité <span class="req">*</span></label><select id="l-materiel" name="materiel" required aria-describedby="l-e-materiel"><option value="">Choisir…</option>{opts}<option value="conseil">Je ne sais pas, conseillez-moi</option></select><span class="err" id="l-e-materiel">{ico("alert")}Choisissez un matériel ou demandez conseil.</span></div>
-            {sel("besoin", "Votre besoin", [("panne", "Panne de mon compresseur"), ("pic", "Pic d’activité"), ("travaux", "Travaux ou chantier"), ("autre", "Autre")])}
-            {sel("duree", "Durée", [("jour", "Moins d’une semaine"), ("semaines", "1 à 4 semaines"), ("mois", "1 à 6 mois"), ("long", "Plus de 6 mois")])}
-            <div class="field"><label for="l-date">Date de début <span class="req">*</span></label><input id="l-date" name="date" type="date" required aria-describedby="l-e-date"><span class="err" id="l-e-date">{ico("alert")}Indiquez une date.</span></div>
-            {field("l", "cp", "Code postal du site", err="Code postal à 5 chiffres.")}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Transport et installation</legend>
-          <div class="chips">{chips}</div>
-        </fieldset>
-        <fieldset>
-          <legend>Vos coordonnées</legend>
-          <div class="fields">
-            {field("l", "societe", "Société", full=True, err="Indiquez le nom de votre société.")}
-            {field("l", "nom", "Nom et prénom", err="Indiquez votre nom.")}
-            {field("l", "tel", "Téléphone", "tel", err="Numéro à 10 chiffres attendu.")}
-            {field("l", "email", "E-mail", "email", full=True, err="Adresse e-mail invalide.")}
-            <div class="field full"><label for="l-message">Message <span class="opt">(facultatif)</span></label><textarea id="l-message" name="message" placeholder="Pression nécessaire, accès au site, horaires de livraison…"></textarea></div>
-            {file_field("l", "Plan d’accès, photo du site ou de la plaque signalétique")}
-          </div>
-        </fieldset>
-        {consent("l")}
-        <div class="form-foot">
-          <button class="btn btn-primary btn-lg" type="submit">{ico("send")}Envoyer ma demande</button>
-          {form_note()}
-        </div>
-      </form>
-      {form_success()}
-    </div>
-  </div>
-</section>'''
-
-
-def location():
-    out = [phero("location", [("Services", "/services"), ("Location", None)], 'Location de compresseur <span class="grad">industriel, livré sous 8 h</span>',
-                 "Panne, pic d’activité, travaux : la location de compresseur AFI vous dépanne de 2 à 45 kW, livrée et raccordée sous 8 h depuis notre dépôt des Yvelines, pour quelques jours comme pour plusieurs mois.",
-                 f'<a class="btn btn-primary btn-lg" href="#loc-demande">Demander un devis{GO}</a>' + btn_urgence("Urgence&nbsp;:", cls="btn btn-line-white btn-lg"),
-                 photo=("photo-location", "Compresseur mobile de location installé sur un chantier", 1000, 800), chiffres=[("2 à 45", "kW", "puissance disponible"), ("8", "h", "délai de livraison"), ("3", "versions", "seul, sur skid, en conteneur")]),
-           subnav("Location", [("loc-cas", "Quand louer"), ("loc-parc-titre", "Le parc"), ("loc-demande", "Demande"), ("loc-faq", "Questions")],
-                  cta='<a class="btn btn-primary btn-sm" href="#loc-demande">Demander un devis' + GO + "</a>")]
-    out.append(presentation("loc-cas", "Quand louer un compresseur&nbsp;?",
-                            ["La location prend le relais de votre installation, le temps qu’il faut, sans investissement. Nous livrons, raccordons et mettons en service la machine, puis nous venons la rechercher.",
-                             "Chaque compresseur peut être complété par un sécheur, des filtres et des flexibles. Sur un site sans local, la version skid ou conteneur arrive avec tout son équipement."],
-                            [("En cas de panne", "Une machine de secours fait repartir la production pendant la réparation."), ("Pour un pic d’activité", "Un complément d’air le temps d’une commande ou d’une saison chargée."),
-                             ("Pendant des travaux", "De l’air provisoire quand la salle des machines est en rénovation."), ("Pour la durée voulue", "Une journée, une semaine ou plusieurs mois, prolongeable à tout moment.")]))
-    out.append(f'''<section class="sec sec-soft" aria-labelledby="loc-parc-titre">
-  <div class="wrap">
-    {sec_head("loc-parc-titre", "Le parc disponible au dépôt", "Exemples de matériels. Choisissez une version pour affiner la liste, puis demandez directement la machine qui vous convient.")}
-    <div class="filters rv" data-for="loc-parc" role="group" aria-label="Filtrer le parc par version">
-      <button class="fbtn" type="button" data-cat="tout" aria-pressed="true">Tout le parc <em>6</em></button>
-      <button class="fbtn" type="button" data-cat="simple" aria-pressed="false">Compresseur seul <em>4</em></button>
-      <button class="fbtn" type="button" data-cat="skid" aria-pressed="false">Sur skid <em>1</em></button>
-      <button class="fbtn" type="button" data-cat="conteneur" aria-pressed="false">En conteneur <em>1</em></button>
-      <span class="sr-only" aria-live="polite"></span>
-    </div>
-    <ul class="fleet rv" id="loc-parc">{"".join(unit_card(u) for u in UNITS)}</ul>
-  </div>
-</section>''')
-    out.append(location_form())
-    out.append(faq("loc-faq", [("Quel délai pour être livré&nbsp;?", "Les compresseurs disponibles au dépôt sont livrés et raccordés sous 8 h en Île-de-France. Pour l’Eure, l’Eure-et-Loir et le Loiret, nous vous confirmons le délai à la demande."),
-                               ("Faut-il un électricien pour raccorder la machine&nbsp;?", "Nous raccordons le compresseur à votre réseau d’air. Pour l’alimentation électrique, nous vérifions avec vous la puissance disponible et le type de prise avant la livraison."),
-                               ("Peut-on prolonger la location&nbsp;?", "Oui, à tout moment, sur simple appel. Si la location dure, nous pouvons aussi vous proposer l’achat de la machine ou d’un modèle neuf.")],
-                   "Questions fréquentes"))
-    out.append(section("loc-rel", sec_head("loc-rel", "Et pour la suite&nbsp;?", "La location vous laisse le temps de décider : réparer, moderniser ou remplacer.") +
-                       f'<div class="rel rv" style="--c:4">{"".join(lie(r) for r in ("depannage-compresseur", "maintenance-compresseurs", "modernisation-compresseur", "P:compresseurs-a-vis"))}</div>', "sec sec-soft"))
-    out.append(cta_band("loc-cta", "Besoin d’air comprimé, vite&nbsp;?", "Un compresseur de location livré et raccordé sous 8 h depuis les Yvelines.", "location",
-                        "Demander une location").replace('href="#/contact" data-besoin="location"', 'href="#loc-demande"', 1))
     return "\n".join(out)
 
 
 def views():
     v = [dict(route="/services", nav="services", label="Nos services", parent=None,
               title="Services air comprimé | Installation et maintenance – AFI",
-              desc="Services air comprimé en Île-de-France : conseil, audit, installation, maintenance toutes marques, dépannage, location et pièces détachées, par une seule équipe.",
+              desc="Services air comprimé en Île-de-France : conseil, audit, installation, maintenance toutes marques, dépannage et pièces détachées, par une seule équipe.",
               focus="services air comprimé", schema="CollectionPage + ItemList", html=overview())]
     for s in S:
         v.append(dict(route=sroute(s["slug"]), nav="services", label=s["label"], parent="/services", title=s["title"], desc=s["desc"],
                       focus=s["focus"], schema="Service + FAQPage + BreadcrumbList", html=service_page(s)))
-    v.append(dict(route=LOC["route"], nav="location", label="Location de compresseurs", parent="/services",
-                  title="Location de compresseur industriel | Livré sous 8 h – AFI",
-                  desc="Location de compresseur industriel de 2 à 45 kW, seul, sur skid ou en conteneur, livré et raccordé sous 8 h en Île-de-France. Panne, pic d’activité, travaux.",
-                  focus="location de compresseur", schema="Service + OfferCatalog + FAQPage", html=location()))
     return v

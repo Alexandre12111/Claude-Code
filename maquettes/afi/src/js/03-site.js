@@ -215,7 +215,7 @@
     if (cb) cb.checked = true;
     if (inPage) setTimeout(() => $('input[type="text"]', form).focus({ preventScroll: true }), reduce ? 0 : 750);
   }));
-  // Location : « Demander ce matériel » remplit la liste du formulaire
+  // fiche de machine : son bouton remplit la liste du formulaire
   $$('[data-unit]').forEach(el => el.addEventListener('click', () => {
     const sel = $('#l-materiel');
     if (!sel) return;

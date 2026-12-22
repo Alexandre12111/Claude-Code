@@ -15,19 +15,18 @@ def todo(t):
 # ---------- Qui sommes-nous ----------
 def qui():
     out = [phero("qui", [("Qui sommes-nous", None)], 'AFI, fournisseur de compresseurs industriels <span class="grad">en Île-de-France</span>',
-                 "Air Fluides Industrie vend, installe, entretient et loue des équipements d’air comprimé pour les entreprises. Fournisseur de compresseurs industriels depuis son dépôt des Yvelines, AFI intervient dans toute l’Île-de-France, l’Eure, l’Eure-et-Loir et le Loiret.",
+                 "Air Fluides Industrie vend, installe, entretient et dépanne des équipements d’air comprimé pour les entreprises. Fournisseur de compresseurs industriels depuis son dépôt des Yvelines, AFI intervient dans toute l’Île-de-France, l’Eure, l’Eure-et-Loir et le Loiret.",
                  btn_devis("Nous contacter", "achat") + btn_tel("btn btn-line-white btn-lg"),
                  photo=("bandeau-depot", "Quais de chargement et allée d’un dépôt logistique", 1680, 784),
-                 chiffres=[("2", "exclusivités", "Gardner Denver et Kaishan en IDF"), ('<span class="lt">&lt;</span>24', "h", "livraison du matériel en stock"), ("8", "h", "pour une location de secours")])]
+                 chiffres=[("2", "exclusivités", "Gardner Denver et Kaishan en IDF"), ('<span class="lt">&lt;</span>24', "h", "livraison du matériel en stock"), ("11", "", "départements couverts")])]
     metiers = [tuile("/produits", ("photo-livraison", "Chariot élévateur qui charge du matériel dans un camion", 1200, 750), "Vente et conseil", texte="Huit gammes de grands constructeurs, choisies après l’étude de vos besoins.", cls="haute"),
                tuile("/services/installation-air-comprime", PHOTOS["installation-air-comprime"], "Installation", texte="Des centrales prémontées en atelier, raccordées sur un créneau court.", cls="haute"),
-               tuile("/services/maintenance-compresseurs", PHOTOS["maintenance-compresseurs"], "Maintenance et dépannage", texte="Toutes marques, avec les pièces en stock au dépôt.", cls="haute"),
-               tuile("/location-compresseur", PHOTOS["location"], "Location", texte="Des compresseurs de 2 à 45 kW livrés sous 8 h.", cls="haute")]
+               tuile("/services/maintenance-compresseurs", PHOTOS["maintenance-compresseurs"], "Maintenance et dépannage", texte="Toutes marques, avec les pièces en stock au dépôt.", cls="haute")]
     out.append(section("qui-metier", f'''<div class="pres rv"><h2 class="h2" id="qui-metier">Un seul interlocuteur pour tout votre air comprimé</h2><div class="prose">
       <p>AFI est née d’un constat simple : les entreprises industrielles perdent du temps et de l’argent à multiplier les prestataires pour leur air comprimé. Un fournisseur pour la machine, un autre pour l’installation, un troisième pour l’entretien, et personne qui connaît vraiment l’ensemble.</p>
       <p>Nous réunissons ces métiers dans une même équipe. Nos techniciens étudient votre besoin, préparent votre centrale dans notre atelier, l’installent, puis l’entretiennent. Ils connaissent votre site et votre historique, ce qui rend chaque intervention plus rapide.</p>
       <p>Distributeur exclusif <a href="#/marques">Gardner Denver et Kaishan</a> en Île-de-France, nous travaillons aussi avec ABAC, AVM, ATS, Pauchard et AIRpipe pour couvrir toute la chaîne de l’air comprimé, du <a href="#/produits/compresseurs-a-vis">compresseur à vis</a> au <a href="#/produits/reseaux-air-comprime">réseau de distribution</a>.</p></div></div>
-      <div class="rel rv" style="--c:4;margin-top:clamp(34px,4vw,56px)">{"".join(metiers)}</div>'''))
+      <div class="rel rv" style="--c:3;margin-top:clamp(34px,4vw,56px)">{"".join(metiers)}</div>'''))
     out.append(f'''<section class="sec methode on-dark" aria-labelledby="qui-methode">
   <img class="meth-bg" src="{{{{img:fond-atelier}}}}" alt="" width="1920" height="1440" aria-hidden="true" loading="lazy">
   {flux("nuit", n=12, a=1.0, b=.7, e0=.5, e1=.1, force=.75)}
@@ -49,7 +48,7 @@ def qui():
     out.append(f'''<section class="sec" aria-labelledby="qui-engagements">
   <div class="wrap split">
     <div class="split-aside rv"><h2 class="h2" id="qui-engagements">Ce que vous pouvez attendre de nous</h2><p class="sec-intro">Six engagements, à chaque projet et à chaque intervention.</p>{interlocuteur("clair")}</div>
-    <div class="rv">{checks([("Réactivité", "Un technicien joignable directement, une location de secours sous 8 h."), ("Stock local", "Matériel et pièces au dépôt des Yvelines, livrés en moins de 24 h."),
+    <div class="rv">{checks([("Réactivité", "Un technicien joignable directement, du premier appel à la remise en route."), ("Stock local", "Matériel et pièces au dépôt des Yvelines, livrés en moins de 24 h."),
                                ("Conseil honnête", "La machine dimensionnée sur vos besoins réels, pas sur notre catalogue."), ("Devis détaillés", "Chaque poste chiffré, reprise de l’ancien matériel comprise."),
                                ("Sécurité", "Des interventions préparées et réalisées dans le respect des règles de votre site."), ("Efficacité énergétique", "Vitesse variable, récupération de chaleur, chasse aux fuites.")], two=True)}</div>
   </div>
@@ -138,11 +137,6 @@ CASES = [
      "Produire l’azote sur place, sans local disponible dans l’atelier.",
      "Centrale en conteneur : compresseur, sécheur, filtration et générateur d’azote ATS par adsorption, livrée prête à raccorder.",
      [("99,99", "%", "de pureté d’azote"), ("0", "", "bouteille à commander"), ("≈&nbsp;3", "ans", "de retour sur investissement")]),
-    ("location", "photo-livraison", 1200, 750, "Chariot élévateur qui charge du matériel dans un camion", "Location · Val-d’Oise (95)", "Une location de secours pendant des travaux",
-     "Rénovation complète de la salle des compresseurs d’une imprimerie, sans possibilité d’arrêter les presses.",
-     "Assurer la production d’air pendant trois semaines de travaux.",
-     "Compresseur de location de 45 kW en conteneur, livré et raccordé au réseau existant, puis repris à la fin du chantier.",
-     [("8", "h", "pour la livraison"), ("3", "semaines", "de location"), ("0", "h", "d’arrêt des presses")]),
     ("audit", "photo-ligne-production", 1200, 750, "Ligne de production industrielle", "Audit · Hauts-de-Seine (92)", "Un audit qui fait baisser la facture d’une usine",
      "Site agroalimentaire dont la consommation d’électricité liée à l’air comprimé augmentait sans hausse d’activité.",
      "Comprendre l’origine de la dérive et chiffrer les actions prioritaires.",
@@ -153,10 +147,10 @@ CASES = [
 
 def realisations():
     out = [phero("realisations", [("Réalisations", None)], 'Réalisations air comprimé <span class="grad">chez nos clients</span>',
-                 "Installations clés en main, air sans huile, azote produit sur site, location de secours, audits : quelques réalisations air comprimé menées par AFI en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.",
+                 "Installations clés en main, air sans huile, azote produit sur site, audits énergétiques : quelques réalisations air comprimé menées par AFI en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.",
                  btn_devis("Parler de votre projet", "achat") + btn_urgence("Urgence&nbsp;:", cls="btn btn-line-white btn-lg"),
                  photo=("outdoor", "Compresseur Gardner Denver en version extérieure, monté sur son réservoir", 900, 822),
-                 chiffres=[("−28", "%", "de consommation avec une vitesse variable"), ("1", "jour", "d’arrêt pour raccorder une centrale"), ("8", "h", "pour livrer une location")])]
+                 chiffres=[("−28", "%", "de consommation avec une vitesse variable"), ("1", "jour", "d’arrêt pour raccorder une centrale"), ("42", "", "fuites repérées lors d’un audit")])]
     items = []
     for i, (cat, img, w, h, alt, tag, t, ctx, bes, sol, res) in enumerate(CASES):
         rs = "".join(f"<div><b>{v}<small>{u}</small></b><span>{l}</span></div>" for v, u, l in res)
@@ -169,13 +163,12 @@ def realisations():
 </li>''')
     out.append(f'''<section class="sec" aria-labelledby="real-liste">
   <div class="wrap">
-    {sec_head("real-liste", "Cinq projets, du besoin au résultat", "Pour chaque réalisation&nbsp;: le contexte, le besoin du client, la solution installée et ce qu’elle a changé.")}
+    {sec_head("real-liste", "Quatre projets, du besoin au résultat", "Pour chaque réalisation&nbsp;: le contexte, le besoin du client, la solution installée et ce qu’elle a changé.")}
     <div class="filters rv" data-for="real-cas" role="group" aria-label="Filtrer les réalisations">
-      <button class="fbtn" type="button" data-cat="tout" aria-pressed="true">Tout <em>5</em></button>
+      <button class="fbtn" type="button" data-cat="tout" aria-pressed="true">Tout <em>4</em></button>
       <button class="fbtn" type="button" data-cat="installation" aria-pressed="false">Installation <em>2</em></button>
       <button class="fbtn" type="button" data-cat="traitement" aria-pressed="false">Traitement et gaz <em>2</em></button>
       <button class="fbtn" type="button" data-cat="audit" aria-pressed="false">Audit <em>1</em></button>
-      <button class="fbtn" type="button" data-cat="location" aria-pressed="false">Location <em>1</em></button>
       <span class="sr-only" aria-live="polite"></span>
     </div>
     <ul class="cases rv" id="real-cas">{"".join(items)}</ul>
@@ -294,7 +287,7 @@ def article():
 # ---------- Contact ----------
 def contact():
     chips = "".join(f'<label class="chip"><input type="checkbox" name="besoin" value="{v}"><span>{ico("check", "i ck")}{t}</span></label>'
-                    for v, t in [("achat", "Achat de matériel"), ("maintenance", "Maintenance"), ("depannage", "Dépannage"), ("location", "Location"), ("pieces", "Pièces détachées"), ("audit", "Audit énergétique"), ("autre", "Autre")])
+                    for v, t in [("achat", "Achat de matériel"), ("maintenance", "Maintenance"), ("depannage", "Dépannage"), ("pieces", "Pièces détachées"), ("audit", "Audit énergétique"), ("autre", "Autre")])
     form = f'''<div class="form-card" id="contact-form">
       <form class="js-form" id="form-contact" novalidate>
         <h2 class="fc-h">Votre demande</h2>
@@ -344,7 +337,7 @@ def contact():
         <p style="margin-top:14px">{todo("Horaires et adresse e-mail à confirmer")}</p></article>
     </div>''')
     q = faq("contact-faq", [("Que faut-il indiquer dans ma demande&nbsp;?", "Votre activité, ce que l’air comprimé alimente et votre code postal suffisent pour commencer. Si vous avez déjà une machine, une photo de sa plaque signalétique nous fait gagner du temps."),
-                            ("Ma machine est à l’arrêt, que faire&nbsp;?", f"N’attendez pas une réponse écrite : appelez le {TEL_TXT}. Un technicien vous guide par téléphone et organise, si besoin, l’intervention ou la livraison d’un compresseur de location."),
+                            ("Ma machine est à l’arrêt, que faire&nbsp;?", f"N’attendez pas une réponse écrite : appelez le {TEL_TXT}. Un technicien vous guide par téléphone et organise l’intervention si besoin."),
                             ("Le devis est-il payant&nbsp;?", "Non. L’étude de votre demande et le devis sont sans engagement, et chaque poste est détaillé pour que vous puissiez comparer.")],
             "Avant de nous écrire", "Trois réponses aux questions que l’on nous pose le plus souvent.", soft=True)
     return "\n".join([head, info, bande_zone("contact", "Nous venons jusqu’à vous"), q])
@@ -389,14 +382,14 @@ def confidentialite():
     b = f'''<h2>Responsable du traitement</h2>
 <p>AFI Air Fluides Industrie, {todo("adresse du siège")}, est responsable des traitements de données personnelles réalisés sur ce site.</p>
 <h2>Données collectées</h2>
-<p>Nous collectons uniquement les données que vous nous transmettez via nos formulaires de devis, de contact et de location&nbsp;:</p>
+<p>Nous collectons uniquement les données que vous nous transmettez via nos formulaires de devis et de contact&nbsp;:</p>
 <ul class="dots"><li>société, nom et prénom&nbsp;;</li><li>téléphone et adresse e-mail&nbsp;;</li><li>code postal du site et description de votre besoin&nbsp;;</li><li>pièces jointes éventuelles.</li></ul>
 <h2>Finalités et base légale</h2>
 <p>Ces données servent à répondre à votre demande, à établir un devis et à assurer le suivi de la relation commerciale. Le traitement repose sur votre consentement et sur les mesures précontractuelles prises à votre demande.</p>
 <h2>Durée de conservation</h2>
 <p>Les données des prospects sont conservées trois ans à compter du dernier contact, puis supprimées. Les données des clients sont conservées pendant la durée de la relation commerciale, puis archivées selon les obligations légales.</p>
 <h2>Destinataires</h2>
-<p>Vos données sont destinées aux seules équipes d’AFI. Elles ne sont ni vendues ni cédées à des tiers. {todo("Préciser les sous-traitants : hébergeur, outil d’e-mailing, ERP")}.</p>
+<p>Vos données sont destinées aux seules équipes d’AFI. Elles ne sont ni vendues ni cédées à des tiers. {todo("Préciser les sous-traitants : hébergeur, outil d’e-mailing")}.</p>
 <h2>Vos droits</h2>
 <p>Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité de vos données. Pour les exercer, écrivez à {todo("adresse e-mail dédiée")}. Vous pouvez également introduire une réclamation auprès de la <a href="https://www.cnil.fr" target="_blank" rel="noopener">CNIL</a>.</p>
 <h2>Cookies</h2>
@@ -451,7 +444,7 @@ def views():
     return [
         dict(route="/qui-sommes-nous", nav="qui", label="Qui sommes-nous", parent=None,
              title="Fournisseur de compresseur industriel en Île-de-France | AFI",
-             desc="AFI, fournisseur de compresseur industriel en Île-de-France : vente, installation prémontée en atelier, maintenance et location depuis son dépôt des Yvelines.",
+             desc="AFI, fournisseur de compresseur industriel en Île-de-France : vente, installation prémontée en atelier, maintenance et dépannage depuis son dépôt des Yvelines.",
              focus="fournisseur de compresseur industriel", schema="AboutPage + Organization", html=qui()),
         dict(route="/marques", nav="marques", label="Nos marques", parent=None,
              title="Distributeur Gardner Denver et Kaishan en IDF | AFI",
@@ -459,7 +452,7 @@ def views():
              focus="distributeur Gardner Denver", schema="CollectionPage + Brand", html=marques()),
         dict(route="/realisations", nav="realisations", label="Réalisations", parent=None,
              title="Réalisations air comprimé | Projets en Île-de-France – AFI",
-             desc="Réalisations air comprimé d’AFI : centrales prémontées, air sans huile, azote sur site, location de secours et audits, avec contexte, solution et résultats.",
+             desc="Réalisations air comprimé d’AFI : centrales prémontées, air sans huile, azote produit sur site et audits énergétiques, avec contexte, solution et résultats.",
              focus="réalisations air comprimé", schema="CollectionPage", html=realisations()),
         dict(route="/actualites", nav="", label="Actualités", parent=None,
              title="Actualités air comprimé | Conseils techniques et salons – AFI",
