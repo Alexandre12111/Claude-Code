@@ -1,0 +1,4 @@
+*{box-sizing:border-box}html,body{margin:0;-webkit-font-smoothing:antialiased}
+body{font-family:Geist,Roboto,Arial,sans-serif;background:#fff;color:#14202e}
+.statut{position:fixed;top:0;left:0;right:0;z-index:20;height:47px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px 34px;font:600 16px -apple-system,Roboto,sans-serif;background:inherit}
+.statut i{display:inline-block;width:25px;height:12px;border:1.6px solid currentColor;border-radius:4px;position:relative;margin-left:6px;vertical-align:-1px}.statut i:after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1.5px}

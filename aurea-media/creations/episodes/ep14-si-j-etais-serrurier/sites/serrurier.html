@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Épisode 14 : le site de « Mon Serrurier » (entreprise fictive), écrit en grand pour rester lisible sur un téléphone.
+     ?ecran=accueil | arrivee | prix     &heure=HH:MM -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon Serrurier</title>
+<link rel="stylesheet" href="polices/polices.css"><link rel="stylesheet" href="commun.css">
+<style>
+.page{padding-top:47px;min-height:844px;background:#f5f6f8}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#fff;border-bottom:1px solid #e6e9ee}
+.marque{display:flex;align-items:center;gap:11px;font:700 22px 'Bricolage Grotesque',Geist,sans-serif}
+.marque i{width:42px;height:42px;border-radius:12px;background:#0f6b5c;display:grid;place-items:center}
+.burger{width:26px;height:16px;border-top:3px solid #14202e;border-bottom:3px solid #14202e}
+h1,h2{font-family:'Bricolage Grotesque',Geist,sans-serif;margin:0;letter-spacing:-.4px}
+.carte{height:330px;position:relative;overflow:hidden;background:#e8e4da}
+.carte .tuiles{position:absolute;left:-150px;top:-90px;width:768px;height:512px;display:grid;grid-template-columns:repeat(3,256px);filter:saturate(.55) brightness(1.05)}
+.carte .tuiles img{width:256px;height:256px;display:block}
+.osm{position:absolute;right:6px;bottom:4px;font:9px Roboto;color:#5f6368;background:rgba(255,255,255,.7);padding:1px 4px;border-radius:3px}
+.delai{margin:-46px 16px 0;position:relative;background:#fff;border-radius:22px;padding:20px 20px 22px;box-shadow:0 10px 30px rgba(20,32,46,.16)}
+.delai p{margin:0;font:600 19px Geist;color:#51606f}
+.delai b{display:block;font:800 62px/1.02 'Bricolage Grotesque';letter-spacing:-2px;color:#0f6b5c;margin-top:4px}
+.delai .st{display:flex;align-items:center;gap:9px;margin-top:12px;font:600 18px Geist}.delai .st:before{content:"";width:13px;height:13px;border-radius:50%;background:#22b07d;box-shadow:0 0 0 5px rgba(34,176,125,.2)}
+.appeler{margin:16px 16px 0;height:70px;border-radius:20px;background:#17a264;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font:700 26px Geist;box-shadow:0 8px 22px rgba(23,162,100,.4)}
+.titre{padding:16px 18px 12px 84px;font-size:46px;line-height:1.05}
+.prix{margin:0 14px;background:#fff;border-radius:22px;overflow:hidden;border:1px solid #e6e9ee}
+.ligne{display:flex;justify-content:space-between;align-items:center;padding:18px 18px;border-top:1px solid #eceff3;font:600 21px/1.15 Geist}
+.ligne:first-child{border-top:0}.ligne b{font:800 32px 'Bricolage Grotesque';white-space:nowrap;color:#0f6b5c}
+.ok{display:flex;gap:8px;padding:14px 16px 0}.ok span{background:#e0f4ea;color:#136b43;border-radius:20px;padding:9px 15px;font:600 17px Geist;white-space:nowrap}
+.hero{height:300px;position:relative;overflow:hidden}.hero img{width:100%;height:100%;object-fit:cover}
+.hero div{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,24,.05),rgba(8,20,24,.88));display:flex;flex-direction:column;justify-content:flex-end;padding:20px;color:#fff}
+.hero h1{font-size:40px;line-height:1.02}.hero p{margin:8px 0 0;font:500 19px Geist}
+.avis{margin:16px 16px 0;background:#fff;border-radius:20px;border:1px solid #e6e9ee;padding:16px 18px;display:flex;align-items:center;gap:14px;font:600 19px/1.2 Geist}
+.avis b{font:800 44px 'Bricolage Grotesque'}.avis em{font-style:normal;color:#f2a900;letter-spacing:1px;font-size:22px;display:block}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 16px 0}.trio div{background:#fff;border:1px solid #e6e9ee;border-radius:20px;padding:15px 16px;font:600 17px/1.2 Geist;color:#51606f}.trio b{display:block;font:800 30px 'Bricolage Grotesque';color:#0f6b5c}
+</style></head><body>
+<div class="statut" style="background:#fff"><span id="heure"></span><span>●●●● <i></i></span></div><div id="c"></div>
+<script>
+const P=new URLSearchParams(location.search),e=P.get('ecran');document.getElementById('heure').textContent=P.get('heure')||'23:05';
+const cle='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="8" cy="8" r="4.6"/><path d="M11.4 11.4 20 20M16 16l2.6-2.6M19 19l1.8-1.8"/></svg>';
+const tel='<svg width="28" height="28" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+const nav=`<div class="nav"><div class="marque"><i>${cle}</i>Mon Serrurier</div><div class="burger"></div></div>`, app=`<div class="appeler" id="appel">${tel}Appeler</div>`;
+const L={
+ arrivee:`${nav}<div class="carte" id="carte"><div class="tuiles">${['0_0','1_0','2_0','0_1','1_1','2_1'].map(x=>`<img src="carte/${x}.png">`).join('')}</div><span class="osm">© OpenStreetMap</span></div>
+  <div class="delai" id="delai"><p>Chez vous en moins de</p><b id="trente">30 min</b><div class="st">Disponible maintenant, 24h/24</div></div>${app}`,
+ prix:`${nav}<h2 class="titre">Mes prix</h2><div class="prix" id="liste">
+  <div class="ligne" id="l1"><span>Porte claquée</span><b>89 €</b></div><div class="ligne"><span>Porte verrouillée</span><b>149 €</b></div><div class="ligne"><span>Clé cassée</span><b>99 €</b></div><div class="ligne"><span>Changement<br>de serrure</span><b>dès 159 €</b></div></div>
+  <div class="ok"><span>✓ Déplacement offert</span><span>✓ Prix TTC</span></div><div style="height:4px"></div>${app}`,
+ accueil:`${nav}<div class="hero"><img src="photos/serr-1.webp"><div><h1>Serrurier à Clamart, 24h/24</h1><p>Chez vous en moins de 30 min</p></div></div>
+  <div class="avis" id="avis"><b>4,9</b><span><em>★★★★★</em>127 avis Google</span></div><div class="trio"><div>Porte claquée<b>89 €</b></div><div>Arrivée<b>30 min</b></div></div>${app}`};
+document.getElementById('c').innerHTML=`<div class="page">${L[e]}</div>`;
+</script></body></html>
