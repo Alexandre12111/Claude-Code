@@ -21,7 +21,7 @@ const TL = (() => {
   o.solution = w0('l06', 1); o.site2 = W('l06', /^site/); o.perf = W('l06', /^performant/); o.pense = W('l06', /^pensé/); o.google3 = W('l06', /^Google/); o.chat2 = W('l06', /^Chat/); o.claude = W('l06', /^Claude/); o.donne = W('l06', /^donne/); o.envie = W('l06', /^envie/); o.contacter = W('l06', /^contacter/);
   o.tr7 = L.l06.f + 0.05;                                     // recul sur toute la planche
   o.FIN = Math.max(o.tr7 + 0.45, L.l07.d - 0.12);
-  const ic = iw('l07', /^Commente/); o.tas = w0('l07', 0); o.simi = W('l07', /^site/); o.commente = w0('l07', ic); o.motcle = w0('l07', ic + 1); o.maquette = W('l07', /^maquette/);
+  const ic = iw('l07', /^Commente/); o.tas = w0('l07', 0); o.simi = W('l07', /^site/); o.commente = w0('l07', ic); o.motcle = w0('l07', ic + 1); o.motcleF = w1('l07', ic + 1); o.clientsF = L.l00.f; o.maquette = W('l07', /^maquette/);
   o.END = L.l07.f + 0.95;                                     // fin courte, sans fondu au noir : la vidéo reboucle bien
   return o;
 })();

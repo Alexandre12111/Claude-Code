@@ -354,7 +354,7 @@ def bruitages():
     for k in range(9):
         s = 0.10 + k * (TL['clients'] + 0.15) / 8.6
         place(pop(480 + 45 * k, 0.1), s, -25, -0.4); place(pop(760 + 60 * k, 0.09), s + 0.62, -23, 0.4)
-    place(tampon(), TL['clients'], -19, 0.2)
+    place(tampon(), TL['tr0'] - 0.12, -21, 0.2)   # après le mot « clients », jamais dessus
     place_balade(whoosh(0.6, 240, 3200, 0.55), TL['tr0'] - 0.10, -20, -0.5, 0.5)
     situation()
     # --- Google
@@ -380,7 +380,7 @@ def bruitages():
     # --- recul, POP ! Gaspard, puis l'appel final
     place(montee(max(0.5, TL['FIN'] - TL['tr7']), 180, 2600), TL['tr7'] - 0.02, -20)
     place(gros_pop(), min(TL['FIN'] + 0.02, TL['tas'] - 0.16), -18)
-    place(tampon(), TL['motcle'], -15, 0.0)
+    place(tampon(), TL['motcle'] - 0.10, -23, 0.0)   # discret : le mot clé doit rester net
     place(scintille(8, 0.7, 3200, 6400, 31), TL['motcle'] + 0.45, -25, 0.1)
 
 
@@ -447,6 +447,11 @@ def main():
     fx = np.stack([L, R], axis=1)
     fx = Pedalboard([HighpassFilter(35), Reverb(room_size=0.22, damping=0.6, wet_level=0.12, dry_level=0.9, width=0.9)])(fx.T.astype(np.float32), SR).T.astype(float)
     fx *= np.clip(1 - (t - (TL['END'] - 0.25)) / 0.24, 0, 1)[:, None]
+    # les deux mots qui comptent (« clients » et le mot clé à commenter) : musique et bruitages s'effacent dessous
+    cle = np.zeros(N)
+    for a, b in [(TL['clients'] - 0.30, TL['clientsF']), (TL['commente'] - 0.05, TL['motcleF'])]:
+        cle = np.maximum(cle, np.clip((t - a + 0.12) / 0.12, 0, 1) * np.clip((b + 0.10 - t) / 0.10, 0, 1))
+    m *= 10 ** (-9 * cle / 20)[:, None]; fx *= 10 ** (-10 * cle / 20)[:, None]
     mix = voix + m + fx
     # master : légère colle, limiteur, normalisation, contrôle de la crête vraie
     # master sans égaliseur ni compresseur (voix neutre, 12/12) : seulement le limiteur de crête ci dessous

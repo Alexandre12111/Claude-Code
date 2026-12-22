@@ -86,13 +86,13 @@ w0 = lambda i, k: _VT[i]['m'][min(k, len(_VT[i]['m']) - 1)][0]
 _T = json.loads((ICI.parent / 'tl.json').read_text())   # ligne de temps de la planche (tl.js)
 # ép. 14 : A l'accroche, B Julie dehors, C Google et ChatGPT et le délai (1, 2), D les prix et « toi », E la solution, F final
 TL = dict(tr0=_T['tr0'], tr1=_T['tr0'], tr2=_T['un'], tr4=_T['tr6'], tr5=_T['tr7'], FIN=_T['FIN'])
-TL['D'] = max(0.1, ((_T['motcle'] - _T['FIN']) / 0.5 - 2) * 0.5)   # la fanfare tombe sur « SERRURIER »
+TL['D'] = max(0.1, ((_T['motcleF'] - _T['FIN']) / 0.5 - 2) * 0.5)   # la fanfare tombe juste après le mot clé
 TL['jump'] = TL['tr2'] - 0.4          # « Un » : tutti
 TL['tr3'] = _T['trois']
 TL['remplir'] = _T['premier']
 TL['tags'] = [_T['un'], _T['chat'], _T['deux']]
 TL['evier'] = _T['voici']; TL['sonne'] = _T['metier']
-TL['q'] = [_T['voici'], _T['prendrais'], _T['clients']]
+TL['q'] = [_T['voici'], _T['prendrais'], _T['clientsF']]   # l'accent tombe juste après « clients »
 TL['onze'] = _T['c2']; TL['zero'] = _T['c1']; TL['signe'] = _T['c1'] + 0.5
 TL['concurrent'] = _T['tape']
 TL['jour'] = _T['p3a']
