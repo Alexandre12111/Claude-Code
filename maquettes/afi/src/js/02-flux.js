@@ -26,12 +26,11 @@
       v.width = Math.ceil(b.width / k); v.height = Math.ceil(b.height / k); x.fillStyle = '#000';
       const plage = document.createRange();
       const blocs = [...this.hote.querySelectorAll('h1,h2,h3,p,li,dt,dd,figcaption,label,legend,.contact-item,.btn-line-white,.link')].filter(e => e.offsetParent && !e.closest('.fc,.card,.form-card,.float-card,[hidden]') && ![...e.children].some(n => /^(P|LI|DT|DD|H3)$/.test(n.tagName)));
-      const pleins = [...this.hote.querySelectorAll('.outil')];                   // les simulateurs restent entièrement lisibles
-      for (const e of [...pleins, ...blocs.filter(b => !b.closest('.outil'))]) {
-        plage.selectNodeContents(e); const r = (pleins.includes(e) ? e : plage).getBoundingClientRect(); if (!r.width || !r.height) continue;
+      for (const e of blocs) {
+        plage.selectNodeContents(e); const r = plage.getBoundingClientRect(); if (!r.width || !r.height) continue;
         for (let i = 5; i >= 0; i--) { const m = 4 + i * 6; x.globalAlpha = .34; x.fillRect((r.left - b.left - m) / k, (r.top - b.top - m * .7) / k, (r.width + m * 2) / k, (r.height + m * 1.4) / k); }
       }
-      this.garde = blocs.length + pleins.length > 0;
+      this.garde = blocs.length > 0;
     }
     taille() {
       const b = this.c.getBoundingClientRect(); if (!b.width) return false;
@@ -83,7 +82,7 @@
       if (f.vu) { f.taille(); f.dessine(); f.lance(); clearTimeout(f.tp); f.tp = setTimeout(() => { f.protege(); if (AFI.calme) f.dessine(); }, 1100); }   // seconde mesure une fois les blocs posés
     }), { rootMargin: '80px' });
     tous.forEach(f => io.observe(f.c));
-    // un texte qui change de hauteur (question ouverte, résultat d’outil) : la section est remesurée
+    // un texte qui change de hauteur (question ouverte) : la section est remesurée
     if ('ResizeObserver' in window) {
       const ro = new ResizeObserver(es => es.forEach(e => { const f = tous.find(t => t.hote === e.target); if (!f || !f.vu) return; clearTimeout(f.tr); f.tr = setTimeout(() => { if (f.taille()) f.dessine(); }, 90); }));
       tous.forEach(f => ro.observe(f.hote));

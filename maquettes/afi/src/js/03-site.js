@@ -65,7 +65,6 @@
     } catch (e) { /* repli sur l’URL data */ }
     return (imgUrls[n] = u);
   };
-  AFI.image = imgUrl;
   const hydrate = root => $$('img[data-img]:not([src])', root).forEach(i => { i.src = imgUrl(i.dataset.img); });
   $$('img[data-img]:not([src])').forEach(i => { if (!i.closest('.view')) i.src = imgUrl(i.dataset.img); });
 
@@ -223,15 +222,6 @@
     sel.value = el.dataset.unit;
     setTimeout(() => sel.focus({ preventScroll: true }), reduce ? 0 : 750);
   }));
-  // Un résultat de calcul peut partir avec la demande de contact
-  AFI.versContact = (texte, besoin) => {
-    const form = $('#form-contact');
-    if (form) {
-      const m = $('textarea', form); m.value = texte;
-      const cb = besoin && $(`input[name="besoin"][value="${besoin}"]`, form); if (cb) cb.checked = true;
-    }
-    location.hash = '#/contact';
-  };
   $$('.file input').forEach(inp => inp.addEventListener('change', () => {
     const b = $('b', inp.closest('.file'));
     if (inp.files.length) b.textContent = [...inp.files].map(f => f.name).join(', ');

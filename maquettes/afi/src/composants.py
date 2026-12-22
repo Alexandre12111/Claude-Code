@@ -122,9 +122,10 @@ def sec_head(uid, h2, intro="", eyebrow="", center=False, link=""):
     return f'<div class="sec-head{c} rv"><div>{eb}<h2 id="{uid}">{h2}</h2></div>{it}</div>'
 
 
-def section(uid, inner, cls="sec", ancre=None):
+def section(uid, inner, cls="sec", ancre=None, fond=""):
+    """fond : décor posé derrière le contenu (filets d’air…)."""
     i = f' id="{ancre}"' if ancre else ""
-    return f'<section class="{cls}"{i} aria-labelledby="{uid}"><div class="wrap">{inner}</div></section>'
+    return f'<section class="{cls}"{i} aria-labelledby="{uid}">{fond}<div class="wrap">{inner}</div></section>'
 
 
 def presentation(uid, h2, paras, atouts=None, ancre=None, cls="sec"):
@@ -170,44 +171,6 @@ def secteurs(items):
     """Applications en photos : items [(image, titre, texte)]."""
     lis = "".join(f'<li class="secteur"><img src="{{{{img:{i}}}}}" alt="" width="560" height="374" loading="lazy"><h3>{t}</h3><p>{d}</p></li>' for i, t, d in items)
     return f'<ul class="secteurs rv">{lis}</ul>'
-
-
-# ---------- Outils interactifs (04-outils.js) ----------
-def curseur(uid, nom, label, mini, maxi, pas, val, unite=""):
-    """Réglette ; les bornes et le pas s’écrivent avec un point ("0.05"), l’affichage est en français."""
-    vu = str(val).replace(".", ",")
-    return (f'<div class="cur"><div class="cur-t"><label for="{uid}-{nom}">{label}</label><output for="{uid}-{nom}"><b>{vu}</b> {unite}</output></div>'
-            f'<input type="range" id="{uid}-{nom}" name="{nom}" min="{mini}" max="{maxi}" step="{pas}" value="{val}" data-u="{unite}"></div>')
-
-
-def choix(uid, nom, label, options, val=0, cls=""):
-    """options : [(valeur, libellé)]"""
-    if len(options) == 2:
-        cls = cls.replace("trois", "deux")          # deux réponses se partagent toute la largeur
-    li = "".join(f'<label class="opt-b"><input type="radio" name="{uid}-{nom}" data-nom="{nom}" value="{v}"{" checked" if i == val else ""}><span>{t}</span></label>' for i, (v, t) in enumerate(options))
-    return f'<fieldset class="choix {cls}"><legend>{label}</legend><div class="opts">{li}</div></fieldset>'
-
-
-def mesure(nom, unite, legende, cls="", accord=""):
-    """accord : nom de la valeur qui donne l’unité au singulier ou au pluriel."""
-    u = f'<small data-v="{accord}">{unite}</small>' if accord else f"<small>{unite}</small>"
-    return f'<div class="mes {cls}"><b><span data-v="{nom}">0</span>{u}</b><span>{legende}</span></div>'
-
-
-def outil(uid, nom, titre, texte, reglages, lecture, note, besoin="achat", bouton="Parler de ce résultat à un technicien"):
-    """Section sombre avec un simulateur : réglages à gauche, lecture à droite."""
-    act = f'<button class="btn btn-white ot-envoi" type="button" data-envoi="{besoin}">{bouton}{GO}</button>' if bouton else ""
-    return f'''<section class="sec outil-sec on-dark" id="{uid}-outil" aria-labelledby="{uid}-outil-h">
-  {flux("nuit", n=12, a=1.0, b=.16, e0=.5, e1=.06, force=.75)}
-  <div class="wrap">
-    <div class="ot-tete rv"><h2 class="h2" id="{uid}-outil-h">{titre}</h2><p>{texte}</p></div>
-    <div class="outil rv" data-outil="{nom}">
-      <div class="ot-reglages">{reglages}{act}</div>
-      <div class="ot-lecture">{lecture}</div>
-    </div>
-    <p class="ot-note">{note}</p>
-  </div>
-</section>'''
 
 
 def checks(items, two=False):

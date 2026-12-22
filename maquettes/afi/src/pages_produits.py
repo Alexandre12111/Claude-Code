@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """Catalogue et pages des 8 gammes de produits (gabarit commun)."""
-import outils
 from composants import *
 
 MARQUES = {
@@ -345,7 +344,7 @@ def product_page(p):
     img, alt = v["scene"]
     out = [phero(s, [("Produits", "/produits"), (p["label"], None)], p["h1"], p["lead"], btn_devis(besoin="achat") + btn_urgence(),
                  scene=(img, alt, 1400, 900), chiffres=p["kpis"], extra=marques_bande(p["brands"])),
-           subnav(p["label"], [(f"{s}-pres", "Présentation"), (f"{s}-tech", "Technologies"), (f"{s}-fiche", "Caractéristiques"), (f"{s}-outil", outils.COURT[s]), (f"{s}-apps", "Applications"), (f"{s}-faq", "Questions")])]
+           subnav(p["label"], [(f"{s}-pres", "Présentation"), (f"{s}-tech", "Technologies"), (f"{s}-fiche", "Caractéristiques"), (f"{s}-apps", "Applications"), (f"{s}-faq", "Questions")])]
 
     out.append(presentation(f"{s}-pres-h", p["intro_h2"], p["intro"], p["adv"], ancre=f"{s}-pres"))
 
@@ -358,11 +357,9 @@ def product_page(p):
     out.append(section(f"{s}-fiche-h", sec_head(f"{s}-fiche-h", "Caractéristiques et documentation", "Valeurs indicatives selon les modèles. La fiche détaillée de chaque machine vous est remise avec notre offre.") +
                        fiche(p["specs"], plus, large=n % 4 == 2) + docs(p["docs"], "en-ligne rv"), "sec", f"{s}-fiche"))
 
-    out.append(outils.PRODUITS[s](s))
-
     apps = [(f"sect-{i}", t, d) for i, (t, d) in zip(v["secteurs"], p["apps"])]
     out.append(section(f"{s}-apps-h", sec_head(f"{s}-apps-h", "Pour quelles applications&nbsp;?", "Quelques exemples d’usages que nous équipons en Île-de-France, dans l’Eure, l’Eure-et-Loir et le Loiret.") +
-                       secteurs(apps), "sec", f"{s}-apps"))
+                       secteurs(apps), "sec methode on-dark", f"{s}-apps", flux("nuit", n=12, a=1.0, b=.2, e0=.5, e1=.07, force=.75)))
 
     out.append(faq(f"{s}-faq", p["faq"], "Questions fréquentes", soft=True))
     out.append(section(f"{s}-rel", sec_head(f"{s}-rel", "Compléter votre installation", "Toute la chaîne de l’air comprimé, chez un seul fournisseur.", link=f'<br><a class="link" href="#/produits">Tout le catalogue{ARR}</a>') +
@@ -390,7 +387,6 @@ def catalogue():
     out.append(section("cat-gammes", sec_head("cat-gammes", "Produire, traiter, stocker et distribuer votre air",
                                               "Chaque gamme présente ses technologies, ses caractéristiques, ses applications et sa documentation technique.") +
                        f'<div class="prod-grid rv">{gammes()}</div>'))
-    out.append(outils.catalogue("cat"))
     out.append(section("cat-chaine", sec_head("cat-chaine", "Suivez l’air, du compresseur au poste de travail", "Chaque maillon compte : un sécheur absent ou un tube trop petit, et c’est toute l’installation qui consomme davantage.") +
                        chaine(), "sec sec-soft"))
     out.append(cta_band("cat-cta", "Un projet d’air comprimé&nbsp;?", "Un technicien étudie vos besoins réels avant tout investissement et vous propose l’installation adaptée, reprise de l’ancien matériel comprise.", "achat"))

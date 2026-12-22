@@ -3,7 +3,6 @@
 import re
 import unicodedata
 
-import outils
 from composants import *
 from pages_produits import CHAINE, MARQUES, brand_tile, route
 from pages_services import PHOTOS, bande_zone, lie, tuile
@@ -202,7 +201,7 @@ NEWS = [
 def actualites():
     une = (f'<a class="une" href="#{ART}"><img src="{{{{img:photo-manometre}}}}" alt="Manomètre de pression sur une canalisation" width="1200" height="750">'
            f'<span class="une-t"><small>Conseil technique, à la une</small><strong>Fuites d’air comprimé : comment les détecter et les réduire</strong>'
-           f'<span class="byline"><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}7 min de lecture</span></span></span>'
+           f'<span class="byline"><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}3 min de lecture</span></span></span>'
            f'<span class="enc" aria-hidden="true"><span>{ico("arrow", "i i-go")}</span></span></a>')
     out = [phero("actualites", [("Actualités", None)], 'Actualités <span class="grad">air comprimé</span> et conseils techniques',
                  "Conseils de nos techniciens, nouveautés des constructeurs et rendez-vous des salons : les actualités air comprimé d’AFI pour mieux choisir, entretenir et optimiser vos installations.",
@@ -238,7 +237,7 @@ def article():
     head = phero("article", [("Actualités", "/actualites"), ("Détecter les fuites", None)], 'Fuites d’air comprimé : <span class="grad">comment les détecter et les réduire</span>',
                  "Les fuites d’air comprimé sont la première source de gaspillage d’une installation, et la plus facile à corriger. Voici comment les repérer, estimer ce qu’elles vous coûtent et les réduire durablement.",
                  photo=("photo-manometre", "Manomètre de pression sur une canalisation", 1200, 750), eyebrow="Conseil technique", cls="art-hero",
-                 pied=f'<p class="byline"><span>Par l’équipe technique AFI</span><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}7 min de lecture</span></p>')
+                 pied=f'<p class="byline"><span>Par l’équipe technique AFI</span><span>{ico("calendar")}<time datetime="2026-12-15">15 décembre 2026</time></span><span>{ico("clock")}3 min de lecture</span></p>')
     body = f'''<section class="sec" aria-label="Article">
   <div class="wrap art-layout">
     <article class="article rv" data-lecture>
@@ -266,7 +265,7 @@ def article():
       </ul>
       <h2 id="art-chiffrer">Estimer le coût de vos fuites</h2>
       <p>Une méthode simple consiste à observer le compresseur quand plus aucune machine ne consomme d’air, par exemple en fin de journée. S’il continue à démarrer pour maintenir la pression, c’est qu’il alimente des fuites. La part de temps pendant laquelle il tourne en charge donne une estimation de la part de sa capacité perdue.</p>
-      <div class="callout"><strong>Exemple&nbsp;:</strong> un compresseur de 30 kW qui fonctionne 4 000 heures par an avec 25 % de fuites gaspille environ 30 000 kWh par an (30 × 4 000 × 0,25). Avec un kilowattheure à 0,15 €, cela représente environ 4 500 € par an, pour un seul compresseur. <a href="#article-outil">Faites le calcul avec vos chiffres</a>.</div>
+      <div class="callout"><strong>Exemple&nbsp;:</strong> un compresseur de 30 kW qui fonctionne 4 000 heures par an avec 25 % de fuites gaspille environ 30 000 kWh par an (30 × 4 000 × 0,25). Avec un kilowattheure à 0,15 €, cela représente environ 4 500 € par an, pour un seul compresseur.</div>
       <h2 id="art-reduire">Réparer et prévenir</h2>
       <p>Une campagne de réparation est souvent rentable en quelques mois : la plupart des fuites se corrigent en changeant un raccord, un flexible ou un joint. Pour que le gain dure, quelques habitudes suffisent&nbsp;:</p>
       <ul class="dots">
@@ -287,10 +286,9 @@ def article():
     </aside>
   </div>
 </section>'''
-    outil_ = outils.fuites("article", "Et chez vous, combien&nbsp;?", "Reprenez le calcul de l’article avec vos propres chiffres&nbsp;: la part perdue se lit en euros et en mois de fonctionnement.")
     rel = section("article-rel", sec_head("article-rel", "Pour aller plus loin", "Les services et les produits qui répondent à cet article.") +
                   f'<div class="rel rv" style="--c:3">{lie("audit-energetique")}{lie("P:reseaux-air-comprime")}{lie("maintenance-compresseurs")}</div>', "sec sec-soft")
-    return head + "\n" + body + "\n" + outil_ + "\n" + rel + "\n" + cta_band("article-cta", "Combien vous coûtent vos fuites&nbsp;?", "Un audit vous donne la réponse en euros, et le plan d’action pour les réduire.", "audit")
+    return head + "\n" + body + "\n" + rel + "\n" + cta_band("article-cta", "Combien vous coûtent vos fuites&nbsp;?", "Un audit vous donne la réponse en euros, et le plan d’action pour les réduire.", "audit")
 
 
 # ---------- Contact ----------

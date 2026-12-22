@@ -213,8 +213,6 @@ def main():
         return f'data-img="{m.group(1)}"'
 
     page = re.sub(r'src="\{\{img:([\w-]+)\}\}"', src_attr, page)
-    for n in re.findall(r"'((?:gamme|tech)-[a-z-]+)'", read("js", "04-outils.js")):  # images choisies par les outils
-        need(n)
     page = re.sub(r'data-ph="\{\{img:([\w-]+)\}\}"', lambda m: src_attr(m).replace("data-img", "data-ph"), page)  # photos affichées au survol
     left = re.findall(r"\{\{img:([\w-]+)\}\}", page)
     if left:
