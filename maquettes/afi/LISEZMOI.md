@@ -1,8 +1,18 @@
-# Maquette AFI · site complet (v16)
+# Maquette AFI · site complet (v17)
 
 Maquette navigable du futur site d'AFI (Air Fluides Industrie), distributeur, installateur et mainteneur d'équipements d'air comprimé industriel : page d'accueil et 27 pages intérieures, dans un seul fichier HTML, avec écran d'ouverture animé.
 
-## Ce que change la version 16
+## Ce que change la version 17
+
+L'apparence du site ne change pas. Le fichier livré est allégé et les textes sont relus.
+
+* **Fichier livré** : code réduit pour la mise en ligne (HTML, CSS et JavaScript), sans commentaire ni note de travail. Les styles et les scripts qui ne servaient plus sont supprimés. Les sources restent lisibles et commentées dans `src/`.
+* **Textes** : 218 passages repris sur les pages produits, services, entreprise, l'article et l'accueil. Les phrases toutes faites sont remplacées, et les blocs communs (technologies, caractéristiques, applications, questions, liens de bas de page) ont maintenant un titre et une phrase propres à chaque page.
+* **Mots d'AFI** : la méthode en quatre étapes et les engagements reprennent les termes de la présentation AFI.
+* **SEO** : titres, meta descriptions, H1, mots-clés et adresses inchangés.
+* **Pages en pause** : leurs styles et leurs scripts sont rangés dans `src/css/pages/` et `src/js/pages/`. Ils ne sont ajoutés au fichier que si la page est remise en ligne.
+
+## Rappel de la version 16
 
 Tout ce que le cahier des charges et le devis prévoient pour 2028 est retiré de la maquette : le client ne peut plus croire que c'est inclus dans la première livraison.
 
@@ -41,6 +51,7 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 | `seo-pages.md` | Tableau généré des balises SEO de chaque page (title, meta, H1, mot-clé, Schema) à reprendre dans Rank Math |
 | `src/template.html` | Enveloppe commune : écran d'ouverture, en-tête, méga-menus, pied de page |
 | `src/css/` | Styles : base et jetons, composants, en-tête et pied, accueil, pages, ouverture et transitions, responsive |
+| `src/css/pages/`, `src/js/pages/` | Styles et script propres aux pages en pause |
 | `src/js/01-ouverture.js` | Écran d'ouverture et passage d'une page à l'autre |
 | `src/js/02-flux.js` | Filets d'air animés dans la courbe du logo ; ils s'effacent derrière les textes |
 | `src/js/03-site.js` | Navigation, menus, formulaires, filtres, carte, repères, questions fréquentes |
@@ -59,7 +70,17 @@ Les demandes précédentes restent appliquées : même taille de titres, huit ca
 ## Régénérer la maquette
 
 ```bash
+npm install -g esbuild
+```
+
+```bash
 python3 build.py
+```
+
+Pour obtenir le même fichier avec un code non réduit, plus facile à relire :
+
+```bash
+python3 build.py --lisible
 ```
 
 Le script assemble les pages, ajoute les espaces insécables de la typographie française et intègre chaque image une seule fois : les balises `<img>` reçoivent leur image quand leur page s'affiche, ce qui garde le fichier léger malgré les 28 pages. Il affiche ensuite un contrôle SEO page par page et vérifie les liens internes, les ancres, les images sans ALT et les identifiants en double. Il réécrit enfin `seo-pages.md`.
@@ -132,9 +153,10 @@ Chaque page a un seul H1, un mot-clé principal présent dans le SEO Title, la m
 * Éléments prévus pour 2028 : plus aucune page, aucun lien, aucun texte, aucun champ, aucune balise SEO. L'ancienne adresse de la page Location affiche la page 404.
 * Simulateurs : plus aucun curseur, bloc, lien ni texte de simulateur sur les 28 pages.
 * Pages en attente (Location et Réalisations) : remises en ligne dans une copie d'essai, elles s'affichent et leurs filtres fonctionnent.
+* Version 17 : avant la reprise des textes, 56 captures (28 pages, ordinateur et téléphone) comparées à la version 16. Aucune différence d'affichage après la réduction du code.
 * Fonds : contrôlés page par page, jamais deux sections blanches à la suite.
 * Flèches : les quatorze modèles de boutons et de liens du site suivis image par image pendant le survol. La flèche reste dans sa case, opaque et lisible.
-* Contraste : environ 10 000 textes mesurés sur ordinateur et sur téléphone pour la version 13, puis à nouveau sur les pages modifiées à chaque version (environ 3 000 textes pour la version 16, tous au-dessus du seuil).
+* Contraste : environ 10 000 textes mesurés sur ordinateur et sur téléphone pour la version 13, puis à nouveau sur les pages modifiées à chaque version (environ 3 000 textes pour la version 16, tous au-dessus du seuil). Les couleurs n'ont pas changé dans la version 17.
 * Contrôles faits avec Chromium. **À faire sur le site final** : Safari et Firefox sur de vrais appareils, puis Core Web Vitals. Le passage de page en vague est remplacé par un changement simple sur les navigateurs qui ne le prennent pas en charge.
 
 ## Points à confirmer avec le client

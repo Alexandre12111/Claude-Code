@@ -135,7 +135,7 @@ def location():
     out.append(faq("loc-faq", [("Quel délai pour être livré&nbsp;?", "Les compresseurs disponibles au dépôt sont livrés et raccordés sous 8 h en Île-de-France. Pour l’Eure, l’Eure-et-Loir et le Loiret, nous vous confirmons le délai à la demande."),
                                ("Faut-il un électricien pour raccorder la machine&nbsp;?", "Nous raccordons le compresseur à votre réseau d’air. Pour l’alimentation électrique, nous vérifions avec vous la puissance disponible et le type de prise avant la livraison."),
                                ("Peut-on prolonger la location&nbsp;?", "Oui, à tout moment, sur simple appel. Si la location dure, nous pouvons aussi vous proposer l’achat de la machine ou d’un modèle neuf.")],
-                   "Questions fréquentes"))
+                   "Questions fréquentes", "Un doute sur la puissance à louer&nbsp;? Appelez, nous la choisissons avec vous."))
     out.append(section("loc-rel", sec_head("loc-rel", "Et pour la suite&nbsp;?", "La location vous laisse le temps de décider : réparer, moderniser ou remplacer.") +
                        f'<div class="rel rv" style="--c:4">{"".join(lie(r) for r in ("depannage-compresseur", "maintenance-compresseurs", "modernisation-compresseur", "P:compresseurs-a-vis"))}</div>', "sec sec-soft"))
     out.append(cta_band("loc-cta", "Besoin d’air comprimé, vite&nbsp;?", "Un compresseur de location livré et raccordé sous 8 h depuis les Yvelines.", "location",

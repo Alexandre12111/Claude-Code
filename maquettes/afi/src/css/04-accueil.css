@@ -126,7 +126,7 @@ main{margin-top:calc(var(--hh) * -1)}
 .srow.urgent:hover .srow-arr,.srow.urgent.is-on .srow-arr{background:var(--red-soft);color:var(--red)}
 
 /* ---------- Dépôt et zone d’intervention ---------- */
-.band,.carte-sec{--idf:#2E6DB4;--ext:#BCD2EC}
+.band{--idf:#2E6DB4;--ext:#BCD2EC}
 .band{color:rgba(255,255,255,.8);background:var(--navy-950)}
 .band-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
 .band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,20,40,.95) 0%,rgba(5,20,40,.9) 42%,rgba(5,20,40,.68) 68%,rgba(5,20,40,.5) 100%),radial-gradient(700px 520px at 82% 60%,rgba(28,104,196,.28),transparent 70%)}

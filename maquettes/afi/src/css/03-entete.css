@@ -13,8 +13,6 @@
 .tb-links{display:flex;align-items:center;gap:24px}
 .tb-links a{position:relative;padding:6px 0;transition:color .2s}
 .tb-links a:hover{color:var(--blue-600)}
-.tb-tel{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
-.tb-tel .i{width:16px;height:16px;color:var(--blue-600)}
 
 /* barre flottante */
 .site-header{position:sticky;top:0;z-index:1000;height:var(--hh);padding:10px calc(var(--gut) + 10px) 0;pointer-events:none;transition:transform .45s var(--ease)}

@@ -192,7 +192,7 @@ def docs(items, cls=""):
     return f'<ul class="docs {cls}">{"".join(out)}</ul>'
 
 
-def faq(uid, items, title, intro="Vous ne trouvez pas votre réponse&nbsp;? Notre équipe technique vous répond directement.", soft=False):
+def faq(uid, items, title, intro, soft=False):
     det = []
     for i, (q, a) in enumerate(items):
         op = " open" if i == 0 else ""
@@ -225,9 +225,8 @@ def cta_band(uid, title, text, besoin=None, label="Demander un devis", second=""
 </section>'''
 
 
-def pill(label, route=None, muted=False):
-    cls = "pill muted" if muted else "pill"
-    return f'<a class="{cls}" href="#{route}">{label}</a>' if route else f'<span class="{cls}">{label}</span>'
+def pill(label, route=None):
+    return f'<a class="pill" href="#{route}">{label}</a>' if route else f'<span class="pill">{label}</span>'
 
 
 def consent(prefix):

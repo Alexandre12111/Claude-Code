@@ -215,13 +215,6 @@
     if (cb) cb.checked = true;
     if (inPage) setTimeout(() => $('input[type="text"]', form).focus({ preventScroll: true }), reduce ? 0 : 750);
   }));
-  // fiche de machine : son bouton remplit la liste du formulaire
-  $$('[data-unit]').forEach(el => el.addEventListener('click', () => {
-    const sel = $('#l-materiel');
-    if (!sel) return;
-    sel.value = el.dataset.unit;
-    setTimeout(() => sel.focus({ preventScroll: true }), reduce ? 0 : 750);
-  }));
   $$('.file input').forEach(inp => inp.addEventListener('change', () => {
     const b = $('b', inp.closest('.file'));
     if (inp.files.length) b.textContent = [...inp.files].map(f => f.name).join(', ');
@@ -264,7 +257,7 @@
     });
   });
 
-  /* ---------- Filtres (réalisations, actualités) : la liste change d’un seul bloc ---------- */
+  /* ---------- Filtres d’une liste : la liste change d’un seul bloc ---------- */
   $$('.filters[data-for]').forEach(bar => {
     const list = document.getElementById(bar.dataset.for), status = $('.sr-only', bar);
     bar.addEventListener('click', e => {

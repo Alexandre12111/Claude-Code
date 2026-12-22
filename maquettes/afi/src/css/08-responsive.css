@@ -29,7 +29,7 @@
 }
 @media (max-width:1100px){
   .brands-layout{grid-template-columns:1fr}
-  .fleet,.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pcards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rang{grid-template-columns:170px minmax(0,1fr)}
   .rang .pills{grid-column:2;justify-content:flex-start}
   .art-layout{grid-template-columns:minmax(0,1fr) 260px;gap:44px}
@@ -112,9 +112,6 @@
   .duo{grid-template-columns:minmax(0,1fr)}
   .exclu{min-height:400px}
   .mur{padding:6px 20px}
-  .case,.case:nth-child(even),.cas-une{grid-template-columns:minmax(0,1fr);gap:22px}
-  .case .cas-ph,.case:nth-child(even) .cas-ph{order:0;aspect-ratio:16/9.4;border-radius:var(--r-xl)}
-  .case .cas-ph img,.case:nth-child(even) .cas-ph img{-webkit-clip-path:none;clip-path:none}
   .art-layout{grid-template-columns:minmax(0,1fr)}
   .toc{position:static;order:-1}
   .toc .btn{display:none}
@@ -216,7 +213,7 @@
   .secteur p{font-size:14px}
   .vt-tab{padding:16px 18px}
   .vt-tab-d>p{padding:0 18px}
-  .fleet,.pcards{grid-template-columns:minmax(0,1fr)}
+  .pcards{grid-template-columns:minmax(0,1fr)}
   .rel,.rel[style*="--c:3"],.rel[style*="--c:4"],.rel.sept{grid-template-columns:minmax(0,1fr)}
   .rel-serv,.rel-serv.haute{min-height:220px}
   .rel-serv::before{background:linear-gradient(180deg,rgba(5,20,40,0) 10%,rgba(5,20,40,.7) 48%,rgba(5,20,40,.93) 100%)}
@@ -240,7 +237,6 @@
   .une{padding:24px 24px 26px;min-height:340px}
   .une::before{background:linear-gradient(180deg,rgba(5,20,40,0) 14%,rgba(5,20,40,.7) 50%,rgba(5,20,40,.93) 100%)}
   .une .enc{display:none}
-  .case-dl div{grid-template-columns:minmax(0,1fr);gap:2px}
 }
 @media (max-width:560px){
   .band-img{height:300px;object-position:78% 60%}
@@ -285,7 +281,6 @@
   .sitemap{grid-template-columns:minmax(0,1fr);gap:26px}
   .exclu{min-height:0}
   .exclu .ex-img{width:92%;margin-top:18px}
-  .unit-foot .btn{flex:1 1 100%}
 }
 @media (max-width:420px){
   .gauges{grid-template-columns:minmax(0,1fr)}
@@ -299,8 +294,6 @@
   .hs-card p{font-size:14.5px}
   .prod-top{font-size:10px}
   .prod-body h3{font-size:15.5px}
-  .case-res>div{padding-right:10px}
-  .case-res>div+div{padding-left:16px}
   .contact-pro{grid-template-columns:minmax(0,1fr);gap:12px}
   .contact-pro a{margin-top:4px}
 }

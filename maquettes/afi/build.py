@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Générateur de la maquette du site AFI (Python 3, aucune dépendance).
+Générateur de la maquette du site AFI (Python 3, et esbuild pour réduire le code livré).
 
-    python3 build.py
+    npm install -g esbuild      une seule fois
+    python3 build.py            le fichier à livrer
+    python3 build.py --lisible  le même, code non réduit, pour chercher un défaut
 
 Assemble un prototype navigable en un seul fichier HTML (maquette-site-afi.html) :
   1. src/template.html fournit l’en-tête, le pied de page et l’écran d’ouverture ;
@@ -16,7 +18,10 @@ Assemble un prototype navigable en un seul fichier HTML (maquette-site-afi.html)
      avant ? ! : ; % et entre un nombre et son unité) ;
   4. chaque image src/assets/nom.webp n’est intégrée qu’une fois (base64) :
      les balises <img> la reçoivent quand leur page s’affiche ; les polices
-     de src/polices/ sont intégrées aussi, le fichier ne charge rien du réseau.
+     de src/polices/ sont intégrées aussi, le fichier ne charge rien du réseau ;
+  5. la page est réduite pour la mise en ligne : styles et scripts minifiés,
+     commentaires et retours à la ligne superflus retirés. Les sources de src/
+     restent commentées, c’est là que le site se modifie.
 
 Le script affiche ensuite un contrôle SEO par page (title, meta, H1, mot-clé)
 et vérifie les liens internes, les ancres et les identifiants en double.
@@ -27,6 +32,8 @@ import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -95,8 +102,44 @@ def read(*path):
     return open(os.path.join(SRCDIR, *path), encoding="utf-8").read().strip()
 
 
+# Pages en pause, retirées du site, des menus et du plan. Enlever une route de la liste remet sa page.
+EN_PAUSE = ["/realisations",           # en attente des vrais projets d’AFI
+            "/location-compresseur"]   # rubrique prévue pour 2028
+# Pages qui ont leurs propres styles ou scripts : src/css/pages/<nom>.css, src/js/pages/<nom>.js
+PROPRES = {"/realisations": "realisations", "/location-compresseur": "location"}
+
+
+def propres(genre):
+    """Styles ou scripts réservés à une page, seulement si elle est en ligne."""
+    noms = [nom for route, nom in PROPRES.items() if route not in EN_PAUSE]
+    return [read(genre, "pages", f"{n}.{genre}") for n in noms if os.path.exists(os.path.join(SRCDIR, genre, "pages", f"{n}.{genre}"))]
+
+
 def styles():
-    return "\n\n".join(read("css", f) for f in sorted(os.listdir(os.path.join(SRCDIR, "css"))) if f.endswith(".css"))
+    return "\n\n".join([read("css", f) for f in sorted(os.listdir(os.path.join(SRCDIR, "css"))) if f.endswith(".css")] + propres("css"))
+
+
+# ---------- Réduction du code livré ----------
+ESBUILD = None if "--lisible" in sys.argv else os.environ.get("ESBUILD") or shutil.which("esbuild")
+
+
+def reduire(code, genre):
+    """Style ou script minifié par esbuild ; rendu tel quel si l’outil est absent ou avec --lisible."""
+    if not ESBUILD or not code.strip():
+        return code
+    r = subprocess.run([ESBUILD, f"--loader={genre}", "--minify", "--charset=utf8", "--legal-comments=none", "--log-level=warning"], input=code.encode("utf-8"), capture_output=True)
+    if r.returncode or r.stderr:
+        sys.exit(f"esbuild ({genre}) : {r.stderr.decode('utf-8', 'replace')}")
+    return r.stdout.decode("utf-8").strip()
+
+
+def reduire_html(page):
+    """Balisage sans commentaires ni blancs superflus. Un blanc reste un blanc, les espaces insécables sont gardées, le contenu des scripts, styles et zones de texte aussi."""
+    parts = re.split(r"(<(?:script|style|textarea|pre)\b.*?</(?:script|style|textarea|pre)>)", page, flags=re.S)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"[ \t\r\n\f]+", " ", re.sub(r"<!--.*?-->", "", parts[i], flags=re.S))
+    page = "".join(parts).strip()
+    return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', lambda m: m.group(1) + json.dumps(json.loads(m.group(2)), ensure_ascii=False, separators=(",", ":")) + m.group(3), page, flags=re.S)
 
 
 # Polices intégrées (sous-ensemble latin, licence SIL Open Font 1.1) : même rendu partout, même hors connexion
@@ -139,11 +182,6 @@ def favicon():
 
 
 # ---------- Pages ----------
-# Pages en pause, retirées du site, des menus et du plan. Enlever une route de la liste remet sa page.
-EN_PAUSE = ["/realisations",           # en attente des vrais projets d’AFI
-            "/location-compresseur"]   # rubrique prévue pour 2028
-
-
 def collect():
     home = dict(route="/", nav="", label="Accueil", parent=None,
                 title="Air comprimé industriel en Île-de-France | Compresseurs AFI",
@@ -247,12 +285,17 @@ def main():
     page = re.sub(r"\{\{svg:([\w-]+)\}\}", svg, page)
 
     # 4. Logo, icône d’onglet, styles et scripts
-    page = page.replace("{{logo}}", logo_sprite()).replace("{{favicon}}", favicon()).replace("{{css}}", polices() + "\n" + styles())
-    page = re.sub(r"\{\{js:([\w-]+)\}\}", lambda m: read("js", m.group(1) + ".js"), page)
+    page = page.replace("{{logo}}", logo_sprite()).replace("{{favicon}}", favicon()).replace("{{css}}", polices() + "\n" + reduire(styles(), "css"))
+    page = page.replace("{{js-pages}}", "\n".join(reduire(c, "js") for c in propres("js")))
+    page = re.sub(r"\{\{js:([\w-]+)\}\}", lambda m: reduire(read("js", m.group(1) + ".js"), "js"), page)
 
     left = re.findall(r"\{\{[^}]+\}\}", page)
     if left:
         sys.exit(f"Marqueurs non remplacés : {left}")
+
+    # 5. Mise en production
+    if ESBUILD:
+        page = reduire_html(page)
     open(OUT, "w", encoding="utf-8").write(page)
 
     # ---------- Rapport ----------
@@ -291,6 +334,8 @@ def main():
     size = os.path.getsize(OUT) / 1024
     print(f"\nÉcrit : {os.path.relpath(OUT, ROOT)} ({size:.0f} Ko, {len(views)} pages, {len(used)} images intégrées une fois)")
     print(f"Images : {len(imgs)} balises (sans alt : {len(no_alt)})")
+    if not ESBUILD:
+        print("Code non réduit (--lisible)" if "--lisible" in sys.argv else "ATTENTION esbuild introuvable : code livré avec ses commentaires (npm install -g esbuild)")
     for p in problems:
         print("ATTENTION", p)
     if bad_routes:

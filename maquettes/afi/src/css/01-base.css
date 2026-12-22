@@ -1,5 +1,5 @@
 /* =====================================================================
-   AFI · Air Fluides Industrie · Maquette du site (v13 « Le souffle »)
+   AFI · Air Fluides Industrie · Styles du site
    Aurea Media · décembre 2026
    01 Base · 02 Composants · 03 En-tête et pied · 04 Accueil · 05 Pages
    07 Ouverture et transitions · 08 Responsive
@@ -12,11 +12,11 @@
 
 /* ---------- Jetons ---------- */
 :root{
-  --navy-950:#051428; --navy-900:#071C38; --navy-850:#08234A; --navy-800:#0A2A55; --navy-700:#0E3A70;
+  --navy-950:#051428; --navy-900:#071C38; --navy-800:#0A2A55;
   --blue-700:#00509A; --blue-600:#0062B8; --blue-500:#0A84D6; --cyan-400:#38B6F0; --cyan-200:#A8DEFF; --cyan-100:#E3F3FD;
   --ink:#0B1F3A; --text:#3A4555; --muted:#5B6472;
   --bg:#FFFFFF; --bg-soft:#F4F4F0; --bg-tint:#EDF3FA; --line:#E2E2DC; --line-2:#ECECE6;
-  --red:#C8372A; --red-soft:#FDEDEB; --green:#1D6E46;
+  --red:#C8372A; --red-soft:#FDEDEB;
   --idf:#0F4C8F; --ext:#3476BE;
   --font-h:'Saira',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-b:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
