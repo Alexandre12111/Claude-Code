@@ -8,7 +8,7 @@ class AC_Error extends Exception {}
 
 class AC_DB {
 
-	const SCHEMA_VERSION = 5;
+	const SCHEMA_VERSION = 6;
 
 	/** Colonnes converties en entiers à la lecture ($wpdb renvoie des chaînes). */
 	const INT_PATTERN = '/(_cents|^id$|_id$|^km_x10$|^round_trip$|^auto$|^vat_recovery$|^deductible$|^locked$|^is_asset$|^active$|^duration_years$|^size$|^custom$|_count$|^n$|^debit$|^credit$|^solde$|^total$|^seq$|^vseq$)/';
@@ -125,6 +125,11 @@ class AC_DB {
 	public static function tx( callable $fn ) {
 		global $wpdb;
 		if ( 0 === self::$depth ) {
+			// Une seule écriture à la fois : le verrou est pris avant la lecture initiale de la transaction,
+			// sinon deux validations simultanées pourraient attribuer le même numéro.
+			if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 20)', self::lock_name() ) ) ) {
+				throw new AC_Error( 'Une autre opération est en cours (synchronisation par exemple) : réessayez dans quelques secondes.' );
+			}
 			$wpdb->query( 'START TRANSACTION' );
 		}
 		self::$depth++;
@@ -133,15 +138,26 @@ class AC_DB {
 			self::$depth--;
 			if ( 0 === self::$depth ) {
 				$wpdb->query( 'COMMIT' );
+				self::unlock();
 			}
 			return $r;
 		} catch ( Throwable $e ) {
 			self::$depth--;
 			if ( 0 === self::$depth ) {
 				$wpdb->query( 'ROLLBACK' );
+				self::unlock();
 			}
 			throw $e;
 		}
+	}
+
+	private static function lock_name(): string {
+		return 'aurea_' . md5( DB_NAME . '|' . self::prefix() );
+	}
+
+	private static function unlock(): void {
+		global $wpdb;
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name() ) );
 	}
 
 	public static function now(): string {
@@ -296,6 +312,16 @@ class AC_DB {
 				self::exec( "UPDATE {expenses} SET vat_rate='multi' WHERE id=?", array( $x['id'] ) );
 			}
 		}
+		if ( class_exists( 'AC_Services' ) ) {
+			AC_Services::repair_auto_rules();
+			AC_Vat::freeze_returns();
+			AC_Services::neutralize_documents();
+		}
+		// Numéro d'écriture unique (ignoré si des doublons existent déjà : ils sont alors signalés par le contrôle d'intégrité).
+		if ( ! $wpdb->get_var( 'SHOW INDEX FROM `' . self::t( 'entries' ) . "` WHERE Key_name='number_unique'" )
+			&& ! self::ival( 'SELECT COUNT(*) FROM (SELECT number FROM {entries} WHERE number IS NOT NULL GROUP BY number HAVING COUNT(*)>1) d' ) ) {
+			$wpdb->query( 'ALTER TABLE `' . self::t( 'entries' ) . '` ADD UNIQUE KEY number_unique (number)' );
+		}
 	}
 
 	/** Suppression complète (utilisée par les tests uniquement). */
@@ -322,7 +348,7 @@ class AC_DB {
 			'qonto'     => array( 'enabled' => false, 'environment' => 'production', 'auto_sync_minutes' => 60, 'bank_account_id' => '', 'last_sync' => null ),
 			'ai'        => array( 'enabled' => false, 'model' => 'claude-opus-5-5', 'auto_link_threshold' => 0.9 ),
 			'vehicle'   => array( 'name' => 'Honda Forza 350', 'type' => 'moto', 'cv' => '3-5', 'confirmed' => false ),
-			'reminders' => array( 'enabled' => true, 'email' => '', 'days_before' => 7 ),
+			'reminders' => array( 'enabled' => true, 'email' => '', 'days_before' => 7, 'backup_email' => false ),
 			'bank_statement' => array(),
 			'confirmed' => array( 'company' => false, 'tax' => false ),
 		);

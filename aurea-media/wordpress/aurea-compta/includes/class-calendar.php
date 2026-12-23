@@ -240,13 +240,17 @@ class AC_Calendar {
 		return $items;
 	}
 
+	public static function recipient(): string {
+		return sanitize_email( AC_DB::get_setting( 'reminders' )['email'] ?: get_option( 'admin_email' ) );
+	}
+
 	/** Rappels par e-mail : 7 jours avant (réglable) puis le jour même, une seule fois chacun. */
 	public static function send_reminders( bool $force_test = false ): array {
 		$s = AC_DB::get_setting( 'reminders' );
 		if ( empty( $s['enabled'] ) && ! $force_test ) {
 			return array( 'sent' => 0 );
 		}
-		$to    = sanitize_email( $s['email'] ?: get_option( 'admin_email' ) );
+		$to    = self::recipient();
 		$today = AC_DB::today();
 		$sent  = (array) get_option( AC_DB::opt( 'calendar_reminded' ), array() );
 		$due   = array();

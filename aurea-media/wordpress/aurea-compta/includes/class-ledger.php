@@ -35,12 +35,35 @@ function ac_c( string $account, int $amount, array $o = array() ): AC_Line {
 
 class AC_Ledger {
 
+	/** Filtre des cumuls tous exercices confondus (évite de compter deux fois les soldes repris à l'ouverture). */
+	const NO_AN = " AND IFNULL(e.source_type,'') NOT LIKE 'a_nouveau%'";
+
 	public static function fiscal_year_for( string $date ): ?array {
 		return AC_DB::q1( 'SELECT * FROM {fiscal_years} WHERE start_date<=? AND end_date>=?', array( $date, $date ) );
 	}
 
-	public static function check_period( string $date, ?string $reason = null ): void {
+	/** Exercice couvrant la date ; ouvre automatiquement l'exercice suivant (12 mois) au passage de l'année. */
+	public static function ensure_fiscal_year( string $date ): ?array {
 		$fy = self::fiscal_year_for( $date );
+		if ( $fy || $date > gmdate( 'Y-m-d', strtotime( AC_DB::today() . ' +31 days' ) ) ) {
+			return $fy; // une date trop lointaine est sans doute une faute de frappe
+		}
+		for ( $i = 0; $i < 3 && ! $fy; $i++ ) {
+			$last = AC_DB::q1( 'SELECT * FROM {fiscal_years} ORDER BY end_date DESC LIMIT 1' );
+			if ( ! $last || $date <= $last['end_date'] ) {
+				return null;
+			}
+			$s  = ( new DateTime( $last['end_date'] ) )->modify( '+1 day' )->format( 'Y-m-d' );
+			$e  = ( new DateTime( $s ) )->modify( '+1 year -1 day' )->format( 'Y-m-d' );
+			$id = AC_DB::insert( 'fiscal_years', array( 'start_date' => $s, 'end_date' => $e ) );
+			AC_DB::audit( 'creation', 'exercice', $id, null, array( 'start_date' => $s, 'end_date' => $e ), 'Exercice suivant ouvert automatiquement' );
+			$fy = self::fiscal_year_for( $date );
+		}
+		return $fy;
+	}
+
+	public static function check_period( string $date, ?string $reason = null ): void {
+		$fy = self::ensure_fiscal_year( $date );
 		if ( ! $fy ) {
 			throw new AC_Error( "Aucun exercice comptable ne couvre la date $date. Créez l'exercice dans Paramètres." );
 		}
@@ -114,6 +137,10 @@ class AC_Ledger {
 	}
 
 	public static function validate_entry( int $id ): void {
+		AC_DB::tx( function () use ( $id ) { self::do_validate( $id ); } );
+	}
+
+	private static function do_validate( int $id ): void {
 		$e = AC_DB::q1( 'SELECT * FROM {entries} WHERE id=?', array( $id ) );
 		if ( ! $e ) {
 			throw new AC_Error( 'Écriture introuvable' );
@@ -172,7 +199,10 @@ class AC_Ledger {
 	/** Supprime les brouillons d'une source, contrepasse ses écritures validées. */
 	public static function clear_source( string $type, int $id, string $reason, ?string $date = null ): void {
 		foreach ( AC_DB::q( 'SELECT * FROM {entries} WHERE source_type=? AND source_id=? AND reversed_by IS NULL', array( $type, $id ) ) as $e ) {
-			if ( 'brouillon' === $e['status'] ) {
+			if ( 'brouillon' === $e['status'] && AC_Vat::is_declared( $e ) ) {
+				self::validate_entry( (int) $e['id'] ); // TVA déjà déclarée : l'écriture reste, une contrepassation la neutralise
+				self::reverse_entry( (int) $e['id'], $date, $reason );
+			} elseif ( 'brouillon' === $e['status'] ) {
 				$snap = AC_DB::q( 'SELECT account,debit_cents,credit_cents FROM {entry_lines} WHERE entry_id=?', array( $e['id'] ) );
 				AC_DB::exec( 'DELETE FROM {entry_lines} WHERE entry_id=?', array( $e['id'] ) );
 				AC_DB::exec( 'DELETE FROM {entries} WHERE id=?', array( $e['id'] ) );
@@ -181,6 +211,20 @@ class AC_Ledger {
 				self::reverse_entry( $e['id'], $date, $reason );
 			}
 		}
+	}
+
+	/** Vrai si la source a déjà exactement cette écriture : évite contrepassations et doublons inutiles lors d'un recalcul. */
+	public static function already_posted( string $type, int $id, string $date, array $lines ): bool {
+		$cur = self::source_entries( $type, $id );
+		if ( 1 !== count( $cur ) || $cur[0]['date'] !== $date ) {
+			return false;
+		}
+		$have = array_map( function ( $l ) { return $l['account'] . '|' . $l['debit_cents'] . '|' . $l['credit_cents']; },
+			AC_DB::q( 'SELECT account, debit_cents, credit_cents FROM {entry_lines} WHERE entry_id=?', array( $cur[0]['id'] ) ) );
+		$want = array_map( function ( $l ) { return $l->account . '|' . $l->debit . '|' . $l->credit; }, $lines );
+		sort( $have );
+		sort( $want );
+		return $have === $want;
 	}
 
 	public static function source_entries( string $type, int $id ): array {
@@ -195,7 +239,10 @@ class AC_Ledger {
 		return $e;
 	}
 
-	/** Solde débiteur (débit − crédit) des comptes commençant par le préfixe. */
+	/**
+	 * Solde débiteur (débit − crédit) des comptes commençant par le préfixe.
+	 * Sans date de début, le cumul porte sur tous les exercices : les à nouveaux, qui répètent les soldes passés, sont exclus.
+	 */
 	public static function balance( string $prefix, ?string $to = null, ?string $from = null ): int {
 		$sql = 'SELECT COALESCE(SUM(l.debit_cents - l.credit_cents),0) FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id WHERE l.account LIKE ?';
 		$p   = array( $prefix . '%' );
@@ -206,6 +253,8 @@ class AC_Ledger {
 		if ( $from ) {
 			$sql .= ' AND e.date>=?';
 			$p[]  = $from;
+		} else {
+			$sql .= self::NO_AN;
 		}
 		return AC_DB::ival( $sql, $p );
 	}
@@ -222,6 +271,9 @@ class AC_Ledger {
 				$tampered[] = $e['number'];
 			}
 			$prev = (string) $e['hash'];
+		}
+		foreach ( AC_DB::q( 'SELECT number FROM {entries} WHERE number IS NOT NULL GROUP BY number HAVING COUNT(*)>1' ) as $d ) {
+			$tampered[] = $d['number'] . ' (numéro en double)';
 		}
 		return array( 'ok' => ! $bad && (int) $t['debit'] === (int) $t['credit'] && ! $tampered, 'unbalanced' => $bad,
 			'tampered' => $tampered, 'total_debit' => (int) $t['debit'], 'total_credit' => (int) $t['credit'] );

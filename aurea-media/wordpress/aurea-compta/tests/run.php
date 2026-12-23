@@ -862,6 +862,208 @@ if ( getenv( 'AC_MOCK' ) ) {
 	} );
 }
 
+// ============================================================ version 1.5 : non régression de l'audit
+function next_day( $d ) {
+	return gmdate( 'Y-m-d', strtotime( "$d +1 day" ) );
+}
+function fy_until_yesterday() { // simule le lendemain de la fin d'exercice, quelle que soit la date du jour
+	$y = gmdate( 'Y-m-d', strtotime( AC_DB::today() . ' -1 day' ) );
+	AC_DB::exec( 'DELETE FROM {fiscal_years}' );
+	AC_DB::insert( 'fiscal_years', array( 'start_date' => gmdate( 'Y-m-d', strtotime( "$y -400 days" ) ), 'end_date' => $y ) );
+	return $y;
+}
+function put_req( array $body ) {
+	$r = new WP_REST_Request( 'PUT', '/x' );
+	$r->set_header( 'Content-Type', 'application/json' );
+	$r->set_body( wp_json_encode( $body ) );
+	return $r;
+}
+
+test( '1.5 : passage à l\'exercice suivant automatique, dates aberrantes ignorées', function () {
+	$end = fy_until_yesterday();
+	$r   = AC_Services::import_transactions( array(
+		array( 'external_id' => 'n1', 'date' => $end, 'amount_cents' => -120, 'label' => 'A', 'counterparty' => 'A' ),
+		array( 'external_id' => 'n2', 'date' => next_day( $end ), 'amount_cents' => -120, 'label' => 'A', 'counterparty' => 'A' ),
+		array( 'external_id' => 'n3', 'date' => '2001-01-01', 'amount_cents' => -120, 'label' => 'A', 'counterparty' => 'A' ) ), 'qonto' );
+	eq( array( $r['imported'], $r['skipped'] ), array( 2, 1 ), 'une opération hors exercice ne bloque plus les autres' );
+	$fy = AC_DB::q( 'SELECT * FROM {fiscal_years} ORDER BY start_date' );
+	eq( array( count( $fy ), $fy[1]['start_date'] ), array( 2, next_day( $end ) ), 'exercice suivant ouvert, dans la continuité' );
+	raises( function () { AC_Ledger::create_entry( 'OD', '2072-01-01', 'faute de frappe', array( ac_d( '627000', 1 ), ac_c( '512000', 1 ) ) ); }, 'date lointaine refusée' );
+} );
+
+test( '1.5 : soldes, bilan et TVA justes avant et après la clôture', function () {
+	$t = tx( 'a', '2026-02-01', 100000, 'Alexandre Coury', 'income' );
+	AC_Services::classify_transaction( $t['id'], array( 'type' => 'associe' ) );
+	$d = tx( 'b', '2026-12-10', -12000, 'Fournisseur' );
+	AC_Services::classify_transaction( $d['id'], array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'logiciels' ), 'vat_rate' => '20', 'compute_vat' => true ) );
+	AC_DB::insert( 'fiscal_years', array( 'start_date' => '2027-01-01', 'end_date' => '2027-12-31' ) );
+	$f27  = AC_DB::q1( "SELECT * FROM {fiscal_years} WHERE start_date='2027-01-01'" );
+	$snap = function () use ( $f27 ) {
+		$b = AC_Reports::balance_sheet( $f27 );
+		return array( bal( '512' ), AC_Services::associate_summary()['solde_cents'], $b['equilibre'], $b['total_actif'], AC_Vat::compute( '2027-01-01', '2027-01-31' )['lignes']['20']['taxe_cents'] );
+	};
+	$before = $snap();
+	eq( $before, array( 88000, 100000, true, 90000, 0 ), 'exercice suivant : ouverture provisoire' );
+	raises( function () use ( $f27 ) { AC_Closing::close( $f27['id'], true ); }, 'clôture dans l\'ordre' );
+	AC_Closing::close( AC_DB::ival( "SELECT id FROM {fiscal_years} WHERE start_date='2026-01-01'" ), true );
+	eq( $snap(), $before, 'aucun solde doublé après clôture' );
+} );
+
+test( '1.5 : TVA enregistrée après la déclaration du mois, régularisée une seule fois', function () {
+	$dep = function ( $k, $date, $c ) {
+		$t = tx( $k, $date, -$c, "Fournisseur $k" );
+		return AC_Services::classify_transaction( $t['id'], array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'logiciels' ), 'vat_rate' => '20', 'compute_vat' => true ) )['id'];
+	};
+	$file = function ( $m, $e ) {
+		$p = AC_Vat::prepare( "2026-$m-01", "2026-$m-$e" );
+		AC_Vat::validate( $p['return']['id'], true );
+		AC_Vat::mark_filed( $p['return']['id'] );
+	};
+	$L = function ( $m, $e ) { return array_map( function ( $l ) { return $l['taxe_cents']; }, AC_Vat::compute( "2026-$m-01", "2026-$m-$e" )['lignes'] ); };
+	$first = $dep( 'a', '2026-03-10', 12000 );
+	$file( '03', '31' );
+	$dep( 'b', '2026-03-28', 24000 );
+	eq( $L( '03', '31' )['20'], 2000, 'mars reste tel que déclaré' );
+	$a = $L( '04', '30' );
+	eq( array( $a['20'], $a['21'], $a['22'], $a['27'] ), array( 0, 4000, 2000, 6000 ), 'avril reprend la facture tardive en ligne 21' );
+	$file( '04', '30' );
+	eq( bal( '44566' ), 0, 'comptes de TVA soldés' );
+	eq( bal( '44567' ), 6000, 'crédit à reporter' );
+	$m = $L( '05', '31' );
+	eq( array( $m['21'], $m['22'] ), array( 0, 6000 ), 'pas de double régularisation en mai' );
+	// correction neutre (ajout d'un justificatif) puis annulation réelle d'une TVA déjà déduite
+	AC_Services::save_expense( array( 'document_id' => doc( 'x.pdf' ) ), $first );
+	eq( $L( '05', '31' )['27'], 6000, 'un justificatif ajouté ne change rien' );
+	AC_Services::mark_document_lost( $first, 'perdu' );
+	$m = $L( '05', '31' );
+	eq( array( $m['15'], $m['16'], $m['27'] ), array( 2000, 2000, 4000 ), 'TVA à reverser en ligne 15' );
+	$file( '05', '31' );
+	eq( array( bal( '44566' ), bal( '44567' ) ), array( 0, 4000 ), 'comptes soldés après reversement' );
+	// détail mensuel : le crédit reporté n'est pas recompté
+	$r = new WP_REST_Request( 'GET', '/x' );
+	$r->set_param( 'date', '2026-05-15' );
+	$e = AC_Api::r_vat_exercise( $r );
+	eq( array_sum( array_column( $e['mois'], 'deductible_cents' ) ), $e['deductible_cents'], 'somme des mois = total' );
+	eq( $e['position_cents'], -4000, 'position de TVA' );
+} );
+
+test( '1.5 : déclaration déposée ailleurs, dépense retouchée ensuite : jamais de TVA comptée deux fois', function () {
+	$dep = function ( $k, $date ) {
+		$t = tx( $k, $date, -12000, "Fournisseur $k" );
+		return AC_Services::classify_transaction( $t['id'], array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'logiciels' ), 'vat_rate' => '20', 'compute_vat' => true ) )['id'];
+	};
+	$l21 = function () { return AC_Vat::compute( '2026-11-01', '2026-11-30' )['lignes']['21']['taxe_cents']; };
+	$x   = $dep( 'a', '2026-10-05' );
+	$y   = $dep( 'b', '2026-09-05' );
+	AC_Vat::record_external( '2026-10-01', '2026-10-31', array( '27' => '275' ) );
+	foreach ( array( 1, 2 ) as $i ) { // deux retouches de suite
+		AC_Services::save_expense( array( 'document_id' => doc( "j$i.pdf" ) ), $x );
+		AC_Services::save_expense( array( 'description' => "note $i" ), $y );
+		eq( $l21(), 0, "retouche $i sans effet sur la TVA" );
+	}
+	$z = $dep( 'c', '2026-10-20' );
+	AC_Services::save_expense( array( 'description' => 'note' ), $z );
+	eq( $l21(), 2000, 'seule la vraie facture tardive est reprise' );
+	// anciennes versions : aucune borne enregistrée, tout l'existant est réputé déclaré
+	$r = AC_DB::q1( 'SELECT * FROM {vat_returns}' );
+	$d = json_decode( $r['data'], true );
+	unset( $d['max_entry_id'] );
+	AC_DB::update( 'vat_returns', array( 'data' => wp_json_encode( $d ), 'validated_at' => '2026-01-01 00:00:00' ), (int) $r['id'] );
+	AC_Vat::freeze_returns();
+	eq( $l21(), 0, 'mise à jour sans régularisation fictive' );
+	ok( AC_Ledger::check_integrity()['ok'], 'intégrité' );
+} );
+
+test( '1.5 : règle automatique protégée et réparée', function () {
+	$a = tx( 'a', '2026-02-01', -1200, 'IONOS' );
+	AC_Services::bulk_classify( array( $a['id'] ), array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'hebergement' ), 'vat_regime' => 'fr', 'vat_rate' => '20', 'compute_vat' => true ), true );
+	$get = function () { return AC_DB::q1( "SELECT * FROM {supplier_rules} WHERE pattern='IONOS'" ); };
+	$b   = tx( 'b', '2026-03-01', -1200, 'IONOS' );
+	$x   = AC_DB::ival( 'SELECT MAX(id) FROM {expenses}' );
+	AC_Services::save_expense( array( 'category_id' => cat( 'logiciels' ), 'vat_regime' => 'sans_tva' ), $x );
+	eq( array( $get()['category_id'], $get()['vat_regime'] ), array( cat( 'hebergement' ), 'fr' ), 'une exception ne change pas la règle' );
+	ok( (bool) array_filter( AC_Checks::period_checks( '2026-03-01', '2026-03-31' ), function ( $i ) { return 'tva_inhabituelle' === $i['type']; } ), 'exception signalée' );
+	foreach ( array( '04', '05', '06' ) as $m ) {
+		tx( "m$m", "2026-$m-01", -1200, 'IONOS' );
+	}
+	AC_DB::exec( "UPDATE {supplier_rules} SET category_id=?, vat_regime='sans_tva' WHERE pattern='IONOS'", array( cat( 'logiciels' ) ) );
+	eq( AC_Services::repair_auto_rules(), 1, 'règle abîmée réparée' );
+	eq( array( $get()['category_id'], $get()['vat_regime'] ), array( cat( 'hebergement' ), 'fr' ), 'retour aux habitudes' );
+	eq( AC_Services::repair_auto_rules(), 0, 'rien à refaire' );
+} );
+
+test( '1.5 : préparer le bilan plusieurs fois n\'ajoute aucune écriture', function () {
+	$c = tx( 'v', '2026-05-01', 1000000, 'X' );
+	AC_Services::classify_transaction( $c['id'], array( 'type' => 'compte', 'account' => '706000' ) );
+	AC_Services::save_fixed_asset( array( 'label' => 'PC', 'acquisition_date' => '2026-01-01', 'cost_cents' => 120000 ) );
+	$id = AC_Closing::fiscal_year()['id'];
+	AC_Closing::prepare( $id );
+	foreach ( AC_DB::q( "SELECT id FROM {entries} WHERE status='brouillon'" ) as $e ) {
+		AC_Ledger::validate_entry( $e['id'] );
+	}
+	$n = AC_DB::ival( 'SELECT COUNT(*) FROM {entries}' );
+	AC_Closing::prepare( $id );
+	AC_Closing::prepare( $id );
+	eq( AC_DB::ival( 'SELECT COUNT(*) FROM {entries}' ), $n, 'nombre d\'écritures stable' );
+	$c = tx( 'w', '2026-06-01', 100000, 'X' );
+	AC_Services::classify_transaction( $c['id'], array( 'type' => 'compte', 'account' => '706000' ) );
+	$is = bal( '695' );
+	AC_Closing::prepare( $id );
+	ok( bal( '695' ) > $is, 'l\'impôt suit toujours le résultat' );
+} );
+
+test( '1.5 : fichiers actifs refusés ou neutralisés', function () {
+	foreach ( array( 'a.html', 'a.svg', 'a.php', 'a.pdf.phtml', 'sans-extension' ) as $f ) {
+		raises( function () use ( $f ) { AC_Services::store_document( $f, "contenu $f" ); }, $f );
+	}
+	$q = AC_DB::q1( 'SELECT * FROM {documents} WHERE id=?', array( AC_Services::store_document( 'x.html', '<script>1</script>', 'justificatif', null, null, 'qonto' ) ) );
+	eq( array( pathinfo( $q['path'], PATHINFO_EXTENSION ), $q['mime'] ), array( 'bin', 'application/octet-stream' ), 'pièce Qonto inattendue neutralisée' );
+	AC_DB::exec( "UPDATE {documents} SET path='vieux/page.html', mime='text/html' WHERE id=?", array( $q['id'] ) );
+	eq( AC_Services::neutralize_documents(), 1, 'ancienne pièce renommée' );
+} );
+
+test( '1.5 : sauvegarde complète des choix, restauration .gz, tout ou rien', function () {
+	tx( 'a', '2026-02-01', -1200, 'IONOS' );
+	AC_Calendar::set_done( 'cfe:2026', true );
+	list( , $gz ) = AC_Backup::read( AC_Backup::backup( 'test' ) );
+	AC_Calendar::set_done( 'cfe:2026', false );
+	tx( 'b', '2026-02-02', -1200, 'IONOS' );
+	AC_Backup::restore( $gz );
+	eq( AC_DB::ival( 'SELECT COUNT(*) FROM {bank_transactions}' ), 1, 'données restaurées' );
+	ok( ! empty( get_option( AC_DB::opt( 'calendar_done' ) )['cfe:2026'] ), 'échéance cochée restaurée' );
+	$bad = json_decode( gzdecode( $gz ), true );
+	$bad['tables']['entries'][] = array( 'id' => 999, 'colonne_inconnue' => 1 );
+	$bad['tables']['bank_transactions'] = array();
+	global $wpdb;
+	$sup = $wpdb->suppress_errors( true );
+	raises( function () use ( $bad ) { AC_Backup::restore( gzencode( wp_json_encode( $bad ) ) ); }, 'sauvegarde abîmée refusée' );
+	$wpdb->suppress_errors( $sup );
+	eq( AC_DB::ival( 'SELECT COUNT(*) FROM {bank_transactions}' ), 1, 'données intactes après un échec' );
+	raises( function () { AC_Backup::read( '../../wp-config.php' ); }, 'chemin interdit' );
+} );
+
+test( '1.5 : pays des clients, réglages et alertes par e-mail', function () {
+	$p = AC_Services::get_or_create_party( 'client', 'Client BG' );
+	AC_Api::r_update_party( put_req( array( 'country' => 'BG', 'vat_number' => 'bg 123' ) ), $p );
+	$x = AC_DB::q1( 'SELECT country, vat_number FROM {parties} WHERE id=?', array( $p ) );
+	eq( array( $x['country'], $x['vat_number'] ), array( 'BG', 'BG123' ), 'client enregistré' );
+	AC_Api::r_put_setting( put_req( array( 'enabled' => true, 'email' => 'moi@example.com', 'days_before' => 5, 'backup_email' => true ) ), 'reminders' );
+	$mails = array();
+	$cap   = function ( $r, $a ) use ( &$mails ) { $mails[] = $a; return true; };
+	add_filter( 'pre_wp_mail', $cap, 10, 2 );
+	delete_option( AC_DB::opt( 'backup_mailed' ) );
+	delete_option( AC_DB::opt( 'sync_failing' ) );
+	AC_Backup::daily();
+	AC_Backup::daily();
+	eq( array( count( $mails ), $mails[0]['to'], count( $mails[0]['attachments'] ) ), array( 1, 'moi@example.com', 1 ), 'une sauvegarde par semaine' );
+	ok( ! AC_Qonto::alert_failure( 'x' ), 'première panne : pas encore d\'alerte' );
+	update_option( AC_DB::opt( 'sync_failing' ), array( 'since' => time() - 3 * DAY_IN_SECONDS ), false );
+	ok( AC_Qonto::alert_failure( 'x' ) && ! AC_Qonto::alert_failure( 'x' ), 'alerte unique après 2 jours' );
+	remove_filter( 'pre_wp_mail', $cap, 10 );
+	delete_option( AC_DB::opt( 'sync_failing' ) );
+	delete_option( AC_DB::opt( 'backup_mailed' ) );
+} );
+
 // Nettoyage : les tables de test sont supprimées.
 AC_DB::drop_all();
 echo "\n{$GLOBALS['ac_pass']} réussi(s), {$GLOBALS['ac_fail']} échec(s)\n";

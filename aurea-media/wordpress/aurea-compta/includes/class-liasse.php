@@ -52,7 +52,7 @@ class AC_Liasse {
 	}
 
 	public static function guide( array $fy ): array {
-		$tb      = AC_Reports::trial_balance( $fy['start_date'], $fy['end_date'] )['rows'];
+		$tb      = AC_Reports::year_balance( $fy );
 		$inc     = AC_Reports::income_statement( $fy['start_date'], $fy['end_date'] );
 		$est     = AC_Tax::estimate( $fy );
 		$company = AC_DB::get_setting( 'company' );

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Aurea Compta
  * Description:       Comptabilité de la SASU Aurea Media : banque Qonto, recettes, dépenses, apports en compte courant, TVA (CA3 / CA12), impôt sur les sociétés, clôture annuelle, FEC et exports. Accès réservé aux administrateurs, sur ordinateur et téléphone (adresse /compta).
- * Version:           1.4.4
+ * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      8.1
  * Author:            Aurea Media
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AC_VERSION', '1.4.4' );
+define( 'AC_VERSION', '1.5.0' );
 define( 'AC_DIR', __DIR__ );
 define( 'AC_URL', plugin_dir_url( __FILE__ ) );
 define( 'AC_CAP', 'manage_options' );
@@ -33,8 +33,27 @@ register_deactivation_hook( __FILE__, function () {
 // (obligation de conservation de 10 ans). Exporter les données avant toute suppression manuelle.
 
 add_action( 'plugins_loaded', function () {
-	if ( (int) get_option( AC_DB::opt( 'schema' ) ) < AC_DB::SCHEMA_VERSION ) {
+	$v = (int) get_option( AC_DB::opt( 'schema' ) );
+	if ( $v >= AC_DB::SCHEMA_VERSION || get_transient( 'aurea_compta_maj_pause' ) ) {
+		return;
+	}
+	// Un échec ici ne doit jamais empêcher le site public de s'afficher.
+	try {
+		if ( $v ) {
+			AC_Backup::backup( 'avant-mise-a-jour' );
+		}
 		AC_DB::install();
+		delete_option( AC_DB::opt( 'maj_erreur' ) );
+	} catch ( Throwable $e ) {
+		update_option( AC_DB::opt( 'maj_erreur' ), $e->getMessage(), false );
+		set_transient( 'aurea_compta_maj_pause', 1, 5 * MINUTE_IN_SECONDS );
+		error_log( 'Aurea Compta, mise à jour : ' . $e->getMessage() );
+	}
+} );
+add_action( 'admin_notices', function () {
+	$e = current_user_can( 'manage_options' ) ? get_option( AC_DB::opt( 'maj_erreur' ) ) : '';
+	if ( $e ) {
+		echo '<div class="notice notice-error"><p><b>Aurea Compta :</b> la mise à jour des données a échoué, vos données sont intactes. ' . esc_html( $e ) . '</p></div>';
 	}
 } );
 

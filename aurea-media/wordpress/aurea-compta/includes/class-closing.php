@@ -14,6 +14,7 @@ class AC_Closing {
 			}
 		}
 		$t = AC_DB::today();
+		AC_Ledger::ensure_fiscal_year( $t );
 		return AC_DB::q1( 'SELECT * FROM {fiscal_years} WHERE start_date<=? AND end_date>=?', array( $t, $t ) )
 			?: AC_DB::q1( "SELECT * FROM {fiscal_years} WHERE status='open' ORDER BY start_date LIMIT 1" )
 			?: AC_DB::q1( 'SELECT * FROM {fiscal_years} ORDER BY start_date DESC LIMIT 1' );
@@ -157,11 +158,14 @@ class AC_Closing {
 		$issues = AC_Checks::period_checks( $fy['start_date'], $fy['end_date'] );
 		if ( ! $closed ) {
 			AC_DB::tx( function () use ( $fy ) {
+				$est   = AC_Tax::estimate( $fy ); // calculé avant impôt : l'écriture d'IS existante n'influe pas
+				$lines = array( ac_d( '695000', $est['is_estime_cents'] ), ac_c( '444000', $est['is_estime_cents'] ) );
+				if ( $est['is_estime_cents'] > 0 && AC_Ledger::already_posted( 'is', (int) $fy['id'], $fy['end_date'], $lines ) ) {
+					return;
+				}
 				AC_Ledger::clear_source( 'is', $fy['id'], "Recalcul de l'IS" );
-				$est = AC_Tax::estimate( $fy );
 				if ( $est['is_estime_cents'] > 0 ) {
-					AC_Ledger::create_entry( 'OD', $fy['end_date'], "Impôt sur les sociétés de l'exercice",
-						array( ac_d( '695000', $est['is_estime_cents'] ), ac_c( '444000', $est['is_estime_cents'] ) ),
+					AC_Ledger::create_entry( 'OD', $fy['end_date'], "Impôt sur les sociétés de l'exercice", $lines,
 						array( 'piece_ref' => 'IS' . substr( $fy['end_date'], 0, 4 ), 'source_type' => 'is', 'source_id' => $fy['id'] ) );
 				}
 			} );
@@ -208,6 +212,9 @@ class AC_Closing {
 			throw new AC_Error( 'Clôture impossible : anomalies bloquantes ou informations manquantes.' );
 		}
 		$fy = $prep['exercice'];
+		if ( AC_DB::q1( "SELECT id FROM {fiscal_years} WHERE end_date<? AND status<>'closed'", array( $fy['start_date'] ) ) ) {
+			throw new AC_Error( "Clôturez d'abord l'exercice précédent : ses soldes ouvrent celui ci." );
+		}
 		return AC_DB::tx( function () use ( $fy, $prep, $force ) {
 			foreach ( AC_DB::q( "SELECT id FROM {entries} WHERE status='brouillon' AND date BETWEEN ? AND ? ORDER BY date, id", array( $fy['start_date'], $fy['end_date'] ) ) as $e ) {
 				AC_Ledger::validate_entry( $e['id'] );

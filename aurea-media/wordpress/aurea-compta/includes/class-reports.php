@@ -163,8 +163,41 @@ class AC_Reports {
 		'Avances et acomptes reçus / clients créditeurs', 'Dettes fournisseurs', 'Dettes fiscales et sociales', 'Autres dettes', 'Concours bancaires courants',
 		"Produits constatés d'avance" );
 
+	/**
+	 * Balance de l'exercice avec ses soldes d'ouverture. Tant que l'exercice précédent n'est pas clôturé (à nouveaux absents),
+	 * ils sont repris provisoirement : comptes de bilan, et résultat antérieur en 120000 ou 129000.
+	 */
+	public static function year_balance( array $fy ): array {
+		$rows = self::trial_balance( $fy['start_date'], $fy['end_date'] )['rows'];
+		$prev = AC_DB::q1( 'SELECT * FROM {fiscal_years} WHERE end_date=?', array( ( new DateTime( $fy['start_date'] ) )->modify( '-1 day' )->format( 'Y-m-d' ) ) );
+		if ( ! $prev || AC_Ledger::source_entries( 'a_nouveau', (int) $fy['id'] ) ) {
+			return $rows;
+		}
+		$by     = array_column( $rows, null, 'account' );
+		$result = 0;
+		$add    = function ( string $acc, ?string $label, int $solde ) use ( &$by ) {
+			$r          = $by[ $acc ] ?? array( 'account' => $acc, 'label' => $label, 'debit' => 0, 'credit' => 0, 'solde' => 0 );
+			$r['solde'] += $solde;
+			$r['solde_debiteur']  = max( $r['solde'], 0 );
+			$r['solde_crediteur'] = max( -$r['solde'], 0 );
+			$by[ $acc ] = $r;
+		};
+		foreach ( self::year_balance( $prev ) as $r ) {
+			if ( in_array( $r['account'][0], array( '6', '7' ), true ) ) {
+				$result -= $r['solde'];
+			} elseif ( $r['solde'] ) {
+				$add( (string) $r['account'], $r['label'], (int) $r['solde'] );
+			}
+		}
+		if ( $result ) {
+			$add( $result > 0 ? '120000' : '129000', "Résultat de l'exercice précédent (provisoire)", -$result );
+		}
+		ksort( $by, SORT_STRING );
+		return array_values( $by );
+	}
+
 	public static function balance_sheet( array $fy ): array {
-		$tb     = self::trial_balance( $fy['start_date'], $fy['end_date'] )['rows'];
+		$tb     = self::year_balance( $fy );
 		$sides  = array( 'actif' => array(), 'passif' => array() );
 		$result = 0;
 		// TVA : les comptes 445 sont compensés et présentés pour leur solde net (crédit de TVA à l'actif, TVA due au passif).
@@ -221,9 +254,10 @@ class AC_Reports {
 	}
 
 	public static function receivables_payables( string $end ): array {
+		$no_an = AC_Ledger::NO_AN;
 		$rows  = AC_DB::q( "SELECT l.account, l.aux, MAX(l.aux_label) aux_label, SUM(l.debit_cents-l.credit_cents) solde FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id
 			WHERE e.date<=? AND (l.account LIKE '40%' OR l.account LIKE '41%' OR l.account LIKE '42%' OR l.account LIKE '43%' OR l.account LIKE '44%' OR l.account LIKE '455%'
-			OR l.account LIKE '486%' OR l.account LIKE '487%') GROUP BY l.account, l.aux HAVING solde<>0 ORDER BY l.account", array( $end ) );
+			OR l.account LIKE '486%' OR l.account LIKE '487%') $no_an GROUP BY l.account, l.aux HAVING solde<>0 ORDER BY l.account", array( $end ) );
 		$names = array();
 		foreach ( AC_DB::q( 'SELECT id, name, kind FROM {parties}' ) as $p ) {
 			$names[ sprintf( '%s%04d', 'client' === $p['kind'] ? 'C' : 'F', $p['id'] ) ] = $p['name'];

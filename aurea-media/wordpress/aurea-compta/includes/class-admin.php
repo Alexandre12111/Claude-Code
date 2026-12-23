@@ -35,7 +35,12 @@ class AC_Admin {
 
 	/** Tâche horaire : synchronisation Qonto et sauvegarde quotidienne. */
 	public static function hourly(): void {
-		AC_Backup::daily();
+		AC_Ledger::ensure_fiscal_year( AC_DB::today() );
+		try {
+			AC_Backup::daily();
+		} catch ( Throwable $e ) {
+			error_log( 'Aurea Compta, sauvegarde : ' . $e->getMessage() );
+		}
 		AC_Qonto::maybe_sync();
 		try {
 			AC_Calendar::send_reminders();

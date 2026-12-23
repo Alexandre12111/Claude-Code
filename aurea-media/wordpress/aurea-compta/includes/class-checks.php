@@ -109,6 +109,14 @@ class AC_Checks {
 				? 'Écritures validées modifiées hors de l\'application : ' . implode( ', ', $integ['tampered'] ) . '.'
 				: count( $integ['unbalanced'] ) . ' écriture(s) déséquilibrée(s).', '#/comptabilite' );
 		}
+		$auto = array_column( AC_DB::q( "SELECT pattern, vat_regime, vat_rate FROM {supplier_rules} WHERE auto=1 AND vat_regime='fr' AND vat_rate IS NOT NULL AND vat_rate<>'0'" ), 'vat_rate', 'pattern' );
+		if ( $auto ) {
+			foreach ( AC_DB::q( "SELECT id, supplier_name, date, ttc_cents FROM {expenses} WHERE date BETWEEN ? AND ? AND source='qonto' AND vat_regime='sans_tva' AND ttc_cents>0", array( $start, $end ) ) as $x ) {
+				if ( isset( $auto[ AC_Services::norm_name( $x['supplier_name'] ) ] ) ) {
+					$out[] = self::issue( 'info', 'tva_inhabituelle', "Sans TVA, contrairement aux autres dépenses de ce fournisseur : {$x['supplier_name']} " . $e( $x['ttc_cents'] ) . ' du ' . self::d( $x['date'] ) . '.', "#/depenses?id={$x['id']}" );
+				}
+			}
+		}
 		$drafts = AC_DB::ival( "SELECT COUNT(*) FROM {entries} WHERE status='brouillon' AND date BETWEEN ? AND ?", array( $start, $end ) );
 		if ( $drafts ) {
 			$out[] = self::issue( 'info', 'brouillons', "$drafts écriture(s) provisoire(s) seront validées lors de la clôture de la période.", '#/comptabilite' );

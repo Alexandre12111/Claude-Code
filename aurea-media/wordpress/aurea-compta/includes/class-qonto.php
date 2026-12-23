@@ -190,13 +190,33 @@ class AC_Qonto {
 		try {
 			$r = self::sync();
 			delete_option( AC_DB::opt( 'sync_error' ) );
+			delete_option( AC_DB::opt( 'sync_failing' ) );
 			return $r;
 		} catch ( Throwable $e ) {
 			update_option( AC_DB::opt( 'sync_error' ), $e->getMessage(), false );
+			self::alert_failure( $e->getMessage() );
 			return null;
 		} finally {
 			delete_transient( AC_DB::opt( 'sync_lock' ) );
 		}
+	}
+
+	/** La synchronisation échoue depuis plus de 2 jours : un e-mail, une seule fois par panne. */
+	public static function alert_failure( string $message ): bool {
+		$f = (array) get_option( AC_DB::opt( 'sync_failing' ), array() );
+		if ( empty( $f['since'] ) ) {
+			update_option( AC_DB::opt( 'sync_failing' ), array( 'since' => time() ), false );
+			return false;
+		}
+		if ( ! empty( $f['mailed'] ) || time() - (int) $f['since'] < 2 * DAY_IN_SECONDS ) {
+			return false;
+		}
+		$ok = wp_mail( AC_Calendar::recipient(), '[Aurea Compta] La synchronisation Qonto ne fonctionne plus',
+			"Bonjour,\n\nDepuis le " . wp_date( 'd/m/Y H:i', (int) $f['since'] ) . ", vos opérations Qonto ne sont plus importées.\n\nMessage : $message\n\nOuvrir le logiciel : " . AC_Admin::url() . "\n\nAurea Compta" );
+		if ( $ok ) {
+			update_option( AC_DB::opt( 'sync_failing' ), array( 'since' => $f['since'], 'mailed' => time() ), false );
+		}
+		return $ok;
 	}
 
 	// ------------------------------------------------------------ CSV de secours

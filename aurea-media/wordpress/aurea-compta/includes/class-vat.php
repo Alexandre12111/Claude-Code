@@ -50,8 +50,98 @@ class AC_Vat {
 	private static function lines( string $start, string $end, array $accounts ): array {
 		$in = implode( ',', array_map( function ( $a ) { return "'" . esc_sql( $a ) . "'"; }, $accounts ) );
 		return AC_DB::q( "SELECT l.*, e.date, e.journal, e.number, e.label entry_label, e.piece_ref, e.source_type, e.source_id, e.status, e.document_id
-			FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id WHERE e.date BETWEEN ? AND ? AND IFNULL(e.source_type,'') NOT LIKE ? AND l.account IN ($in)",
+			FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id WHERE e.date BETWEEN ? AND ? AND IFNULL(e.source_type,'') NOT LIKE ? AND IFNULL(e.source_type,'') NOT LIKE 'a_nouveau%' AND l.account IN ($in)",
 			array( $start, $end, 'tva_declaration%' ) );
+	}
+
+	/** Dernière écriture connue au moment d'une déclaration : au delà, une écriture de la période n'a pas été déclarée. */
+	private static function cut( array $ret ): int {
+		$d = json_decode( (string) $ret['data'], true ) ?: array();
+		if ( ! empty( $d['max_entry_id'] ) ) {
+			return (int) $d['max_entry_id'];
+		}
+		return $ret['entry_id'] ? (int) $ret['entry_id']
+			: AC_DB::ival( 'SELECT COALESCE(MAX(id),0) FROM {entries} WHERE created_at<=?', array( $ret['validated_at'] ?: AC_DB::now() ) );
+	}
+
+	/** Écritures recréées après la déclaration (versions antérieures à la 1.5) : déjà déclarées malgré leur numéro interne plus récent. */
+	private static function known( array $ret ): array {
+		return array_map( 'intval', (array) ( json_decode( (string) $ret['data'], true )['connus'] ?? array() ) );
+	}
+
+	/** L'écriture porte de la TVA (ou une vente sans TVA) déjà prise en compte dans une déclaration validée ou déposée. */
+	public static function is_declared( array $e ): bool {
+		if ( ! AC_DB::ival( "SELECT COUNT(*) FROM {entry_lines} WHERE entry_id=? AND (account LIKE '445%' OR vat_code IN ('E1','E2'))", array( $e['id'] ) ) ) {
+			return false;
+		}
+		foreach ( AC_DB::q( "SELECT * FROM {vat_returns} WHERE period_end>=? AND status IN ('validee','deposee')", array( $e['date'] ) ) as $r ) {
+			if ( (int) $e['id'] <= self::cut( $r ) || in_array( (int) $e['id'], self::known( $r ), true ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Mise à jour vers la 1.5 : fige ce que couvrent les déclarations existantes, pour ne jamais redéduire une TVA déjà déclarée.
+	 * Déposée ailleurs : tout ce qui est enregistré à ce jour est réputé déclaré (le contenu exact du dépôt n'est pas connu).
+	 * Validée ici : seules les écritures recréées depuis (d'après l'historique) sont réputées déclarées.
+	 */
+	public static function freeze_returns(): void {
+		foreach ( AC_DB::q( "SELECT * FROM {vat_returns} WHERE status IN ('validee','deposee')" ) as $r ) {
+			$d = json_decode( (string) $r['data'], true ) ?: array();
+			if ( ! empty( $d['max_entry_id'] ) ) {
+				continue;
+			}
+			$cut = self::cut( $r );
+			if ( ! empty( $d['externe'] ) ) {
+				$cut = AC_DB::ival( 'SELECT COALESCE(MAX(id),0) FROM {entries}' );
+			} else {
+				$src = array();
+				foreach ( AC_DB::q( "SELECT `before` FROM {audit_log} WHERE action='suppression_brouillon' AND object_type='ecriture' AND object_id<=? AND ts>=?", array( $cut, $r['validated_at'] ) ) as $a ) {
+					$h = json_decode( (string) $a['before'], true )['entete'] ?? array();
+					if ( ! empty( $h['source_type'] ) && $h['date'] <= $r['period_end']
+						&& ! AC_DB::ival( 'SELECT COUNT(*) FROM {entries} WHERE source_type=? AND source_id=? AND id<=? AND (reversed_by IS NULL OR reversed_by>?)', array( $h['source_type'], $h['source_id'], $cut, $cut ) ) ) {
+						$src[ $h['source_type'] . '|' . $h['source_id'] ] = true;
+					}
+				}
+				foreach ( AC_DB::q( 'SELECT id, source_type, source_id FROM {entries} WHERE id>? AND date<=? ORDER BY id', array( $cut, $r['period_end'] ) ) as $e ) {
+					$k = $e['source_type'] . '|' . $e['source_id'];
+					if ( isset( $src[ $k ] ) ) { // la première recréée remplace l'écriture déclarée ; les suivantes se compensent avec leurs contrepassations
+						$d['connus'][] = (int) $e['id'];
+						unset( $src[ $k ] );
+					}
+				}
+			}
+			$d['max_entry_id'] = $cut;
+			AC_DB::update( 'vat_returns', array( 'data' => wp_json_encode( $d ) ), (int) $r['id'] );
+		}
+	}
+
+	/** Écritures de TVA datées d'une période déjà déclarée mais enregistrées après cette déclaration. */
+	private static function late_lines( string $start, array $accounts, ?int $upto = null ): array {
+		$prev = self::previous_return( $start );
+		if ( ! $prev ) {
+			return array();
+		}
+		$cut   = self::cut( $prev );
+		$known = self::known( $prev );
+		return array_values( array_filter( self::lines( '1900-01-01', $prev['period_end'], $accounts ), function ( $l ) use ( $cut, $known, $upto ) {
+			return $l['entry_id'] > $cut && ! in_array( (int) $l['entry_id'], $known, true ) && ( null === $upto || $l['entry_id'] <= $upto );
+		} ) );
+	}
+
+	private static function previous_return( string $start ): ?array {
+		return AC_DB::q1( "SELECT * FROM {vat_returns} WHERE period_end<? AND status IN ('validee','deposee') ORDER BY period_end DESC LIMIT 1", array( $start ) );
+	}
+
+	/** TVA collectée et récupérable des seules opérations de la période (sans report de crédit ni régularisation). */
+	public static function totals( string $start, string $end ): array {
+		$s = function ( array $acc, int $sign ) use ( $start, $end ) {
+			return array_sum( array_map( function ( $r ) use ( $sign ) { return $sign * ( $r['credit_cents'] - $r['debit_cents'] ); },
+				self::lines( $start, $end, $acc ) ) );
+		};
+		return array( 'collectee_cents' => $s( array( '445710', '445200' ), 1 ), 'deductible_cents' => $s( array( '445620', '445660', '445662' ), -1 ) );
 	}
 
 	private static function piece( array $r ): ?string {
@@ -80,8 +170,37 @@ class AC_Vat {
 		$autoliq   = self::lines( $start, $end, array( '445200' ) );
 		$ded_imm   = self::lines( $start, $end, array( '445620' ) );
 		$ded_oth   = self::lines( $start, $end, array( '445660', '445662' ) );
+		// Déclaration déjà validée : on réaffiche ce qui a été déclaré. Les écritures ajoutées depuis vont dans la suivante.
+		$own  = AC_DB::q1( "SELECT * FROM {vat_returns} WHERE period_start=? AND period_end=? AND status IN ('validee','deposee')", array( $start, $end ) );
+		$upto = $own ? self::cut( $own ) : null;
+		if ( $own ) {
+			$keep = function ( $l ) use ( $upto ) { return $l['entry_id'] <= $upto; };
+			foreach ( array( 'collected', 'autoliq', 'ded_imm', 'ded_oth' ) as $v ) {
+				$$v = array_values( array_filter( $$v, $keep ) );
+			}
+		}
+		$late_coll = self::late_lines( $start, array( '445710' ), $upto );
+		$late_auto = self::late_lines( $start, array( '445200' ), $upto );
+		$late_ded  = self::late_lines( $start, array( '445620', '445660', '445662' ), $upto );
+		$collected = array_merge( $collected, $late_coll );
+		$autoliq   = array_merge( $autoliq, $late_auto );
+		$sumt      = function ( array $rows, int $sign ) {
+			return array_sum( array_map( function ( $r ) use ( $sign ) { return $sign * ( $r['credit_cents'] - $r['debit_cents'] ); }, $rows ) );
+		};
+		$late_c    = $sumt( $late_coll, 1 ) + $sumt( $late_auto, 1 );
+		$late_d    = $sumt( $late_ded, -1 );
 		$bases     = AC_DB::q( "SELECT l.*, e.date, e.label entry_label, e.piece_ref, e.source_type, e.source_id, e.document_id, e.status FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id
 			WHERE e.date BETWEEN ? AND ? AND l.vat_code IN ('E1','E2') AND IFNULL(e.source_type,'') NOT LIKE ?", array( $start, $end, 'tva_declaration%' ) );
+		if ( $own ) {
+			$bases = array_values( array_filter( $bases, $keep ) );
+		}
+		if ( $pr = self::previous_return( $start ) ) { // ventes sans TVA enregistrées après la déclaration de leur mois
+			$late_b = AC_DB::q( "SELECT l.*, e.date, e.label entry_label, e.piece_ref, e.source_type, e.source_id, e.document_id, e.status FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id
+				WHERE e.date<=? AND e.id>? AND e.id<=? AND l.vat_code IN ('E1','E2')", array( $pr['period_end'], self::cut( $pr ), $upto ?? PHP_INT_MAX ) );
+			$known  = self::known( $pr );
+			$late_b = array_values( array_filter( $late_b, function ( $l ) use ( $known ) { return ! in_array( (int) $l['entry_id'], $known, true ); } ) );
+			$bases  = array_merge( $bases, $late_b );
+		}
 		$L   = array();
 		$put = function ( $code, $label, $base = null, $tax = null, $det = array() ) use ( &$L ) {
 			$L[ $code ] = array( 'code' => $code, 'libelle' => $label, 'base_cents' => $base, 'taxe_cents' => $tax, 'detail' => $det );
@@ -116,6 +235,10 @@ class AC_Vat {
 			$put( $code, $label, $g['base'], $g['tax'], self::detail( $g['rows'], 1 ) );
 			$brute += $g['tax'];
 		}
+		if ( $late_d < 0 ) { // déduction d'une période déclarée annulée depuis : à reverser
+			$put( '15', 'TVA antérieurement déduite à reverser', null, -$late_d, self::detail( $late_ded, 1 ) );
+			$brute -= $late_d;
+		}
 		$put( '16', 'Total de la TVA brute due', null, $brute );
 		$put( '17', 'Dont TVA sur acquisitions intracommunautaires (biens)', null, 0 );
 		$t19 = array_sum( array_map( function ( $r ) { return $r['debit_cents'] - $r['credit_cents']; }, $ded_imm ) );
@@ -124,8 +247,10 @@ class AC_Vat {
 		$put( '20', 'TVA déductible : autres biens et services', null, $t20, self::detail( $ded_oth, -1 ) );
 		$adj = AC_DB::q1( 'SELECT data FROM {vat_returns} WHERE period_start=? AND period_end=?', array( $start, $end ) );
 		$t21 = $adj ? (int) ( json_decode( $adj['data'], true )['ajustements']['21'] ?? 0 ) : 0;
-		$put( '21', 'Autre TVA à déduire (régularisations)', null, $t21 );
-		$prev = AC_DB::q1( "SELECT * FROM {vat_returns} WHERE period_end<? AND status IN ('validee','deposee') ORDER BY period_end DESC LIMIT 1", array( $start ) );
+		$m21 = $t21;
+		$t21 += max( 0, $late_d );
+		$put( '21', $late_d > 0 ? 'Autre TVA à déduire : factures de périodes déjà déclarées' : 'Autre TVA à déduire (régularisations)', null, $t21, $late_d > 0 ? self::detail( $late_ded, -1 ) : array() );
+		$prev = self::previous_return( $start );
 		$t22  = $prev ? (int) ( json_decode( $prev['data'], true )['lignes']['27']['taxe_cents'] ?? 0 ) : 0;
 		$put( '22', 'Report du crédit apparaissant ligne 27 de la précédente déclaration', null, $t22 );
 		$t23 = $t19 + $t20 + $t21 + $t22;
@@ -159,7 +284,9 @@ class AC_Vat {
 		return array( 'start' => $start, 'end' => $end, 'lignes' => $L, 'tva_brute_cents' => $brute, 'tva_deductible_cents' => $t23,
 			'a_payer_cents' => $L['28']['taxe_cents'], 'credit_cents' => $L['25']['taxe_cents'], 'non_recuperable_cents' => $nr, 'non_recuperable' => $nonrec,
 			'tva_collectee_en_attente_cents' => -AC_Ledger::balance( '445870', $end ), 'tva_deductible_en_attente_cents' => AC_Ledger::balance( '445860', $end ),
-			'lignes_provisoires' => $drafts );
+			'lignes_provisoires' => $drafts, 'tva_propre_deductible_cents' => $t19 + $t20, 'ajustement_manuel_cents' => $m21,
+			'regularisation' => array( 'collectee_cents' => $late_c, 'deductible_cents' => $late_d, 'base_sans_tva_cents' => $sumb( $late_b ?? array() ), 'nombre' => count( array_unique( array_column( array_merge( $late_coll, $late_auto, $late_ded ), 'entry_id' ) ) ),
+				'rectificative' => abs( $late_c ) + abs( min( 0, $late_d ) ) > 400000 ) );
 	}
 
 	public static function ca12_view( array $data, string $year_end ): array {
@@ -206,7 +333,8 @@ class AC_Vat {
 			$lines[ $k ] = array( 'code' => (string) $k, 'libelle' => $l, 'base_cents' => null, 'taxe_cents' => $c( $k ) );
 		}
 		$data = array( 'externe' => true, 'note' => (string) ( $v['note'] ?? 'Déclaration déposée hors du logiciel' ), 'lignes' => $lines,
-			'a_payer_cents' => $c( '32' ), 'credit_cents' => $c( '27' ) );
+			'a_payer_cents' => $c( '32' ), 'credit_cents' => $c( '27' ),
+			'max_entry_id' => $cur && 'preparee' !== $cur['status'] ? self::cut( $cur ) : AC_DB::ival( 'SELECT COALESCE(MAX(id),0) FROM {entries}' ) );
 		$row  = array( 'form' => 'CA3', 'status' => 'deposee', 'data' => wp_json_encode( $data ), 'entry_id' => null, 'validated_at' => AC_DB::now(), 'filed_at' => AC_DB::now() );
 		if ( $cur ) {
 			AC_DB::update( 'vat_returns', $row, (int) $cur['id'] );
@@ -280,8 +408,12 @@ class AC_Vat {
 			foreach ( AC_DB::q( "SELECT id FROM {entries} WHERE status='brouillon' AND date BETWEEN ? AND ? ORDER BY date, id", array( $r['period_start'], $r['period_end'] ) ) as $e ) {
 				AC_Ledger::validate_entry( $e['id'] );
 			}
+			foreach ( array_unique( array_column( self::late_lines( $r['period_start'], array( '445710', '445200', '445620', '445660', '445662' ) ), 'entry_id' ) ) as $eid ) {
+				AC_Ledger::validate_entry( (int) $eid ); // régularisations incluses dans cette déclaration
+			}
 			$net   = function ( $acc, $sign ) use ( $r ) {
-				return array_sum( array_map( function ( $x ) use ( $sign ) { return $sign * ( $x['credit_cents'] - $x['debit_cents'] ); }, self::lines( $r['period_start'], $r['period_end'], array( $acc ) ) ) );
+				return array_sum( array_map( function ( $x ) use ( $sign ) { return $sign * ( $x['credit_cents'] - $x['debit_cents'] ); },
+					array_merge( self::lines( $r['period_start'], $r['period_end'], array( $acc ) ), self::late_lines( $r['period_start'], array( $acc ) ) ) ) );
 			};
 			$lines = array( ac_d( '445710', $net( '445710', 1 ) ), ac_d( '445200', $net( '445200', 1 ) ) );
 			foreach ( array( '445620', '445660', '445662' ) as $acc ) {
@@ -290,8 +422,8 @@ class AC_Vat {
 			if ( $L['22']['taxe_cents'] ) {
 				$lines[] = ac_c( '445670', $L['22']['taxe_cents'], array( 'label' => 'Imputation du crédit antérieur' ) );
 			}
-			if ( $L['21']['taxe_cents'] ) {
-				$lines[] = ac_c( '445800', $L['21']['taxe_cents'], array( 'label' => 'Régularisation' ) );
+			if ( $data['ajustement_manuel_cents'] ) { // les régularisations automatiques sont déjà dans les comptes de TVA soldés ci dessus
+				$lines[] = ac_c( '445800', $data['ajustement_manuel_cents'], array( 'label' => 'Régularisation' ) );
 			}
 			if ( $data['a_payer_cents'] ) {
 				$lines[] = ac_c( '445510', $data['a_payer_cents'], array( 'label' => 'TVA à décaisser' ) );
@@ -303,7 +435,7 @@ class AC_Vat {
 				'piece_ref' => 'TVA' . substr( $r['period_end'], 0, 7 ), 'source_type' => 'tva_declaration', 'source_id' => $id, 'status' => 'valide' ) );
 			$stored = json_decode( $r['data'], true );
 			$stored = array_merge( $stored, array( 'lignes' => self::strip( $L ), 'a_payer_cents' => $data['a_payer_cents'], 'credit_cents' => $data['credit_cents'],
-				'validation_forcee' => (bool) $block ) );
+				'validation_forcee' => (bool) $block, 'max_entry_id' => AC_DB::ival( 'SELECT COALESCE(MAX(id),0) FROM {entries}' ) ) );
 			AC_DB::exec( "UPDATE {vat_returns} SET status='validee', entry_id=?, validated_at=?, data=? WHERE id=?", array( $eid, AC_DB::now(), wp_json_encode( $stored, JSON_UNESCAPED_UNICODE ), $id ) );
 			AC_DB::audit( 'validation', 'declaration_tva', $id, null, array( 'a_payer' => $data['a_payer_cents'], 'credit' => $data['credit_cents'] ),
 				$block ? 'Validation forcée malgré anomalies' : null );

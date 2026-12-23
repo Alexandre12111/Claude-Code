@@ -125,6 +125,7 @@ class AC_Api {
 			array( 'GET', 'closing/(\d+)/liasse', 'closing_liasse' ),
 			array( 'GET', 'backups', 'backups' ),
 			array( 'POST', 'backups', 'backup_now' ),
+			array( 'GET', 'backups/file', 'backup_file' ),
 			array( 'GET', 'backup/export', 'full_export' ),
 			array( 'POST', 'backup/restore', 'restore' ),
 			array( 'POST', 'assistant', 'assistant' ),
@@ -167,7 +168,7 @@ class AC_Api {
 		nocache_headers();
 		header( 'Content-Type: ' . $mime );
 		header( 'Content-Length: ' . strlen( $content ) );
-		header( 'Content-Disposition: ' . ( $inline ? 'inline' : 'attachment' ) . '; filename="' . str_replace( '"', '', $name ) . '"' );
+		header( 'Content-Disposition: ' . ( $inline ? 'inline' : 'attachment' ) . '; filename="' . preg_replace( '/["\\\\\x00-\x1f]/', '', $name ) . '"' );
 		header( 'X-Content-Type-Options: nosniff' );
 		echo $content; // phpcs:ignore
 		exit;
@@ -205,6 +206,7 @@ class AC_Api {
 			),
 			'parametres_provisoires' => array_keys( array_filter( $conf, function ( $v ) { return ! $v; } ) ),
 			'sync' => array( 'enabled' => ! empty( $q['enabled'] ), 'last_sync' => $q['last_sync'], 'last_error' => get_option( AC_DB::opt( 'sync_error' ) ) ?: null ),
+			'dernier_export_complet' => get_option( AC_DB::opt( 'last_full_export' ) ) ?: null,
 			'mode_demo' => false,
 		);
 	}
@@ -361,7 +363,8 @@ class AC_Api {
 		if ( ! $fy ) {
 			throw new AC_Error( 'Aucun exercice défini.' );
 		}
-		$tot    = AC_Vat::compute( $fy['start_date'], $fy['end_date'] );
+		$tot    = AC_Vat::compute( $fy['start_date'], $fy['end_date'] ); // pour la TVA non récupérable et en attente
+		$sum    = AC_Vat::totals( $fy['start_date'], $fy['end_date'] );
 		$months = array();
 		for ( $m = substr( $fy['start_date'], 0, 7 ); $m <= substr( $fy['end_date'], 0, 7 ); $m = gmdate( 'Y-m', strtotime( "$m-01 +1 month" ) ) ) {
 			$s = max( "$m-01", $fy['start_date'] );
@@ -369,30 +372,31 @@ class AC_Api {
 			if ( $s > AC_DB::today() ) {
 				break;
 			}
-			$c        = AC_Vat::compute( $s, $e );
-			$months[] = array( 'month' => $m, 'collectee_cents' => $c['tva_brute_cents'], 'deductible_cents' => $c['tva_deductible_cents'],
-				'solde_cents' => $c['tva_brute_cents'] - $c['tva_deductible_cents'] );
+			$c        = AC_Vat::totals( $s, $e );
+			$months[] = array( 'month' => $m ) + $c + array( 'solde_cents' => $c['collectee_cents'] - $c['deductible_cents'] );
 		}
 		$paid = -AC_DB::ival( "SELECT COALESCE(SUM(a.amount_cents),0) FROM {allocations} a JOIN {bank_transactions} t ON t.id=a.bank_transaction_id
 			WHERE a.target_type='tva' AND t.date BETWEEN ? AND ?", array( $fy['start_date'], $fy['end_date'] ) );
-		return array( 'exercice' => $fy, 'collectee_cents' => $tot['tva_brute_cents'], 'deductible_cents' => $tot['tva_deductible_cents'],
+		$open = self::vat_position_until( gmdate( 'Y-m-d', strtotime( $fy['start_date'] . ' -1 day' ) ) ); // situation à l'ouverture
+		$open = $open ? $open['position_cents'] : 0;
+		return array( 'exercice' => $fy, 'collectee_cents' => $sum['collectee_cents'], 'deductible_cents' => $sum['deductible_cents'], 'ouverture_cents' => $open,
 			'non_recuperable_cents' => $tot['non_recuperable_cents'], 'en_attente_cents' => $tot['tva_collectee_en_attente_cents'],
-			'solde_cents' => $tot['tva_brute_cents'] - $tot['tva_deductible_cents'], 'payee_cents' => $paid,
+			'solde_cents' => $sum['collectee_cents'] - $sum['deductible_cents'], 'payee_cents' => $paid,
 			// Position vis-à-vis de l'État : TVA due moins ce qui a déjà été payé (négatif = crédit de TVA)
-			'position_cents' => $tot['tva_brute_cents'] - $tot['tva_deductible_cents'] - $paid, 'mois' => $months,
-			'fin_mois_precedent' => self::vat_position_until( $fy, gmdate( 'Y-m-t', strtotime( substr( AC_DB::today(), 0, 7 ) . '-01 -1 month' ) ) ) );
+			'position_cents' => $open + $sum['collectee_cents'] - $sum['deductible_cents'] - $paid, 'mois' => $months,
+			'fin_mois_precedent' => self::vat_position_until( gmdate( 'Y-m-t', strtotime( substr( AC_DB::today(), 0, 7 ) . '-01 -1 month' ) ) ) );
 	}
 
-	/** Position de TVA de l'exercice arrêtée à une date (comme le suivi de TVA des déclarations mensuelles). */
-	private static function vat_position_until( array $fy, string $until ): ?array {
-		if ( $until < $fy['start_date'] ) {
+	/** Position de TVA cumulée depuis le premier exercice, arrêtée à une date (négatif : crédit). */
+	private static function vat_position_until( string $until ): ?array {
+		$first = AC_DB::val( 'SELECT MIN(start_date) FROM {fiscal_years}' );
+		if ( ! $first || $until < $first ) {
 			return null;
 		}
-		$until = min( $until, $fy['end_date'] );
-		$c     = AC_Vat::compute( $fy['start_date'], $until );
+		$c     = AC_Vat::totals( $first, $until );
 		$paid  = -AC_DB::ival( "SELECT COALESCE(SUM(a.amount_cents),0) FROM {allocations} a JOIN {bank_transactions} t ON t.id=a.bank_transaction_id
-			WHERE a.target_type='tva' AND t.date BETWEEN ? AND ?", array( $fy['start_date'], $until ) );
-		return array( 'date' => $until, 'position_cents' => $c['tva_brute_cents'] - $c['tva_deductible_cents'] - $paid );
+			WHERE a.target_type='tva' AND t.date BETWEEN ? AND ?", array( $first, $until ) );
+		return array( 'date' => $until, 'position_cents' => $c['collectee_cents'] - $c['deductible_cents'] - $paid );
 	}
 
 	public static function r_fiscal_years( $r ) {
@@ -653,7 +657,7 @@ class AC_Api {
 		$res  = array( 'document_id' => $doc );
 		if ( 'false' !== (string) self::q( $r, 'process', 'true' ) && 'justificatif' === $kind ) {
 			try {
-				$res = array_merge( $res, AC_DB::tx( function () use ( $doc ) { return AC_Ai::process_document( $doc ); } ) );
+				$res = array_merge( $res, AC_Ai::process_document( $doc ) ); // hors transaction : la lecture par l'IA peut durer, elle ne doit rien bloquer
 			} catch ( AC_Error $e ) {
 				$res += array( 'status' => 'erreur', 'message' => $e->getMessage() );
 			}
@@ -683,11 +687,14 @@ class AC_Api {
 		if ( ! $d || ! file_exists( AC_Services::document_path( $d ) ) ) {
 			throw new AC_Error( 'Pièce introuvable' );
 		}
-		self::send( file_get_contents( AC_Services::document_path( $d ) ), $d['mime'] ?: 'application/octet-stream', $d['original_name'] ?: basename( $d['path'] ), true );
+		// Seuls les PDF et images s'affichent dans le navigateur ; tout le reste est téléchargé, jamais exécuté.
+		$ext    = strtolower( pathinfo( $d['path'], PATHINFO_EXTENSION ) );
+		$inline = isset( AC_Services::DOC_TYPES[ $ext ] ) && 'xml' !== $ext;
+		self::send( file_get_contents( AC_Services::document_path( $d ) ), $inline ? AC_Services::DOC_TYPES[ $ext ] : 'application/octet-stream', $d['original_name'] ?: basename( $d['path'] ), $inline );
 	}
 
 	public static function r_process_doc( $r, $id ) {
-		return AC_DB::tx( function () use ( $id ) { return AC_Ai::process_document( (int) $id ); } );
+		return AC_Ai::process_document( (int) $id );
 	}
 
 	public static function r_confirm_doc( $r, $id ) {
@@ -1069,7 +1076,13 @@ class AC_Api {
 		return array( 'file' => AC_Backup::backup( 'manuelle' ) );
 	}
 
+	public static function r_backup_file( $r ) {
+		list( $name, $content ) = AC_Backup::read( (string) self::q( $r, 'name', '' ) );
+		self::send( $content, 'application/gzip', $name );
+	}
+
 	public static function r_full_export( $r ) {
+		update_option( AC_DB::opt( 'last_full_export' ), AC_DB::today(), false );
 		self::send( AC_Backup::full_export(), 'application/zip', 'aurea-compta-export-' . AC_DB::today() . '.zip' );
 	}
 

@@ -35,7 +35,7 @@ document.addEventListener("click", (e) => {
 
 async function api(path, opts = {}) {
   path = restUrl(path);
-  const o = { credentials: "same-origin", headers: { "X-WP-Nonce": AC.nonce }, ...opts };
+  const o = { credentials: "same-origin", ...opts, headers: { ...(opts.headers || {}), "X-WP-Nonce": AC.nonce } };
   if (o.body && !(o.body instanceof FormData)) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(o.body); }
   const r = await fetch(path, o);
   if (!r.ok) {
@@ -139,7 +139,7 @@ function entriesHtml(entries) {
 }
 function issuesHtml(issues, empty = "Aucun problème à corriger.") {
   if (!issues.length) return `<div class="alert ok">${empty}</div>`;
-  return `<div class="panel"><ul class="issues">${issues.map((i) => `<li>${badge(i.niveau)}<span style="flex:1">${esc(i.message)}</span>${(i.actions || []).map((x) => `<button class="sm ghost" onclick='issueAction(${JSON.stringify(x).replace(/'/g, "&#39;")}, this)'>${esc(x.label)}</button>`).join(" ")}${i.lien ? `<a href="${i.lien}" onclick="closeDrawer();closeModal()">Corriger</a>` : ""}</li>`).join("")}</ul></div>`;
+  return `<div class="panel"><ul class="issues">${issues.map((i) => `<li>${badge(i.niveau)}<span style="flex:1">${esc(i.message)}</span>${(i.actions || []).map((x) => `<button class="sm ghost" onclick="issueAction(${ref(x)}, this)">${esc(x.label)}</button>`).join(" ")}${i.lien ? `<a href="${i.lien}" onclick="closeDrawer();closeModal()">Corriger</a>` : ""}</li>`).join("")}</ul></div>`;
 }
 async function issueAction(x, btn) {
   if (x.confirm && !confirm(x.confirm)) return;
@@ -153,7 +153,11 @@ function docLink(doc) { return doc ? `<a class="doc-link" href="/api/documents/$
 const ROUTES = {};
 const TITLES = { "": "Vue d'ensemble", operations: "Opérations", banque: "Opérations", recettes: "Recettes et factures clients", depenses: "Opérations",
   associe: "Apports personnels et compte courant", tva: "TVA", echeances: "Échéances et obligations", comptabilite: "Comptabilité et écritures", cloture: "Clôture annuelle et exports", parametres: "Paramètres" };
-function params() { const q = location.hash.split("?")[1] || ""; return Object.fromEntries(new URLSearchParams(q)); }
+// Paramètres de l'adresse : réduits aux caractères attendus (un lien piégé ne peut pas injecter de code). « q » est du texte libre, toujours échappé.
+function params() { const q = location.hash.split("?")[1] || ""; return Object.fromEntries([...new URLSearchParams(q)].map(([k, v]) => [k, k === "q" ? v : v.replace(/[^\w.:-]/g, "")])); }
+// Données passées à un bouton : gardées en mémoire et désignées par un numéro, jamais recopiées dans le code HTML.
+const REG = [];
+const ref = (v) => `REG[${REG.push(v) - 1}]`;
 async function route(keepOverlay = false) {
   if (keepOverlay !== true) { closeDrawer(); closeModal(); }
   const name = (location.hash.replace(/^#\/?/, "").split("?")[0]) || "";
@@ -204,6 +208,7 @@ ROUTES[""] = async () => {
       ${todo.pieces_non_traitees ? `<li>${badge("a_verifier")}<span style="flex:1">${todo.pieces_non_traitees} justificatif(s) déposé(s) non rattaché(s)</span><a href="#/operations?tab=pieces">Ouvrir</a></li>` : ""}
       ${todo.depenses ? `<li>${badge("a_verifier")}<span style="flex:1">${todo.depenses} dépense(s) à valider</span><a href="#/operations?tab=depenses&status=a_valider">Ouvrir</a></li>` : ""}
       ${todo.justificatifs_manquants ? `<li>${badge("info")}<span style="flex:1">${todo.justificatifs_manquants} dépense(s) sans justificatif</span><a href="#/operations?tab=depenses">Ouvrir</a></li>` : ""}
+      ${!o.dernier_export_complet || (Date.now() - new Date(o.dernier_export_complet)) > 35 * 864e5 ? `<li>${badge("info")}<span style="flex:1">${o.dernier_export_complet ? `Archive complète téléchargée le ${d(o.dernier_export_complet)} : pensez à en refaire une.` : "Aucune archive complète téléchargée : gardez une copie de vos données et justificatifs hors de l'hébergement."}</span><a href="#/cloture">Ouvrir</a></li>` : ""}
       ${!totalTodo ? `<li>${badge("valide")}<span>Tout est à jour.</span></li>` : ""}
     </ul></div>
     <p class="muted small" style="margin-top:18px">${o.sync.enabled ? `Synchronisation Qonto automatique active. Dernière synchronisation : ${o.sync.last_sync ? new Date(o.sync.last_sync).toLocaleString("fr-FR") : "jamais"}.` : "Synchronisation Qonto non configurée : <a href='#/parametres?tab=qonto'>configurer</a> ou importer un CSV dans Banque."}
@@ -223,6 +228,7 @@ async function syncQonto(full = false) {
   toast("Synchronisation en cours…");
   const r = await run(() => post("/api/qonto/sync" + (full ? "?full=true" : "")));
   toast(`${r.imported} nouvelle(s) opération(s), ${r.duplicates} déjà connue(s), ${r.attachments} justificatif(s).`);
+  if (r.skipped) toast(`${r.skipped} opération(s) hors de vos exercices comptables n'ont pas été importées : vérifiez Paramètres, Exercices.`, true);
   if (r.attachments_remaining) { toast(`Récupération de ${r.attachments_remaining} justificatif(s) Qonto…`); await fetchQontoDocs(); return; }
   route();
 }
@@ -382,7 +388,7 @@ async function renderTransactions(p, tab) {
   $("#tab").innerHTML = `
     ${groups.length ? `<h2 style="margin-top:4px">Opérations récurrentes</h2><p class="muted small" style="margin-top:-6px">Catégorisez en un clic tous les prélèvements d'un même fournisseur (abonnements, hébergement…). La règle s'appliquera aussi aux prochains.</p>
       <div class="group-grid">${groups.slice(0, 8).map((g, i) => `<div class="group-card"><div><b>${esc(g.name)}</b><div class="small muted">${g.count} opération(s) · ${eurSigned(g.total_cents)}</div></div>
-        <button class="sm ${i === 0 ? "primary" : ""}" onclick='bulkForm(${JSON.stringify(g.ids)}, ${JSON.stringify(g.name).replace(/'/g, "&#39;")}, true, ${g.debit})'>Tout catégoriser</button></div>`).join("")}</div>` : ""}
+        <button class="sm ${i === 0 ? "primary" : ""}" onclick="bulkForm(${ref(g.ids)}, ${ref(g.name)}, true, ${g.debit})">Tout catégoriser</button></div>`).join("")}</div>` : ""}
     <div class="toolbar" style="margin-top:${groups.length ? 22 : 0}px">
       ${tab === "toutes" ? `<select style="width:auto" onchange="location.hash='#/operations?tab=toutes&status='+this.value"><option value="">Tous statuts</option><option value="rapproche" ${p.status === "rapproche" ? "selected" : ""}>Rapprochées</option><option value="a_traiter" ${p.status === "a_traiter" ? "selected" : ""}>À catégoriser</option></select>` : ""}
       <input type="month" value="${esc(month)}" style="width:auto" aria-label="Mois" onchange="location.hash='#/operations?tab=${tab}&month='+this.value">
@@ -823,7 +829,7 @@ async function openExpense(id) {
         : !x.needs_document ? `<span class="muted">Non requis${x.code === "banque" ? " (le relevé Qonto justifie ce frais sans TVA)" : ""}</span>`
         : `${attachButton("exp", x.id)} <button class="sm ghost" onclick="lostForm(${x.id})">J'ai perdu le justificatif</button>`}</dd>
       ${x.comment ? `<dt>Commentaire</dt><dd>${esc(x.comment)}</dd>` : ""}</dl>
-    <div class="toolbar" style="margin-top:14px"><button onclick='expenseForm(${JSON.stringify(x).replace(/'/g, "&#39;")})'>Modifier</button>
+    <div class="toolbar" style="margin-top:14px"><button onclick="expenseForm(${ref(x)})">Modifier</button>
       ${x.status !== "valide" ? `<button class="primary" onclick="validateExpense(${x.id})">Valider</button><button class="danger" onclick="deleteExpense(${x.id})">Supprimer</button>` : ""}</div>
     <h3>Écritures comptables</h3>${entriesHtml(x.entries)}
     <h3>Historique</h3>${x.history.map((h) => `<div class="small muted">${new Date(h.ts).toLocaleString("fr-FR")} · ${esc(h.action)} ${h.reason ? "· " + esc(h.reason) : ""}</div>`).join("")}`);
@@ -839,7 +845,7 @@ const calRow = (it) => `<li class="cal-item ${it.state}">
   <div class="cal-date"><b>${new Date(it.due + "T12:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}</b><small>${it.due.slice(0, 4)}</small></div>
   <div class="cal-body"><div><b>${esc(it.title)}</b> <span class="badge plain">${esc(it.category || "")}</span> ${it.state !== "a_venir" ? `<span class="badge ${CAL_STATE[it.state][1]}">${CAL_STATE[it.state][0]}${it.state === "en_retard" ? ` (${-it.days} j)` : it.state === "bientot" ? ` (${it.days === 0 ? "aujourd'hui" : "J-" + it.days})` : ""}</span>` : ""}</div>
     <div class="small muted">${esc(it.note)}</div><div class="small" style="margin-top:4px">${calLink(it)}</div></div>
-  <div class="cal-act">${it.auto_done ? `<span class="small muted">Déposée</span>` : `<button class="sm ${it.done ? "ghost" : ""}" onclick="calDone('${esc(it.key)}', ${!it.done})">${it.done ? "Annuler" : ic("check") + "Fait"}</button>`}</div></li>`;
+  <div class="cal-act">${it.auto_done ? `<span class="small muted">Déposée</span>` : `<button class="sm ${it.done ? "ghost" : ""}" onclick="calDone(${ref(it.key)}, ${!it.done})">${it.done ? "Annuler" : ic("check") + "Fait"}</button>`}</div></li>`;
 async function calDoneMany(keys) {
   if (!confirm(`Marquer ${keys.length} déclaration(s) de TVA comme déjà déposée(s) ?`)) return;
   await run(() => post("/api/calendar/done", { keys, done: true }), "Échéances mises à jour"); refreshView();
@@ -856,7 +862,7 @@ ROUTES.echeances = async (p) => {
   $("#view").innerHTML = `
     <div class="alert ${r.enabled ? "info" : "warn"}">${ic(r.enabled ? "info" : "alert")}<span>${r.enabled ? `Rappels par e-mail actifs : ${r.days_before} jours avant puis le jour même, à <b>${esc(r.email || c.admin_email)}</b>.` : "Rappels par e-mail désactivés."} <a href="#" onclick="calSettings();return false">Modifier</a></span></div>
     ${groups.en_retard.length ? `<div class="toolbar" style="margin-top:22px"><h2 style="margin:0">En retard</h2><span class="spacer"></span>
-      ${groups.en_retard.some((it) => it.category === "TVA") ? `<button class="sm" onclick="calDoneMany(${esc(JSON.stringify(groups.en_retard.filter((it) => it.category === "TVA").map((it) => it.key)))})">${ic("check")}Déclarations de TVA déjà déposées (Dougs)</button>` : ""}</div>
+      ${groups.en_retard.some((it) => it.category === "TVA") ? `<button class="sm" onclick="calDoneMany(${ref(groups.en_retard.filter((it) => it.category === "TVA").map((it) => it.key))})">${ic("check")}Déclarations de TVA déjà déposées (Dougs)</button>` : ""}</div>
       <ul class="cal-list" style="margin-top:10px">${groups.en_retard.map(calRow).join("")}</ul>` : ""}
     <h2>Dans les 15 jours</h2>${groups.bientot.length ? `<ul class="cal-list">${groups.bientot.map(calRow).join("")}</ul>` : `<p class="muted small">Rien dans les 15 prochains jours.</p>`}
     <h2>À venir</h2><ul class="cal-list">${upcoming.map(calRow).join("")}</ul>${later ? `<p class="small muted">${later} échéance(s) plus lointaine(s).</p>` : ""}
@@ -882,7 +888,7 @@ ROUTES.echeances = async (p) => {
 };
 const COUNTRIES = { FR: "France", DE: "Allemagne", AT: "Autriche", BE: "Belgique", BG: "Bulgarie", CY: "Chypre", HR: "Croatie", DK: "Danemark", ES: "Espagne", EE: "Estonie", FI: "Finlande", GR: "Grèce", HU: "Hongrie", IE: "Irlande", IT: "Italie", LV: "Lettonie", LT: "Lituanie", LU: "Luxembourg", MT: "Malte", NL: "Pays-Bas", PL: "Pologne", PT: "Portugal", CZ: "Tchéquie", RO: "Roumanie", SK: "Slovaquie", SI: "Slovénie", SE: "Suède", CH: "Suisse (hors UE)", GB: "Royaume-Uni (hors UE)", US: "États-Unis (hors UE)", CA: "Canada (hors UE)", MA: "Maroc (hors UE)", TN: "Tunisie (hors UE)", DZ: "Algérie (hors UE)", AE: "Émirats arabes unis (hors UE)", XX: "Autre pays hors UE" };
 async function saveClient(id) {
-  await run(() => api(`/api/parties/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: $(`#cc-${id}`).value, vat_number: $(`#vat-${id}`).value }) }), "Client enregistré");
+  await run(() => put(`/api/parties/${id}`, { country: $(`#cc-${id}`).value, vat_number: $(`#vat-${id}`).value }), "Client enregistré");
   refreshView();
 }
 async function checkVies(id) {
@@ -895,12 +901,13 @@ async function calSettings() {
   const c = await api("/api/calendar"); const s = c.reminders;
   openModal(`<h2 style="margin-top:0">Rappels par e-mail</h2><form id="remf">
     <label class="check"><input type="checkbox" name="enabled" ${s.enabled ? "checked" : ""}> Recevoir un e-mail avant chaque échéance</label>
+    <label class="check"><input type="checkbox" name="backup_email" ${s.backup_email ? "checked" : ""}> Recevoir chaque semaine une sauvegarde de mes données par e-mail (copie hors de l'hébergement)</label>
     <div class="grid2" style="margin-top:10px"><div class="field"><label>Adresse e-mail</label><input type="email" name="email" value="${esc(s.email || "")}" placeholder="${esc(c.admin_email)}"></div>
       <div class="field"><label>Premier rappel (jours avant)</label><input type="number" min="1" max="30" name="days_before" value="${Number(s.days_before) || 7}"></div></div>
     <p class="small muted">Un second rappel est envoyé le jour même si l'échéance n'est pas marquée comme faite. Les e-mails partent de votre WordPress : vérifiez vos indésirables lors du premier envoi.</p>
     <div class="toolbar"><button class="primary" type="submit">Enregistrer</button><button type="button" onclick="testReminder()">Envoyer un e-mail de test</button><button type="button" class="ghost" onclick="closeModal()">Fermer</button></div></form>`);
   $("#remf").onsubmit = async (e) => { e.preventDefault(); const f = formData(e.target);
-    await run(() => api("/api/settings/reminders", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !!f.enabled, email: f.email, days_before: Number(f.days_before) || 7 }) }), "Rappels enregistrés");
+    await run(() => put("/api/settings/reminders", { enabled: !!f.enabled, email: f.email, days_before: Number(f.days_before) || 7, backup_email: !!f.backup_email }), "Rappels enregistrés");
     closeModal(); refreshView(); };
 }
 async function testReminder() { const r = await run(() => post("/api/calendar/test-email")); toast(r.ok ? `E-mail de test envoyé à ${r.to}` : "L'envoi a échoué : votre hébergement n'envoie peut-être pas d'e-mails (extension SMTP conseillée).", !r.ok); }
@@ -961,7 +968,7 @@ ROUTES.tva = async (p) => {
     <div class="cards">
       <div class="card"><div class="label">TVA récupérable (déductible)</div><div class="value">${eur(ex.deductible_cents)}</div><div class="sub">Cumul de l'exercice</div></div>
       <div class="card"><div class="label">TVA collectée</div><div class="value">${eur(ex.collectee_cents)}</div><div class="sub">${ex.en_attente_cents ? `+ ${eur(ex.en_attente_cents)} en attente d'encaissement` : "Sur les encaissements"}</div></div>
-      <div class="card hero"><div class="label">${ex.position_cents < 0 ? "Crédit de TVA cumulé" : "TVA restant à payer"}</div><div class="value">${eur(Math.abs(ex.position_cents))}</div><div class="sub">À ce jour${ex.fin_mois_precedent ? ` · au ${d(ex.fin_mois_precedent.date)} (dernier mois clos) : <b>${eur(Math.abs(ex.fin_mois_precedent.position_cents))}</b>${ex.fin_mois_precedent.position_cents > 0 ? " à payer" : ""}` : ""}<br>TVA déjà payée sur l'exercice : ${eur(ex.payee_cents)}</div></div>
+      <div class="card hero"><div class="label">${ex.position_cents < 0 ? "Crédit de TVA cumulé" : "TVA restant à payer"}</div><div class="value">${eur(Math.abs(ex.position_cents))}</div><div class="sub">À ce jour${ex.fin_mois_precedent ? ` · au ${d(ex.fin_mois_precedent.date)} (dernier mois clos) : <b>${eur(Math.abs(ex.fin_mois_precedent.position_cents))}</b>${ex.fin_mois_precedent.position_cents > 0 ? " à payer" : ""}` : ""}<br>TVA déjà payée sur l'exercice : ${eur(ex.payee_cents)}${ex.ouverture_cents ? `<br>Dont repris de l'exercice précédent : ${eur(Math.abs(ex.ouverture_cents))} ${ex.ouverture_cents < 0 ? "de crédit" : "à payer"}` : ""}</div></div>
       <div class="card"><div class="label">TVA non récupérable</div><div class="value">${eur(ex.non_recuperable_cents)}</div><div class="sub">Incluse dans les charges</div></div>
     </div>
     <details style="margin-top:10px"><summary class="small"><b>Détail mois par mois</b></summary>
@@ -991,6 +998,7 @@ ROUTES.tva = async (p) => {
     <div class="toolbar" style="margin-top:22px"><h2 style="margin:0">Rubriques de la déclaration ${cur.form}</h2><span class="spacer"></span>
       ${cur.status === "deposee" && cur.external ? `<span class="badge b-ok">Déposée hors du logiciel</span> <button class="sm ghost" onclick="delExternalVat(${cur.return_id})">Retirer</button>` : ""}
       ${!cur.status || cur.status === "preparee" ? `<button class="sm" onclick="externalVat('${cur.start}','${cur.end}')">Déjà déposée ailleurs (Dougs…)</button>` : ""}</div>
+    ${lateVat(data)}
     <h3 style="margin-bottom:6px">Étape 1 sur impots.gouv : cases à cocher</h3>${vatTicks(L)}
     <h3 style="margin-bottom:6px">Étape 2 : montants à saisir</h3>
     <p class="small muted">Sur impots.gouv, les montants se saisissent <b>en euros, sans centimes</b> : reportez la colonne « À saisir ». La ligne 22 reprend automatiquement la ligne 27 de la déclaration précédente (enregistrée ici ou saisie comme « déposée ailleurs »).</p>
@@ -1019,11 +1027,20 @@ const CA3_TICK = {
   "9B": "Cadre B : TVA brute au taux de 10 % (base et taxe)",
   "09": "Cadre B : TVA brute au taux de 5,5 % (base et taxe)",
   P2: "Cadre B : TVA brute au taux de 2,1 % (base et taxe)",
+  15: "Cadre B : TVA antérieurement déduite à reverser",
   19: "Cadre B : TVA déductible sur immobilisations",
   20: "Cadre B : TVA déductible sur autres biens et services",
   21: "Cadre B : autre TVA à déduire (régularisations)",
   22: "Cadre B : report du crédit de la déclaration précédente",
 };
+// Écritures ajoutées sur un mois déjà déclaré : reprises automatiquement dans la déclaration affichée
+function lateVat(data) {
+  const g = data.regularisation; if (!g || (!g.collectee_cents && !g.deductible_cents && !g.base_sans_tva_cents)) return "";
+  const parts = [g.deductible_cents > 0 ? `${eur(g.deductible_cents)} de TVA à récupérer (ligne 21)` : "", g.deductible_cents < 0 ? `${eur(-g.deductible_cents)} de TVA déduite à reverser (ligne 15)` : "",
+    g.collectee_cents ? `${eur(g.collectee_cents)} de TVA collectée (incluse dans la ligne du taux)` : "",
+    g.base_sans_tva_cents ? `${eur(g.base_sans_tva_cents)} de ventes sans TVA (ligne E1 ou E2)` : ""].filter(Boolean);
+  return `<div class="alert ${g.rectificative ? "warn" : "info"}">${ic(g.rectificative ? "alert" : "info")}<span>Des opérations ont été enregistrées ou corrigées sur un mois déjà déclaré. Cette déclaration les régularise : ${parts.join(", ")}.${g.rectificative ? " <b>Le montant dépasse 4 000 € : déposez plutôt une déclaration rectificative du mois concerné.</b>" : ""}</span></div>`;
+}
 function vatTicks(lines) {
   const L = Object.values(lines);
   const ticks = ca3Sort(L.filter((l) => CA3_TICK[l.code] && Math.round((l.taxe_cents || l.base_cents || 0) / 100) !== 0));
@@ -1064,6 +1081,7 @@ async function prepareVat(start, end) {
     <p>Période du ${d(start)} au ${d(end)} · ${badge(ret.status)} ${r.locked ? "" : `<span class="badge ${blocking ? "b-warn" : "b-ok"}">${esc(r.statut || "")}</span>`}</p>
     <div class="cards"><div class="card"><div class="label">${r.data.credit_cents ? "Crédit de TVA" : "Total à payer (ligne 32)"}</div><div class="value">${eur(r.data.credit_cents || r.data.a_payer_cents)}</div></div></div>
     <h3>Contrôles avant déclaration</h3>${issuesHtml(r.issues)}
+    ${lateVat(r.data)}
     <h3>Étape 1 sur impots.gouv : cases à cocher</h3>${vatTicks(r.data.lignes)}
     <h3>Étape 2 : montants à reporter (en euros, sans centimes)</h3><div class="table-wrap"><table><thead><tr><th>Ligne</th><th>Libellé</th><th class="right">À saisir</th></tr></thead>${ca3Sort(Object.values(r.data.lignes).filter((l) => l.base_cents || l.taxe_cents || ["16", "20", "22", "23", "25", "TD", "27", "28", "32"].includes(l.code))).map((l) => `<tr><td class="mono">${esc(l.code)}</td><td>${esc(l.libelle)}</td><td class="num"><b>${vatEuros(l)}</b></td></tr>`).join("")}</table></div>
     <div class="toolbar" style="margin-top:16px"><a class="btn" href="/api/vat/export?start=${start}&end=${end}">Télécharger le récapitulatif (ZIP)</a>
@@ -1108,7 +1126,7 @@ ROUTES.comptabilite = async (p) => {
     T.innerHTML = bilanHtml(b);
   } else if (tab === "immos") {
     const a = await api("/api/assets");
-    T.innerHTML = `<div class="toolbar"><button class="primary" onclick='assetForm(${JSON.stringify(a.types)})'>Ajouter une immobilisation</button><span class="muted small">Les achats catégorisés « Immobilisations » sont ajoutés automatiquement. Amortissement linéaire au prorata temporis.</span></div>
+    T.innerHTML = `<div class="toolbar"><button class="primary" onclick="assetForm(${ref(a.types)})">Ajouter une immobilisation</button><span class="muted small">Les achats catégorisés « Immobilisations » sont ajoutés automatiquement. Amortissement linéaire au prorata temporis.</span></div>
       <div class="table-wrap"><table><thead><tr><th>Bien</th><th>Compte</th><th>Mise en service</th><th>Durée</th><th class="right">Valeur brute</th><th class="right">Dotation ${a.exercice.end_date.slice(0, 4)}</th><th class="right">Amortissements cumulés</th><th class="right">VNC</th><th></th></tr></thead>
       <tbody>${a.assets.map((x) => `<tr><td>${esc(x.label)} ${x.disposal_date ? `<span class="badge">Sorti le ${d(x.disposal_date)}</span>` : ""}</td><td class="mono">${x.account}</td><td>${d(x.in_service_date)}</td><td>${x.duration_years} ans</td><td class="num">${eur(x.cost_cents)}</td><td class="num">${eur(x.dotation_cents)}</td><td class="num">${eur(x.cumul_fin_cents)}</td><td class="num">${eur(x.vnc_fin_cents)}</td>
         <td>${x.disposal_date ? "" : `<button class="sm ghost" onclick="disposeAsset(${x.id})">Sortie</button>`}</td></tr>`).join("")}</tbody></table>${a.assets.length ? "" : emptyState("Aucune immobilisation.", "archive")}</div>`;
@@ -1126,7 +1144,7 @@ ROUTES.comptabilite = async (p) => {
     accountsList().then((a) => { $("#acc-dl").innerHTML = a.map((x) => `<option value="${x.number}">${esc(x.label)}</option>`).join(""); });
   } else if (tab === "historique") {
     const h = await api("/api/audit");
-    T.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Action</th><th>Objet</th><th>Motif</th></tr></thead><tbody>${h.map((x) => `<tr class="click" tabindex="0" onclick='showAudit(${JSON.stringify(x).replace(/'/g, "&#39;")})'><td class="small">${new Date(x.ts).toLocaleString("fr-FR")}</td><td>${esc(x.action)}</td><td>${esc(x.object_type)} ${x.object_id || ""}</td><td class="muted">${esc(x.reason || "")}</td></tr>`).join("")}</tbody></table></div>`;
+    T.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Action</th><th>Objet</th><th>Motif</th></tr></thead><tbody>${h.map((x) => `<tr class="click" tabindex="0" onclick="showAudit(${ref(x)})"><td class="small">${new Date(x.ts).toLocaleString("fr-FR")}</td><td>${esc(x.action)}</td><td>${esc(x.object_type)} ${x.object_id || ""}</td><td class="muted">${esc(x.reason || "")}</td></tr>`).join("")}</tbody></table></div>`;
   }
 };
 function showAudit(x) { openDrawer(`<h2>${esc(x.action)} · ${esc(x.object_type)} ${x.object_id || ""}</h2><p class="muted">${new Date(x.ts).toLocaleString("fr-FR")} ${esc(x.reason || "")}</p><h3>Avant</h3><pre class="mono small panel panel-pad" style="white-space:pre-wrap">${esc(JSON.stringify(JSON.parse(x.before || "null"), null, 2))}</pre><h3>Après</h3><pre class="mono small panel panel-pad" style="white-space:pre-wrap">${esc(JSON.stringify(JSON.parse(x.after || "null"), null, 2))}</pre>`); }
@@ -1200,11 +1218,11 @@ ROUTES.cloture = async (p) => {
     <h2>Sauvegarde des données</h2>
     <div class="panel panel-pad"><p class="muted small" style="margin-top:0">Sauvegarde automatique quotidienne (30 dernières conservées, dans un dossier privé de votre hébergement). L'export complet contient toutes les données et tous les justificatifs ; les clés API n'y figurent jamais. Pensez aussi aux sauvegardes Ionos ou à UpdraftPlus.</p>
       <div class="toolbar"><a class="btn" href="/api/backup/export">Exporter toutes les données</a><button onclick="backupNow()">Sauvegarder maintenant</button>
-      <button onclick="$('#restore').click()">Restaurer une archive</button><input type="file" id="restore" accept=".zip" hidden onchange="restoreArchive(this)"></div><div id="bklist" class="small muted"></div></div>
+      <button onclick="$('#restore').click()">Restaurer une archive</button><input type="file" id="restore" accept=".zip,.gz" hidden onchange="restoreArchive(this)"></div><div id="bklist" class="small muted"></div></div>
     <h2>Reprise d'un autre logiciel</h2>
     <div class="panel panel-pad"><p class="muted small" style="margin-top:0">Chargez le fichier de reprise (.json) préparé depuis Dougs : chaque opération Qonto reçoit la catégorie et la TVA de l'ancien outil, les trajets deviennent des frais kilométriques. Un contrôle à blanc est affiché avant toute écriture, et les opérations déjà traitées ne sont jamais modifiées.</p>
       <div class="toolbar"><button onclick="$('#reprise-input2').click()">${ic("upload")}Charger un fichier de reprise</button><input type="file" id="reprise-input2" accept=".json,application/json" hidden onchange="repriseFile(this)"></div></div>`;
-  api("/api/backups").then((b) => { $("#bklist").innerHTML = b.slice(0, 5).map((x) => `${esc(x.name)} · ${Math.round(x.size / 1024)} ko`).join("<br>"); });
+  api("/api/backups").then((b) => { $("#bklist").innerHTML = b.slice(0, 5).map((x) => `<a href="/api/backups/file?name=${encodeURIComponent(x.name)}">${esc(x.name)}</a> · ${Math.round(x.size / 1024)} ko`).join("<br>"); });
 };
 async function prepareYear(id) {
   toast("Préparation du bilan…");

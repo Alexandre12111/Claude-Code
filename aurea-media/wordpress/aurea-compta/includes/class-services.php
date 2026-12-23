@@ -64,6 +64,29 @@ class AC_Services {
 			. $d . '_' . self::slug( $party ?: ( $name ?: 'piece' ), 30 ) . '_' . substr( $sha, 0, 8 ) . $ext;
 	}
 
+	/** Types de justificatifs acceptés (extension => type servi). */
+	const DOC_TYPES = array( 'pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp',
+		'gif' => 'image/gif', 'heic' => 'image/heic', 'heif' => 'image/heif', 'xml' => 'application/xml' );
+
+	/** Pièces déjà déposées avec une extension active (html, php, svg...) : renommées en .bin, contenu conservé. */
+	public static function neutralize_documents(): int {
+		$n = 0;
+		foreach ( AC_DB::q( "SELECT id, path, mime FROM {documents} WHERE kind<>'alias'" ) as $d ) {
+			$e = strtolower( pathinfo( (string) $d['path'], PATHINFO_EXTENSION ) );
+			if ( 'bin' === $e || isset( self::DOC_TYPES[ $e ] ) ) {
+				continue;
+			}
+			$new = $d['path'] . '.bin';
+			$old = AC_DB::docs_dir() . '/' . $d['path'];
+			if ( file_exists( $old ) && ! @rename( $old, AC_DB::docs_dir() . '/' . $new ) ) {
+				continue;
+			}
+			AC_DB::exec( "UPDATE {documents} SET path=?, mime='application/octet-stream' WHERE id=?", array( $new, $d['id'] ) );
+			$n++;
+		}
+		return $n;
+	}
+
 	public static function store_document( string $filename, string $content, string $kind = 'justificatif', ?string $doc_date = null,
 		?string $party = null, string $source = 'upload', ?string $external_id = null ): int {
 		$sha = hash( 'sha256', $content );
@@ -71,9 +94,15 @@ class AC_Services {
 		if ( $ex ) {
 			return $ex['id'];
 		}
-		$ext  = strtolower( '.' . pathinfo( $filename ?: 'piece', PATHINFO_EXTENSION ) );
-		$ext  = '.' === $ext ? '.bin' : $ext;
-		$mime = wp_check_filetype( $filename ?: '' )['type'] ?: 'application/octet-stream';
+		$e    = strtolower( pathinfo( $filename ?: 'piece', PATHINFO_EXTENSION ) );
+		if ( ! isset( self::DOC_TYPES[ $e ] ) ) {
+			if ( 'upload' === $source ) {
+				throw new AC_Error( 'Type de fichier refusé. Formats acceptés : PDF, JPG, PNG, WEBP, GIF, HEIC, XML.' );
+			}
+			$e = 'bin'; // pièce Qonto d'un type inattendu : conservée, jamais exécutable ni affichable
+		}
+		$ext  = ".$e";
+		$mime = self::DOC_TYPES[ $e ] ?? 'application/octet-stream';
 		$d    = $doc_date ?: AC_DB::today();
 		$rel  = self::doc_rel( $kind, $d, $party, $sha, $ext, pathinfo( (string) $filename, PATHINFO_FILENAME ) );
 		$full = AC_DB::docs_dir() . '/' . $rel;
@@ -532,8 +561,9 @@ class AC_Services {
 				self::lock_document( $after['document_id'] );
 			}
 			if ( $after['supplier_name'] && $after['category_id'] && $after['ttc_cents'] > 0 && ( ! $cat || 'ik' !== $cat['rule'] ) ) {
+				// Une règle automatique n'est modifiée que par un choix explicite (catégorisation groupée), jamais par la correction d'une seule dépense.
 				AC_DB::exec( 'INSERT INTO {supplier_rules}(pattern,category_id,vat_regime,updated_at) VALUES(?,?,?,?)
-					ON DUPLICATE KEY UPDATE category_id=VALUES(category_id), vat_regime=VALUES(vat_regime), updated_at=VALUES(updated_at)',
+					ON DUPLICATE KEY UPDATE category_id=IF(auto=1,category_id,VALUES(category_id)), vat_regime=IF(auto=1,vat_regime,VALUES(vat_regime)), updated_at=VALUES(updated_at)',
 					array( mb_substr( self::norm_name( $after['supplier_name'] ), 0, 190 ), $after['category_id'], $after['vat_regime'], AC_DB::now() ) );
 			}
 			AC_Posting::post_expense( $id, $reason );
@@ -576,8 +606,9 @@ class AC_Services {
 	// ============================================================ banque
 	public static function import_transactions( array $items, string $source ): array {
 		return AC_DB::tx( function () use ( $items, $source ) {
-			$new = 0;
-			$dup = 0;
+			$new  = 0;
+			$dup  = 0;
+			$skip = 0;
 			foreach ( $items as $it ) {
 				$known = AC_DB::q1( 'SELECT id, attachment_ids FROM {bank_transactions} WHERE external_id=?', array( $it['external_id'] ) );
 				if ( $known ) {
@@ -595,6 +626,11 @@ class AC_Services {
 				if ( $twin ) {
 					$dup++;
 					AC_DB::audit( 'doublon_ignore', 'operation_bancaire', $twin['id'], null, array( 'external_id' => $it['external_id'], 'source' => $source ) );
+					continue;
+				}
+				if ( ! AC_Ledger::ensure_fiscal_year( $it['date'] ) ) {
+					$skip++; // hors de tout exercice : signalée, sans bloquer l'import des autres opérations
+					AC_DB::audit( 'hors_exercice', 'operation_bancaire', null, null, array( 'external_id' => $it['external_id'], 'date' => $it['date'], 'montant' => $it['amount_cents'] ) );
 					continue;
 				}
 				$tid = AC_DB::insert( 'bank_transactions', array(
@@ -617,7 +653,7 @@ class AC_Services {
 					}
 				}
 			}
-			return array( 'imported' => $new, 'duplicates' => $dup );
+			return array( 'imported' => $new, 'duplicates' => $dup, 'skipped' => $skip );
 		} );
 	}
 
@@ -869,6 +905,34 @@ class AC_Services {
 			array( mb_substr( self::norm_name( $who ), 0, 190 ), $category_id ? (int) $category_id : null, $regime, $rate, $auto ? 1 : 0, AC_DB::now() ) );
 	}
 
+	/** Répare les règles automatiques écrasées par la correction d'une dépense isolée (versions antérieures à la 1.5). */
+	public static function repair_auto_rules(): int {
+		$n   = 0;
+		$all = AC_DB::q( "SELECT x.supplier_name, x.category_id, x.vat_regime FROM {expenses} x WHERE x.ttc_cents>0 AND x.category_id IS NOT NULL" );
+		foreach ( AC_DB::q( 'SELECT * FROM {supplier_rules} WHERE auto=1' ) as $r ) {
+			$votes = array();
+			foreach ( $all as $x ) {
+				if ( self::norm_name( $x['supplier_name'] ) === $r['pattern'] ) {
+					$k           = $x['category_id'] . '|' . $x['vat_regime'];
+					$votes[ $k ] = ( $votes[ $k ] ?? 0 ) + 1;
+				}
+			}
+			$total = array_sum( $votes );
+			arsort( $votes );
+			$top = (string) key( $votes );
+			// Un taux enregistré avec « sans TVA » trahit une règle écrasée : la majorité simple suffit alors, sinon il faut 70 %.
+			$broken = 'sans_tva' === $r['vat_regime'] && ! in_array( (string) $r['vat_rate'], array( '', '0' ), true );
+			if ( $total < 3 || current( $votes ) * 10 < $total * ( $broken ? 5.1 : 7 ) || $top === $r['category_id'] . '|' . $r['vat_regime'] ) {
+				continue; // pas de majorité nette, ou règle déjà conforme aux habitudes
+			}
+			list( $cat, $regime ) = explode( '|', $top );
+			AC_DB::exec( 'UPDATE {supplier_rules} SET category_id=?, vat_regime=? WHERE pattern=?', array( (int) $cat, $regime, $r['pattern'] ) );
+			AC_DB::audit( 'reparation', 'regle_fournisseur', null, $r, array( 'category_id' => (int) $cat, 'vat_regime' => $regime ), 'Règle automatique rétablie selon les dépenses existantes' );
+			$n++;
+		}
+		return $n;
+	}
+
 	/** Opérations à traiter regroupées par tiers (abonnements récurrents). */
 	public static function transaction_groups(): array {
 		$groups = array();
@@ -1011,7 +1075,7 @@ class AC_Services {
 	/** Situation du compte courant d'associé, calculée depuis le grand livre (compte 455). */
 	public static function associate_summary( ?string $to = null ): array {
 		$rows = AC_DB::q( 'SELECT e.date, e.label, e.journal, e.source_type, e.source_id, l.debit_cents, l.credit_cents, l.label line_label
-			FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id WHERE l.account LIKE ?' . ( $to ? ' AND e.date<=?' : '' ) . ' ORDER BY e.date, e.id',
+			FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id WHERE l.account LIKE ?' . AC_Ledger::NO_AN . ( $to ? ' AND e.date<=?' : '' ) . ' ORDER BY e.date, e.id',
 			$to ? array( '455%', $to ) : array( '455%' ) );
 		$sum = function ( $col, $bank ) use ( $rows ) {
 			$s = 0;
@@ -1038,7 +1102,7 @@ class AC_Services {
 			'mouvements' => $rows,
 			'en_attente_de_virement' => AC_DB::q( "SELECT * FROM {associate_movements} WHERE bank_transaction_id IS NULL AND type IN ('apport','remboursement','capital_libere')" ),
 			'capital_social_cents' => (int) AC_DB::get_setting( 'company' )['capital_cents'],
-			'capital_libere_comptabilise_cents' => -AC_DB::ival( "SELECT COALESCE(SUM(debit_cents-credit_cents),0) FROM {entry_lines} WHERE account='101300'" ),
+			'capital_libere_comptabilise_cents' => -AC_Ledger::balance( '101300' ),
 		);
 	}
 
@@ -1082,13 +1146,17 @@ class AC_Services {
 		$fy  = AC_DB::q1( 'SELECT * FROM {fiscal_years} WHERE id=?', array( $fy_id ) );
 		$out = array();
 		foreach ( AC_DB::q( 'SELECT * FROM {fixed_assets} WHERE in_service_date<=?', array( $fy['end_date'] ) ) as $a ) {
-			$sid = $fy_id * 1000000 + $a['id'];
+			$sid   = $fy_id * 1000000 + $a['id'];
+			$dep   = self::depreciation_for_year( $a, $fy['start_date'], $fy['end_date'] );
+			$date  = $a['disposal_date'] ? min( $fy['end_date'], $a['disposal_date'] ) : $fy['end_date'];
+			$lines = array( ac_d( '681100', $dep['dotation_cents'] ), ac_c( self::dep_account( $a['account'] ), $dep['dotation_cents'] ) );
+			if ( $dep['dotation_cents'] > 0 && AC_Ledger::already_posted( 'amortissement', $sid, $date, $lines ) ) {
+				$out[] = $a + $dep;
+				continue;
+			}
 			AC_Ledger::clear_source( 'amortissement', $sid, $reason );
-			$dep = self::depreciation_for_year( $a, $fy['start_date'], $fy['end_date'] );
 			if ( $dep['dotation_cents'] > 0 && 'closed' !== $fy['status'] ) {
-				$date = $a['disposal_date'] ? min( $fy['end_date'], $a['disposal_date'] ) : $fy['end_date'];
-				AC_Ledger::create_entry( 'OD', $date, "Dotation amortissement {$a['label']}",
-					array( ac_d( '681100', $dep['dotation_cents'] ), ac_c( self::dep_account( $a['account'] ), $dep['dotation_cents'] ) ),
+				AC_Ledger::create_entry( 'OD', $date, "Dotation amortissement {$a['label']}", $lines,
 					array( 'piece_ref' => 'IMMO' . $a['id'], 'source_type' => 'amortissement', 'source_id' => $sid, 'reason' => $reason ) );
 			}
 			$out[] = $a + $dep;
