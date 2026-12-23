@@ -1,6 +1,9 @@
 """Article « Prix d'un site internet de mairie » (brouillon, plan SEO du 11 décembre 2026, pilier collectivités)."""
 from blocs import *
 
+BO = "https://www.boamp.fr/telechargements/FILES/PDF/"
+ext = lambda u, t: f'<a href="{u}" target="_blank" rel="noopener">{t}</a>'
+
 ARTICLE = {
     "slug": "prix-site-internet-mairie",
     "title": "Prix d’un site internet de mairie : combien prévoir en 2026 ?",
@@ -17,6 +20,18 @@ ARTICLE["content"] = assembler(
     en_bref("En bref : combien coûte le site internet d’une mairie ?",
             "Chez Aurea Media, un site sur mesure pour une collectivité démarre à 1 000 € HT pour un site simple, puis le devis évolue avec le nombre de pages types, les fonctionnalités (agenda, actualités, annuaire des associations, formulaires de démarches) et la reprise des contenus de l’ancien site. L’audit d’accessibilité RGAA et la déclaration d’accessibilité sont chiffrés à part, car leur volume dépend de l’échantillon de pages à contrôler.",
             "Aux coûts de création s’ajoutent chaque année le nom de domaine, l’hébergement et, si la commune le souhaite, un contrat de maintenance. La plupart des sites de communes restent sous le seuil de 60 000 € HT en dessous duquel un marché de services peut être passé sans publicité ni mise en concurrence préalables depuis le 1er avril 2026."),
+
+    h2("Cinq marchés publics réels pour situer votre budget"),
+    p("Les marchés publics sont consultables par tous. Voici cinq exemples relevés au Bulletin officiel des annonces des marchés publics (BOAMP) entre janvier 2025 et octobre 2026. Ils n’ont pas été réalisés par Aurea Media : ils servent à situer un budget."),
+    tableau(["Ville", "Ce que couvre le marché", "Montant HT publié"], [
+        ["Mantes la Ville (78)", "Refonte, hébergement et maintenance du site", ext(BO + "2025/01/25-6751.pdf", "22 815 €")],
+        ["Pontoise (95)", "Refonte du site seule (lot 1)", ext(BO + "2026/06/26-54948.pdf", "33 096 €")],
+        ["Poitiers (86)", "Refonte, hébergement et maintenance au forfait, évolutions à la commande, sur 6 ans", ext(BO + "2026/08/26-82331.pdf", "71 456 € au forfait, plus 70 000 € de commandes au maximum")],
+        ["Asnières sur Seine (92)", "Maintenance et développement du site existant (lot 1)", ext(BO + "2026/10/26-95227.pdf", "69 725 € au maximum")],
+        ["Neuilly sur Seine (92)", "Maintenance du site de la ville et de ses sites annexes", ext(BO + "2025/07/25-75660.pdf", "232 400 € au maximum")],
+    ], "Montants issus des avis d’attribution publiés au BOAMP, arrondis à l’euro"),
+    p("Deux précautions pour lire ces chiffres. Un « maximum » est un plafond de commandes, pas une dépense certaine. Et le BOAMP montre surtout les gros marchés : une petite commune qui achète son site sous le seuil de publicité n’y apparaît généralement pas, et son budget peut être bien plus bas."),
+    p("Ces exemples montrent surtout une chose : la refonte n’est qu’une partie de la dépense. À Asnières et à Neuilly, le marché porte uniquement sur la vie du site après sa mise en ligne."),
 
     h2("Ce qui fait varier le prix d’un site de mairie"),
     p("Deux communes de même taille peuvent recevoir des devis très différents. L’écart vient presque toujours des cinq postes suivants, qu’il faut décrire précisément dans la demande de devis."),
@@ -43,6 +58,15 @@ ARTICLE["content"] = assembler(
         ["Suivi de l’accessibilité", "Mise à jour de la déclaration et du plan d’action annuel", "Le prévoir dès le départ dans le planning"],
     ], "Les frais récurrents d’un site de commune"),
     p("Méfiez vous des offres très basses accompagnées d’un abonnement mensuel élevé et d’un engagement long : sur cinq ans, elles coûtent souvent plus cher qu’un site sur mesure dont la commune est propriétaire. Chez Aurea Media, il n’y a aucun abonnement imposé : le site, les contenus et les accès appartiennent à la collectivité."),
+
+    h2("La maintenance d’un site internet de mairie : que prévoir ?"),
+    p("Un site de commune évolue toute l’année : nouvelles démarches, élus, équipements, documents. La maintenance recouvre en réalité trois besoins différents, qu’il vaut mieux séparer dans le contrat."),
+    tableau(["Besoin", "Ce qu’il comprend", "Fréquence conseillée"], [
+        ["Sécurité", "Mises à jour du site et des extensions, sauvegardes, surveillance", "Chaque mois, sans attendre pour une faille critique"],
+        ["Assistance", "Réponse aux agents, petites corrections, aide à la publication", "À la demande, avec un délai de réponse écrit"],
+        ["Évolution", "Nouvelle rubrique, nouveau formulaire, amélioration de l’accessibilité", "Au devis ou avec un forfait d’heures"],
+    ], "Les trois volets de la maintenance d’un site de mairie"),
+    p("Avant de signer, vérifiez quatre points : le délai d’intervention en cas de panne, l’endroit où sont stockées les sauvegardes, le sort des heures non utilisées et les conditions de sortie du contrat. Ce dernier point n’a rien de théorique : à Asnières sur Seine, l’" + ext(BO + "2026/10/26-95227.pdf", "avis de marché") + " explique que le prestataire du site a été placé en liquidation judiciaire en 2025, et que la ville a dû lancer une consultation en urgence. Pour le détail des prestations, consultez notre guide sur le " + lien("/prix-maintenance-site-wordpress/", "prix de la maintenance d’un site WordPress") + "."),
 
     h2("Le coût de l’accessibilité RGAA"),
     p("Le site d’une collectivité doit respecter le référentiel général d’amélioration de l’accessibilité (RGAA), afficher son niveau de conformité et publier une déclaration d’accessibilité. Ce travail a un coût, mais il est bien plus faible quand l’accessibilité est prise en compte dès les maquettes que lorsqu’on corrige un site terminé."),
@@ -79,7 +103,7 @@ ARTICLE["content"] = assembler(
 
     h2("Exemple de budget pour une petite commune"),
     p("Pour une commune qui veut un site clair avec actualités, agenda, démarches, présentation des élus et des services, sur une dizaine de pages types, le budget se construit ainsi : la création du site sur mesure, la reprise d’une sélection de contenus, l’audit d’accessibilité et la formation des agents, puis chaque année le nom de domaine, l’hébergement et la maintenance si elle est souscrite. Chaque ligne est chiffrée dans le devis, gratuit, envoyé sous 24 heures après un premier échange."),
-    p("Pour voir comment nous travaillons avec les collectivités, consultez notre page " + lien("/site-internet-collectivites/", "agence web pour les collectivités et les mairies") + " et nos " + lien("/tarifs/", "tarifs") + "."),
+    p("Pour voir comment nous travaillons avec les collectivités, consultez notre page " + lien("/site-internet-collectivites/", "agence web pour les collectivités et les mairies") + " et nos " + lien("/tarifs/", "tarifs") + ". Pour un exemple de site institutionnel riche en publications et en événements, lisez l’étude de cas de " + lien("/realisations/inas/", "l’INAS") + "."),
 
     h2("Questions fréquentes"),
     faq("Quel est le prix minimum d’un site de mairie ?", "Chez Aurea Media, un site sur mesure pour une collectivité démarre à 1 000 € HT pour un site simple. Le prix final dépend du nombre de pages types, des fonctionnalités, de la reprise des contenus et de l’audit d’accessibilité, chiffrés ligne par ligne dans le devis."),

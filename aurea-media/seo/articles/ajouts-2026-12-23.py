@@ -1,4 +1,5 @@
-"""Ajouts proposés le 23 décembre 2026 sur des contenus PUBLIÉS. Sans option : fabrique seulement les versions proposées, en local.
+"""APPLIQUÉ le 23 décembre 2026, après validation : ne pas relancer.
+Ajouts sur des contenus publiés. Sans option : fabrique seulement les versions proposées, en local.
 Usage : python3 ajouts-2026-12-23.py <dossier_sortie>              → écrit <slug>.avant.html et <slug>.apres.html
         python3 ajouts-2026-12-23.py <dossier_sortie> --appliquer  → envoie sur le site (UNIQUEMENT après validation d'Alexandre)"""
 import json, os, subprocess, sys

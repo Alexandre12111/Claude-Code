@@ -1,4 +1,4 @@
-"""Article « Site internet de couvreur » (brouillon, analyse SEO du 23 décembre 2026, premier article par métier)."""
+"""Article « Site internet de couvreur » (publié le 23 décembre 2026, analyse SEO du 23 décembre 2026, premier article par métier)."""
 from blocs import *
 
 ARTICLE = {

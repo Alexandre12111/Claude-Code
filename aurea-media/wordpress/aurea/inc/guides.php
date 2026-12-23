@@ -18,7 +18,7 @@ function aurea_guides_carte() {
 			'tarifs'                         => array( 'prix-site-vitrine', 'prix-boutique-en-ligne', 'prix-refonte-site-internet', 'prix-maintenance-site-wordpress' ),
 			'agence-web-paris'               => array( 'choisir-agence-web', 'referencement-local-google', 'fiche-google-business-profile' ),
 			'agence-web-hauts-de-seine'      => array( 'referencement-local-google', 'fiche-google-business-profile', 'choisir-agence-web' ),
-			'site-internet-artisan-btp'      => array( 'referencement-local-google', 'fiche-google-business-profile', 'prix-site-vitrine' ),
+			'site-internet-artisan-btp'      => array( 'site-internet-couvreur', 'referencement-local-google', 'fiche-google-business-profile' ),
 			'site-internet-restaurant'       => array( 'fiche-google-business-profile', 'referencement-local-google', 'prix-site-vitrine' ),
 			'site-internet-avocat'           => array( 'pages-indispensables-site-vitrine', 'referencement-local-google', 'prix-site-vitrine' ),
 			'site-internet-professions-sante' => array( 'referencement-local-google', 'fiche-google-business-profile', 'pages-indispensables-site-vitrine' ),
