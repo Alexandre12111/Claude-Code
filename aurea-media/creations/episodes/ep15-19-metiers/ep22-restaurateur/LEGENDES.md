@@ -1,6 +1,6 @@
 # Épisode 22 « Si j'étais restaurateur » : légendes
 
-Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende **à valider**. Créneau proposé : mercredi 30/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : mercredi 30/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
 ## Instagram et Facebook (Reels)
 

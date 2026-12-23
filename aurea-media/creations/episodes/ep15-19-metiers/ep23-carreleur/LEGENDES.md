@@ -1,6 +1,6 @@
 # Épisode 23 « Si j'étais carreleur » : légendes
 
-Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende **à valider**. Créneau proposé : jeudi 31/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : jeudi 31/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
 ## Instagram et Facebook (Reels)
 

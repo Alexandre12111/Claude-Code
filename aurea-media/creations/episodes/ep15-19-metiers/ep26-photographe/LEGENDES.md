@@ -1,6 +1,6 @@
 # Épisode 26 « Si j'étais photographe » : légendes
 
-Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende **à valider**. Créneau proposé : dimanche 03/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : dimanche 03/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
 ## Instagram et Facebook (Reels)
 
