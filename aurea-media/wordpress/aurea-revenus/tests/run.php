@@ -84,6 +84,17 @@ RV_Store::restore( json_decode( wp_json_encode( RV_Store::dump() ), true ) );
 eq( $rec(), array( 'Salaire A' => '2026-06|2026-07' ), 'sauvegarde et restauration' );
 RV_Store::save_source( $sid( 'Salaire A' ), array( 'recurring' => false ) );
 eq( $rec(), array(), 'désactivation' );
+// heures vérifiées
+$eid = RV_Store::save_entry( array( 'month' => '2026-08', 'source' => 'Client', 'net_cents' => 100, 'hours_c' => 1500 ) );
+$ok  = function () { return array_column( RV_Store::all()['entries'], 'hours_ok', 'month' )['2026-08']; };
+eq( $ok(), null, 'nouvelle ligne : pas encore vérifiée' );
+RV_Store::confirm_hours( $eid );
+eq( $ok(), 1500, 'heures confirmées' );
+RV_Store::restore( json_decode( wp_json_encode( RV_Store::dump() ), true ) );
+eq( $ok(), 1500, 'confirmation conservée par la sauvegarde' );
+$eid = array_column( RV_Store::all()['entries'], 'id', 'month' )['2026-08'];
+RV_Store::save_entry( array( 'month' => '2026-08', 'source' => 'Client', 'net_cents' => 100, 'hours_c' => 0 ), $eid );
+eq( $ok(), 0, 'aucune heure : confirmé en enregistrant' );
 // accès
 $r = function ( $u ) { wp_set_current_user( $u ); return rest_do_request( new WP_REST_Request( 'GET', '/aurea-revenus/v1/all' ) )->get_status(); };
 eq( array( $r( 0 ), $r( 1 ) ), array( 401, 200 ), 'accès réservé à l\'administrateur' );

@@ -13,8 +13,8 @@ class RV_Api {
 				array( 'POST', '/entries', 'save_entry' ),
 				array( 'POST', '/entries/bulk', 'bulk' ),
 				array( 'PUT', '/entries/(?P<id>\d+)', 'save_entry' ),
+				array( 'POST', '/entries/(?P<id>\d+)/ok', 'confirm_hours' ),
 				array( 'DELETE', '/entries/(?P<id>\d+)', 'delete_entry' ),
-				array( 'PUT', '/months/(?P<month>[\d-]+)', 'save_month' ),
 				array( 'PUT', '/sources/(?P<id>\d+)', 'save_source' ),
 				array( 'POST', '/sources/(?P<id>\d+)/skip', 'skip' ),
 				array( 'PUT', '/settings', 'save_settings' ),
@@ -58,13 +58,13 @@ class RV_Api {
 		return array( 'count' => count( $list ) );
 	}
 
-	private static function delete_entry( $q ): array {
-		RV_Store::delete_entry( (int) $q['id'] );
+	private static function confirm_hours( $q ): array {
+		RV_Store::confirm_hours( (int) $q->get_url_params()['id'] );
 		return array( 'ok' => true );
 	}
 
-	private static function save_month( $q ): array {
-		RV_Store::save_month( (string) $q->get_url_params()['month'], self::body( $q ) );
+	private static function delete_entry( $q ): array {
+		RV_Store::delete_entry( (int) $q['id'] );
 		return array( 'ok' => true );
 	}
 

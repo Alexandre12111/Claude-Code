@@ -6,7 +6,7 @@ class RV_Error extends Exception {}
 
 class RV_Store {
 
-	const SCHEMA     = 2;
+	const SCHEMA     = 3;
 	const CATEGORIES = array( 'salaire' => 'Salaire', 'prime' => 'Primes et avantages', 'freelance' => 'Sites et freelance', 'job' => 'Petits boulots', 'vente' => 'Ventes', 'autre' => 'Autre' );
 	const DEFAULTS   = array( 'brut_pct' => 125, 'objectif_cents' => 0 );
 
@@ -43,7 +43,15 @@ class RV_Store {
 			self::run( 'ALTER TABLE ' . self::t( 'sources' ) . " ADD COLUMN recurring_since CHAR(7) NULL, ADD COLUMN skips VARCHAR(250) NOT NULL DEFAULT ''" );
 			self::detect_salary();
 		}
+		if ( ! self::rows( 'SHOW COLUMNS FROM ' . self::t( 'entries' ) . " LIKE 'hours_ok'" ) ) {
+			self::run( 'ALTER TABLE ' . self::t( 'entries' ) . ' ADD COLUMN hours_ok INT NULL' ); // heures vérifiées par l'utilisateur (0 : aucune heure, c'est normal)
+		}
 		update_option( self::opt( 'schema' ), self::SCHEMA, false );
+	}
+
+	/** « C'est correct » : ces heures ne sont plus signalées, sauf si elles changent. */
+	public static function confirm_hours( int $id ): void {
+		self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET hours_ok=hours_c WHERE id=%d', array( $id ) );
 	}
 
 	/** Mise à jour vers la 1.1 : le salaire présent sur chacun des 3 derniers mois devient récurrent. Rien d'autre. */
@@ -98,7 +106,7 @@ class RV_Store {
 		};
 		return array(
 			'sources'  => $int( self::rows( 'SELECT id, name, category, recurring_since, skips FROM ' . self::t( 'sources' ) . ' ORDER BY name' ), array( 'id' ) ),
-			'entries'  => $int( self::rows( 'SELECT * FROM ' . self::t( 'entries' ) . ' ORDER BY month, id' ), array( 'id', 'source_id', 'net_cents', 'hours_c', 'sessions' ) ),
+			'entries'  => $int( self::rows( 'SELECT * FROM ' . self::t( 'entries' ) . ' ORDER BY month, id' ), array( 'id', 'source_id', 'net_cents', 'hours_c', 'sessions', 'hours_ok' ) ),
 			'months'   => $int( self::rows( 'SELECT * FROM ' . self::t( 'months' ) . ' ORDER BY month' ), array( 'invest_pct', 'threshold_cents', 'invested_cents' ) ),
 			'settings' => self::settings(),
 		);
@@ -187,10 +195,14 @@ class RV_Store {
 			}
 			self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET month=%s, source_id=%d, net_cents=%d, hours_c=%d, sessions=%d, note=%s, day=' . ( $day ? '%s' : 'NULL' ) . ' WHERE id=%d',
 				array_merge( $v, $day ? array( $day ) : array(), array( $id ) ) );
+			self::confirm_hours( $id ); // la ligne vient d'être relue et enregistrée
 			return $id;
 		}
 		self::run( 'INSERT INTO ' . self::t( 'entries' ) . ' (month,source_id,net_cents,hours_c,sessions,note,day) VALUES(%s,%d,%d,%d,%d,%s,' . ( $day ? '%s' : 'NULL' ) . ')', array_merge( $v, $day ? array( $day ) : array() ) );
 		$new = (int) $wpdb->insert_id;
+		if ( isset( $d['hours_ok'] ) && (int) $d['hours_ok'] === $v[3] ) {
+			self::confirm_hours( $new ); // restauration d'une sauvegarde
+		}
 		self::ensure_month( $month );
 		return $new;
 	}

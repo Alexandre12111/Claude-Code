@@ -11,25 +11,15 @@ const Calc = {
   yearMonths(y) { return Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`); },
   daysIn(month) { const [y, m] = month.split("-").map(Number); return new Date(y, m, 0).getDate(); },
   byMonth(entries) { const o = {}; for (const e of entries) (o[e.month] = o[e.month] || []).push(e); return o; },
-  /* Même règle que le tableau : x % du revenu jusqu'au seuil, puis tout le surplus. Un montant réellement investi prend le dessus. */
-  invest(net, m) {
-    if (!m) return 0;
-    if (m.invested_cents !== null && m.invested_cents !== undefined) return m.invested_cents;
-    const th = m.threshold_cents, p = m.invest_pct / 100;
-    if (!th || net <= th) return Math.round(net * p);
-    return Math.round(th * p) + net - th;
-  },
   /* Année comparée à la précédente sur les mêmes mois seulement. */
   year(data, y) {
     const by = Calc.byMonth(data.entries), ms = Calc.yearMonths(y), filled = ms.filter((m) => by[m]);
     const pick = (l) => Calc.sum(l.flatMap((m) => by[m] || []));
-    const cfg = Object.fromEntries(data.months.map((m) => [m.month, m]));
     const same = filled.map((m) => Calc.shift(m, -12)).filter((m) => by[m]);
     const cmp = filled.filter((m) => by[Calc.shift(m, -12)]);
     const t = pick(filled), days = filled.reduce((s, m) => s + Calc.daysIn(m), 0);
     return { ...t, months: filled.length, avg: filled.length ? Math.round(t.net / filled.length) : 0,
       weekly: days ? t.hours / (days / 7) : 0, monthly: filled.length ? t.hours / filled.length : 0,
-      invested: filled.reduce((s, m) => s + Calc.invest(pick([m]).net, cfg[m]), 0),
       prev: same.length ? pick(same) : null, cur: pick(cmp), compared: cmp.length };
   },
   delta(a, b) { return b ? (a - b) / Math.abs(b) : null; },
@@ -85,7 +75,7 @@ const Calc = {
     const o = {}; for (const e of entries) if (e.hours_c > 0) (o[e.source_id] = o[e.source_id] || []).push(e);
     return Object.values(o).filter((l) => l.length >= 4).flatMap((l) => {
       const h = l.map((e) => e.hours_c).sort((a, b) => a - b), med = h[Math.floor((h.length - 1) / 2)];
-      return l.filter((e) => e.hours_c >= 4 * med && e.hours_c >= 500).map((e) => ({ ...e, usual: med }));
+      return l.filter((e) => e.hours_c >= 4 * med && e.hours_c >= 500 && e.hours_ok !== e.hours_c).map((e) => ({ ...e, usual: med }));
     });
   },
 };
