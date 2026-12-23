@@ -401,7 +401,7 @@ const SCENES = {
     },
     async E(g, t) {
       const sy = YH, px = w0('l03', iw('l03', /^prix/));
-      tele(g, t, TL.tr3, 1.54, sy, [['p2', -1]], (c) => [0, 1, 2].forEach((i) => { const s = PM.p2['s' + i], z = PM.p2['d' + i]; glowRect(c, [s[0] - 10, s[1] - sy + 4, s[2] + 20, s[3] - 8], '#F4CF57', prog(t, TL.p2a - 0.1 + 0.14 * i, TL.p2a + 0.05 + 0.14 * i) * (1 - prog(t, TL.p2b - 0.12, TL.p2b)) * pulse(t + i)); lueur(c, [z[0], z[1], Math.min(z[2], 190), z[3]], sy, prog(t, TL.p2b - 0.05 + 0.08 * i, TL.p2b + 0.08 + 0.08 * i), t + i); lueur(c, PM.p2['x' + i], sy, prog(t, px - 0.05 + 0.08 * i, px + 0.08 + 0.08 * i), t + i); }));
+      tele(g, t, TL.tr3, 1.54, sy, [['p2', -1]], (c) => [0, 1, 2].forEach((i) => { const s = PM.p2['s' + i], z = PM.p2['d' + i]; glowRect(c, [s[0] - 10, s[1] - sy + 4, s[2] + 20, s[3] - 8], '#F4CF57', prog(t, TL.p2a - 0.1 + 0.14 * i, TL.p2a + 0.05 + 0.14 * i) * (1 - prog(t, TL.p2b - 0.12, TL.p2b)) * pulse(t + i)); lueur(c, [z[0] - 9, z[1], Math.min(z[2], 190) + 12, z[3]], sy, prog(t, TL.p2b - 0.05 + 0.08 * i, TL.p2b + 0.08 + 0.08 * i), t + i); lueur(c, PM.p2['x' + i], sy, prog(t, px - 0.05 + 0.08 * i, px + 0.08 + 0.08 * i), t + i); }));
       badge(g, t, 2, TL.deux + 0.6, TL.tr4 + 0.5); FX.pluie(g, 540, 1080, 430, t, px + 0.15, 9);
     },
     async F(g, t) {
