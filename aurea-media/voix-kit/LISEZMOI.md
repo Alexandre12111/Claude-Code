@@ -26,7 +26,7 @@ Version nettoyée du 25/11/2026.
    (intention @ exagération / guidage). Écrire les nombres en toutes lettres ; « audit » s'écrit `audite` pour garder le « t ».
 2. **Générer** : `venv-voix/bin/python scripts/voix.py repliques/ma-video.txt sortie_ma_video`
    Plusieurs prises par réplique ; le texte exact passe avant tout, puis la ressemblance et l'expressivité.
-   **Depuis l'ép. 15 : ajouter `TIMBRE=memo-3-chaleureux`.** L'intonation reste celle de `ancienne`, le timbre vient d'un vrai mémo. Ressemblance mesurée sur deux phrases : 0,70 → 0,85 et 0,81 → 0,89, texte aussi clair pour Whisper.
+   **Ne jamais utiliser `TIMBRE`.** Essayé le 23/12/2026 sur les ép. 15 à 19 : Alexandre préfère sa voix d'avant (référence `ancienne` seule, réglage 0.6/0.3, comme l'ép. 14). Toute modification de sa voix doit être écoutée et validée avant de produire une série.
 3. **Restaurer en douceur** : `LAMBD=0.1 TAU=0.3 venv-enhance/bin/python scripts/restaurer.py sortie_ma_video`
 4. **Relire chaque réplique avec Whisper.** Si un mot est abîmé, reprendre cette réplique seule en `LAMBD=0.4 TAU=0.3`.
 5. **Caler et mixer** (dans le dossier de la vidéo) : `HUMAIN=1 RESTAURE=1 RYTHME=0.85 python calage.py <kit> <dossier_tel>`
