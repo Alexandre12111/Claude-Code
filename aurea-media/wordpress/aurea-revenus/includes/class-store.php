@@ -1,0 +1,263 @@
+<?php
+/** Données : sources, lignes de revenu, réglages d'investissement par mois. Montants en centimes, heures en centièmes. */
+defined( 'ABSPATH' ) || exit;
+
+class RV_Error extends Exception {}
+
+class RV_Store {
+
+	const SCHEMA     = 1;
+	const CATEGORIES = array( 'salaire' => 'Salaire', 'prime' => 'Primes et avantages', 'freelance' => 'Sites et freelance', 'job' => 'Petits boulots', 'vente' => 'Ventes', 'autre' => 'Autre' );
+	const DEFAULTS   = array( 'brut_pct' => 125, 'objectif_cents' => 0 );
+
+	public static function t( string $name ): string {
+		global $wpdb;
+		return $wpdb->prefix . ( defined( 'RV_TEST_PREFIX' ) ? RV_TEST_PREFIX : 'rv_' ) . $name;
+	}
+
+	public static function opt( string $name ): string {
+		return ( defined( 'RV_TEST_PREFIX' ) ? RV_TEST_PREFIX : 'rv_' ) . $name;
+	}
+
+	/** Un échec d'installation ne doit jamais empêcher le site public de s'afficher. */
+	public static function maybe_install(): void {
+		if ( (int) get_option( self::opt( 'schema' ) ) >= self::SCHEMA ) {
+			return;
+		}
+		try {
+			self::install();
+		} catch ( Throwable $e ) {
+			error_log( 'Aurea Revenus, installation : ' . $e->getMessage() );
+		}
+	}
+
+	public static function install(): void {
+		global $wpdb;
+		$c = $wpdb->get_charset_collate();
+		self::run( 'CREATE TABLE IF NOT EXISTS ' . self::t( 'sources' ) . " (id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(150) NOT NULL, name_key VARCHAR(150) NOT NULL, category VARCHAR(20) NOT NULL DEFAULT 'autre',
+			UNIQUE KEY name_key (name_key)) ENGINE=InnoDB $c" );
+		self::run( 'CREATE TABLE IF NOT EXISTS ' . self::t( 'entries' ) . " (id BIGINT AUTO_INCREMENT PRIMARY KEY, month CHAR(7) NOT NULL, day DATE NULL, source_id BIGINT NOT NULL, net_cents BIGINT NOT NULL DEFAULT 0,
+			hours_c INT NOT NULL DEFAULT 0, sessions INT NOT NULL DEFAULT 0, note VARCHAR(250) NOT NULL DEFAULT '', KEY month (month), KEY source_id (source_id)) ENGINE=InnoDB $c" );
+		self::run( 'CREATE TABLE IF NOT EXISTS ' . self::t( 'months' ) . " (month CHAR(7) PRIMARY KEY, invest_pct INT NOT NULL DEFAULT 0, threshold_cents BIGINT NOT NULL DEFAULT 0, invested_cents BIGINT NULL) ENGINE=InnoDB $c" );
+		update_option( self::opt( 'schema' ), self::SCHEMA, false );
+	}
+
+	public static function run( string $sql, array $p = array() ): int {
+		global $wpdb;
+		$r = $wpdb->query( $p ? $wpdb->prepare( $sql, $p ) : $sql ); // phpcs:ignore
+		if ( false === $r ) {
+			throw new RV_Error( 'Erreur de base de données : ' . $wpdb->last_error );
+		}
+		return (int) $r;
+	}
+
+	public static function rows( string $sql, array $p = array() ): array {
+		global $wpdb;
+		$r = $wpdb->get_results( $p ? $wpdb->prepare( $sql, $p ) : $sql, ARRAY_A ); // phpcs:ignore
+		if ( $wpdb->last_error ) {
+			throw new RV_Error( 'Erreur de base de données : ' . $wpdb->last_error );
+		}
+		return $r ?: array();
+	}
+
+	/** Écrit tout ou rien. */
+	public static function tx( callable $fn ) {
+		self::run( 'START TRANSACTION' );
+		try {
+			$r = $fn();
+			self::run( 'COMMIT' );
+			return $r;
+		} catch ( Throwable $e ) {
+			self::run( 'ROLLBACK' );
+			throw $e;
+		}
+	}
+
+	// ------------------------------------------------------------ lecture
+	public static function all(): array {
+		$int = function ( array $rows, array $keys ) {
+			foreach ( $rows as &$r ) {
+				foreach ( $keys as $k ) {
+					$r[ $k ] = null === $r[ $k ] ? null : (int) $r[ $k ];
+				}
+			}
+			return $rows;
+		};
+		return array(
+			'sources'  => $int( self::rows( 'SELECT id, name, category FROM ' . self::t( 'sources' ) . ' ORDER BY name' ), array( 'id' ) ),
+			'entries'  => $int( self::rows( 'SELECT * FROM ' . self::t( 'entries' ) . ' ORDER BY month, id' ), array( 'id', 'source_id', 'net_cents', 'hours_c', 'sessions' ) ),
+			'months'   => $int( self::rows( 'SELECT * FROM ' . self::t( 'months' ) . ' ORDER BY month' ), array( 'invest_pct', 'threshold_cents', 'invested_cents' ) ),
+			'settings' => self::settings(),
+		);
+	}
+
+	public static function settings(): array {
+		return array_merge( self::DEFAULTS, (array) get_option( self::opt( 'settings' ), array() ) );
+	}
+
+	// ------------------------------------------------------------ contrôle des saisies
+	public static function month( $v ): string {
+		if ( ! is_string( $v ) || ! preg_match( '/^20\d\d-(0[1-9]|1[0-2])$/', $v ) ) {
+			throw new RV_Error( 'Mois incorrect.' );
+		}
+		return $v;
+	}
+
+	private static function amount( $v, string $label, int $max, bool $negative = false ): int {
+		if ( null === $v || '' === $v ) {
+			return 0;
+		}
+		if ( ! is_numeric( $v ) || abs( (float) $v ) > $max || ( ! $negative && $v < 0 ) ) {
+			throw new RV_Error( "$label : valeur incorrecte." );
+		}
+		return (int) round( (float) $v );
+	}
+
+	private static function text( $v, int $max ): string {
+		return mb_substr( trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( is_scalar( $v ) ? (string) $v : '' ) ) ), 0, $max );
+	}
+
+	/** « Baby-Sitting », « BabySitting » et « Baby sitting » désignent la même source. */
+	public static function key( string $name ): string {
+		$k = preg_replace( '/[^a-z0-9]/', '', strtolower( remove_accents( $name ) ) );
+		return mb_substr( '' !== $k ? $k : md5( $name ), 0, 150 );
+	}
+
+	public static function guess( string $name ): string {
+		$n = strtolower( remove_accents( $name ) );
+		foreach ( array(
+			'autre'     => '/remboursement|impot/',
+			'prime'     => '/prime|interessement|participation|cheque|\bcse\b/',
+			'vente'     => '/vinted|leboncoin|vente/',
+			'freelance' => '/aurea|\bsites?\b|maquette|template|logo/',
+			'job'       => '/baby|coaching|bar.?man|serveur|peinture|maison/',
+			'salaire'   => '/salaire|paie\b|emploi|cdi|cdd|alternance|stage/',
+		) as $cat => $re ) {
+			if ( preg_match( $re, $n ) ) {
+				return $cat;
+			}
+		}
+		return 'autre';
+	}
+
+	// ------------------------------------------------------------ écriture
+	public static function source_id( string $name, ?string $category = null ): int {
+		global $wpdb;
+		$name = self::text( $name, 150 );
+		if ( '' === $name ) {
+			throw new RV_Error( 'Indiquez la source du revenu.' );
+		}
+		$r = self::rows( 'SELECT id FROM ' . self::t( 'sources' ) . ' WHERE name_key=%s', array( self::key( $name ) ) );
+		if ( $r ) {
+			return (int) $r[0]['id'];
+		}
+		$cat = isset( self::CATEGORIES[ $category ] ) ? $category : self::guess( $name );
+		self::run( 'INSERT INTO ' . self::t( 'sources' ) . ' (name,name_key,category) VALUES(%s,%s,%s)', array( $name, self::key( $name ), $cat ) );
+		return (int) $wpdb->insert_id;
+	}
+
+	public static function save_entry( array $d, int $id = 0 ): int {
+		global $wpdb;
+		$day = ! empty( $d['day'] ) ? (string) $d['day'] : null;
+		if ( $day && ( ! preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $day, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) ) {
+			throw new RV_Error( 'Date incorrecte.' );
+		}
+		$month = self::month( $day ? substr( $day, 0, 7 ) : ( $d['month'] ?? '' ) );
+		$v     = array( $month, self::source_id( (string) ( $d['source'] ?? '' ), $d['category'] ?? null ), self::amount( $d['net_cents'] ?? 0, 'Montant', 100000000, true ),
+			self::amount( $d['hours_c'] ?? 0, 'Heures', 74400 ), self::amount( $d['sessions'] ?? 0, 'Prestations', 1000 ), self::text( $d['note'] ?? '', 250 ) );
+		if ( ! $v[2] && ! $v[3] ) {
+			throw new RV_Error( 'Indiquez un montant ou des heures.' );
+		}
+		if ( $id ) {
+			if ( ! self::rows( 'SELECT id FROM ' . self::t( 'entries' ) . ' WHERE id=%d', array( $id ) ) ) {
+				throw new RV_Error( 'Ligne introuvable.' );
+			}
+			self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET month=%s, source_id=%d, net_cents=%d, hours_c=%d, sessions=%d, note=%s, day=' . ( $day ? '%s' : 'NULL' ) . ' WHERE id=%d',
+				array_merge( $v, $day ? array( $day ) : array(), array( $id ) ) );
+			return $id;
+		}
+		self::run( 'INSERT INTO ' . self::t( 'entries' ) . ' (month,source_id,net_cents,hours_c,sessions,note,day) VALUES(%s,%d,%d,%d,%d,%s,' . ( $day ? '%s' : 'NULL' ) . ')', array_merge( $v, $day ? array( $day ) : array() ) );
+		$new = (int) $wpdb->insert_id;
+		self::ensure_month( $month );
+		return $new;
+	}
+
+	/** Un nouveau mois reprend la règle d'investissement du mois précédent. */
+	private static function ensure_month( string $month ): void {
+		if ( self::rows( 'SELECT month FROM ' . self::t( 'months' ) . ' WHERE month=%s', array( $month ) ) ) {
+			return;
+		}
+		$p = self::rows( 'SELECT invest_pct, threshold_cents FROM ' . self::t( 'months' ) . ' WHERE month<%s ORDER BY month DESC LIMIT 1', array( $month ) );
+		self::run( 'INSERT INTO ' . self::t( 'months' ) . ' (month,invest_pct,threshold_cents) VALUES(%s,%d,%d)', array( $month, $p[0]['invest_pct'] ?? 0, $p[0]['threshold_cents'] ?? 0 ) );
+	}
+
+	public static function delete_entry( int $id ): void {
+		self::run( 'DELETE FROM ' . self::t( 'entries' ) . ' WHERE id=%d', array( $id ) );
+	}
+
+	public static function save_month( string $month, array $d ): void {
+		$month = self::month( $month );
+		$inv   = isset( $d['invested_cents'] ) && '' !== $d['invested_cents'] ? self::amount( $d['invested_cents'], 'Montant investi', 100000000 ) : null;
+		$v     = array( $month, self::amount( $d['invest_pct'] ?? 0, 'Pourcentage', 100 ), self::amount( $d['threshold_cents'] ?? 0, 'Seuil', 100000000 ) );
+		self::run( 'REPLACE INTO ' . self::t( 'months' ) . ' (month,invest_pct,threshold_cents,invested_cents) VALUES(%s,%d,%d,' . ( null === $inv ? 'NULL' : '%d' ) . ')', null === $inv ? $v : array_merge( $v, array( $inv ) ) );
+	}
+
+	/** Renomme ou reclasse une source ; si le nouveau nom existe déjà, les deux sources sont fusionnées. */
+	public static function save_source( int $id, array $d ): array {
+		$cur = self::rows( 'SELECT * FROM ' . self::t( 'sources' ) . ' WHERE id=%d', array( $id ) );
+		if ( ! $cur ) {
+			throw new RV_Error( 'Source introuvable.' );
+		}
+		$name = self::text( $d['name'] ?? $cur[0]['name'], 150 );
+		$cat  = isset( self::CATEGORIES[ $d['category'] ?? '' ] ) ? $d['category'] : $cur[0]['category'];
+		if ( '' === $name ) {
+			throw new RV_Error( 'Le nom est obligatoire.' );
+		}
+		return self::tx( function () use ( $id, $name, $cat ) {
+			$other = self::rows( 'SELECT id FROM ' . self::t( 'sources' ) . ' WHERE name_key=%s AND id<>%d', array( self::key( $name ), $id ) );
+			if ( $other ) {
+				self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET source_id=%d WHERE source_id=%d', array( $other[0]['id'], $id ) );
+				self::run( 'DELETE FROM ' . self::t( 'sources' ) . ' WHERE id=%d', array( $id ) );
+				return array( 'id' => (int) $other[0]['id'], 'merged' => true );
+			}
+			self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET name=%s, name_key=%s, category=%s WHERE id=%d', array( $name, self::key( $name ), $cat, $id ) );
+			return array( 'id' => $id, 'merged' => false );
+		} );
+	}
+
+	public static function save_settings( array $d ): void {
+		update_option( self::opt( 'settings' ), array( 'brut_pct' => max( 100, self::amount( $d['brut_pct'] ?? 125, 'Coefficient', 300 ) ),
+			'objectif_cents' => self::amount( $d['objectif_cents'] ?? 0, 'Objectif', 1000000000 ) ), false );
+	}
+
+	// ------------------------------------------------------------ sauvegarde
+	public static function dump(): array {
+		return array( 'app' => 'aurea-revenus', 'schema' => self::SCHEMA, 'date' => current_time( 'mysql' ) ) + self::all();
+	}
+
+	/** Remplace toutes les données par celles d'une sauvegarde (tout ou rien). */
+	public static function restore( $d ): void {
+		if ( ! is_array( $d ) || 'aurea-revenus' !== ( $d['app'] ?? '' ) || ! isset( $d['sources'], $d['entries'], $d['months'] ) ) {
+			throw new RV_Error( "Ce fichier n'est pas une sauvegarde Aurea Revenus." );
+		}
+		self::tx( function () use ( $d ) {
+			foreach ( array( 'entries', 'months', 'sources' ) as $t ) {
+				self::run( 'DELETE FROM ' . self::t( $t ) );
+			}
+			$names = array();
+			foreach ( $d['sources'] as $s ) {
+				$names[ (int) $s['id'] ] = (string) $s['name'];
+				self::source_id( (string) $s['name'], $s['category'] ?? null );
+			}
+			foreach ( $d['months'] as $m ) {
+				self::save_month( (string) $m['month'], $m );
+			}
+			foreach ( $d['entries'] as $e ) {
+				self::save_entry( array( 'source' => $names[ (int) $e['source_id'] ] ?? '' ) + $e );
+			}
+		} );
+		if ( ! empty( $d['settings'] ) ) {
+			self::save_settings( (array) $d['settings'] );
+		}
+	}
+}

@@ -1,0 +1,20 @@
+/* node tests/calc.test.js (données fictives) */
+const assert = require("assert"), C = require("../assets/calc.js");
+const e = (month, source_id, net, h, id = 0) => ({ id, month, source_id, net_cents: net * 100, hours_c: Math.round(h * 100), sessions: 1 });
+const S = [{ id: 1, name: "Emploi", category: "salaire" }, { id: 2, name: "Prime", category: "prime" }];
+let s = C.sum([e("2026-01", 1, 2000, 100), e("2026-01", 2, 500, 0)]);
+assert.deepStrictEqual([s.net, s.rate, s.hours], [250000, 2000, 10000], "la prime sans heures ne gonfle pas le taux horaire");
+assert.strictEqual(C.sum([]).rate, null);
+assert.deepStrictEqual([C.shift("2026-01", -1), C.shift("2025-12", 1), C.shift("2026-03", -12)], ["2025-12", "2026-01", "2025-03"]);
+const m = (p, t, r = null) => ({ invest_pct: p, threshold_cents: t * 100, invested_cents: r });
+assert.deepStrictEqual([C.invest(150000, m(50, 2000)), C.invest(300000, m(50, 2000)), C.invest(499500, m(0, 4000)), C.invest(300000, m(50, 2000, 0)), C.invest(300000, m(10, 0))], [75000, 200000, 99500, 0, 30000]);
+const D = { sources: S, months: [m(50, 2000)].map((x) => ({ month: "2026-01", ...x })), entries: [e("2025-01", 1, 1000, 50), e("2025-06", 1, 9000, 50), e("2026-01", 1, 2000, 50), e("2026-02", 1, 1000, 50)] };
+const y = C.year(D, 2026);
+assert.deepStrictEqual([y.net, y.months, y.avg, y.prev.net, y.cur.net, y.compared, y.invested], [300000, 2, 150000, 100000, 200000, 1, 100000], "seuls les mêmes mois sont comparés");
+assert.strictEqual(C.projection(D, 2026, "2026-03-10"), 1800000);
+assert.strictEqual(C.projection(D, 2025, "2026-03-10"), null);
+const R = { entries: Array.from({ length: 13 }, (_, i) => e(C.shift("2025-01", i), 1, i + 1, 1)) };
+assert.deepStrictEqual(C.rolling(R).map((r) => r.v / 100), [78, 90]);
+assert.deepStrictEqual(C.suspects([1, 1.5, 15, 2, 3].map((h, i) => e("2026-0" + (i + 1), 1, 100, h, i))).map((x) => x.id), [2]);
+assert.deepStrictEqual(C.bySource(D.entries, S).map((r) => [r.name, r.net, r.last]), [["Emploi", 1300000, "2026-02"]]);
+console.log("calculs : tous les tests passent");
