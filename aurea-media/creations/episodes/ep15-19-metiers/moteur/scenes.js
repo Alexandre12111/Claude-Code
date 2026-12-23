@@ -334,7 +334,7 @@ const SCENES = {
       const tt = w0('l04', iw('l04', /^est/)) + 0.05, t2 = TL.act + 0.12, sb = versAppel(t, t2, 118, PM.p3b.appel), sA = versAppel(t, tt, YH, PM.p3.appel), z = PM.p3.date;
       const pt = tele(g, t, TL.tr4, 1.54, sA, [['p3', -1], ['p3b', tt + 0.08, sb]], (c, s) => { if (t < tt) { if (t > TL.p3a - 0.15) { const p = prog(t, TL.p3a - 0.15, TL.p3a + 0.1); c.beginPath(); c.arc(z[0] + z[2] / 2, z[1] - s + z[3] / 2, 43, -1.6, -1.6 + 6.283 * p); c.lineWidth = 8; c.strokeStyle = '#D9523C'; c.stroke(); } lueur(c, PM.p3.appel, s, prog(t, tt - 0.35, tt - 0.2), t); } else { lueur(c, PM.p3b.cible, sb, fen(t, TL.p3b, TL.donc), t); lueur(c, PM.p3b.appel, sb, prog(t, TL.donc - 0.1, TL.donc + 0.1), t); } });
       badge(g, t, 3, TL.trois + 0.6, TL.tr5 + 0.5); if (t < tt + 0.4) doigt(g, pt, PM.p3.appel, sA, t, tt); else doigt(g, pt, PM.p3b.appel, sb, t, t2);
-      motHaut(g, 'LIBRE !', t, TL.p3b, TL.donc - 0.1, 120); FX.pluie(g, 540, 1150, 430, t, t2 + 0.05, 9); mot(g, 'RÉSERVÉ !', 560, 830, t, t2 + 0.1, TL.tr5 + 0.5, 116, GOLDS, 150, 1.8);
+      motHaut(g, 'LIBRE !', t, TL.p3b, TL.donc - 0.1, 120); FX.pluie(g, 540, 1150, 430, t, t2 + 0.05, 9); mot(g, 'RÉSERVÉ !', 560, 782, t, t2 + 0.1, TL.tr5 + 0.5, 88, GOLDS, 104, 1.9);
     } } };
 const SCENE = SCENES[FI.m];
 SCENE.init = async () => { A.bgB = await BDK.layer(BG_METIERS[FI.m](), [0, 0, 1080, 1920], 1080, 1920, ['couvreur', 'garagiste', 'restaurateur'].includes(FI.m) ? bdNight : (c, w, h) => bdDay(c, w, h, '#7A5A3A')); if (FI.m === 'menuisier') A.dressing = await loadImg('../sites/photos/men-hero.webp'); };
