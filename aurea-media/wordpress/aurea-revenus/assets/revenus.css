@@ -28,3 +28,6 @@ i[data-i] { display: inline-flex; }
 .sidebar .accent { width: 100%; }
 @media (max-width: 900px) { .cards { grid-template-columns: 1fr 1fr; } .card { padding: 13px 14px; } .card .value { font-size: 21px; } .chart-panel { padding: 14px; } .chart { height: 200px; } .split { grid-template-columns: minmax(0, 1fr); gap: 0; } .hide-sm { display: none; } td, th { padding: 10px; } td.name { white-space: normal; min-width: 120px; } }
 @media (max-width: 900px) { .panel-pad button, .panel-pad .btn { white-space: normal; max-width: 100%; } }
+.pending { margin-bottom: 12px; border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.pending .issues li > .pbtn:not(.badge) { flex: none; display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 900px) { .pending li { flex-wrap: wrap; } .pending li > span:not(.badge):not(.pbtn) { flex: 1 1 100%; } }

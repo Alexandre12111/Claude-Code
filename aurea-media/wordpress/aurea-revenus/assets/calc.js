@@ -58,6 +58,28 @@ const Calc = {
       let t = 0; for (let i = 0; i < 12; i++) t += by[Calc.shift(m, -i)] ? Calc.sum(by[Calc.shift(m, -i)]).net : 0; out.push({ month: m, v: t }); }
     return out;
   },
+  /* Jours ouvrés du mois : du lundi au vendredi, hors jours fériés français. */
+  workdays(month) {
+    const [y, m] = month.split("-").map(Number), a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+      l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, k = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * k + 114, easter = Date.UTC(y, Math.floor(n / 31) - 1, n % 31 + 1);
+    const off = new Set([[1, 1], [5, 1], [5, 8], [7, 14], [8, 15], [11, 1], [11, 11], [12, 25]].map(([p, d]) => Date.UTC(y, p - 1, d)).concat([1, 39, 50].map((d) => easter + d * 864e5)));
+    let t = 0; for (let d = 1; d <= Calc.daysIn(month); d++) { const x = Date.UTC(y, m - 1, d), w = new Date(x).getUTCDay(); if (w && w < 6 && !off.has(x)) t++; }
+    return t;
+  },
+  /* Revenus récurrents attendus et pas encore saisis, jusqu'au mois en cours. Montant : le dernier connu. Heures : jours ouvrés x durée d'une journée. */
+  pending(data, today) {
+    const now = today.slice(0, 7), out = [];
+    for (const s of data.sources.filter((x) => x.recurring_since)) {
+      const mine = data.entries.filter((e) => e.source_id === s.id), skip = (s.skips || "").split(",");
+      for (let m = [Calc.shift(s.recurring_since, 1), Calc.shift(now, -11)].sort()[1]; m <= now; m = Calc.shift(m, 1)) {
+        if (skip.includes(m) || mine.some((e) => e.month === m)) continue;
+        const l = mine.filter((e) => e.month < m).sort((a, b) => a.month.localeCompare(b.month) || a.net_cents - b.net_cents).pop(); if (!l) continue;
+        const daily = l.sessions >= 4 && l.hours_c > 0, days = daily ? Calc.workdays(m) : l.sessions;
+        out.push({ source_id: s.id, month: m, net_cents: l.net_cents, sessions: days, hours_c: daily ? Math.round(l.hours_c / l.sessions * days) : l.hours_c, daily, from: l.month });
+      }
+    }
+    return out.sort((a, b) => a.month.localeCompare(b.month));
+  },
   /* Heures inhabituelles : au moins 4 fois la médiane de la même source (15 saisi pour 1,5 par exemple). */
   suspects(entries) {
     const o = {}; for (const e of entries) if (e.hours_c > 0) (o[e.source_id] = o[e.source_id] || []).push(e);

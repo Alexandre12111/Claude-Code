@@ -64,6 +64,26 @@ RV_Store::save_entry( array( 'month' => '2026-03', 'source' => '=1+1', 'net_cent
 eq( false !== strpos( RV_Api::csv(), "\"'=1+1\"" ), true, 'formule neutralisée dans le CSV' );
 RV_Store::restore( json_decode( wp_json_encode( $d ), true ) );
 eq( array_sum( array_column( RV_Store::all()['entries'], 'net_cents' ) ), array_sum( array_column( $d['entries'], 'net_cents' ) ), 'restauration' );
+// revenus récurrents
+foreach ( array( '2026-04', '2026-05', '2026-06' ) as $mo ) {
+	RV_Store::save_entry( array( 'month' => $mo, 'source' => 'Mon salaire', 'net_cents' => 200000, 'hours_c' => 14000, 'sessions' => 20 ) );
+	RV_Store::save_entry( array( 'month' => $mo, 'source' => 'Site abonné', 'net_cents' => 10000 ) );
+}
+RV_Store::save_entry( array( 'month' => '2026-05', 'source' => 'Emploi ponctuel', 'net_cents' => 9000 ) );
+RV_Store::run( 'ALTER TABLE ' . RV_Store::t( 'sources' ) . ' DROP COLUMN recurring_since, DROP COLUMN skips' ); // base de la version 1.0
+update_option( RV_Store::opt( 'schema' ), 1 );
+RV_Store::maybe_install();
+$rec = function () { $o = array(); foreach ( RV_Store::all()['sources'] as $s ) { if ( $s['recurring_since'] ) { $o[ $s['name'] ] = $s['recurring_since'] . '|' . $s['skips']; } } return $o; };
+$sid = function ( $n ) { return array_column( RV_Store::all()['sources'], 'id', 'name' )[ $n ]; };
+eq( $rec(), array( 'Mon salaire' => '2026-06|' ), 'mise à jour : seul le salaire régulier devient récurrent' );
+RV_Store::skip( $sid( 'Mon salaire' ), '2026-07' );
+RV_Store::skip( $sid( 'Mon salaire' ), '2026-07' );
+RV_Store::save_source( $sid( 'Mon salaire' ), array( 'name' => 'Salaire A' ) );
+eq( $rec(), array( 'Salaire A' => '2026-06|2026-07' ), 'renommer conserve la récurrence' );
+RV_Store::restore( json_decode( wp_json_encode( RV_Store::dump() ), true ) );
+eq( $rec(), array( 'Salaire A' => '2026-06|2026-07' ), 'sauvegarde et restauration' );
+RV_Store::save_source( $sid( 'Salaire A' ), array( 'recurring' => false ) );
+eq( $rec(), array(), 'désactivation' );
 // accès
 $r = function ( $u ) { wp_set_current_user( $u ); return rest_do_request( new WP_REST_Request( 'GET', '/aurea-revenus/v1/all' ) )->get_status(); };
 eq( array( $r( 0 ), $r( 1 ) ), array( 401, 200 ), 'accès réservé à l\'administrateur' );

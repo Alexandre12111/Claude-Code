@@ -16,6 +16,7 @@ class RV_Api {
 				array( 'DELETE', '/entries/(?P<id>\d+)', 'delete_entry' ),
 				array( 'PUT', '/months/(?P<month>[\d-]+)', 'save_month' ),
 				array( 'PUT', '/sources/(?P<id>\d+)', 'save_source' ),
+				array( 'POST', '/sources/(?P<id>\d+)/skip', 'skip' ),
 				array( 'PUT', '/settings', 'save_settings' ),
 				array( 'POST', '/import', 'import' ),
 				array( 'POST', '/import/undo', 'undo' ),
@@ -69,6 +70,11 @@ class RV_Api {
 
 	private static function save_source( $q ): array {
 		return RV_Store::save_source( (int) $q->get_url_params()['id'], self::body( $q ) );
+	}
+
+	private static function skip( $q ): array {
+		RV_Store::skip( (int) $q->get_url_params()['id'], (string) ( self::body( $q )['month'] ?? '' ) );
+		return array( 'ok' => true );
 	}
 
 	private static function save_settings( $q ): array {

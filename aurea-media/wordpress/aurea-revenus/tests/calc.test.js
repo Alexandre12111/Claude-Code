@@ -17,4 +17,8 @@ const R = { entries: Array.from({ length: 13 }, (_, i) => e(C.shift("2025-01", i
 assert.deepStrictEqual(C.rolling(R).map((r) => r.v / 100), [78, 90]);
 assert.deepStrictEqual(C.suspects([1, 1.5, 15, 2, 3].map((h, i) => e("2026-0" + (i + 1), 1, 100, h, i))).map((x) => x.id), [2]);
 assert.deepStrictEqual(C.bySource(D.entries, S).map((r) => [r.name, r.net, r.last]), [["Emploi", 1300000, "2026-02"]]);
+assert.deepStrictEqual(["2026-05", "2026-12", "2027-01", "2027-05"].map(C.workdays), [17, 22, 20, 19], "jours ouvrés français");
+const P = { sources: [{ id: 1, recurring_since: "2026-11", skips: "2027-01" }, { id: 2, recurring_since: null, skips: "" }], entries: [{ ...e("2026-11", 1, 2000, 126), sessions: 18 }, e("2026-11", 2, 100, 0)] };
+assert.deepStrictEqual(C.pending(P, "2027-02-03").map((p) => [p.source_id, p.month, p.net_cents, p.sessions, p.hours_c]), [[1, "2026-12", 200000, 22, 15400], [1, "2027-02", 200000, 20, 14000]], "seule la source récurrente, sans le mois ignoré");
+assert.strictEqual(C.pending(P, "2026-11-30").length, 0);
 console.log("calculs : tous les tests passent");

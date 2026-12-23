@@ -6,7 +6,7 @@ class RV_Error extends Exception {}
 
 class RV_Store {
 
-	const SCHEMA     = 1;
+	const SCHEMA     = 2;
 	const CATEGORIES = array( 'salaire' => 'Salaire', 'prime' => 'Primes et avantages', 'freelance' => 'Sites et freelance', 'job' => 'Petits boulots', 'vente' => 'Ventes', 'autre' => 'Autre' );
 	const DEFAULTS   = array( 'brut_pct' => 125, 'objectif_cents' => 0 );
 
@@ -39,7 +39,20 @@ class RV_Store {
 		self::run( 'CREATE TABLE IF NOT EXISTS ' . self::t( 'entries' ) . " (id BIGINT AUTO_INCREMENT PRIMARY KEY, month CHAR(7) NOT NULL, day DATE NULL, source_id BIGINT NOT NULL, net_cents BIGINT NOT NULL DEFAULT 0,
 			hours_c INT NOT NULL DEFAULT 0, sessions INT NOT NULL DEFAULT 0, note VARCHAR(250) NOT NULL DEFAULT '', KEY month (month), KEY source_id (source_id)) ENGINE=InnoDB $c" );
 		self::run( 'CREATE TABLE IF NOT EXISTS ' . self::t( 'months' ) . " (month CHAR(7) PRIMARY KEY, invest_pct INT NOT NULL DEFAULT 0, threshold_cents BIGINT NOT NULL DEFAULT 0, invested_cents BIGINT NULL) ENGINE=InnoDB $c" );
+		if ( ! self::rows( 'SHOW COLUMNS FROM ' . self::t( 'sources' ) . " LIKE 'recurring_since'" ) ) {
+			self::run( 'ALTER TABLE ' . self::t( 'sources' ) . " ADD COLUMN recurring_since CHAR(7) NULL, ADD COLUMN skips VARCHAR(250) NOT NULL DEFAULT ''" );
+			self::detect_salary();
+		}
 		update_option( self::opt( 'schema' ), self::SCHEMA, false );
+	}
+
+	/** Mise à jour vers la 1.1 : le salaire présent sur chacun des 3 derniers mois devient récurrent. Rien d'autre. */
+	public static function detect_salary(): void {
+		$e = self::t( 'entries' );
+		$m = array_column( self::rows( "SELECT DISTINCT month FROM $e ORDER BY month DESC LIMIT 3" ), 'month' );
+		if ( 3 === count( $m ) ) {
+			self::run( 'UPDATE ' . self::t( 'sources' ) . " s SET recurring_since=%s WHERE category='salaire' AND 3=(SELECT COUNT(DISTINCT month) FROM $e e WHERE e.source_id=s.id AND e.month IN (%s,%s,%s))", array_merge( array( $m[0] ), $m ) );
+		}
 	}
 
 	public static function run( string $sql, array $p = array() ): int {
@@ -84,7 +97,7 @@ class RV_Store {
 			return $rows;
 		};
 		return array(
-			'sources'  => $int( self::rows( 'SELECT id, name, category FROM ' . self::t( 'sources' ) . ' ORDER BY name' ), array( 'id' ) ),
+			'sources'  => $int( self::rows( 'SELECT id, name, category, recurring_since, skips FROM ' . self::t( 'sources' ) . ' ORDER BY name' ), array( 'id' ) ),
 			'entries'  => $int( self::rows( 'SELECT * FROM ' . self::t( 'entries' ) . ' ORDER BY month, id' ), array( 'id', 'source_id', 'net_cents', 'hours_c', 'sessions' ) ),
 			'months'   => $int( self::rows( 'SELECT * FROM ' . self::t( 'months' ) . ' ORDER BY month' ), array( 'invest_pct', 'threshold_cents', 'invested_cents' ) ),
 			'settings' => self::settings(),
@@ -210,19 +223,46 @@ class RV_Store {
 		}
 		$name = self::text( $d['name'] ?? $cur[0]['name'], 150 );
 		$cat  = isset( self::CATEGORIES[ $d['category'] ?? '' ] ) ? $d['category'] : $cur[0]['category'];
+		$rec  = $cur[0]['recurring_since'];
+		if ( isset( $d['recurring'] ) ) { // activé : les propositions commencent après le dernier mois saisi
+			$last = self::rows( 'SELECT MAX(month) m FROM ' . self::t( 'entries' ) . ' WHERE source_id=%d', array( $id ) )[0]['m'];
+			$rec  = $d['recurring'] ? ( $rec ?: ( $last ?: current_time( 'Y-m' ) ) ) : null;
+		}
 		if ( '' === $name ) {
 			throw new RV_Error( 'Le nom est obligatoire.' );
 		}
-		return self::tx( function () use ( $id, $name, $cat ) {
+		return self::tx( function () use ( $id, $name, $cat, $rec ) {
 			$other = self::rows( 'SELECT id FROM ' . self::t( 'sources' ) . ' WHERE name_key=%s AND id<>%d', array( self::key( $name ), $id ) );
 			if ( $other ) {
 				self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET source_id=%d WHERE source_id=%d', array( $other[0]['id'], $id ) );
+				if ( $rec ) {
+					self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET recurring_since=COALESCE(recurring_since,%s) WHERE id=%d', array( $rec, $other[0]['id'] ) );
+				}
 				self::run( 'DELETE FROM ' . self::t( 'sources' ) . ' WHERE id=%d', array( $id ) );
 				return array( 'id' => (int) $other[0]['id'], 'merged' => true );
 			}
 			self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET name=%s, name_key=%s, category=%s WHERE id=%d', array( $name, self::key( $name ), $cat, $id ) );
+			self::set_recurring( $id, $rec );
 			return array( 'id' => $id, 'merged' => false );
 		} );
+	}
+
+	private static function set_recurring( int $id, ?string $since, ?string $skips = null ): void {
+		self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET recurring_since=' . ( $since ? '%s' : 'NULL' ) . ' WHERE id=%d', $since ? array( $since, $id ) : array( $id ) );
+		if ( null !== $skips ) {
+			self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET skips=%s WHERE id=%d', array( $skips, $id ) );
+		}
+	}
+
+	/** « Pas ce mois ci » : la proposition de ce mois n'est plus affichée. */
+	public static function skip( int $id, string $month ): void {
+		$cur = self::rows( 'SELECT * FROM ' . self::t( 'sources' ) . ' WHERE id=%d', array( $id ) );
+		if ( ! $cur ) {
+			throw new RV_Error( 'Source introuvable.' );
+		}
+		$l = array_unique( array_merge( array_filter( explode( ',', $cur[0]['skips'] ) ), array( self::month( $month ) ) ) );
+		sort( $l );
+		self::set_recurring( $id, $cur[0]['recurring_since'], implode( ',', array_slice( $l, -24 ) ) );
 	}
 
 	public static function save_settings( array $d ): void {
@@ -247,7 +287,10 @@ class RV_Store {
 			$names = array();
 			foreach ( $d['sources'] as $s ) {
 				$names[ (int) $s['id'] ] = (string) $s['name'];
-				self::source_id( (string) $s['name'], $s['category'] ?? null );
+				$sid = self::source_id( (string) $s['name'], $s['category'] ?? null );
+				if ( ! empty( $s['recurring_since'] ) ) {
+					self::set_recurring( $sid, self::month( $s['recurring_since'] ), preg_replace( '/[^\d,-]/', '', substr( (string) ( $s['skips'] ?? '' ), 0, 250 ) ) );
+				}
 			}
 			foreach ( $d['months'] as $m ) {
 				self::save_month( (string) $m['month'], $m );
