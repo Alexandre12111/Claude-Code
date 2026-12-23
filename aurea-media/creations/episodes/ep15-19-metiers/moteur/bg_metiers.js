@@ -56,5 +56,71 @@
     ['#C24F62', '#E9B53E', '#4B8F6B', '#F1E2CC', '#5B8FD6', '#B07AB8', '#E27B4A'].forEach((c, i) => { const x = 620 + i * 62, y = 1240 + 46 * Math.sin((i + .8) / 7.6 * Math.PI); s += `<path d="M ${x} ${y} L ${x - 44} ${y + 40} L ${x - 40} ${y + 220 + (i % 3) * 30} L ${x + 44} ${y + 224 + (i % 2) * 36} L ${x + 46} ${y + 40} Z" fill="${c}" ${st(6)}/><path d="M ${x} ${y} v -14" ${st(6)}/>`; });
     return s;
   };
+
+  // ---------- épisodes 20 à 26 ----------
+  const nuage = (x, y, k) => `<path d="M ${x - 90 * k} ${y} q -6 ${-44 * k} ${38 * k} ${-42 * k} q ${14 * k} ${-46 * k} ${60 * k} ${-24 * k} q ${46 * k} ${-14 * k} ${50 * k} ${28 * k} q ${36 * k} 4 ${28 * k} ${38 * k} Z" fill="#fff" ${st(5)}/>`;
+  const arbreR = (x, y, r, c) => `<path d="M ${x} ${y + r * .4} V ${y + r * 1.9}" stroke="${L}" stroke-width="${r * .3 + 10}"/><path d="M ${x} ${y + r * .4} V ${y + r * 1.9}" stroke="#8A5A36" stroke-width="${r * .3}"/>` + [[0, 0, 1], [-.7, .35, .7], [.7, .35, .7]].map(([a, b, k]) => `<circle cx="${x + a * r}" cy="${y + b * r}" r="${r * k}" fill="${c}" ${st(6)}/>`).join('') + `<circle cx="${x - r * .2}" cy="${y + r * .15}" r="${r * .72}" fill="${c}"/>`;
+
+  B.macon = () => {   // le jardin de Lucas : une petite maison, de la place à côté
+    let s = `<defs>${lg('a1', '#7CC4EA', '#FBF0D4')}</defs><rect width="1080" height="1920" fill="url(#a1)"/>` + nuage(880, 720, .9) + nuage(180, 800, .8);
+    s += `<path d="M -20 1420 Q 240 1240 560 1380 T 1100 1330 V 1700 H -20 Z" fill="#8FC98A" ${st(6)}/>` + arbreR(90, 1190, 100, '#4E9A52');
+    return s + `<rect x="-20" y="1620" width="1120" height="320" fill="#5FAE57" ${st(7)}/><path d="M 420 1920 Q 560 1760 610 1632 L 700 1632 Q 700 1780 620 1920 Z" fill="#E6D2A8" ${st(5)}/>` + Array.from({ length: 14 }, (_, i) => `<path d="M ${(i * 173) % 1080} ${1690 + (i * 61) % 200} q 6 -26 14 0 q 6 -30 16 0" fill="none" stroke="#3E8A4E" stroke-width="6" stroke-linecap="round"/>`).join('');
+  };
+
+  B.coiffeur = () => {   // la chambre d'Inès : miroir, guirlande, robe de fête
+    let s = `<defs>${lg('q1', '#8E5A92', '#C98BA8')}${lg('q2', '#1D2450', '#47437A')}</defs><rect width="1080" height="1920" fill="url(#q1)"/>`;
+    for (let x = 20; x < 1080; x += 90) s += `<path d="M ${x} 600 V 1640" stroke="#A56C9E" stroke-width="16" opacity=".55"/>`;
+    s += `<path d="M -10 640 Q 180 760 360 660 T 720 660 T 1090 650" fill="none" ${st(5)}/>`; for (let i = 0; i < 16; i++) { const x = 20 + i * 70, y = 672 + 34 * Math.sin(i * 1.15 + .4); s += `<circle cx="${x}" cy="${y + 16}" r="15" fill="${['#F4CF57', '#F29BB8', '#8CC8F2', '#B7E08A'][i % 4]}" ${st(4)}/>`; }
+    s += fenetre(50, 800, 230, 320, 'url(#q2)') + `<circle cx="210" cy="880" r="30" fill="#FFF1C9"/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#F1E2EC" ${st(6)}/>` + sol('#8A5A62', '#6E424C');
+    s += `<rect x="560" y="1400" width="470" height="290" rx="14" fill="#F1E2CC" ${st(7)}/><path d="M 560 1500 H 1030 M 795 1500 V 1690" ${st(6)}/><circle cx="765" cy="1595" r="11" fill="#C9A04A" ${st(4)}/><circle cx="825" cy="1595" r="11" fill="#C9A04A" ${st(4)}/>`;
+    [['#D94F7C', 620, 90], ['#5B8FD6', 690, 70], ['#F4CF57', 960, 84]].forEach(([c, x, h]) => { s += `<rect x="${x - 24}" y="${1400 - h}" width="48" height="${h}" rx="10" fill="${c}" ${st(5)}/><rect x="${x - 12}" y="${1400 - h - 24}" width="24" height="26" fill="#F1E2CC" ${st(4)}/>`; });
+    return s;
+  };
+
+  B.restaurateur = () => {   // la rue le soir, bras dessus bras dessous
+    let s = `<defs>${lg('r1', '#2A2F5E', '#C97A6A')}</defs><rect width="1080" height="1920" fill="url(#r1)"/>`;
+    for (let i = 0; i < 24; i++) s += `<circle cx="${(i * 277) % 1080}" cy="${600 + (i * 97) % 240}" r="${2 + i % 3}" fill="#FFF6DC" opacity=".8"/>`;
+    [['#8E4A4A', -30, 330, 520], ['#5E4A78', 300, 330, 610], ['#A8643E', 630, 470, 560]].forEach(([c, x, w, h], k) => { s += `<rect x="${x}" y="${1640 - h - 260}" width="${w}" height="${h + 260}" fill="${c}" ${st(7)}/>`; for (let r = 0; r < 3; r++) for (let i = 0; i < Math.floor(w / 130); i++) s += `<rect x="${x + 36 + i * 125}" y="${1640 - h - 210 + r * 150}" width="66" height="96" fill="${(i + r + k) % 3 ? '#F7C76A' : '#3A3358'}" ${st(5)}/>`; });
+    [[-10, 320, '#D9523C'], [330, 280, '#3E8C7A'], [650, 420, '#C9A04A']].forEach(([x, w, c]) => { s += `<rect x="${x + 10}" y="1390" width="${w - 20}" height="250" fill="#FFE2A0" ${st(6)}/>`; const n = Math.round(w / 56); for (let i = 0; i < n; i++) s += `<path d="M ${x + i * w / n} 1330 h ${w / n} v 58 q ${-w / n / 2} 34 ${-w / n} 0 Z" fill="${i % 2 ? '#FBF3E2' : c}" ${st(5)}/>`; });
+    s += `<rect x="-20" y="1640" width="1120" height="300" fill="#4A4666"/><path d="M -20 1640 H 1100" ${st(7)}/>`; for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) s += `<rect x="${-60 + i * 140 + (r % 2) * 70}" y="${1662 + r * 66}" width="124" height="52" rx="14" fill="#5B5678" stroke="#3A3654" stroke-width="5"/>`;
+    return s;
+  };
+
+  B.carreleur = () => {   // la douche de Camille
+    let s = `<rect width="1080" height="1920" fill="#CFE8EA"/>`;
+    for (let y = 600; y < 1700; y += 110) for (let x = -20 - ((y / 110 | 0) % 2) * 80; x < 1100; x += 160) s += `<rect x="${x}" y="${y}" width="154" height="104" rx="6" fill="${['#DDF1F3', '#C6E3E7', '#D4ECEE'][(x * 7 + y) % 3 | 0] || '#D4ECEE'}" stroke="#94BCC2" stroke-width="6"/>`;
+    s += `<rect x="-20" y="1000" width="1120" height="50" fill="#3FA0AE" ${st(5)}/>`;
+    // colonne de douche
+    s += `<path d="M 900 1420 V 760 Q 900 700 840 700 H 790" fill="none" stroke="${L}" stroke-width="40" stroke-linecap="round"/><path d="M 900 1420 V 760 Q 900 700 840 700 H 790" fill="none" stroke="#C9CFDA" stroke-width="26" stroke-linecap="round"/><path d="M 690 760 Q 700 700 780 696 Q 850 700 860 760 Z" fill="#DCE2EA" ${st(7)}/><rect x="830" y="1210" width="140" height="66" rx="30" fill="#DCE2EA" ${st(7)}/><circle cx="830" cy="1243" r="34" fill="#D9523C" ${st(6)}/><circle cx="970" cy="1243" r="34" fill="#5B8FD6" ${st(6)}/>`;
+    s += `<path d="M 1010 1080 L 985 1130 L 1020 1180 L 990 1250 M 985 1130 L 950 1150" fill="none" ${st(7)}/>`;
+    return s + `<rect x="430" y="1600" width="680" height="110" rx="24" fill="#F6F8F8" ${st(8)}/>` + sol('#7FB3BA', '#5E979F', 1706);
+  };
+
+  B.coach = () => {   // le salon de Julie, le 1er janvier : canapé, restes de fête
+    let s = `<defs>${lg('s1', '#F0B98A', '#E59A6E')}${lg('s2', '#BFE0F2', '#F3FAFD')}</defs><rect width="1080" height="1920" fill="url(#s1)"/>`;
+    for (let i = 0; i < 9; i++) s += `<path d="M ${i * 136 - 20} 600 l 68 90 l 68 -90 Z" fill="${['#D9523C', '#F4CF57', '#3E8C7A'][i % 3]}" ${st(5)}/>`; s += `<path d="M -20 602 H 1100" ${st(8)}/>`;
+    s += fenetre(50, 800, 260, 330, 'url(#s2)'); for (let i = 0; i < 12; i++) s += `<circle cx="${70 + (i * 71) % 220}" cy="${830 + (i * 97) % 280}" r="7" fill="#fff" stroke="#9CC4DA" stroke-width="2"/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#F8E8D4" ${st(6)}/>` + sol('#9A6440', '#7C4C2C');
+    return s + `<g transform="translate(500 655) scale(.62)">${Sofa()}</g>`;
+  };
+
+  B.demenageur = () => {   // la rue du nouvel appartement
+    let s = `<defs>${lg('d1', '#8FCBF0', '#F4F3DC')}</defs><rect width="1080" height="1920" fill="url(#d1)"/>` + nuage(170, 760, .9);
+    s += `<rect x="430" y="700" width="700" height="940" fill="#E9A66C" ${st(8)}/><rect x="410" y="660" width="740" height="60" fill="#C97A46" ${st(7)}/>`; for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) s += `<rect x="${490 + i * 200}" y="${780 + r * 220}" width="120" height="140" fill="#CDE6F2" ${st(6)}/><path d="M ${550 + i * 200} ${780 + r * 220} v 140" ${st(4)}/><rect x="${476 + i * 200}" y="${926 + r * 220}" width="148" height="20" fill="#F6EAD6" ${st(5)}/>`;
+    s += arbreR(110, 1180, 120, '#5DA957');
+    s += `<rect x="-20" y="1640" width="1120" height="60" fill="#D9D3C6" ${st(7)}/><rect x="-20" y="1700" width="1120" height="240" fill="#5A6074" ${st(6)}/>`; for (let k = 0; k < 5; k++) s += `<path d="M ${-60 + k * 260} 1850 h 150" stroke="#F1E2CC" stroke-width="18"/>`;
+    return s;
+  };
+
+  B.photographe = () => {   // le jardin de la cérémonie rêvée, au soleil couchant
+    let s = `<defs>${lg('f1', '#F2A7B4', '#FCE7BE')}</defs><rect width="1080" height="1920" fill="url(#f1)"/><circle cx="800" cy="1180" r="190" fill="#FFF3C4" opacity=".9"/><circle cx="800" cy="1180" r="130" fill="#FFE58A"/>`;
+    s += `<path d="M -20 1440 Q 260 1290 560 1410 T 1100 1370 V 1700 H -20 Z" fill="#9CBF7E" ${st(6)}/><rect x="-20" y="1560" width="1120" height="380" fill="#7DB26A" ${st(7)}/><path d="M 640 1562 L 960 1562 L 1100 1940 L 500 1940 Z" fill="#FBF3E6" ${st(5)}/>`;
+    s += `<path d="M 610 1600 V 1200 Q 610 1010 800 1010 Q 990 1010 990 1200 V 1600" fill="none" stroke="${L}" stroke-width="40"/><path d="M 610 1600 V 1200 Q 610 1010 800 1010 Q 990 1010 990 1200 V 1600" fill="none" stroke="#FBF8F0" stroke-width="26"/>`;
+    const fl = (x, y, r, c) => { let q = ''; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; q += `<circle cx="${x + Math.cos(a) * r}" cy="${y + Math.sin(a) * r}" r="${r * .72}" fill="${c}" ${st(4)}/>`; } return q + `<circle cx="${x}" cy="${y}" r="${r * .6}" fill="#F4CF57" ${st(4)}/>`; };
+    for (let i = 0; i < 17; i++) { const a = Math.PI + i / 16 * Math.PI, x = 800 + Math.cos(a) * 190, y = 1200 + Math.sin(a) * 190; s += `<ellipse cx="${x + 18}" cy="${y + 16}" rx="28" ry="16" fill="#5B9A55" ${st(4)} transform="rotate(${i * 40} ${x} ${y})"/>` + fl(x, y, 22, ['#fff', '#F29BB8', '#E9657F'][i % 3]); }
+    [[610, 1290], [610, 1400], [990, 1290], [990, 1400]].forEach(([x, y], i) => { s += fl(x, y, 20, ['#F29BB8', '#fff'][i % 2]); });
+    return s;
+  };
   window.BG_METIERS = B;
 })();

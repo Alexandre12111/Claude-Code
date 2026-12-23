@@ -322,6 +322,25 @@ def situation():
         place(scotch(), a, -27, 0.3); place(coup_sourd(120, 60, 0.3, 0.6), a + 0.5, -23, 0.3); place(tampon(), b - 0.03, -22, 0.3)
     elif 'paysagiste' in EP:
         place(oiseaux(d + 0.3, 5), TL['tr0'], -29, -0.2); place(balayage(bruit(0.9), 2500, 900) * env(0.9, 0.2, 0.7, 1.5), a, -30, 0.3); place(tampon(), b - 0.03, -21, 0.3)
+    # --- épisodes 20 à 26
+    elif 'macon' in EP:
+        place(oiseaux(d, 11), TL['tr0'], -31, -0.2); place(tampon(), a + 0.08, -21, 0.3); place(coup_sourd(110, 60, 0.3, 0.5), a + 0.2, -25, 0.3)
+    elif 'coiffeur' in EP:
+        for k, o in enumerate([TL['tr0'] + 0.35, b - 0.1, b + 0.28]): place(balayage(bruit(0.22), 1800, 5200) * env(0.22, 0.02, 0.2, 1.4), o, -25, 0.35); place(tic(1500 + 200 * k, 1.0), o + 0.05, -24, 0.35)
+        place(tampon(), b + 0.32, -23, 0.3)
+    elif 'restaurateur' in EP:
+        for k in range(7): place(pop(420 + 55 * k, 0.11), TL['tr0'] + 0.35 + (b - 0.4 - TL['tr0']) * k / 6, -24, -0.1 + 0.1 * k)
+        place(tampon(), b, -22, 0.3)
+    elif 'carreleur' in EP:
+        for k in range(int(d / 0.5)): place(goutte(600, 1700, 0.14), TL['tr0'] + 0.25 + 0.5 * k, -26, 0.35)
+        x = max(0.8, TL['tr1'] - b + 0.2); place(fondu(bp(bruit(x), 1200, 6500) * env(x, 0.05, x, 0.8), 0.05), b - 0.12, -28, 0.35); place(tampon(), b - 0.02, -24, 0.3)
+    elif 'coach' in EP:
+        place(scintille(10, 0.9, 2600, 5600, 5), a, -26, 0.3); place(tampon(), a - 0.3, -24, 0.3); place(coup_sourd(80, 40, 0.35, 0.5), b + 0.1, -21, 0.3)
+    elif 'demenageur' in EP:
+        for k in range(6): place(coup_sourd(150 - 12 * k, 70, 0.2, 0.35), TL['tr0'] + 0.36 + 0.2 * k, -25, 0.35)
+        place(tampon(), a, -24, -0.2); place(bip_erreur(2, 420, 0.12, 0.22), b + 0.1, -25, 0.3)
+    elif 'photographe' in EP:
+        place(scintille(10, 1.0, 2400, 5200, 6), a - 0.05, -25, 0.3); carillon(0.9, a + 0.05, -23); place(tampon(), b - 0.28, -25, 0.3)
     else:
         for k in range(3): place(coup_sourd(150 - 15 * k, 70, 0.2, 0.3), a + 0.1 + 0.16 * k, -25, 0.35)
         place(scintille(8, 0.8, 2600, 5600, 3), b, -25, 0.3)
@@ -340,10 +359,36 @@ def points():
     elif 'paysagiste' in EP:
         place(balayage(bruit(0.6), 300, 2400) * env(0.6, 0.1, 0.5, 1.5), a2, -24); carillon(1, b2 + 0.02)
         for k in range(5): carillon(0.8 + 0.09 * k, a3 + 0.1 * k, -26, -0.2 + 0.1 * k)
+    # --- épisodes 20 à 26
+    elif 'macon' in EP:
+        place(coup_sourd(120, 55, 0.25, 0.5), a2 + 0.1, -24); place(whoosh(0.3, 700, 5000, 0.4), b2 + 0.3, -24); carillon(1, TL['tr4'] - 0.55)
+        for k in range(3): place(tap(), a3 - 0.35 + 0.22 * k, -23)
+        place(sonnerie(0.7), b3, -25, 0.2)
+    elif 'coiffeur' in EP:
+        for k in range(4): place(tap(), a2 + 0.13 * k, -22, -0.3 + 0.2 * k)
+        carillon(1, b2 + 0.05, -23); place(tap(), a3 + 0.75, -17, 0.1); carillon(1.1, a3 + 1.0, -21)
+    elif 'restaurateur' in EP:
+        for k in range(3): place(tap(), a2 - 0.1 + 0.22 * k, -22); place(pop(520 + 60 * k, 0.1), a3 - 0.1 + 0.2 * k, -24)
+        place(tampon(), b2, -21, 0.2); place(tap(), b3 + 0.12, -17, 0.1); carillon(1, b3 + 0.35, -20)
+    elif 'carreleur' in EP:
+        place_balade(whoosh(0.7, 500, 3600, 0.5), b2, -21, 0.5, -0.5); carillon(1, b2 + 0.6)
+        for k in range(4): place(tic(1100 + 160 * k, 1.0), a3 + (b3 - a3) * k / 3.4, -20, -0.2 + 0.15 * k)
+        carillon(0.9, b3 + 0.1, -23)
+    elif 'coach' in EP:
+        for k, o in enumerate([a2, a2 + 0.55 * (b2 - a2) + 0.1, b2 + 0.1]): place(pop(560 + 110 * k, 0.12), o, -20, -0.2 + 0.2 * k)
+        carillon(1, b2 + 0.5, -23); place(tap(), b3 + 0.35, -17, 0.1); carillon(1.1, b3 + 0.6, -20)
+    elif 'demenageur' in EP:
+        for k in range(5): carillon(0.8 + 0.09 * k, a2 + 0.1 * k, -26, -0.2 + 0.1 * k)
+        for o in (a3, a3 + 0.4): place(tap(), o, -21, -0.1)
+        place(tap(), b3 + 0.35, -17, 0.1); carillon(1.1, b3 + 0.6, -21)
+    elif 'photographe' in EP:
+        for o in (b2, b2 + 0.75, TL['tr4'] - 0.9): place(tic(2400, 1.0), o, -19, 0.1); place(balayage(bruit(0.1), 5200, 1500) * env(0.1, 0.005, 0.09, 1.3), o + 0.03, -22, 0.1)   # déclencheur
+        place(crayon(0.3), a3 - 0.1, -26, 0.1); place(tap(), b3 - 0.2, -17, 0.1); carillon(1.1, b3 + 0.05, -20)
     else:
         place(whoosh(0.35, 700, 6000, 0.4), a2 - 0.05, -20); carillon(1, a2 + 0.3); place(tampon(), a3 + 0.03, -18, 0.2)
     if 'garagiste' in EP: carillon(1.12, ac, -20)
-    elif 'peintre' in EP: place(crayon(0.8), ac - 0.05, -22, 0.2); place(tampon(), ac + 0.8, -19, 0.2)
+    elif 'peintre' in EP or 'macon' in EP: place(crayon(0.8), ac - 0.05, -22, 0.2); place(tampon(), ac + 0.8, -19, 0.2)
+    elif any(m in EP for m in ('coiffeur', 'restaurateur', 'coach', 'demenageur', 'photographe')): place(tampon(), ac + 0.05, -20, 0.2); carillon(1.12, ac + 0.1, -21)
     else:
         q = b3 if 'menuisier' in EP else ac
         place(tap(), q, -18, 0.2); place(sonnerie(0.8), q + 0.25, -24, -0.2)

@@ -1,0 +1,81 @@
+{
+ "titre": "ep22-restaurateur : si j'étais restaurateur",
+ "fin": {
+  "texte_ecran": "Commente RESTAURATEUR",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais restaurateur, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *restaurateur,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep22f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Amine cherche une table pour huit. Il tape restaurant sur Google.",
+   "sous_titre": "Amine cherche une *table* pour *huit.* Il tape *restaurant* sur *Google.*",
+   "source": [
+    "sortie_ep22f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep22f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il lit ma carte sur son téléphone, sans télécharger de fichier.",
+   "sous_titre": "*2.* Il lit ma *carte* sur son téléphone, *sans télécharger* de fichier.",
+   "source": [
+    "sortie_ep22f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il réserve sa table en trente secondes.",
+   "sous_titre": "*3.* Il *réserve* sa table en *trente secondes.*",
+   "source": [
+    "sortie_ep22f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc ils dînent chez moi, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc ils *dînent* chez *moi,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep22f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep22f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente RESTAURATEUR, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *RESTAURATEUR,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep22f",
+    7
+   ]
+  }
+ ]
+}

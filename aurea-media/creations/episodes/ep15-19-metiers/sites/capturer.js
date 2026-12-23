@@ -1,4 +1,4 @@
-// Capture des écrans de l'épisodes 15 à 19 dans un vrai navigateur (iPhone 13, 390 × 844 points, densité 3) : node capturer.js
+// Capture des écrans de épisodes 15 à 26 dans un vrai navigateur (iPhone 13, 390 × 844 points, densité 3) : node capturer.js
 // Écrit captures/*.png en 1080 × 2340 (deux fois l'écran du téléphone de la BD, pour des gros plans nets) et captures/positions.json (en pixels 540).
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const ICI = __dirname, OUT = path.join(ICI, 'captures'), K = 540 / 390;
@@ -9,13 +9,15 @@ const types = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2'
   const ctx = await b.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } });
   await ctx.route('http://site.local/**', r => { const f = path.join(ICI, decodeURIComponent(new URL(r.request().url()).pathname));
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }); });
-  const p = await ctx.newPage(), pos = {};
+  const p = await ctx.newPage(), pos = {}; p.on('pageerror', (e) => console.error('ERR', e.message));
   const boite = async s => p.evaluate(([s, K]) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x * K), y: Math.round(r.y * K), w: Math.round(r.width * K), h: Math.round(r.height * K) }; }, [s, K]);
   const page = async (url) => { await p.goto('http://site.local/' + url); await p.evaluate(() => document.fonts.ready); await p.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))); await p.waitForTimeout(250); };
-  const M = { couvreur: ['p2', 'p2b', 'p3'], garagiste: ['p2', 'p3', 'p3b'], peintre: ['p2', 'p3', 'p3b', 'p3c'], paysagiste: ['p2', 'p3'], menuisier: ['p2', 'p3'] };
-  for (const m of (process.argv[2] ? [process.argv[2]] : Object.keys(M))) {
+  const M = { couvreur: ['p2', 'p2b', 'p3'], garagiste: ['p2', 'p3', 'p3b'], peintre: ['p2', 'p3', 'p3b', 'p3c'], paysagiste: ['p2', 'p3'], menuisier: ['p2', 'p3'],
+    macon: ['p2', 'p2b', 'p2c', 'p3', 'p3b', 'p3c'], coiffeur: ['p2', 'p3', 'p3b'], restaurateur: ['p2', 'p3', 'p3b'], carreleur: ['p2', 'p2b', 'p3'], coach: ['p2', 'p3', 'p3b'], demenageur: ['p2', 'p3', 'p3b'], photographe: ['p2', 'p2b', 'p2c', 'p2d', 'p3', 'p3b'] };
+  const Q = { macon: 'maçon', restaurateur: 'restaurant', coach: 'coach sportif', demenageur: 'déménageur', photographe: 'photographe de mariage' };   // ce que la personne tape
+  for (const m of (process.argv[2] ? process.argv[2].split(',') : Object.keys(M))) {
     fs.mkdirSync(`${OUT}/${m}`, { recursive: true }); pos[m] = {};
-    const L = [['saisie', `google.html?m=${m}&mode=accueil`], ['saisie-sugg', `google.html?m=${m}&mode=accueil&sugg=1&q=${m}`], ['google-moi', `google.html?m=${m}&mode=local&q=${m}`],
+    const L = [['saisie', `google.html?m=${m}&mode=accueil`], ['saisie-sugg', `google.html?m=${m}&mode=accueil&sugg=1&q=${Q[m] || m}`], ['google-moi', `google.html?m=${m}&mode=local&q=${Q[m] || m}`],
       ['chat1', `chatgpt.html?m=${m}&etape=1`], ['chat2', `chatgpt.html?m=${m}&etape=2`], ['accueil', `metier.html?m=${m}&ecran=accueil`], ['appel', `telephone.html?m=${m}&ecran=appel`], ['vide', `telephone.html?m=${m}&ecran=vide`],
       ...M[m].map((e) => [e, `metier.html?m=${m}&ecran=${e}`])];
     for (const [nom, url] of L) {

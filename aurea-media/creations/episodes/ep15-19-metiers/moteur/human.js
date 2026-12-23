@@ -66,6 +66,30 @@
       top: '#C24F62', topSh: '#973446', topLt: '#DC7688', under: '#F2EEE4', underSh: '#D4CCBA',
       pants: '#2F3340', pantsSh: '#22252F', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#1E120A', height: 1.04, shoulder: 76, hip: 66, beard: false, badge: ''
     },
+    lucas: { 
+      skin: '#F0C29E', skinSh: '#D09A74', blush: '#E39078', hair: '#6E4426', hairSh: '#4A2C16', hairLt: '#8E6238',
+      top: '#3B7FA8', topSh: '#285C7E', topLt: '#5F9FC6', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1.04, shoulder: 76, hip: 66, beard: false, badge: ''
+    },
+    ines: { femme: true, 
+      skin: '#D9A07A', skinSh: '#B88058', blush: '#DB846C', hair: '#241A16', hairSh: '#120C0A', hairLt: '#44342C',
+      top: '#E27B4A', topSh: '#B4572A', topLt: '#F29E74', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1, shoulder: 62, hip: 62
+    },
+    amine: { 
+      skin: '#C98E66', skinSh: '#A9704C', blush: '#D27A62', hair: '#1C1512', hairSh: '#0E0A08', hairLt: '#3A2D26',
+      top: '#6B5BB0', topSh: '#4A3D86', topLt: '#8E80CC', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1.04, shoulder: 76, hip: 66, beard: true, badge: ''
+    },
+    camille: { femme: true, 
+      skin: '#F2C8A6', skinSh: '#D4A07C', blush: '#E9907A', hair: '#C8842E', hairSh: '#96601A', hairLt: '#E2A858',
+      top: '#5F9E6E', topSh: '#437A50', topLt: '#86BE92', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1, shoulder: 62, hip: 62, glasses: '#3A2218'
+    },
+    mehdi: { 
+      skin: '#B97F56', skinSh: '#96623E', blush: '#C46E54', hair: '#17110E', hairSh: '#0A0706', hairLt: '#33261F',
+      top: '#E0B23A', topSh: '#B08620', topLt: '#F0CC6A', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1.04, shoulder: 76, hip: 66, beard: false, badge: ''
+    },
+    manon: { femme: true, 
+      skin: '#F0C4A2', skinSh: '#D49E7C', blush: '#E8887A', hair: '#8E3A24', hairSh: '#621F10', hairLt: '#B45C40',
+      top: '#F6F0E6', topSh: '#D4CAB8', topLt: '#FFFFFF', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1, shoulder: 62, hip: 62
+    },
     toi: {
       skin: '#F0C29E', skinSh: '#D09A74', blush: '#E39078',
       hair: '#2E2622', hairSh: '#1A1411', hairLt: '#4A3D36',
@@ -311,11 +335,16 @@
     return s;
   }
 
-  // coiffes de métier (épisodes 15 à 19)
+  // coiffes de métier (épisodes 15 à 26)
   function chapeau(c, hx) {
     const st = `stroke="${LINE}" stroke-width="${LW}" stroke-linejoin="round"`;
     const bombe = (col, sh, inner = '') => cel(`M ${-112 + hx * .3} -46 C ${-116 + hx} -132 ${-56 + hx} -170 ${hx} -170 C ${56 + hx} -170 ${116 + hx} -132 ${112 + hx * .3} -46 Q 0 -74 ${-112 + hx * .3} -46 Z`, col, sh, { inner });
     if (c === 'casque') return bombe('#F4B92E', '#C98A12', `<path d="M ${hx - 26} -172 Q ${hx - 34} -110 ${hx - 26} -58 M ${hx + 26} -172 Q ${hx + 34} -110 ${hx + 26} -58" fill="none" stroke="#C98A12" stroke-width="7"/>`) + `<path d="M ${-132 + hx} -44 Q ${hx} -84 ${132 + hx} -44 Q ${134 + hx} -28 ${118 + hx} -28 Q ${hx} -62 ${-118 + hx} -28 Q ${-134 + hx} -28 ${-132 + hx} -44 Z" fill="#F4B92E" ${st}/>`;
+    if (c.startsWith('casquette:')) { const [, a, b, ic] = c.split(':'); return bombe(a, b, `<circle cx="${hx}" cy="-168" r="9" fill="${b}"/>`) + `<path d="M ${-84 + hx * 2} -56 Q ${hx * 2} -92 ${84 + hx * 2} -56 Q ${60 + hx * 3} -26 ${hx * 3} -28 Q ${-60 + hx * 3} -26 ${-84 + hx * 2} -56 Z" fill="${b}" ${st}/><circle cx="${hx * 1.6}" cy="-112" r="24" fill="#fff" ${st}/>` + (ic === 'carreau' ? `<path d="M ${hx * 1.6 - 11} -123 h 22 v 22 h -22 z m 11 0 v 22 m -11 -11 h 22" fill="none" stroke="${a}" stroke-width="5"/>` : `<path d="M ${hx * 1.6 - 12} -121 h 24 v 19 h -24 z m 12 0 v 9" fill="none" stroke="${a}" stroke-width="5.500"/>`); }
+    if (c === 'toque') return cel(`M ${-92 + hx * .8} -78 C ${-150 + hx} -112 ${-138 + hx} -190 ${-74 + hx} -184 C ${-56 + hx} -232 ${54 + hx} -232 ${74 + hx} -184 C ${138 + hx} -190 ${150 + hx} -112 ${92 + hx * .8} -78 Z`, '#FFFFFF', '#D9D3C6', { inner: `<path d="M ${hx - 36} -92 Q ${hx - 44} -140 ${hx - 34} -172 M ${hx + 36} -92 Q ${hx + 44} -140 ${hx + 34} -172" fill="none" stroke="#CFC8B8" stroke-width="7"/>` }) + `<path d="M ${-104 + hx * .4} -96 Q ${hx} -124 ${104 + hx * .4} -96 L ${106 + hx * .3} -52 Q ${hx} -82 ${-106 + hx * .3} -52 Z" fill="#FFFFFF" ${st}/>`;
+    if (c === 'bandeau') return `<path d="M ${-110 + hx * .3} -66 Q ${hx} -104 ${110 + hx * .3} -66 L ${108 + hx * .3} -30 Q ${hx} -66 ${-108 + hx * .3} -30 Z" fill="#D9481C" ${st}/><path d="M ${-104 + hx * .3} -48 Q ${hx} -85 ${104 + hx * .3} -48" fill="none" stroke="#fff" stroke-width="7"/>`;
+    if (c === 'beret') return cel(`M ${-116 + hx * .5} -62 C ${-168 + hx} -130 ${-60 + hx} -178 ${22 + hx} -170 C ${120 + hx} -166 ${168 + hx} -108 ${112 + hx * .5} -58 Q ${hx} -100 ${-116 + hx * .5} -62 Z`, '#4B2F58', '#341E40', { inner: `<path d="M ${-70 + hx} -124 Q ${hx} -156 ${70 + hx} -138" fill="none" stroke="#7A4E8C" stroke-width="8" stroke-linecap="round"/>` }) + `<path d="M ${20 + hx} -170 q 4 -14 14 -18" fill="none" stroke="${LINE}" stroke-width="11" stroke-linecap="round"/>`;
+    if (c === 'peigne') return `<g transform="translate(${112 + hx * .3} -70) rotate(-52)"><path d="M -62 -13 H 62 V 0 H -62 Z ${Array.from({ length: 10 }, (_, i) => `M ${-60 + i * 12.6} 0 h 7 v 20 h -7 Z`).join(' ')}" fill="#B2346B" ${st.replace(/stroke-width="[^"]*"/, 'stroke-width="4"')}/></g>`;
     if (c === 'casquette') return bombe('#1F55B0', '#153C80', `<circle cx="${hx}" cy="-168" r="9" fill="#153C80"/>`) + `<path d="M ${-84 + hx * 2} -56 Q ${hx * 2} -92 ${84 + hx * 2} -56 Q ${60 + hx * 3} -26 ${hx * 3} -28 Q ${-60 + hx * 3} -26 ${-84 + hx * 2} -56 Z" fill="#153C80" ${st}/><circle cx="${hx * 1.6}" cy="-112" r="24" fill="#fff" ${st}/><path d="M ${hx * 1.6 - 9} -103 l 14 -14 m -3 -6 a 8 8 0 1 0 9 9" fill="none" stroke="#1F55B0" stroke-width="7" stroke-linecap="round"/>`;
     if (c === 'peintre') return bombe('#FBF8F0', '#D6CFC0', `<ellipse cx="${hx - 50}" cy="-118" rx="20" ry="13" fill="#6B3FA8"/><ellipse cx="${hx + 34}" cy="-138" rx="17" ry="12" fill="#E2A52E"/><ellipse cx="${hx + 66}" cy="-92" rx="13" ry="10" fill="#D9523C"/>`) + `<path d="M ${-88 + hx * 2} -56 Q ${hx * 2} -90 ${88 + hx * 2} -56 Q ${60 + hx * 3} -30 ${hx * 3} -32 Q ${-60 + hx * 3} -30 ${-88 + hx * 2} -56 Z" fill="#E9E3D4" ${st}/>`;
     if (c === 'paille') return `<ellipse cx="${hx * .6}" cy="-62" rx="186" ry="36" fill="#E3B95C" ${st}/>` + cel(`M ${-90 + hx} -66 C ${-88 + hx} -150 ${-46 + hx} -174 ${hx} -174 C ${46 + hx} -174 ${88 + hx} -150 ${90 + hx} -66 Q ${hx} -40 ${-90 + hx} -66 Z`, '#F0CD78', '#CF9F42', { inner: `<path d="M ${-100 + hx} -84 Q ${hx} -56 ${100 + hx} -84" fill="none" stroke="#2C7A3B" stroke-width="22"/>` });

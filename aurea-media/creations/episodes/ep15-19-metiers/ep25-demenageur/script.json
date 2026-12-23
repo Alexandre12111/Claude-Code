@@ -1,0 +1,81 @@
+{
+ "titre": "ep25-demenageur : si j'étais déménageur",
+ "fin": {
+  "texte_ecran": "Commente DÉMÉNAGEUR",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais déménageur, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *déménageur,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep25f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Mehdi a trouvé son appartement. Il tape déménageur sur Google.",
+   "sous_titre": "Mehdi a *trouvé* son *appartement.* Il tape *déménageur* sur *Google.*",
+   "source": [
+    "sortie_ep25f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep25f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il lit les avis de mes clients, directement sur mon site.",
+   "sous_titre": "*2.* Il lit les *avis* de mes *clients,* directement sur mon *site.*",
+   "source": [
+    "sortie_ep25f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il indique ses deux adresses, et il demande son devis en deux minutes.",
+   "sous_titre": "*3.* Il indique ses *deux adresses,* et il demande son *devis* en *deux minutes.*",
+   "source": [
+    "sortie_ep25f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc je porte ses cartons, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc je porte *ses cartons,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep25f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep25f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente DÉMÉNAGEUR, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *DÉMÉNAGEUR,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep25f",
+    7
+   ]
+  }
+ ]
+}

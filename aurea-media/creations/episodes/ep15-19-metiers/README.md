@@ -1,11 +1,11 @@
-# Épisodes 15 à 19 « Si j'étais … »
+# Épisodes 15 à 26 « Si j'étais … »
 
-Même trame que l'épisode 14 (accroche, une situation, trois points, la solution, « Commente MÉTIER »), cinq univers : couvreur, garagiste, peintre, paysagiste, menuisier.
+Même trame que l'épisode 14 (accroche, une situation, trois points, la solution, « Commente MÉTIER »), un univers par métier : couvreur, garagiste, peintre, paysagiste, menuisier (ép. 15 à 19), puis maçon, coiffeur, restaurateur, carreleur, coach sportif, déménageur et photographe (ép. 20 à 26). Le dossier garde son premier nom, `ep15-19-metiers`, car les scripts de publication s'en servent.
 
 | Dossier | Contenu |
 |---|---|
 | `moteur/` | code commun : `fiches.js` (mots repères et découpage par épisode), `tl.js` (temps), `scenes.js` (scènes par métier), `bg_metiers.js` (décors), `couverture.js` (miniatures), `son/` |
-| `sites/` | pages Google, ChatGPT, téléphone et sites des cinq entreprises fictives ; `node capturer.js [métier]` |
+| `sites/` | pages Google, ChatGPT, téléphone et sites des douze entreprises fictives ; `node capturer.js [métier,métier]` |
 | `epXX-métier/` | `script.json` (texte validé), `timing.js`, `LEGENDES.md`, miniature |
 
 Fabrication d'un épisode, depuis `moteur/`, avec `export EP=ep15-couvreur` :

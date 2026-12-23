@@ -1,0 +1,81 @@
+{
+ "titre": "ep24-coach : si j'étais coach sportif",
+ "fin": {
+  "texte_ecran": "Commente COACH SPORTIF",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais coach sportif, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *coach sportif,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep24f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Premier janvier. Julie veut se remettre au sport. Elle tape coach sportif sur Google.",
+   "sous_titre": "*Premier janvier.* Julie veut se remettre au *sport.* Elle tape *coach sportif* sur *Google.*",
+   "source": [
+    "sortie_ep24f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Elle me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Elle me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep24f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Elle comprend ma méthode en dix secondes.",
+   "sous_titre": "*2.* Elle comprend ma *méthode* en *dix secondes.*",
+   "source": [
+    "sortie_ep24f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Elle réserve sa séance d'essai, directement sur mon site.",
+   "sous_titre": "*3.* Elle *réserve* sa *séance d'essai,* directement sur mon *site.*",
+   "source": [
+    "sortie_ep24f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc elle commence avec moi, et toi, tu n'as jamais su qu'elle te cherchait.",
+   "sous_titre": "Donc elle *commence* avec *moi,* et *toi,* tu n'as *jamais su* qu'elle te *cherchait.*",
+   "source": [
+    "sortie_ep24f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep24f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente COACH SPORTIF, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *COACH SPORTIF,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep24f",
+    7
+   ]
+  }
+ ]
+}

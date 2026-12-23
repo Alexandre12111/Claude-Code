@@ -120,7 +120,7 @@ async function renderB(g, t) { await SCENE.B(g, t); }
 async function renderC(g, t) {
   g.drawImage(A.fC, 0, 0);
   const res = TL.trouve - 0.3, foc = ease.io(prog(t, TL.premier - 0.25, TL.premier + 0.25)), hs = 1080;
-  const sc = t < res ? 1.72 : lerp(1.6, 1.86, foc), mot = FI.m;
+  const sc = t < res ? 1.72 : lerp(1.6, 1.86, foc), mot = FI.tape || FI.m;
   const pt = gros(g, t, { top: 640, sc, enter: (t - TL.tr1 - 0.12) / 0.5 }, (c) => {
     const n = Math.round(clamp((t - TL.mot + 0.15) / Math.max(0.3, TL.motF - TL.mot + 0.05)) * mot.length), fini = n >= mot.length && t > TL.motF + 0.1;
     if (t < res + 0.3) {

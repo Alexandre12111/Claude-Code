@@ -53,7 +53,7 @@ const toS = (cam, x, y) => ({ x: 540 + (x - cam.x) * cam.z, y: 960 + (y - cam.y)
 // ---------------- textes à l'écran : sous-titres, pastille d'appel, grands numéros ----------------
 // découpage à la main, par groupes de sens (nombre de mots par sous-titre, numéros « 1. » exclus) : ~1,2 s chacun
 const CUTS = Object.assign({ l00: [3, 2, 3, 3], l02: [5, 2, 3], l06: [2, 4, 5, 2, 3, 2, 4, 3] }, FI.cuts);
-const FSM = Math.min(200, Math.round(1560 / FI.MOT.length));   // taille du mot clé final
+const FSM = Math.min(200, Math.round((/^DÉ/.test(FI.MOT) ? 1400 : 1560) / FI.MOT.length));   // taille du mot clé final
 const CAPS = (() => {
   const out = [];
   for (const id of Object.keys(VT)) {
