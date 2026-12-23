@@ -10,7 +10,7 @@ Même trame que l'épisode 14 (accroche, une situation, trois points, la solutio
 
 Fabrication d'un épisode, depuis `moteur/`, avec `export EP=ep15-couvreur` :
 
-1. voix : `../../../../voix-kit` (`TIMBRE=memo-3-chaleureux`), puis `NEUTRE=1 RESTAURE=1 python3 calage.py <kit> <dossier>`
+1. voix : `../../../../voix-kit` (voix de l'ép. 14 : référence `ancienne`, sans `TIMBRE`), puis `NEUTRE=1 RESTAURE=1 python3 calage.py <kit> <dossier>`
 2. `python3 faire_timing.py && node dump_tl.js`
 3. `python3 son/voix.py && python3 son/musique.py && python3 son/mix.py`
 4. `node rendu.js film ../$EP/film.mp4 --workers 4`, puis ajout du son avec ffmpeg
