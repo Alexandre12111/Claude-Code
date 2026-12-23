@@ -1,6 +1,6 @@
 # Épisode 28 « Si j'étais esthéticienne » : légendes
 
-Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende à valider. Publication proposée : mardi 05/01, 18 h 45 (rien n'est programmé). Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées le 23/12. Publication Instagram programmée : mardi 05/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
 ## Instagram et Facebook (Reels)
 
