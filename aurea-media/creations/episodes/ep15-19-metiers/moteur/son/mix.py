@@ -430,11 +430,11 @@ def main():
     # niveau de base de la musique (avant ducking)
     meter = pyln.Meter(SR)
     m *= 10 ** ((-22.5 - meter.integrated_loudness(m)) / 20)   # ép. 12 : musique 2 dB plus bas
-    # ducking sous la voix : jusqu'à -8 dB quand la voix parle
+    # ducking sous la voix : jusqu'à -11 dB quand la voix parle
     e = enveloppe_voix(voix)
     seuil = 10 ** (-40 / 20)
     k = np.clip(np.log10(np.maximum(e, 1e-6) / seuil) / 0.9, 0, 1)
-    g = 10 ** (-8.0 * k / 20)
+    g = 10 ** (-11.0 * k / 20)   # ép. 15 à 19 : la voix passe nettement devant
     g = signal.sosfiltfilt(signal.butter(1, 6, 'low', fs=SR, output='sos'), g)
     m *= g[:, None]
     tt = np.arange(N) / SR; creux = np.clip((tt - TL['tr5']) / 0.25, 0, 1) * np.clip((TL['tr6'] + 0.1 - tt) / 0.2, 0, 1)
@@ -451,7 +451,8 @@ def main():
     cle = np.zeros(N)
     for a, b in [(TL['clients'] - 0.30, TL['clientsF']), (TL['commente'] - 0.05, TL['motcleF'])]:
         cle = np.maximum(cle, np.clip((t - a + 0.12) / 0.12, 0, 1) * np.clip((b + 0.10 - t) / 0.10, 0, 1))
-    m *= 10 ** (-9 * cle / 20)[:, None]; fx *= 10 ** (-10 * cle / 20)[:, None]
+    kf = signal.sosfiltfilt(signal.butter(1, 6, 'low', fs=SR, output='sos'), k); fx *= 10 ** (-5.0 * kf / 20)[:, None]   # bruitages : 5 dB de moins quand la voix parle
+    m *= 10 ** (-7 * cle / 20)[:, None]; fx *= 10 ** (-7 * cle / 20)[:, None]
     mix = voix + m + fx
     # master : légère colle, limiteur, normalisation, contrôle de la crête vraie
     # master sans égaliseur ni compresseur (voix neutre, 12/12) : seulement le limiteur de crête ci dessous
