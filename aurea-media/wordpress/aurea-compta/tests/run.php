@@ -1064,6 +1064,67 @@ test( '1.5 : pays des clients, réglages et alertes par e-mail', function () {
 	delete_option( AC_DB::opt( 'backup_mailed' ) );
 } );
 
+test( '1.6 : TVA déjà déclarée ailleurs, pas reprise deux fois', function () {
+	$abo = array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'loyer' ), 'vat_regime' => 'fr', 'vat_rate' => '20', 'compute_vat' => true, 'validate' => true );
+	$a   = tx( 'z1', '2026-01-18', -3600, 'DEMARCHE X' );
+	AC_Services::classify_transaction( $a['id'], array( 'type' => 'tva' ) );
+	AC_Vat::record_external( '2026-02-01', '2026-02-28', array( '27' => '100' ) );
+	AC_Services::classify_transaction( $a['id'], $abo );
+	AC_Services::classify_transaction( tx( 'z2', '2026-02-10', -12000, 'OUBLI' )['id'], $abo );
+	$v = AC_Vat::compute( '2026-03-01', '2026-03-31' );
+	eq( array( $v['lignes']['21']['taxe_cents'], count( $v['regularisation']['operations'] ) ), array( 2600, 2 ), 'deux régularisations proposées' );
+	AC_Vat::acknowledge_late( '2026-03-01', $v['regularisation']['operations'][0]['ids'] );
+	$v2 = AC_Vat::compute( '2026-03-01', '2026-03-31' );
+	eq( array( $v2['lignes']['21']['taxe_cents'], count( $v2['regularisation']['operations'] ) ), array( 2600 - $v['regularisation']['operations'][0]['deductible_cents'], 1 ), 'celle déjà déclarée est écartée' );
+	raises( function () { AC_Vat::acknowledge_late( '2026-03-01', array( 999999 ) ); }, 'écriture inconnue' );
+} );
+
+test( '1.6 : facture d\'acompte puis facture de solde', function () {
+	$l = function ( $c ) { return array( array( 'description' => 'Site', 'unit_price_cents' => $c, 'vat_rate' => '20' ) ); };
+	$a = AC_Services::save_sales_invoice( array( 'client_name' => 'Client A', 'issue_date' => '2026-03-01', 'is_deposit' => 1, 'nature' => 'biens', 'lines' => $l( 30000 ) ) );
+	eq( lines_of( 'vente', $a['id'] ), array( '411000:36000:0', '419100:0:30000', '445870:0:6000' ), 'acompte : avance reçue, TVA en attente' );
+	AC_Services::classify_transaction( tx( 'ac1', '2026-03-05', 36000, 'Client A', 'income' )['id'], array( 'type' => 'vente', 'invoice_id' => $a['id'] ) );
+	eq( AC_Vat::compute( '2026-03-01', '2026-03-31' )['tva_brute_cents'], 6000, 'TVA due à l\'encaissement de l\'acompte' );
+	eq( bal( '706000' ), 0, 'pas encore de chiffre d\'affaires' );
+	raises( function () use ( $l, $a ) { AC_Services::save_sales_invoice( array( 'client_name' => 'Client B', 'issue_date' => '2026-04-01', 'lines' => $l( 100000 ), 'deposit_ids' => array( $a['id'] ) ) ); }, 'acompte d\'un autre client' );
+	raises( function () use ( $l, $a ) { AC_Services::save_sales_invoice( array( 'client_name' => 'Client A', 'issue_date' => '2026-04-01', 'lines' => $l( 20000 ), 'deposit_ids' => array( $a['id'] ) ) ); }, 'acompte supérieur au total' );
+	$s = AC_Services::save_sales_invoice( array( 'client_name' => 'Client A', 'issue_date' => '2026-04-01', 'lines' => $l( 100000 ), 'deposit_ids' => array( $a['id'] ) ) );
+	eq( lines_of( 'vente', $s['id'] ), array( '411000:84000:0', '419100:30000:0', '445870:0:20000', '445870:6000:0', '706000:0:100000' ), 'solde : acompte déduit' );
+	eq( bal( '419100' ), 0, 'avance soldée' );
+	AC_Services::classify_transaction( tx( 'ac2', '2026-04-05', 84000, 'Client A', 'income' )['id'], array( 'type' => 'vente', 'invoice_id' => $s['id'] ) );
+	$v = AC_Vat::compute( '2026-04-01', '2026-04-30' );
+	eq( array( $v['tva_brute_cents'], $v['lignes']['A1']['base_cents'] ), array( 14000, 70000 ), 'TVA du solde seulement' );
+	eq( array( bal( '411000' ), bal( '445870' ) ), array( 0, 0 ), 'client et TVA soldés' );
+	eq( count( AC_Services::open_deposits() ), 0, 'acompte utilisé une seule fois' );
+	raises( function () use ( $l, $a ) { AC_Services::save_sales_invoice( array( 'client_name' => 'Client A', 'issue_date' => '2026-05-01', 'lines' => $l( 100000 ), 'deposit_ids' => array( $a['id'] ) ) ); }, 'déjà déduit' );
+	raises( function () use ( $l, $a ) { AC_Services::save_sales_invoice( array( 'kind' => 'avoir', 'credited_invoice_id' => $a['id'], 'issue_date' => '2026-05-01', 'lines' => $l( 30000 ) ) ); }, 'avoir sur acompte déjà déduit' );
+	$b = AC_Services::save_sales_invoice( array( 'client_name' => 'Client C', 'issue_date' => '2026-05-01', 'is_deposit' => 1, 'lines' => $l( 10000 ) ) );
+	AC_Services::save_sales_invoice( array( 'kind' => 'avoir', 'credited_invoice_id' => $b['id'], 'issue_date' => '2026-05-02', 'lines' => $l( 10000 ) ) );
+	eq( array( bal( '419100' ), bal( '411000' ), count( AC_Services::open_deposits() ) ), array( 0, 0, 0 ), 'acompte annulé par un avoir' );
+} );
+
+test( '1.6 : paiements aux impôts bien reconnus et reclassés', function () {
+	foreach ( array( 'Justice.fr DEMARCHE J* X' => false, 'DGFIP' => true, 'DIRECTION GENERALE DES FINANCES PUBLIQUES' => true, 'SERVICE DES IMPÔTS DES ENTREPRISES' => true, 'S.I.E PARIS' => true, 'Messie TVA conseil' => false ) as $s => $x ) {
+		eq( AC_Services::is_tax_office( $s ), $x, $s );
+	}
+	$abo = array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'loyer' ), 'vat_regime' => 'fr', 'vat_rate' => '20', 'compute_vat' => true, 'validate' => true );
+	AC_Services::classify_transaction( tx( 'd1', '2026-02-12', -3600, 'DEMARCHE X' )['id'], $abo );
+	$bad = tx( 'd2', '2026-01-18', -3600, 'DEMARCHE X' );
+	AC_Services::classify_transaction( $bad['id'], $abo );
+	AC_Services::classify_transaction( $bad['id'], array( 'type' => 'tva' ) );
+	$cfe = tx( 'd3', '2026-12-15', -20000, 'DIRECTION GENERALE DES FINANCES PUBLIQUES' );
+	AC_Services::classify_transaction( $cfe['id'], array( 'type' => 'tva' ) );
+	eq( array( bal( '445510' ), bal( '445660' ), bal( '613200' ) ), array( 23600, 600, 3000 ), 'erreur reproduite' );
+	$rows = array_column( AC_Api::r_vat_tax_payments( null ), null, 'id' );
+	eq( array( count( $rows ), $rows[ $bad['id'] ]['is_office'], (int) $rows[ $bad['id'] ]['similar']['category_id'], $rows[ $cfe['id'] ]['is_office'] ), array( 2, false, (int) cat( 'loyer' ), true ), 'proposition de correction' );
+	AC_Services::classify_transaction( $bad['id'], $abo );
+	AC_Services::classify_transaction( $cfe['id'], array( 'type' => 'cfe', 'validate' => true ) );
+	eq( array( bal( '445510' ), bal( '445660' ), bal( '613200' ), bal( '635110' ) ), array( 0, 1200, 6000, 20000 ), 'corrigé' );
+	$rows = AC_Api::r_vat_tax_payments( null );
+	eq( array( count( $rows ), $rows[0]['is_tax'], $rows[0]['is_vat'] ), array( 1, true, false ), 'seule la CFE reste dans la liste' );
+	ok( AC_Ledger::check_integrity()['ok'], 'intégrité' );
+} );
+
 // Nettoyage : les tables de test sont supprimées.
 AC_DB::drop_all();
 echo "\n{$GLOBALS['ac_pass']} réussi(s), {$GLOBALS['ac_fail']} échec(s)\n";

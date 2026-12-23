@@ -202,7 +202,7 @@ class AC_Calendar {
 			if ( $y === $cy ) {
 				$add( "cfe-decl:$y", "$y-12-31", 'Déclaration initiale de CFE (1447-C-SD)', "À déposer l'année de la création sur l'espace professionnel impots.gouv. La CFE n'est pas due l'année de création.", 'https://www.impots.gouv.fr/professionnel', array( 'category' => 'CFE' ) );
 			} elseif ( $y > $cy ) {
-				$add( "cfe:$y", "$y-12-15", 'Paiement de la CFE ' . $y, "Avis disponible fin novembre dans l'espace professionnel impots.gouv. " . ( $y === $cy + 1 ? 'Deuxième année : base réduite de moitié.' : '' ) . ' Classez le paiement en « Impôts et taxes ».',
+				$add( "cfe:$y", "$y-12-15", 'Paiement de la CFE ' . $y, "Avis disponible fin novembre dans l'espace professionnel impots.gouv. " . ( $y === $cy + 1 ? 'Deuxième année : base réduite de moitié.' : '' ) . ' Une fois prélevé, choisissez « CFE » dans la page TVA ou dans l\'opération bancaire.',
 					'https://www.impots.gouv.fr/professionnel', array( 'category' => 'CFE' ) );
 			}
 		}

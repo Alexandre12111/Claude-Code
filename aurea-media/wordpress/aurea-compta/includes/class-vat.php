@@ -131,6 +131,40 @@ class AC_Vat {
 		} ) );
 	}
 
+	/** Régularisations regroupées par opération (les corrections qui se compensent ne sont pas listées). */
+	private static function late_items( array $rows ): array {
+		$out = array();
+		foreach ( $rows as $r ) {
+			$k = $r['source_type'] . '|' . $r['source_id'];
+			$out[ $k ] = $out[ $k ] ?? array( 'date' => $r['date'], 'libelle' => $r['entry_label'], 'collectee_cents' => 0, 'deductible_cents' => 0, 'ids' => array() );
+			$c = $r['credit_cents'] - $r['debit_cents'];
+			$out[ $k ][ in_array( $r['account'], array( '445710', '445200' ), true ) ? 'collectee_cents' : 'deductible_cents' ] += in_array( $r['account'], array( '445710', '445200' ), true ) ? $c : -$c;
+			$out[ $k ]['ids'][] = (int) $r['entry_id'];
+			$out[ $k ]['ids']   = array_values( array_unique( $out[ $k ]['ids'] ) );
+		}
+		return array_values( array_filter( $out, function ( $x ) { return $x['collectee_cents'] || $x['deductible_cents']; } ) );
+	}
+
+	/** L'utilisateur indique que cette TVA figurait déjà dans une déclaration déposée : elle n'est pas reprise une seconde fois. */
+	public static function acknowledge_late( string $start, array $ids ): void {
+		$prev = self::previous_return( $start );
+		$late = $prev ? array_map( 'intval', array_column( self::late_lines( $start, array( '445710', '445200', '445620', '445660', '445662' ) ), 'entry_id' ) ) : array();
+		$ids  = array_values( array_intersect( array_map( 'intval', $ids ), $late ) );
+		if ( ! $ids ) {
+			throw new AC_Error( 'Aucune régularisation correspondante.' );
+		}
+		if ( AC_DB::q1( "SELECT id FROM {vat_returns} WHERE period_start=? AND status IN ('validee','deposee')", array( $start ) ) ) {
+			throw new AC_Error( 'Cette déclaration est déjà validée : elle ne change plus.' );
+		}
+		$d           = json_decode( (string) $prev['data'], true ) ?: array();
+		$d['connus'] = array_values( array_unique( array_merge( self::known( $prev ), $ids ) ) );
+		if ( empty( $d['max_entry_id'] ) ) {
+			$d['max_entry_id'] = self::cut( $prev );
+		}
+		AC_DB::update( 'vat_returns', array( 'data' => wp_json_encode( $d ) ), (int) $prev['id'] );
+		AC_DB::audit( 'tva_deja_declaree', 'declaration_tva', (int) $prev['id'], null, array( 'ecritures' => $ids ), 'TVA indiquée comme déjà déclarée' );
+	}
+
 	private static function previous_return( string $start ): ?array {
 		return AC_DB::q1( "SELECT * FROM {vat_returns} WHERE period_end<? AND status IN ('validee','deposee') ORDER BY period_end DESC LIMIT 1", array( $start ) );
 	}
@@ -285,7 +319,7 @@ class AC_Vat {
 			'a_payer_cents' => $L['28']['taxe_cents'], 'credit_cents' => $L['25']['taxe_cents'], 'non_recuperable_cents' => $nr, 'non_recuperable' => $nonrec,
 			'tva_collectee_en_attente_cents' => -AC_Ledger::balance( '445870', $end ), 'tva_deductible_en_attente_cents' => AC_Ledger::balance( '445860', $end ),
 			'lignes_provisoires' => $drafts, 'tva_propre_deductible_cents' => $t19 + $t20, 'ajustement_manuel_cents' => $m21,
-			'regularisation' => array( 'collectee_cents' => $late_c, 'deductible_cents' => $late_d, 'base_sans_tva_cents' => $sumb( $late_b ?? array() ), 'nombre' => count( array_unique( array_column( array_merge( $late_coll, $late_auto, $late_ded ), 'entry_id' ) ) ),
+			'regularisation' => array( 'operations' => $own ? array() : self::late_items( array_merge( $late_coll, $late_auto, $late_ded ) ), 'collectee_cents' => $late_c, 'deductible_cents' => $late_d, 'base_sans_tva_cents' => $sumb( $late_b ?? array() ), 'nombre' => count( array_unique( array_column( array_merge( $late_coll, $late_auto, $late_ded ), 'entry_id' ) ) ),
 				'rectificative' => abs( $late_c ) + abs( min( 0, $late_d ) ) > 400000 ) );
 	}
 

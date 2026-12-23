@@ -564,7 +564,7 @@ async function openTx(id) {
         ${credit ? `<option value="vente">Règlement d'une facture client</option><option value="remboursement_fournisseur">Remboursement d'un fournisseur (abonnement, avoir)</option><option value="associe">Apport personnel en compte courant</option>
           <option value="capital">Libération du capital social</option><option value="tva">Remboursement de crédit de TVA</option><option value="compte">Autre (compte comptable)</option>`
         : `<option value="depense_nouvelle">Dépense (nouvelle)</option><option value="depense">Paiement d'une facture fournisseur déjà saisie</option>
-          <option value="associe">Remboursement de mon compte courant</option><option value="tva">Paiement de TVA</option><option value="is">Impôt sur les sociétés</option>
+          <option value="associe">Remboursement de mon compte courant</option><option value="tva">Paiement de TVA</option><option value="cfe">CFE (cotisation foncière des entreprises)</option><option value="is">Impôt sur les sociétés</option>
           <option value="compte">Autre (compte comptable)</option>`}
         <option value="virement_interne">Virement entre comptes de la société</option><option value="doublon">Doublon (à ignorer)</option></select></div>
       <div id="cfields"></div>
@@ -590,11 +590,13 @@ async function openTx(id) {
       ${exps.length ? "" : `<p class="hint">Aucune dépense « à payer ». Utilisez « Dépense (nouvelle) ».</p>`}</div>`;
     else if (v === "vente") { const open = invs.filter((i) => i.kind === "facture" && i.remaining_cents > 0);
       h = `<div class="field"><label>Facture client</label><select name="invoice_id">${open.map((i) => `<option value="${i.id}" ${s && s.invoice_id == i.id ? "selected" : ""}>${esc(i.number)} · ${esc(i.client)} · reste ${eur(i.remaining_cents)}</option>`).join("")}</select></div>
+      <p class="hint">Un acompte ou un paiement en plusieurs fois ? Choisissez la même facture à chaque virement : elle passe en « partielle » jusqu'au solde, et la TVA n'est due que sur ce qui est encaissé.</p>
       <div class="grid2"><div class="field"><label>Commission de la plateforme de paiement</label><input name="commission" value="${centsToInput(s && s.commission_cents ? s.commission_cents : null)}" placeholder="0,00"><div class="hint">Retenue par SumUp, Stripe… : la facture est soldée pour son montant total, la commission est enregistrée en frais bancaires. La TVA reste due sur le total facturé.</div></div>
       <div class="field"><label>Plateforme</label><input name="provider" value="${esc(/sumup|stripe|paypal|payplug|lydia|qonto/i.test(t.counterparty || "") ? t.counterparty : "")}" placeholder="SumUp, Stripe…"></div></div>`; }
     else if (v === "compte") h = `<div class="field"><label>Compte</label><input name="account" list="acc-list" placeholder="ex. 775000"><datalist id="acc-list"></datalist></div>`;
     else if (v === "associe") h = `<div class="alert info">${credit ? "Apport : la société vous doit cette somme (compte 455). Ce n'est pas un chiffre d'affaires." : "Remboursement : diminue la somme que la société vous doit. Ce n'est ni une charge ni une rémunération."}</div><div class="field"><label>Commentaire</label><input name="comment"></div>`;
     else if (v === "capital") h = `<div class="alert info">Libération du capital social (compte 1013), distincte d'un apport en compte courant.</div>`;
+    else if (v === "cfe") h = `<div class="alert info">Charge de l'année (compte 63511), sans TVA. Joignez l'avis de CFE comme justificatif.</div>`;
     else if (v === "doublon") h = `<div class="field"><label>Motif</label><input name="comment" value="Doublon"></div>`;
     $("#cfields").innerHTML = h;
     if (v === "compte") accountsList().then((a) => { $("#acc-list").innerHTML = a.map((x) => `<option value="${x.number}">${esc(x.label)}</option>`).join(""); });
@@ -629,7 +631,7 @@ ROUTES.recettes = async (p) => {
   $("#view").innerHTML = `
     <p class="muted">Une facture émise n'est pas un encaissement : elle devient « payée » lorsqu'un virement Qonto lui est rapproché. Reste à encaisser : <b>${eur(tot)}</b>.</p>
     <div class="table-wrap"><table><thead><tr><th>Numéro</th><th>Date</th><th>Client</th><th class="right">HT</th><th class="right">TVA</th><th class="right">TTC</th><th class="right">Reste dû</th><th>Statut</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr class="click" tabindex="0" onclick="openInvoice(${r.id})"><td class="mono">${esc(r.number)}${r.kind === "avoir" ? ` <span class="badge b-info">Avoir</span>` : ""}</td><td>${d(r.issue_date)}</td><td>${esc(r.client)}</td>
+    <tbody>${rows.map((r) => `<tr class="click" tabindex="0" onclick="openInvoice(${r.id})"><td class="mono">${esc(r.number)}${r.kind === "avoir" ? ` <span class="badge b-info">Avoir</span>` : Number(r.is_deposit) ? ` <span class="badge b-info">Acompte</span>` : ""}</td><td>${d(r.issue_date)}</td><td>${esc(r.client)}</td>
       <td class="num">${eur(r.kind === "avoir" ? -r.ht_cents : r.ht_cents)}</td><td class="num">${eur(r.kind === "avoir" ? -r.vat_cents : r.vat_cents)}</td><td class="num">${eur(r.kind === "avoir" ? -r.ttc_cents : r.ttc_cents)}</td>
       <td class="num">${r.kind === "facture" ? eur(r.remaining_cents) : ""}</td><td>${badge(r.payment_status)}</td></tr>`).join("")}</tbody></table>
     ${rows.length ? "" : emptyState("Aucune facture. Créez votre première facture ou importez un PDF.", "invoice")}</div>`;
@@ -638,6 +640,7 @@ ROUTES.recettes = async (p) => {
 async function invoiceForm(credited) {
   const [clients, next] = await Promise.all([api("/api/parties?kind=client"), api(`/api/invoices/next-number?kind=${credited ? "avoir" : "facture"}`)]);
   const orig = credited ? await api(`/api/invoices/${credited}`) : null;
+  const deps = credited ? [] : await api("/api/invoices/deposits");
   openDrawer(`<h2>${credited ? "Nouvel avoir sur " + esc(orig.number) : "Nouvelle facture client"}</h2>
     <form id="invf">
       ${credited ? `<p class="muted">Client : ${esc(orig.client)} · facture de ${eur(orig.ttc_cents)} TTC</p>` : `
@@ -646,11 +649,14 @@ async function invoiceForm(credited) {
       <div class="grid3"><div class="field"><label>Numéro</label><input name="number" value="${esc(next.number)}"><div class="hint">Numérotation continue proposée</div></div>
         <div class="field"><label>Date d'émission</label><input type="date" name="issue_date" value="${today()}"></div>
         <div class="field"><label>Échéance</label><input type="date" name="due_date"></div></div>
-      ${credited ? "" : `<div class="grid2"><div class="field"><label>Nature</label><select name="nature"><option value="services">Prestations de services (TVA à l'encaissement)</option><option value="biens">Ventes de biens (TVA à la facturation)</option></select></div>
+      ${credited ? "" : `<div class="field"><label>Type de facture</label><select name="is_deposit"><option value="">Facture normale ou facture de solde</option><option value="1">Facture d'acompte</option></select>
+        <div class="hint" id="dep-hint"></div></div>
+      <div class="grid2"><div class="field"><label>Nature</label><select name="nature"><option value="services">Prestations de services (TVA à l'encaissement)</option><option value="biens">Ventes de biens (TVA à la facturation)</option></select></div>
         <div class="field"><label>Régime de TVA</label><select name="vat_regime"><option value="fr">TVA française</option><option value="autoliquidation_ue">Client professionnel UE (autoliquidation)</option><option value="export">Client hors UE</option><option value="exonere">Exonérée</option></select></div></div>`}
       <h3>Lignes</h3>
       <table class="lines-table"><thead><tr><th>Description</th><th style="width:70px">Qté</th><th style="width:120px">Prix unitaire HT</th><th style="width:80px">TVA %</th><th></th></tr></thead><tbody id="ilines"></tbody></table>
       <button type="button" class="sm" style="margin:8px 0" onclick="addInvLine()">Ajouter une ligne</button>
+      <div id="invdeps"></div>
       <div class="field"><label>PDF de la facture (facultatif)</label>${fileField("file", "Joindre le PDF", ".pdf")}</div>
       <div class="field"><label>Notes</label><input name="notes"></div>
       <div id="invtot" class="muted"></div>
@@ -658,13 +664,21 @@ async function invoiceForm(credited) {
     </form>`);
   addInvLine(credited ? { description: "Avoir sur facture " + orig.number, price: "" } : {});
   $("#invf").addEventListener("input", invTotals);
+  const drawDeps = () => { // acomptes de ce client à déduire de la facture de solde
+    const f = $("#invf"); if (credited) return;
+    const dep = f.is_deposit.value, name = f.client_name.value.trim().toLowerCase(), l = dep ? [] : deps.filter((x) => x.client.toLowerCase() === name);
+    $("#dep-hint").textContent = dep ? "Saisissez seulement le montant de l'acompte. Il est gardé en avance reçue et deviendra du chiffre d'affaires avec la facture de solde." : "";
+    $("#invdeps").innerHTML = l.length ? `<div class="alert info" style="display:block"><b>Acompte à déduire</b><div class="small" style="margin:4px 0 8px">Dans les lignes, saisissez le prix total de la prestation, puis cochez l'acompte déjà facturé.</div>${l.map((x) => `<label class="depline"><input type="checkbox" data-dep="${x.id}" data-ht="${x.ht_cents}" data-vat="${x.vat_cents}"> ${esc(x.number)} du ${d(x.issue_date)} : ${eur(x.ttc_cents)} TTC</label>`).join("")}</div>` : "";
+    invTotals();
+  };
+  if (!credited) { $("#invf").client_name.addEventListener("input", drawDeps); $("#invf").is_deposit.addEventListener("change", drawDeps); }
   $("#invf").onsubmit = async (e) => {
     e.preventDefault(); const f = formData(e.target);
     const lines = $$("#ilines tr").map((tr) => ({ description: $("[data-k=desc]", tr).value, quantity: $("[data-k=qty]", tr).value.replace(",", "."),
       unit_price_cents: toCents($("[data-k=price]", tr).value), vat_rate: $("[data-k=rate]", tr).value })).filter((l) => l.unit_price_cents);
     let document_id = null; const file = e.target.querySelector("[name=file]").files[0];
     if (file) { const fd = new FormData(); fd.append("file", file); fd.append("kind", "facture-client"); fd.append("process", "false"); document_id = (await api("/api/documents", { method: "POST", body: fd })).document_id; }
-    const body = { ...f, lines, document_id, kind: credited ? "avoir" : "facture", credited_invoice_id: credited || null };
+    const body = { ...f, lines, document_id, kind: credited ? "avoir" : "facture", credited_invoice_id: credited || null, is_deposit: f.is_deposit ? 1 : 0, deposit_ids: $$("#invdeps [data-dep]:checked").map((x) => Number(x.dataset.dep)) };
     delete body.file;
     const r = await run(() => post("/api/invoices", body), credited ? "Avoir émis" : "Facture enregistrée");
     (r.warnings || []).forEach((w) => toast(w, true));
@@ -680,11 +694,12 @@ function addInvLine(l = {}) {
 function invTotals() {
   let ht = 0, tva = 0;
   $$("#ilines tr").forEach((tr) => { try { const p = toCents($("[data-k=price]", tr).value) || 0; const q = Number($("[data-k=qty]", tr).value.replace(",", ".")) || 0; const h = Math.round(p * q); ht += h; tva += Math.round(h * Number($("[data-k=rate]", tr).value) / 100); } catch (e) { /* */ } });
+  $$("#invdeps [data-dep]:checked").forEach((x) => { ht -= Number(x.dataset.ht); tva -= Number(x.dataset.vat); });
   $("#invtot").innerHTML = `Total HT ${eur(ht)} · TVA ${eur(tva)} · <b>TTC ${eur(ht + tva)}</b>`;
 }
 async function openInvoice(id) {
   const r = await api(`/api/invoices/${id}`);
-  openDrawer(`<h2>${r.kind === "avoir" ? "Avoir" : "Facture"} ${esc(r.number)}</h2>
+  openDrawer(`<h2>${r.kind === "avoir" ? "Avoir" : Number(r.is_deposit) ? "Facture d'acompte" : "Facture"} ${esc(r.number)}</h2>
     <div style="margin-bottom:12px">${badge(r.payment_status)} ${r.kind === "facture" && r.payment_status !== "payee" ? `<span class="muted small">Reste dû ${eur(r.remaining_cents)}</span>` : ""}</div>
     <dl class="kv"><dt>Client</dt><dd>${esc(r.client)} ${r.client_vat ? `<span class="muted">(${esc(r.client_vat)})</span>` : ""}</dd><dt>Date</dt><dd>${d(r.issue_date)}</dd><dt>Échéance</dt><dd>${d(r.due_date)}</dd>
       <dt>Nature</dt><dd>${r.nature === "services" ? "Prestations de services" : "Ventes de biens"} · ${esc(r.vat_regime)}</dd>
@@ -961,6 +976,7 @@ ROUTES.tva = async (p) => {
   const cur = periods.find((x) => x.start === p.start) || periods.find((x) => x.start <= today() && today() <= x.end && !p.start) || periods.filter((x) => x.end < today()).pop() || periods[0];
   setActions(`<select style="width:auto" onchange="location.hash='#/tva?year='+this.value">${[year - 1, year, year + 1].map((y) => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>`);
   const [data, ex, taxp] = await Promise.all([api(`/api/vat/compute?start=${cur.start}&end=${cur.end}`), api(`/api/vat/exercise?date=${cur.start}`).catch(() => null), api("/api/vat/tax-payments").catch(() => [])]);
+  window._taxp = taxp;
   const L = data.lignes;
   const MOIS = (m) => new Date(m + "-15").toLocaleDateString("fr-FR", { month: "short", year: "2-digit" });
   const exHtml = ex ? `
@@ -976,11 +992,12 @@ ROUTES.tva = async (p) => {
     <tbody>${ex.mois.map((m) => `<tr><td>${esc(MOIS(m.month))}</td><td class="num">${eur(m.collectee_cents)}</td><td class="num">${eur(m.deductible_cents)}</td><td class="num">${eurSigned(m.solde_cents)}</td></tr>`).join("")}
     <tr class="total"><td>Total</td><td class="num">${eur(ex.collectee_cents)}</td><td class="num">${eur(ex.deductible_cents)}</td><td class="num">${eurSigned(ex.solde_cents)}</td></tr></tbody></table></div></details>
     ${taxp.length ? `<h2>Paiements aux impôts de l'exercice</h2>
-      <p class="small muted" style="margin-top:0">Un paiement de TVA au SIE n'est pas une charge : classé en « Paiement de TVA », il compte dans la TVA déjà payée.</p>
+      <p class="small muted" style="margin-top:0">La TVA payée n'est pas une charge : elle compte dans la TVA déjà payée. La CFE est une charge, sans TVA. En cas de doute, la référence du prélèvement indique l'impôt : « TVA » et « 3310CA3 » désignent une déclaration de TVA.</p>
       <div class="table-wrap"><table><thead><tr><th>Date</th><th>Opération</th><th class="right">Montant</th><th>Classement actuel</th><th></th></tr></thead><tbody>
-      ${taxp.map((t) => `<tr><td>${d(t.date)}</td><td>${esc(t.label)}<div class="small muted">${esc(t.detail || "")}</div></td><td class="num">${eurSigned(t.amount_cents)}</td>
-        <td>${t.is_vat ? `<span class="badge b-ok">${esc(t.classement)}</span>` : `<span class="badge b-warn">${esc(t.classement)}</span>`}</td>
-        <td class="right">${t.is_vat || t.amount_cents > 0 ? "" : `<button class="sm primary" onclick="markVatPayment(${t.id})">C'est un paiement de TVA</button>`}</td></tr>`).join("")}
+      ${taxp.map((t) => `<tr><td>${d(t.date)}</td><td>${esc(t.label)}<div class="small muted">${esc([t.detail, t.reference].filter(Boolean).join(" · "))}</div></td><td class="num">${eurSigned(t.amount_cents)}</td>
+        <td>${(t.is_vat || t.is_tax) && t.is_office ? `<span class="badge b-ok">${esc(t.classement)}</span>` : `<span class="badge b-warn">${esc(t.classement)}</span>`}</td>
+        <td class="right">${t.amount_cents > 0 ? "" : !t.is_office && t.similar ? `<button class="sm primary" onclick="fixTaxPayment(${t.id},'similar')">Reclasser en « ${esc(t.similar.name)} »</button>`
+          : `<select class="taxsel" aria-label="Nature du paiement du ${d(t.date)}" onchange="fixTaxPayment(${t.id},this.value,this)"><option value="">${t.is_vat || t.is_tax ? "Modifier…" : "Préciser…"}</option>${t.is_vat ? "" : `<option value="tva">C'est de la TVA</option>`}<option value="cfe">C'est la CFE</option><option value="is">C'est l'impôt sur les sociétés</option><option value="autre">Autre dépense…</option></select>`}</td></tr>`).join("")}
       </tbody></table></div>` : ""}
     <h2>Période de déclaration</h2>` : "";
   const show = ca3Sort(Object.values(L).filter((l) => (l.base_cents || l.taxe_cents) || ["16", "20", "22", "23", "25", "TD", "27", "28", "32"].includes(l.code)));
@@ -1007,9 +1024,15 @@ ROUTES.tva = async (p) => {
     <p class="hint">Cliquez sur une ligne pour retrouver les factures qui la composent. Vérifiez la notice du formulaire de l'année avant report sur impots.gouv.fr. Aucune déclaration ni aucun paiement n'est transmis automatiquement.</p>`;
   window._vat = data;
 };
-async function markVatPayment(id) {
-  if (!confirm("Classer ce paiement en paiement de TVA ? S'il était compté en charge, la dépense est annulée par contre passation (rien n'est effacé).")) return;
-  await run(() => post(`/api/transactions/${id}/classify`, { type: "tva" }), "Paiement de TVA enregistré");
+async function fixTaxPayment(id, kind, el) {
+  if (el) el.value = "";
+  if (!kind) return;
+  if (kind === "autre") return openTx(id);
+  const s = kind === "similar" ? window._taxp.find((t) => t.id === id).similar : null;
+  const what = s ? `catégorie « ${s.name} », comme vos autres prélèvements identiques` : { tva: "paiement de TVA", cfe: "CFE (charge, sans TVA)", is: "impôt sur les sociétés" }[kind];
+  if (!confirm(`Classer ce paiement : ${what} ? L'ancien classement est annulé par contre passation (rien n'est effacé).`)) return;
+  const body = s ? { type: "depense_nouvelle", category_id: Number(s.category_id), vat_regime: s.vat_regime, vat_rate: s.vat_rate, supplier_name: s.supplier_name, label: s.label, compute_vat: true, validate: true } : { type: kind, ...(kind === "cfe" ? { validate: true } : {}) };
+  await run(() => post(`/api/transactions/${id}/classify`, body), "Paiement reclassé");
   refreshView();
 }
 // Ordre des lignes du formulaire CA3 (les clés numériques sont sinon triées par le navigateur)
@@ -1039,7 +1062,13 @@ function lateVat(data) {
   const parts = [g.deductible_cents > 0 ? `${eur(g.deductible_cents)} de TVA à récupérer (ligne 21)` : "", g.deductible_cents < 0 ? `${eur(-g.deductible_cents)} de TVA déduite à reverser (ligne 15)` : "",
     g.collectee_cents ? `${eur(g.collectee_cents)} de TVA collectée (incluse dans la ligne du taux)` : "",
     g.base_sans_tva_cents ? `${eur(g.base_sans_tva_cents)} de ventes sans TVA (ligne E1 ou E2)` : ""].filter(Boolean);
-  return `<div class="alert ${g.rectificative ? "warn" : "info"}">${ic(g.rectificative ? "alert" : "info")}<span>Des opérations ont été enregistrées ou corrigées sur un mois déjà déclaré. Cette déclaration les régularise : ${parts.join(", ")}.${g.rectificative ? " <b>Le montant dépasse 4 000 € : déposez plutôt une déclaration rectificative du mois concerné.</b>" : ""}</span></div>`;
+  return `<div class="alert ${g.rectificative ? "warn" : "info"}">${ic(g.rectificative ? "alert" : "info")}<span>Des opérations ont été enregistrées ou corrigées sur un mois déjà déclaré. Cette déclaration les régularise : ${parts.join(", ")}.${g.rectificative ? " <b>Le montant dépasse 4 000 € : déposez plutôt une déclaration rectificative du mois concerné.</b>" : ""}
+    ${(g.operations || []).length ? `<ul class="late-list">${g.operations.map((o) => `<li><span>${d(o.date)} · ${esc(o.libelle)} : <b>${eur(o.deductible_cents || o.collectee_cents)}</b></span><button class="sm" onclick="alreadyDeclared('${data.start || data.period_start}',[${o.ids.map(Number).join(",")}])">Déjà déclaré</button></li>`).join("")}</ul><span class="small">« Déjà déclaré » : à utiliser seulement si cette TVA figurait dans une déclaration déposée, par exemple par Dougs.</span>` : ""}</span></div>`;
+}
+async function alreadyDeclared(start, ids) {
+  if (!confirm("Cette TVA figurait déjà dans une déclaration déposée ? Elle ne sera pas reprise dans celle ci.")) return;
+  await run(() => post("/api/vat/already-declared", { start, ids }), "Noté : TVA déjà déclarée");
+  refreshView();
 }
 function vatTicks(lines) {
   const L = Object.values(lines);

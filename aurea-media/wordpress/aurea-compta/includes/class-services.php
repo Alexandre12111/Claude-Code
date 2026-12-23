@@ -187,6 +187,14 @@ class AC_Services {
 		return $w;
 	}
 
+	/** Factures d'acompte d'un client pas encore déduites d'une facture de solde (ni corrigées par un avoir). */
+	public static function open_deposits( ?int $client_id = null, ?int $exclude = null ): array {
+		return AC_DB::q( "SELECT s.*, p.name client FROM {sales_invoices} s JOIN {parties} p ON p.id=s.client_id WHERE s.is_deposit=1 AND s.kind='facture' AND s.status='emise' AND (?=0 OR s.client_id=?)
+			AND NOT EXISTS (SELECT 1 FROM {sales_invoices} a WHERE a.credited_invoice_id=s.id AND a.status='emise')
+			AND NOT EXISTS (SELECT 1 FROM {sales_invoice_lines} l JOIN {sales_invoices} f ON f.id=l.invoice_id WHERE l.deposit_invoice_id=s.id AND f.status<>'annulee' AND f.id<>?)
+			ORDER BY s.issue_date", array( (int) $client_id, (int) $client_id, (int) $exclude ) );
+	}
+
 	private static function compute_lines( array $lines ): array {
 		$out = array();
 		foreach ( $lines as $ln ) {
@@ -226,11 +234,46 @@ class AC_Services {
 				}
 				unset( $l );
 			}
-			$ht     = array_sum( array_column( $lines, 'ht_cents' ) );
-			$vat    = array_sum( array_column( $lines, 'vat_cents' ) );
-			$before = null;
+			$before = $id ? AC_DB::q1( 'SELECT * FROM {sales_invoices} WHERE id=?', array( $id ) ) : null;
+			// Acompte : une avance reçue (compte 4191), pas encore du chiffre d'affaires. La facture de solde la déduit.
+			$credit_of = 'avoir' === $kind && ! empty( $data['credited_invoice_id'] ) ? AC_DB::q1( 'SELECT * FROM {sales_invoices} WHERE id=?', array( (int) $data['credited_invoice_id'] ) ) : null;
+			$deposit   = (int) ( $credit_of ? $credit_of['is_deposit'] : ( 'avoir' === $kind ? 0 : ! empty( $data['is_deposit'] ?? ( $before['is_deposit'] ?? 0 ) ) ) );
+			if ( $credit_of && $deposit && ! in_array( (int) $credit_of['id'], array_map( 'intval', array_column( self::open_deposits( (int) $credit_of['client_id'] ), 'id' ) ), true )
+				&& AC_DB::q1( 'SELECT id FROM {sales_invoice_lines} WHERE deposit_invoice_id=?', array( (int) $credit_of['id'] ) ) ) {
+				throw new AC_Error( "Cet acompte est déjà déduit d'une facture de solde : émettez l'avoir sur la facture de solde." );
+			}
+			if ( $deposit ) {
+				foreach ( $lines as &$l ) {
+					$l['account'] = '419100';
+				}
+				unset( $l );
+			}
+			$dep_ids = isset( $data['deposit_ids'] ) ? array_unique( array_map( 'intval', (array) $data['deposit_ids'] ) )
+				: ( $before ? array_map( 'intval', array_column( AC_DB::q( 'SELECT DISTINCT deposit_invoice_id FROM {sales_invoice_lines} WHERE invoice_id=? AND deposit_invoice_id IS NOT NULL', array( $id ) ), 'deposit_invoice_id' ) ) : array() );
+			if ( $dep_ids && ( $deposit || 'facture' !== $kind ) ) {
+				throw new AC_Error( "Un acompte se déduit d'une facture de solde." );
+			}
+			if ( $dep_ids ) {
+				$open = array_column( self::open_deposits( $client_id, $id ), null, 'id' );
+				foreach ( $dep_ids as $dep ) {
+					if ( empty( $open[ $dep ] ) ) {
+						throw new AC_Error( "Cet acompte n'est pas disponible : autre client, déjà déduit ou annulé par un avoir." );
+					}
+					if ( $open[ $dep ]['vat_regime'] !== $regime ) {
+						throw new AC_Error( "L'acompte {$open[ $dep ]['number']} n'a pas le même régime de TVA que cette facture." );
+					}
+					foreach ( AC_DB::q( 'SELECT * FROM {sales_invoice_lines} WHERE invoice_id=? ORDER BY id', array( $dep ) ) as $x ) {
+						$lines[] = array( 'description' => mb_substr( "Acompte déduit, facture {$open[ $dep ]['number']}", 0, 255 ), 'quantity' => '1', 'unit_price_cents' => -$x['ht_cents'],
+							'vat_rate' => $x['vat_rate'], 'account' => '419100', 'ht_cents' => -$x['ht_cents'], 'vat_cents' => -$x['vat_cents'], 'deposit_invoice_id' => $dep );
+					}
+				}
+			}
+			$ht  = array_sum( array_column( $lines, 'ht_cents' ) );
+			$vat = array_sum( array_column( $lines, 'vat_cents' ) );
+			if ( $dep_ids && ( $ht < 0 || $vat < 0 ) ) {
+				throw new AC_Error( "Les acomptes dépassent le total de la facture : saisissez le prix total de la prestation, avant déduction de l'acompte." );
+			}
 			if ( $id ) {
-				$before = AC_DB::q1( 'SELECT * FROM {sales_invoices} WHERE id=?', array( $id ) );
 				if ( AC_DB::q1( "SELECT id FROM {entries} WHERE source_type='vente' AND source_id=? AND status='valide'", array( $id ) ) ) {
 					throw new AC_Error( 'Cette facture est comptabilisée et validée : elle ne peut plus être modifiée. Émettez un avoir.' );
 				}
@@ -252,7 +295,7 @@ class AC_Services {
 			$row = array( 'number' => $number, 'kind' => $kind, 'credited_invoice_id' => $credited, 'client_id' => $client_id, 'issue_date' => $issue,
 				'due_date' => ( $data['due_date'] ?? '' ) ?: null, 'nature' => $data['nature'] ?? 'services', 'vat_regime' => $regime, 'ht_cents' => $ht,
 				'vat_cents' => $vat, 'ttc_cents' => $ht + $vat, 'status' => $data['status'] ?? 'emise', 'document_id' => ( $data['document_id'] ?? null ) ?: null,
-				'notes' => $data['notes'] ?? null );
+				'notes' => $data['notes'] ?? null, 'is_deposit' => $deposit );
 			if ( $id ) {
 				AC_DB::update( 'sales_invoices', $row, $id );
 				AC_DB::exec( 'DELETE FROM {sales_invoice_lines} WHERE invoice_id=?', array( $id ) );
@@ -662,6 +705,11 @@ class AC_Services {
 		return array_values( array_filter( array_merge( array( $c['associate_name'] ?? '' ), (array) ( $c['associate_aliases'] ?? array() ) ) ) );
 	}
 
+	/** Le libellé désigne t il l'administration fiscale ? (« Justice.fr » contient « S?I?E » : les mots doivent être entiers) */
+	public static function is_tax_office( string $s ): bool {
+		return (bool) preg_match( '/\b(DGFIP|TRESOR PUBLIC|FINANCES PUBLIQUES|(SERVICE )?(DES )?IMPOTS?|SIE|S I E|CFE)\b/', self::norm_name( $s ) );
+	}
+
 	public static function suggest_for_transaction( int $id ): ?array {
 		$tx  = AC_DB::q1( 'SELECT * FROM {bank_transactions} WHERE id=?', array( $id ) );
 		$who = $tx['counterparty'] ?: ( $tx['label'] ?: '' );
@@ -680,8 +728,9 @@ class AC_Services {
 		} elseif ( 'qonto_fee' === $tx['operation_type'] ) {
 			$cat = AC_DB::q1( "SELECT id FROM {categories} WHERE code='banque'" );
 			$sug = array( 'type' => 'depense_nouvelle', 'category_id' => $cat ? $cat['id'] : null, 'confidence' => 0.95, 'explanation' => 'Frais Qonto : frais bancaires.' );
-		} elseif ( preg_match( '/\b(DGFIP|TRESOR PUBLIC|IMPOTS?\s?GOUV|SIE)\b/', self::norm_name( $who . ' ' . $tx['label'] ) ) ) {
-			$sug = array( 'type' => false !== strpos( self::norm_name( $tx['label'] . ' ' . $tx['reference'] ), 'TVA' ) ? 'tva' : 'impot', 'confidence' => 0.6,
+		} elseif ( self::is_tax_office( $who . ' ' . $tx['label'] ) ) {
+			$ref = self::norm_name( $tx['label'] . ' ' . $tx['reference'] );
+			$sug = array( 'type' => false !== strpos( $ref, 'TVA' ) ? 'tva' : ( preg_match( '/\bCFE\b/', $ref ) && $amt < 0 ? 'cfe' : 'impot' ), 'confidence' => 0.6,
 				'explanation' => "Paiement à l'administration fiscale : TVA, IS ou CFE à préciser." );
 		} elseif ( $amt > 0 ) {
 			$best = null;
@@ -750,6 +799,11 @@ class AC_Services {
 			$tx = AC_DB::q1( 'SELECT * FROM {bank_transactions} WHERE id=?', array( $id ) );
 			if ( ! $tx ) {
 				throw new AC_Error( 'Opération introuvable' );
+			}
+			if ( 'cfe' === $p['type'] ) { // cotisation foncière : une charge (compte 63511), sans TVA
+				$c = AC_DB::q1( "SELECT id FROM {categories} WHERE code='impots'" );
+				$p = array( 'type' => 'depense_nouvelle', 'category_id' => $c ? $c['id'] : null, 'supplier_name' => 'DGFIP', 'label' => 'CFE ' . substr( $tx['date'], 0, 4 ),
+					'vat_regime' => 'sans_tva', 'compute_vat' => true ) + $p;
 			}
 			$t      = $p['type'];
 			$before = AC_DB::q( 'SELECT * FROM {allocations} WHERE bank_transaction_id=?', array( $id ) );

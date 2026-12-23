@@ -21,6 +21,9 @@ class AC_Posting {
 	// ------------------------------------------------------------ ventes
 	public static function invoice_vat_on_cash( array $inv ): bool {
 		$tax = AC_DB::get_setting( 'tax' );
+		if ( ! empty( $inv['is_deposit'] ) && 'fr' === $inv['vat_regime'] && empty( $tax['vat_on_debits'] ) ) {
+			return true; // acompte : TVA due à son encaissement, pour un bien comme pour un service (CGI art. 269)
+		}
 		return 'services' === $inv['nature'] && empty( $tax['vat_on_debits'] ) && 'fr' === $inv['vat_regime'];
 	}
 

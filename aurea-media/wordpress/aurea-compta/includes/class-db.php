@@ -8,7 +8,7 @@ class AC_Error extends Exception {}
 
 class AC_DB {
 
-	const SCHEMA_VERSION = 6;
+	const SCHEMA_VERSION = 7;
 
 	/** Colonnes converties en entiers à la lecture ($wpdb renvoie des chaînes). */
 	const INT_PATTERN = '/(_cents|^id$|_id$|^km_x10$|^round_trip$|^auto$|^vat_recovery$|^deductible$|^locked$|^is_asset$|^active$|^duration_years$|^size$|^custom$|_count$|^n$|^debit$|^credit$|^solde$|^total$|^seq$|^vseq$)/';
@@ -196,10 +196,10 @@ class AC_DB {
 			"CREATE TABLE IF NOT EXISTS {$p}sales_invoices (id BIGINT AUTO_INCREMENT PRIMARY KEY, number VARCHAR(60) NOT NULL UNIQUE, kind VARCHAR(10) NOT NULL DEFAULT 'facture',
 				credited_invoice_id BIGINT NULL, client_id BIGINT NOT NULL, issue_date DATE NOT NULL, due_date DATE NULL, nature VARCHAR(10) NOT NULL DEFAULT 'services',
 				vat_regime VARCHAR(30) NOT NULL DEFAULT 'fr', ht_cents BIGINT NOT NULL, vat_cents BIGINT NOT NULL, ttc_cents BIGINT NOT NULL,
-				status VARCHAR(12) NOT NULL DEFAULT 'emise', document_id BIGINT NULL, notes TEXT NULL, external_id VARCHAR(191) NULL, created_at DATETIME NOT NULL) $c",
+				status VARCHAR(12) NOT NULL DEFAULT 'emise', document_id BIGINT NULL, notes TEXT NULL, external_id VARCHAR(191) NULL, is_deposit TINYINT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL) $c",
 			"CREATE TABLE IF NOT EXISTS {$p}sales_invoice_lines (id BIGINT AUTO_INCREMENT PRIMARY KEY, invoice_id BIGINT NOT NULL, description VARCHAR(255) NOT NULL,
 				quantity VARCHAR(20) NOT NULL DEFAULT '1', unit_price_cents BIGINT NOT NULL, vat_rate VARCHAR(10) NOT NULL DEFAULT '20',
-				account VARCHAR(12) NOT NULL DEFAULT '706000', ht_cents BIGINT NOT NULL, vat_cents BIGINT NOT NULL, KEY invoice_id (invoice_id)) $c",
+				account VARCHAR(12) NOT NULL DEFAULT '706000', ht_cents BIGINT NOT NULL, vat_cents BIGINT NOT NULL, deposit_invoice_id BIGINT NULL, KEY invoice_id (invoice_id)) $c",
 			"CREATE TABLE IF NOT EXISTS {$p}expenses (id BIGINT AUTO_INCREMENT PRIMARY KEY, date DATE NOT NULL, supplier_id BIGINT NULL, supplier_name VARCHAR(191) NULL,
 				label VARCHAR(255) NOT NULL, invoice_number VARCHAR(100) NULL, ht_cents BIGINT NOT NULL, vat_cents BIGINT NOT NULL DEFAULT 0, ttc_cents BIGINT NOT NULL,
 				vat_rate VARCHAR(10) NULL, vat_regime VARCHAR(30) NOT NULL DEFAULT 'fr', vat_recovery INT NOT NULL DEFAULT 100, deductible INT NOT NULL DEFAULT 100,
@@ -270,6 +270,8 @@ class AC_DB {
 			array( 'supplier_rules', 'auto', 'TINYINT NOT NULL DEFAULT 0' ),
 			array( 'expenses', 'doc_status', 'VARCHAR(12) NULL' ),
 			array( 'expenses', 'doc_note', 'TEXT NULL' ),
+			array( 'sales_invoices', 'is_deposit', 'TINYINT NOT NULL DEFAULT 0' ),
+			array( 'sales_invoice_lines', 'deposit_invoice_id', 'BIGINT NULL' ),
 		);
 		foreach ( $adds as list( $t, $col, $def ) ) {
 			if ( ! self::has_column( $t, $col ) ) {

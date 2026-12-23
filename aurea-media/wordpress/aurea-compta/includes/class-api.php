@@ -77,6 +77,7 @@ class AC_Api {
 			array( 'DELETE', 'documents/(\d+)', 'delete_doc' ),
 			array( 'GET', 'invoices', 'invoices' ),
 			array( 'GET', 'invoices/next-number', 'next_number' ),
+			array( 'GET', 'invoices/deposits', 'deposits' ),
 			array( 'GET', 'invoices/(\d+)', 'invoice' ),
 			array( 'POST', 'invoices', 'create_invoice' ),
 			array( 'PUT', 'invoices/(\d+)', 'update_invoice' ),
@@ -105,6 +106,7 @@ class AC_Api {
 			array( 'POST', 'vat/returns/(\d+)/adjust', 'vat_adjust' ),
 			array( 'GET', 'vat/export', 'vat_export' ),
 			array( 'POST', 'vat/external', 'vat_external' ),
+			array( 'POST', 'vat/already-declared', 'vat_already_declared' ),
 			array( 'DELETE', 'vat/external/(\d+)', 'vat_external_delete' ),
 			array( 'GET', 'entries', 'entries' ),
 			array( 'POST', 'entries', 'add_entry' ),
@@ -261,8 +263,12 @@ class AC_Api {
 		$fy  = AC_DB::q1( 'SELECT * FROM {fiscal_years} WHERE ? BETWEEN start_date AND end_date', array( AC_DB::today() ) ) ?: AC_DB::q1( 'SELECT * FROM {fiscal_years} ORDER BY end_date DESC LIMIT 1' );
 		$out = array();
 		foreach ( AC_DB::q( "SELECT * FROM {bank_transactions} WHERE status<>'ignore' AND date BETWEEN ? AND ?
-			AND CONCAT_WS(' ', counterparty, label) REGEXP 'DGFIP|IMPOT|IMPÔT|SIE |S\\.I\\.E|TRESOR PUBLIC|TRÉSOR PUBLIC|TVA' ORDER BY date", array( $fy['start_date'], $fy['end_date'] ) ) as $t ) {
-			$al    = AC_DB::q( "SELECT a.target_type, a.account, c.name FROM {allocations} a LEFT JOIN {expenses} x ON a.target_type='depense' AND x.id=a.target_id
+			ORDER BY date", array( $fy['start_date'], $fy['end_date'] ) ) as $t ) {
+			$office = AC_Services::is_tax_office( $t['counterparty'] . ' ' . $t['label'] );
+			if ( ! $office && ! AC_DB::q1( "SELECT id FROM {allocations} WHERE bank_transaction_id=? AND target_type IN ('tva','is')", array( $t['id'] ) ) ) {
+				continue;
+			}
+			$al    = AC_DB::q( "SELECT a.target_type, a.account, c.name, c.code FROM {allocations} a LEFT JOIN {expenses} x ON a.target_type='depense' AND x.id=a.target_id
 				LEFT JOIN {categories} c ON c.id=x.category_id WHERE a.bank_transaction_id=?", array( $t['id'] ) );
 			$types = array_column( $al, 'target_type' );
 			$label = array();
@@ -271,7 +277,11 @@ class AC_Api {
 			}
 			$out[] = array( 'id' => (int) $t['id'], 'date' => $t['date'], 'amount_cents' => (int) $t['amount_cents'], 'label' => $t['counterparty'] ?: $t['label'],
 				'detail' => $t['label'], 'status' => $t['status'], 'classement' => $label ? implode( ', ', $label ) : 'Non catégorisée',
-				'is_vat' => in_array( 'tva', $types, true ) || in_array( '445660', array_column( $al, 'account' ), true ) );
+				'reference' => $t['reference'], 'is_vat' => in_array( 'tva', $types, true ) || in_array( '445660', array_column( $al, 'account' ), true ),
+				'is_tax' => in_array( 'is', $types, true ) || in_array( 'impots', array_column( $al, 'code' ), true ), 'is_office' => $office,
+				// Pas un paiement aux impôts : même classement que les autres prélèvements portant ce libellé.
+				'similar' => $office ? null : AC_DB::q1( "SELECT x.category_id, x.vat_regime, x.vat_rate, x.supplier_name, x.label, c.name FROM {bank_transactions} b JOIN {allocations} a ON a.bank_transaction_id=b.id AND a.target_type='depense'
+					JOIN {expenses} x ON x.id=a.target_id JOIN {categories} c ON c.id=x.category_id WHERE b.id<>? AND b.label=? ORDER BY ABS(DATEDIFF(b.date,?)) LIMIT 1", array( $t['id'], $t['label'], $t['date'] ) ) );
 		}
 		return $out;
 	}
@@ -357,6 +367,12 @@ class AC_Api {
 	}
 
 	/** TVA de tout l'exercice : cumul et détail mois par mois. */
+	public static function r_vat_already_declared( $r ) {
+		$b = self::body( $r );
+		AC_Vat::acknowledge_late( (string) ( $b['start'] ?? '' ), (array) ( $b['ids'] ?? array() ) );
+		return array( 'ok' => true );
+	}
+
 	public static function r_vat_exercise( $r ) {
 		$on = self::q( $r, 'date', AC_DB::today() );
 		$fy = AC_DB::q1( 'SELECT * FROM {fiscal_years} WHERE ? BETWEEN start_date AND end_date', array( $on ) ) ?: AC_DB::q1( 'SELECT * FROM {fiscal_years} ORDER BY end_date DESC LIMIT 1' );
@@ -729,6 +745,10 @@ class AC_Api {
 			$i += AC_Services::invoice_status( $i );
 		}
 		return $rows;
+	}
+
+	public static function r_deposits( $r ) {
+		return array_map( function ( $i ) { return $i + AC_Services::invoice_status( $i ); }, AC_Services::open_deposits() );
 	}
 
 	public static function r_next_number( $r ) {
