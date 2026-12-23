@@ -90,6 +90,34 @@
       skin: '#F0C4A2', skinSh: '#D49E7C', blush: '#E8887A', hair: '#8E3A24', hairSh: '#621F10', hairLt: '#B45C40',
       top: '#F6F0E6', topSh: '#D4CAB8', topLt: '#FFFFFF', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1, shoulder: 62, hip: 62
     },
+    antoine: { 
+      skin: '#F0C29E', skinSh: '#D09A74', blush: '#E39078', hair: '#5A3A22', hairSh: '#3A2412', hairLt: '#7C5636',
+      top: '#D9523C', topSh: '#A83822', topLt: '#EC7C68', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1.04, shoulder: 76, hip: 66, beard: true, badge: ''
+    },
+    clara: { femme: true, 
+      skin: '#F2C8A6', skinSh: '#D4A07C', blush: '#E9907A', hair: '#4A2A1A', hairSh: '#2E180C', hairLt: '#6E4630',
+      top: '#2FA6A0', topSh: '#1C7A74', topLt: '#62C6C0', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1, shoulder: 62, hip: 62
+    },
+    samir: { 
+      skin: '#C98E66', skinSh: '#A9704C', blush: '#D27A62', hair: '#1C1512', hairSh: '#0E0A08', hairLt: '#3A2D26',
+      top: '#3E6FB0', topSh: '#284E84', topLt: '#6A98D2', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1.04, shoulder: 76, hip: 66, beard: true, badge: ''
+    },
+    fatou: { femme: true, 
+      skin: '#8A5A3C', skinSh: '#6A4028', blush: '#A85A48', hair: '#17110E', hairSh: '#0A0706', hairLt: '#33261F',
+      top: '#E0A32E', topSh: '#AE7A14', topLt: '#F0C264', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1, shoulder: 62, hip: 62
+    },
+    louis: { 
+      skin: '#F2C8A6', skinSh: '#D4A07C', blush: '#E9907A', hair: '#C8963E', hairSh: '#966A1E', hairLt: '#E2B868',
+      top: '#4B7F5E', topSh: '#325C42', topLt: '#70A584', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1.04, shoulder: 76, hip: 66, beard: false, badge: ''
+    },
+    elodie: { femme: true, 
+      skin: '#F0C29E', skinSh: '#D09A74', blush: '#E39078', hair: '#C8842E', hairSh: '#96601A', hairLt: '#E2A858',
+      top: '#7A5BB0', topSh: '#583E88', topLt: '#A084CE', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1, shoulder: 62, hip: 62
+    },
+    yanis: { 
+      skin: '#D9A07A', skinSh: '#B88058', blush: '#DB846C', hair: '#1C1512', hairSh: '#0E0A08', hairLt: '#3A2D26',
+      top: '#E27B4A', topSh: '#B4572A', topLt: '#F29E74', under: '#F2EEE4', underSh: '#D4CCBA', pants: '#2F3A4F', pantsSh: '#202838', shoe: '#F1E2CC', shoeSh: '#D2BE9F', eye: '#2A1A10', height: 1.04, shoulder: 76, hip: 66, beard: false, badge: ''
+    },
     toi: {
       skin: '#F0C29E', skinSh: '#D09A74', blush: '#E39078',
       hair: '#2E2622', hairSh: '#1A1411', hairLt: '#4A3D36',
@@ -340,7 +368,9 @@
     const st = `stroke="${LINE}" stroke-width="${LW}" stroke-linejoin="round"`;
     const bombe = (col, sh, inner = '') => cel(`M ${-112 + hx * .3} -46 C ${-116 + hx} -132 ${-56 + hx} -170 ${hx} -170 C ${56 + hx} -170 ${116 + hx} -132 ${112 + hx * .3} -46 Q 0 -74 ${-112 + hx * .3} -46 Z`, col, sh, { inner });
     if (c === 'casque') return bombe('#F4B92E', '#C98A12', `<path d="M ${hx - 26} -172 Q ${hx - 34} -110 ${hx - 26} -58 M ${hx + 26} -172 Q ${hx + 34} -110 ${hx + 26} -58" fill="none" stroke="#C98A12" stroke-width="7"/>`) + `<path d="M ${-132 + hx} -44 Q ${hx} -84 ${132 + hx} -44 Q ${134 + hx} -28 ${118 + hx} -28 Q ${hx} -62 ${-118 + hx} -28 Q ${-134 + hx} -28 ${-132 + hx} -44 Z" fill="#F4B92E" ${st}/>`;
-    if (c.startsWith('casquette:')) { const [, a, b, ic] = c.split(':'); return bombe(a, b, `<circle cx="${hx}" cy="-168" r="9" fill="${b}"/>`) + `<path d="M ${-84 + hx * 2} -56 Q ${hx * 2} -92 ${84 + hx * 2} -56 Q ${60 + hx * 3} -26 ${hx * 3} -28 Q ${-60 + hx * 3} -26 ${-84 + hx * 2} -56 Z" fill="${b}" ${st}/><circle cx="${hx * 1.6}" cy="-112" r="24" fill="#fff" ${st}/>` + (ic === 'carreau' ? `<path d="M ${hx * 1.6 - 11} -123 h 22 v 22 h -22 z m 11 0 v 22 m -11 -11 h 22" fill="none" stroke="${a}" stroke-width="5"/>` : `<path d="M ${hx * 1.6 - 12} -121 h 24 v 19 h -24 z m 12 0 v 9" fill="none" stroke="${a}" stroke-width="5.500"/>`); }
+    if (c.startsWith('casquette:')) { const [, a, b, ic] = c.split(':'); return bombe(a, b, `<circle cx="${hx}" cy="-168" r="9" fill="${b}"/>`) + `<path d="M ${-84 + hx * 2} -56 Q ${hx * 2} -92 ${84 + hx * 2} -56 Q ${60 + hx * 3} -26 ${hx * 3} -28 Q ${-60 + hx * 3} -26 ${-84 + hx * 2} -56 Z" fill="${b}" ${st}/><circle cx="${hx * 1.6}" cy="-112" r="24" fill="#fff" ${st}/>` + (ic === 'patte' ? `<g fill="${a}" transform="translate(${hx * 1.6} -110)"><ellipse cy="6" rx="9" ry="7.500"/><circle cx="-11" cy="-3" r="4"/><circle cx="-4" cy="-10" r="4"/><circle cx="4.500" cy="-10" r="4"/><circle cx="11" cy="-3" r="4"/></g>` : ic === 'maison' ? `<path d="M ${hx * 1.6 - 14} -111 l 14 -13 l 14 13 m -24 -2 v 14 h 20 v -14" fill="none" stroke="${a}" stroke-width="5" stroke-linejoin="round"/>` : ic === 'carreau' ? `<path d="M ${hx * 1.6 - 11} -123 h 22 v 22 h -22 z m 11 0 v 22 m -11 -11 h 22" fill="none" stroke="${a}" stroke-width="5"/>` : `<path d="M ${hx * 1.6 - 12} -121 h 24 v 19 h -24 z m 12 0 v 9" fill="none" stroke="${a}" stroke-width="5.500"/>`); }
+    if (c.startsWith('calot:')) { const [, a, b, l] = c.split(':'); return cel(`M ${-104 + hx * .4} -56 L ${-92 + hx} -150 Q ${hx} -186 ${92 + hx} -150 L ${104 + hx * .4} -56 Q ${hx} -88 ${-104 + hx * .4} -56 Z`, a, b) + `<path d="M ${-108 + hx * .4} -84 Q ${hx} -116 ${108 + hx * .4} -84 L ${106 + hx * .3} -46 Q ${hx} -78 ${-106 + hx * .3} -46 Z" fill="${l}" ${st}/>`; }
+    if (c === 'fleur') return `<path d="M ${-110 + hx * .3} -70 Q ${hx} -110 ${110 + hx * .3} -70 L ${108 + hx * .3} -38 Q ${hx} -76 ${-108 + hx * .3} -38 Z" fill="#F6D3E0" ${st}/><g transform="translate(${66 + hx * .6} -92)">${[0, 72, 144, 216, 288].map((q) => `<ellipse cx="0" cy="-22" rx="16" ry="20" fill="#E9658F" ${st} transform="rotate(${q})"/>`).join('')}<circle r="13" fill="#F4CF57" ${st}/></g>`;
     if (c === 'toque') return cel(`M ${-92 + hx * .8} -78 C ${-150 + hx} -112 ${-138 + hx} -190 ${-74 + hx} -184 C ${-56 + hx} -232 ${54 + hx} -232 ${74 + hx} -184 C ${138 + hx} -190 ${150 + hx} -112 ${92 + hx * .8} -78 Z`, '#FFFFFF', '#D9D3C6', { inner: `<path d="M ${hx - 36} -92 Q ${hx - 44} -140 ${hx - 34} -172 M ${hx + 36} -92 Q ${hx + 44} -140 ${hx + 34} -172" fill="none" stroke="#CFC8B8" stroke-width="7"/>` }) + `<path d="M ${-104 + hx * .4} -96 Q ${hx} -124 ${104 + hx * .4} -96 L ${106 + hx * .3} -52 Q ${hx} -82 ${-106 + hx * .3} -52 Z" fill="#FFFFFF" ${st}/>`;
     if (c === 'bandeau') return `<path d="M ${-110 + hx * .3} -66 Q ${hx} -104 ${110 + hx * .3} -66 L ${108 + hx * .3} -30 Q ${hx} -66 ${-108 + hx * .3} -30 Z" fill="#D9481C" ${st}/><path d="M ${-104 + hx * .3} -48 Q ${hx} -85 ${104 + hx * .3} -48" fill="none" stroke="#fff" stroke-width="7"/>`;
     if (c === 'beret') return cel(`M ${-116 + hx * .5} -62 C ${-168 + hx} -130 ${-60 + hx} -178 ${22 + hx} -170 C ${120 + hx} -166 ${168 + hx} -108 ${112 + hx * .5} -58 Q ${hx} -100 ${-116 + hx * .5} -62 Z`, '#4B2F58', '#341E40', { inner: `<path d="M ${-70 + hx} -124 Q ${hx} -156 ${70 + hx} -138" fill="none" stroke="#7A4E8C" stroke-width="8" stroke-linecap="round"/>` }) + `<path d="M ${20 + hx} -170 q 4 -14 14 -18" fill="none" stroke="${LINE}" stroke-width="11" stroke-linecap="round"/>`;

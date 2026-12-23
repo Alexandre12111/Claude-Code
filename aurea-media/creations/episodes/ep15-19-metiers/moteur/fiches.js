@@ -25,5 +25,20 @@ const FICHES = {
   'ep25-demenageur': { m: 'demenageur', MOT: 'DÉMÉNAGEUR', tape: 'déménageur', c1: /^trouvé/, c2: /^appartement/, p2a: /^avis/, p2b: /^directement/, p3a: /^deux/, p3b: /^devis/, act: /^cartons/,
     cuts: { l01: [3, 2, 3, 2], l03: [4, 3, 4], l04: [5, 5, 3], l05: [3, 2, 2, 4, 3] } },
   'ep26-photographe': { m: 'photographe', MOT: 'PHOTOGRAPHE', tape: 'photographe de mariage', c1: /^marie/, c2: /^juin/, p2a: /^mariage/, p2b: /^matin/, p3a: /^date/, p3b: /^libre/, act: /^réserve/,
-    cuts: { l01: [3, 2, 2, 3, 2], l03: [2, 3, 2, 4], l04: [2, 5, 4], l05: [4, 2, 4, 3] } } };
+    cuts: { l01: [3, 2, 2, 3, 2], l03: [2, 3, 2, 4], l04: [2, 5, 4], l05: [4, 2, 4, 3] } },
+  // épisodes 27 à 33
+  'ep27-vitrier': { m: 'vitrier', MOT: 'VITRIER', tape: 'vitrier', c1: /^traverse/, c2: /^fenêtre/, p2a: /^délai/, p2b: /^première/, p3a: /^photo/, p3b: /^prix/, act: /^répare/,
+    cuts: { l01: [2, 4, 3, 2], l03: [2, 3, 4], l04: [4, 3, 5, 2], l05: [3, 2, 2, 4, 3] } },
+  'ep28-estheticienne': { m: 'estheticienne', MOT: 'ESTHÉTICIENNE', tape: 'esthéticienne', c1: /^entretien/, c2: /^vendredi/, p2a: /^soins/, p2b: /^durée/, p3a: /^réserve/, p3b: /^déjeuner/, act: /^s.installe/,
+    cuts: { l01: [3, 2, 2, 1, 2], l03: [4, 3, 3], l04: [2, 4, 2], l05: [3, 2, 2, 4, 3] } },
+  'ep29-boulanger': { m: 'boulanger', MOT: 'BOULANGER', tape: 'boulanger', c1: /^l.Épiphanie/, c2: /^galette/, p2a: /^galettes/, p2b: /^parfums/, p3a: /^commande/, p3b: /^dix/, act: /^mange/,
+    cuts: { l01: [2, 4, 3, 3, 2], l03: [4, 2, 3], l04: [4, 5, 3], l05: [3, 2, 2, 4, 3] } },
+  'ep30-immobilier': { m: 'immobilier', MOT: 'AGENT IMMOBILIER', tape: 'agent immobilier', c1: /^vendre/, c2: /^appartement/, p2a: /^biens/, p2b: /^vendus/, p3a: /^estimation/, p3b: /^deux/, act: /^confie/,
+    cuts: { l00: [4, 2, 3, 3], l01: [3, 2, 4, 2], l03: [4, 3, 3], l04: [4, 2, 3], l05: [4, 2, 2, 4, 3] } },
+  'ep31-traiteur': { m: 'traiteur', MOT: 'TRAITEUR', tape: 'traiteur', c1: /^fête/, c2: /^quarante/, p2a: /^buffets/, p2b: /^prix/, p3a: /^date/, p3b: /^devis/, act: /^régale/,
+    cuts: { l01: [2, 3, 3, 2], l03: [4, 2, 3, 2], l04: [4, 4, 3, 2], l05: [3, 2, 2, 4, 3] } },
+  'ep32-toiletteur': { m: 'toiletteur', MOT: 'TOILETTEUR', tape: 'toiletteur', c1: /^roulé/, c2: /^boue/, p2a: /^chiens/, p2b: /^avant/, p3a: /^taille/, p3b: /^réserve/, act: /^sent/,
+    cuts: { l01: [3, 2, 3, 3, 2], l03: [4, 3, 3], l04: [4, 3, 3, 2], l05: [3, 2, 3, 2, 4, 3] } },
+  'ep33-cuisiniste': { m: 'cuisiniste', MOT: 'CUISINISTE', tape: 'cuisiniste', c1: /^rêve/, c2: /^cuisine/, p2a: /^cuisines/, p2b: /^posées/, p3a: /^dimensions/, p3b: /^montre/, act: /^signe/,
+    cuts: { l01: [2, 3, 3, 2], l03: [4, 2, 3], l04: [4, 4, 3], l05: [3, 2, 2, 4, 3] } } };
 if (typeof module !== 'undefined') module.exports = { FICHES };

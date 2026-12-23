@@ -122,5 +122,67 @@
     [[610, 1290], [610, 1400], [990, 1290], [990, 1400]].forEach(([x, y], i) => { s += fl(x, y, 20, ['#F29BB8', '#fff'][i % 2]); });
     return s;
   };
+
+  // ---------- épisodes 27 à 33 ----------
+  B.vitrier = () => {   // le salon d'Antoine : une grande fenêtre sur le jardin (la vitre est dessinée dans scenes.js)
+    let s = `<defs>${lg('v1', '#F3D9A8', '#E8BE82')}${lg('v2', '#8FD0F2', '#E6F5EE')}</defs><rect width="1080" height="1920" fill="url(#v1)"/>`;
+    for (let x = 30; x < 1080; x += 108) s += `<path d="M ${x} 600 V 1640" stroke="#EFCB94" stroke-width="22" opacity=".7"/>`;
+    s += `<rect x="520" y="740" width="500" height="560" fill="url(#v2)" ${st(8)}/>` + nuage(860, 850, .6) + `<path d="M 524 1180 Q 660 1080 800 1150 T 1016 1130 V 1296 H 524 Z" fill="#7DBB70" ${st(5)}/>` + arbreR(620, 1050, 60, '#4E9A52');
+    s += `<path d="M 500 700 H 1040" stroke="${L}" stroke-width="26" stroke-linecap="round"/><path d="M 500 700 H 1040" stroke="#C9A04A" stroke-width="14" stroke-linecap="round"/><path d="M 470 706 H 560 Q 566 1040 506 1340 H 452 Z" fill="#D9704A" ${st(7)}/><path d="M 1070 706 H 984 Q 980 1040 1036 1340 H 1100 Z" fill="#D9704A" ${st(7)}/>`;
+    return s + `<rect x="-20" y="1632" width="1120" height="58" fill="#FBF1E0" ${st(6)}/>` + sol('#A8703E', '#885628') + `<ellipse cx="760" cy="1800" rx="300" ry="70" fill="#5B8FB8" ${st(6)}/><ellipse cx="760" cy="1800" rx="240" ry="48" fill="none" stroke="#F1E2CC" stroke-width="10"/>`;
+  };
+
+  B.estheticienne = () => {   // la salle de bain de Clara, tailleur prêt pour l'entretien
+    let s = `<defs>${lg('e1', '#F7D5DE', '#EDB4C4')}${lg('e2', '#F4FBFD', '#C9E6F0')}</defs><rect width="1080" height="1920" fill="url(#e1)"/>`;
+    for (let y = 1130; y < 1640; y += 104) for (let x = -20; x < 1100; x += 104) s += `<rect x="${x}" y="${y}" width="98" height="98" rx="8" fill="${(x / 104 + y / 104 | 0) % 2 ? '#FBE9EE' : '#F6DCE4'}" stroke="#DDA4B4" stroke-width="4"/>`;
+    s += `<rect x="-20" y="1108" width="1120" height="26" fill="#B84A78" ${st(5)}/><rect x="40" y="740" width="300" height="350" rx="150" fill="url(#e2)" ${st(9)}/><path d="M 110 960 L 230 800 M 150 1000 L 280 830" stroke="#fff" stroke-width="16" stroke-linecap="round"/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#fff" ${st(6)}/>` + sol('#C98A9A', '#A86E80');
+    s += `<rect x="560" y="1400" width="480" height="292" rx="16" fill="#FBF3EE" ${st(7)}/><path d="M 800 1450 V 1692" ${st(6)}/><circle cx="770" cy="1570" r="11" fill="#C9A04A" ${st(4)}/><circle cx="830" cy="1570" r="11" fill="#C9A04A" ${st(4)}/><rect x="530" y="1376" width="540" height="46" rx="20" fill="#fff" ${st(7)}/>`;
+    [['#E9658F', 590, 80], ['#5B8FD6', 650, 60], ['#F4CF57', 1010, 74]].forEach(([c, x, h]) => { s += `<rect x="${x - 24}" y="${1376 - h}" width="48" height="${h}" rx="12" fill="${c}" ${st(5)}/><rect x="${x - 12}" y="${1376 - h - 22}" width="24" height="24" fill="#fff" ${st(4)}/>`; });
+    return s;
+  };
+
+  B.boulanger = () => {   // la salle à manger de Samir : la table est prête, il manque la galette
+    let s = `<defs>${lg('b1', '#8A3E4E', '#C46A5E')}${lg('b2', '#22305E', '#6A6AA0')}</defs><rect width="1080" height="1920" fill="url(#b1)"/>`;
+    for (let y = 640; y < 1640; y += 120) for (let x = (y / 120 | 0) % 2 * 70; x < 1100; x += 140) s += `<path d="M ${x} ${y - 14} l 12 14 l -12 14 l -12 -14 Z" fill="#E8A87C" opacity=".6"/>`;
+    s += fenetre(50, 790, 240, 320, 'url(#b2)') + [[90, 850], [150, 960], [230, 880], [210, 1040], [110, 1060]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`).join('');
+    s += `<path d="M 780 600 V 700" ${st(8)}/><path d="M 660 800 Q 670 690 780 690 Q 890 690 900 800 Z" fill="#F4CF57" ${st(7)}/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#F1E2CC" ${st(6)}/>` + sol('#7A4A2E', '#5E3620');
+    s += `<path d="M 560 1560 L 540 1850 M 1030 1560 L 1050 1850" stroke="${L}" stroke-width="44"/><path d="M 560 1560 L 540 1850 M 1030 1560 L 1050 1850" stroke="#9A6440" stroke-width="30"/><rect x="480" y="1500" width="640" height="62" rx="14" fill="#B9794A" ${st(8)}/><path d="M 500 1500 H 1110 L 1090 1590 L 1030 1556 L 960 1596 L 890 1556 L 820 1596 L 750 1556 L 680 1596 L 610 1556 L 540 1592 Z" fill="#FBF3E6" ${st(6)}/><ellipse cx="790" cy="1490" rx="230" ry="36" fill="#fff" ${st(7)}/><ellipse cx="790" cy="1486" rx="168" ry="22" fill="#EDF1F4" ${st(4)}/>`;
+    return s;
+  };
+
+  B.immobilier = () => {   // l'immeuble de Fatou
+    let s = `<defs>${lg('i1', '#9BC8EC', '#FBE8C8')}</defs><rect width="1080" height="1920" fill="url(#i1)"/>` + nuage(180, 760, .9) + nuage(960, 690, .6);
+    s += `<rect x="440" y="780" width="560" height="860" fill="#F0DDBE" ${st(8)}/><path d="M 400 790 L 470 660 H 970 L 1040 790 Z" fill="#5B6E8E" ${st(8)}/>`;
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) { const x = 490 + i * 170, y = 840 + r * 220, k = r === 1 && i === 1; s += `<rect x="${x}" y="${y}" width="112" height="136" fill="${k ? '#FFE08A' : '#BFDDEE'}" ${st(6)}/><path d="M ${x + 56} ${y} v 136" ${st(4)}/><path d="M ${x - 14} ${y + 100} h 140 v 44 h -140 Z M ${x + 14} ${y + 100} v 44 M ${x + 42} ${y + 100} v 44 M ${x + 70} ${y + 100} v 44 M ${x + 98} ${y + 100} v 44" fill="none" ${st(5)}/>`; }
+    s += arbreR(80, 1190, 110, '#5DA957');
+    return s + `<rect x="-20" y="1640" width="1120" height="60" fill="#D9D3C6" ${st(7)}/><rect x="-20" y="1700" width="1120" height="240" fill="#7DB26A" ${st(6)}/>`;
+  };
+
+  B.traiteur = () => {   // le salon de Louis, prêt pour la fête
+    let s = `<defs>${lg('t1', '#3E6E8E', '#7FB0BE')}</defs><rect width="1080" height="1920" fill="url(#t1)"/>`;
+    for (let x = 40; x < 1080; x += 100) s += `<path d="M ${x} 600 V 1640" stroke="#4C7E9C" stroke-width="18" opacity=".7"/>`;
+    for (let i = 0; i < 9; i++) { const x = i * 128 - 20, y = 640 + 46 * Math.sin((i + .5) / 9 * Math.PI); s += `<path d="M ${x} ${y} h 104 l -52 92 Z" fill="${['#F4CF57', '#E9657F', '#fff', '#7FD0A4'][i % 4]}" ${st(5)}/>`; }
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#F1E2CC" ${st(6)}/>` + sol('#8A5A36', '#6C4224');
+    return s;
+  };
+
+  B.toiletteur = () => {   // le salon clair d'Élodie, avant la catastrophe
+    let s = `<defs>${lg('o1', '#DDEBE2', '#BFD8CB')}${lg('o2', '#A9D8F2', '#EAF6EE')}</defs><rect width="1080" height="1920" fill="url(#o1)"/>`;
+    for (let y = 650; y < 1630; y += 110) for (let x = (y / 110 | 0) % 2 * 60; x < 1100; x += 120) s += `<path d="M ${x} ${y} q 14 -26 28 0 q -14 20 -28 0" fill="#A6C8B6"/>`;
+    s += fenetre(50, 790, 250, 330, 'url(#o2)') + `<rect x="-20" y="1630" width="1120" height="62" fill="#fff" ${st(6)}/>` + sol('#D8B48A', '#B8926A');
+    s += `<g transform="translate(500 640) scale(.6)">${Sofa()}</g>`;
+    return s + `<ellipse cx="740" cy="1800" rx="360" ry="86" fill="#FBF6EC" ${st(7)}/>`;
+  };
+
+  B.cuisiniste = () => {   // la vieille cuisine de Yanis
+    let s = `<rect width="1080" height="1920" fill="#C9B878"/>`;
+    for (let y = 1080; y < 1330; y += 84) for (let x = -20; x < 1100; x += 84) s += `<rect x="${x}" y="${y}" width="78" height="78" fill="${(x / 84 + y / 84 | 0) % 3 ? '#D8C88E' : '#B8894E'}" stroke="#8E7A46" stroke-width="4"/>`;
+    s += `<path d="M 330 640 L 360 700 L 338 760 L 372 830" fill="none" ${st(5)}/><path d="M 60 700 q 40 40 10 90" fill="none" stroke="#A8945A" stroke-width="12"/>`;
+    s += `<rect x="-20" y="1330" width="1120" height="40" fill="#8E8A7E" ${st(7)}/><rect x="-20" y="1370" width="1120" height="290" fill="#A8743E" ${st(7)}/>`; for (let i = 0; i < 5; i++) s += `<rect x="${i * 222 - 6}" y="1396" width="196" height="238" fill="#B9854A" ${st(6)} transform="rotate(${[0, 2, 0, -3, 0][i]} ${i * 222 + 90} 1510)"/><circle cx="${i * 222 + 162}" cy="1510" r="10" fill="#6E5A36" ${st(4)}/>`;
+    s += `<path d="M 930 1330 V 1240 Q 930 1200 890 1200 H 860 V 1226" fill="none" stroke="${L}" stroke-width="32"/><path d="M 930 1330 V 1240 Q 930 1200 890 1200 H 860 V 1226" fill="none" stroke="#A9AFB8" stroke-width="19"/>`;
+    return s + `<rect x="-20" y="1660" width="1120" height="34" fill="#6E4C28" ${st(6)}/>` + sol('#A89A78', '#8A7C5C', 1694);
+  };
   window.BG_METIERS = B;
 })();

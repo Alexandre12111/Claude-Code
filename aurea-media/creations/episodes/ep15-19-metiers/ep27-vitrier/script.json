@@ -1,0 +1,81 @@
+{
+ "titre": "ep27-vitrier : si j'étais vitrier",
+ "fin": {
+  "texte_ecran": "Commente VITRIER",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais vitrier, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *vitrier,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep27f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Un ballon traverse la fenêtre d'Antoine. Il tape vitrier sur Google.",
+   "sous_titre": "Un ballon *traverse* la *fenêtre* d'Antoine. Il tape *vitrier* sur *Google.*",
+   "source": [
+    "sortie_ep27f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep27f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il voit mon délai d'intervention, dès la première ligne.",
+   "sous_titre": "*2.* Il voit mon *délai d'intervention,* dès la *première ligne.*",
+   "source": [
+    "sortie_ep27f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il m'envoie une photo de la vitre, et il reçoit son prix dans l'heure.",
+   "sous_titre": "*3.* Il m'envoie une *photo* de la vitre, et il reçoit son *prix* dans *l'heure.*",
+   "source": [
+    "sortie_ep27f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc je répare sa fenêtre, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc je *répare* sa *fenêtre,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep27f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep27f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente VITRIER, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *VITRIER,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep27f",
+    7
+   ]
+  }
+ ]
+}

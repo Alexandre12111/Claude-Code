@@ -257,7 +257,7 @@
     pluieEtoiles(g, 540, 760, 480, t, TL.motcle + 0.05, 9, '#FFF3C4', 31);
     // reflet qui balaie le mot clé
     const u = clamp((t - TL.motcle - 0.45) / 0.55);
-    if (u > 0 && u < 1) {
+    if (u > 0 && u < 1 && !MOT2) {
       g.save(); g.font = `${FSM}px Bangers`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(540, 760); g.rotate(-0.0);
       const x = lerp(-560, 560, E.ease.io(u)), gr = g.createLinearGradient(x - 110, 0, x + 110, 0);
       gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');

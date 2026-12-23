@@ -53,7 +53,8 @@ const toS = (cam, x, y) => ({ x: 540 + (x - cam.x) * cam.z, y: 960 + (y - cam.y)
 // ---------------- textes à l'écran : sous-titres, pastille d'appel, grands numéros ----------------
 // découpage à la main, par groupes de sens (nombre de mots par sous-titre, numéros « 1. » exclus) : ~1,2 s chacun
 const CUTS = Object.assign({ l00: [3, 2, 3, 3], l02: [5, 2, 3], l06: [2, 4, 5, 2, 3, 2, 4, 3] }, FI.cuts);
-const FSM = Math.min(200, Math.round((/^DÉ/.test(FI.MOT) ? 1400 : 1560) / FI.MOT.length));   // taille du mot clé final
+const MOT2 = FI.MOT.length > 14 ? FI.MOT.split(' ') : null;   // mot clé trop long : deux lignes
+const FSM = MOT2 ? 118 : Math.min(200, Math.round((/^(DÉ|ESTHÉ)/.test(FI.MOT) ? 1400 : 1560) / FI.MOT.length));   // taille du mot clé final
 const CAPS = (() => {
   const out = [];
   for (const id of Object.keys(VT)) {
@@ -178,7 +179,7 @@ async function drawFinal(g, t, cam) {
     texteFinal(g, 'Tu veux un', 540, 330, 96, '#FFFFFF', t, TL.tas - 0.05, { lw: 20 });
   texteFinal(g, 'site similaire ?', 540, 440, 110, BDK.GOLD, t, TL.simi - 0.1, { lw: 22 });
   texteFinal(g, 'Commente', 540, 600, 104, '#FFFFFF', t, TL.commente - 0.05, { rot0: 0.2, lw: 20 });
-  texteFinal(g, FI.MOT, 540, 760, FSM, BDK.OR, t, TL.motcle - 0.05, { font: `${FSM}px Bangers`, lw: 28, glow: 'rgba(244,207,87,.65)', grad: [[0, '#FFF3C4'], [0.55, '#F4CF57'], [1, '#C9A961']], freq: 2.0, rot0: -0.3, tilt: -0.03 });
+  (MOT2 || [FI.MOT]).forEach((MO, li) => texteFinal(g, MO, 540, MOT2 ? 698 + li * 106 : 760, FSM, BDK.OR, t, TL.motcle - 0.05, { font: `${FSM}px Bangers`, lw: 28, glow: 'rgba(244,207,87,.65)', grad: [[0, '#FFF3C4'], [0.55, '#F4CF57'], [1, '#C9A961']], freq: 2.0, rot0: -0.3, tilt: -0.03 }));
   const C = ST.pop(t, TL.maquette - 0.1, 1e9, { freq: 2.2, damp: 8, rot0: -0.1, tilt: 0 });
   if (C) {
     g.save(); g.translate(540, 950); g.scale(C.s, C.s); g.globalAlpha = C.a; g.font = `800 74px ${BDK.TITLE}`; const tx = 'Maquette GRATUITE', bw = g.measureText(tx).width + 110, bh = 146;

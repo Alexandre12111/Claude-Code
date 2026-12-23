@@ -1,0 +1,81 @@
+{
+ "titre": "ep33-cuisiniste : si j'étais cuisiniste",
+ "fin": {
+  "texte_ecran": "Commente CUISINISTE",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais cuisiniste, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *cuisiniste,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep33f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Yanis rêve d'une nouvelle cuisine. Il tape cuisiniste sur Google.",
+   "sous_titre": "Yanis *rêve* d'une nouvelle *cuisine.* Il tape *cuisiniste* sur *Google.*",
+   "source": [
+    "sortie_ep33f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep33f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il découvre mes cuisines, déjà posées chez mes clients.",
+   "sous_titre": "*2.* Il découvre mes *cuisines,* déjà *posées* chez mes *clients.*",
+   "source": [
+    "sortie_ep33f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il envoie ses dimensions, et je lui montre sa future cuisine.",
+   "sous_titre": "*3.* Il envoie ses *dimensions,* et je lui *montre* sa *future cuisine.*",
+   "source": [
+    "sortie_ep33f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc il signe chez moi, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc il *signe* chez *moi,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep33f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep33f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente CUISINISTE, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *CUISINISTE,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep33f",
+    7
+   ]
+  }
+ ]
+}

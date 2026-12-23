@@ -1,0 +1,81 @@
+{
+ "titre": "ep30-immobilier : si j'étais agent immobilier",
+ "fin": {
+  "texte_ecran": "Commente AGENT IMMOBILIER",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais agent immobilier, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *agent immobilier,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep30f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Fatou veut vendre son appartement. Elle tape agent immobilier sur Google.",
+   "sous_titre": "Fatou veut *vendre* son *appartement.* Elle tape *agent immobilier* sur *Google.*",
+   "source": [
+    "sortie_ep30f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Elle me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Elle me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep30f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Elle voit les biens que j'ai vendus dans son quartier.",
+   "sous_titre": "*2.* Elle voit les *biens* que j'ai *vendus* dans son *quartier.*",
+   "source": [
+    "sortie_ep30f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Elle demande son estimation en ligne, en deux minutes.",
+   "sous_titre": "*3.* Elle demande son *estimation* en ligne, en *deux minutes.*",
+   "source": [
+    "sortie_ep30f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc elle me confie ses clés, et toi, tu n'as jamais su qu'elle te cherchait.",
+   "sous_titre": "Donc elle me *confie* ses *clés,* et *toi,* tu n'as *jamais su* qu'elle te *cherchait.*",
+   "source": [
+    "sortie_ep30f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep30f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente AGENT IMMOBILIER, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *AGENT IMMOBILIER,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep30f",
+    7
+   ]
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "titre": "ep29-boulanger : si j'étais boulanger",
+ "fin": {
+  "texte_ecran": "Commente BOULANGER",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais boulanger, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *boulanger,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep29f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "C'est l'Épiphanie. Samir veut une galette pour ce soir. Il tape boulanger sur Google.",
+   "sous_titre": "C'est *l'Épiphanie.* Samir veut une *galette* pour *ce soir.* Il tape *boulanger* sur *Google.*",
+   "source": [
+    "sortie_ep29f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep29f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il voit mes galettes, leurs parfums et leurs prix.",
+   "sous_titre": "*2.* Il voit mes *galettes,* leurs *parfums* et leurs *prix.*",
+   "source": [
+    "sortie_ep29f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il commande en ligne, et il passe la chercher à dix-huit heures.",
+   "sous_titre": "*3.* Il *commande* en ligne, et il passe la chercher à *dix-huit heures.*",
+   "source": [
+    "sortie_ep29f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc il mange ma galette, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc il *mange* ma *galette,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep29f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep29f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente BOULANGER, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *BOULANGER,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep29f",
+    7
+   ]
+  }
+ ]
+}

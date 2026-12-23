@@ -1,4 +1,4 @@
-// Capture des écrans de épisodes 15 à 26 dans un vrai navigateur (iPhone 13, 390 × 844 points, densité 3) : node capturer.js
+// Capture des écrans de épisodes 15 à 33 dans un vrai navigateur (iPhone 13, 390 × 844 points, densité 3) : node capturer.js
 // Écrit captures/*.png en 1080 × 2340 (deux fois l'écran du téléphone de la BD, pour des gros plans nets) et captures/positions.json (en pixels 540).
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const ICI = __dirname, OUT = path.join(ICI, 'captures'), K = 540 / 390;
@@ -13,8 +13,9 @@ const types = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2'
   const boite = async s => p.evaluate(([s, K]) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x * K), y: Math.round(r.y * K), w: Math.round(r.width * K), h: Math.round(r.height * K) }; }, [s, K]);
   const page = async (url) => { await p.goto('http://site.local/' + url); await p.evaluate(() => document.fonts.ready); await p.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))); await p.waitForTimeout(250); };
   const M = { couvreur: ['p2', 'p2b', 'p3'], garagiste: ['p2', 'p3', 'p3b'], peintre: ['p2', 'p3', 'p3b', 'p3c'], paysagiste: ['p2', 'p3'], menuisier: ['p2', 'p3'],
-    macon: ['p2', 'p2b', 'p2c', 'p3', 'p3b', 'p3c'], coiffeur: ['p2', 'p3', 'p3b'], restaurateur: ['p2', 'p3', 'p3b'], carreleur: ['p2', 'p2b', 'p3'], coach: ['p2', 'p3', 'p3b'], demenageur: ['p2', 'p3', 'p3b'], photographe: ['p2', 'p2b', 'p2c', 'p2d', 'p3', 'p3b'] };
-  const Q = { macon: 'maçon', restaurateur: 'restaurant', coach: 'coach sportif', demenageur: 'déménageur', photographe: 'photographe de mariage' };   // ce que la personne tape
+    macon: ['p2', 'p2b', 'p2c', 'p3', 'p3b', 'p3c'], coiffeur: ['p2', 'p3', 'p3b'], restaurateur: ['p2', 'p3', 'p3b'], carreleur: ['p2', 'p2b', 'p3'], coach: ['p2', 'p3', 'p3b'], demenageur: ['p2', 'p3', 'p3b'], photographe: ['p2', 'p2b', 'p2c', 'p2d', 'p3', 'p3b'],
+    vitrier: ['p2', 'p3', 'p3b', 'p3c'], estheticienne: ['p2', 'p3', 'p3b'], boulanger: ['p2', 'p3', 'p3b'], immobilier: ['p2a', 'p2', 'p3', 'p3b'], traiteur: ['p2', 'p3', 'p3b'], toiletteur: ['p2', 'p2b', 'p3', 'p3b'], cuisiniste: ['p2', 'p2b', 'p2c', 'p3', 'p3b', 'p3c'] };
+  const Q = { macon: 'maçon', restaurateur: 'restaurant', coach: 'coach sportif', demenageur: 'déménageur', photographe: 'photographe de mariage', estheticienne: 'esthéticienne', immobilier: 'agent immobilier' };   // ce que la personne tape
   for (const m of (process.argv[2] ? process.argv[2].split(',') : Object.keys(M))) {
     fs.mkdirSync(`${OUT}/${m}`, { recursive: true }); pos[m] = {};
     const L = [['saisie', `google.html?m=${m}&mode=accueil`], ['saisie-sugg', `google.html?m=${m}&mode=accueil&sugg=1&q=${Q[m] || m}`], ['google-moi', `google.html?m=${m}&mode=local&q=${Q[m] || m}`],

@@ -310,6 +310,9 @@ def crayon(d=0.8, seed=0):
 
 def carillon(p, t, db=-22, pan=0.2): place(cloche((1318.5 * p, 1760 * p), 0.8, 0.06), t, db, pan)
 
+def W(l, m):   # début du mot m dans la réplique l
+    v = VT[l]; k = next(i for i, x in enumerate(v['w']) if x.lower().startswith(m)); return v['m'][min(k, len(v['m']) - 1)][0]
+
 def situation():
     a, b, d = TL['c1'], TL['c2'], TL['tr1'] - TL['tr0']
     if 'couvreur' in EP:
@@ -341,6 +344,25 @@ def situation():
         place(tampon(), a, -24, -0.2); place(bip_erreur(2, 420, 0.12, 0.22), b + 0.1, -25, 0.3)
     elif 'photographe' in EP:
         place(scintille(10, 1.0, 2400, 5200, 6), a - 0.05, -25, 0.3); carillon(0.9, a + 0.05, -23); place(tampon(), b - 0.28, -25, 0.3)
+    # --- épisodes 27 à 33
+    elif 'vitrier' in EP:
+        place(whoosh(0.4, 400, 2600, 0.7), a - 0.38, -25, 0.35); x = 0.7; place(fondu(bp(bruit(x), 3000, 11000) * env(x, 0.002, x, 3.2), 0.05), a + 0.02, -20, 0.3); place(scintille(16, 1.0, 3200, 7600, 8), a + 0.05, -20, 0.35)
+        for k, o in enumerate([0.44, 0.96, 1.48]): place(coup_sourd(130, 62, 0.22, 0.3), a + o, -22 - 3 * k, 0.2)
+    elif 'estheticienne' in EP:
+        place(tampon(), a, -23, 0.3); place(balayage(bruit(0.22), 1800, 5200) * env(0.22, 0.02, 0.2, 1.4), b - 0.3, -25, 0.35); place(tampon(), b + 0.12, -22, 0.3)
+    elif 'boulanger' in EP:
+        place(scintille(12, 1.0, 2400, 5600, 9), a - 0.1, -25, 0.3); place(coup_sourd(120, 60, 0.3, 0.5), b + 0.28, -21, 0.35); place(tampon(), W('l01', 'soir') - 0.03, -22, 0.3)
+    elif 'immobilier' in EP:
+        place(whoosh(0.25, 500, 2600, 0.7), a - 0.2, -26, 0.3); place(coup_sourd(110, 50, 0.35, 0.7), a + 0.02, -18, 0.3); place(oiseaux(d, 21), TL['tr0'], -32, -0.2); place(tampon(), b + 0.14, -23, 0.3)
+    elif 'traiteur' in EP:
+        for k in range(9): place(pop(420 + 45 * k, 0.11), TL['tr0'] + 0.25 + 0.12 * k, -25, -0.1 + 0.08 * k)
+        place(gros_pop(), b - 0.1, -22, 0.1); place(gros_pop(), b + 0.04, -22, 0.4); place(scintille(12, 1.0, 2400, 5600, 12), b + 0.1, -26, 0.3); place(tampon(), b + 0.48, -23, 0.3)
+    elif 'toiletteur' in EP:
+        for k in range(4): place(coup_sourd(150 - 12 * k, 70, 0.18, 0.3), TL['tr0'] + 0.2 + 0.2 * k, -26, 0.4)
+        place(eclaboussure(0.4), b, -18, 0.3); place(eclaboussure(0.3), b + 0.16, -22, 0.4); x = 0.6; place(fondu(bp(bruit(x), 500, 2600) * (0.5 + 0.5 * np.sin(2 * np.pi * 15 * T(x))) * env(x, 0.02, x, 1.2), 0.04), b, -25, 0.3)
+    elif 'cuisiniste' in EP:
+        place(coup_sourd(130, 48, 0.4, 0.9), TL['tr0'] + 1.05, -18, 0.3); place(coup_sourd(180, 80, 0.2, 0.7), TL['tr0'] + 1.18, -24, 0.35); place(scintille(10, 0.9, 2600, 5600, 14), a, -25, 0.3)
+        for k in range(int(d / 0.77)): place(goutte(700, 1700, 0.12), TL['tr0'] + 0.3 + 0.77 * k, -29, 0.4)
     else:
         for k in range(3): place(coup_sourd(150 - 15 * k, 70, 0.2, 0.3), a + 0.1 + 0.16 * k, -25, 0.35)
         place(scintille(8, 0.8, 2600, 5600, 3), b, -25, 0.3)
@@ -384,11 +406,31 @@ def points():
     elif 'photographe' in EP:
         for o in (b2, b2 + 0.75, TL['tr4'] - 0.9): place(tic(2400, 1.0), o, -19, 0.1); place(balayage(bruit(0.1), 5200, 1500) * env(0.1, 0.005, 0.09, 1.3), o + 0.03, -22, 0.1)   # déclencheur
         place(crayon(0.3), a3 - 0.1, -26, 0.1); place(tap(), b3 - 0.2, -17, 0.1); carillon(1.1, b3 + 0.05, -20)
+    # --- épisodes 27 à 33
+    elif 'vitrier' in EP:
+        carillon(0.9, a2, -23); place(tampon(), b2 + 0.02, -21, 0.2); place(tic(2400, 1.0), a3 + 0.05, -18, 0.1); place(balayage(bruit(0.1), 5200, 1500) * env(0.1, 0.005, 0.09, 1.3), a3 + 0.08, -21, 0.1); r = W('l04', 'reçoit'); place(tap(), r - 0.25, -17, 0.1); carillon(1.1, r, -21)
+    elif 'estheticienne' in EP or 'boulanger' in EP:
+        for k in range(3): place(tap(), a2 + 0.14 * k, -22, -0.2 + 0.2 * k); place(pop(560 + 70 * k, 0.1), b2 + 0.08 * k, -24); place(tap(), a3 - 0.1 + 0.18 * k, -24)
+        carillon(1, W('l03', 'prix') + 0.1, -23); place(tap(), a3 + 0.77, -17, 0.1); carillon(1.1, a3 + 1.0, -21)
+    elif 'immobilier' in EP:
+        for k in range(4): place(tampon(), b2 + 0.05 + 0.17 * k, -21, -0.3 + 0.2 * k)
+        for k in range(3): place(tap(), a3 - 0.1 + 0.18 * k, -24)
+        place(tap(), a3 + 0.75, -17, 0.1); carillon(1.1, a3 + 1.0, -21)
+    elif 'traiteur' in EP:
+        for k in range(3): place(tap(), a2 + 0.16 * k, -22, -0.2 + 0.2 * k); place(pop(560 + 70 * k, 0.1), b2 + 0.1 * k, -24)
+        place(tap(), a3, -21); place(tap(), W('l04', 'nombre'), -21); r = W('l04', 'reçoit'); place(tap(), r - 0.25, -17, 0.1); carillon(1.1, r, -21)
+    elif 'toiletteur' in EP:
+        place_balade(whoosh(0.7, 500, 3600, 0.5), b2, -21, 0.5, -0.5); carillon(1, b2 + 0.6)
+        for k in range(3): place(tic(1300 + 160 * k, 1.0), a3 - 0.45 + 0.12 * k, -23)
+        place(pop(760, 0.12), a3 + 0.14, -19); place(tap(), b3 + 0.3, -17, 0.1); carillon(1.1, b3 + 0.55, -21)
+    elif 'cuisiniste' in EP:
+        for o in (b2 - 0.05, b2 + 0.6): place(whoosh(0.3, 700, 5000, 0.4), o, -23, 0.2)
+        place(crayon(0.5), a3 - 0.1, -26, 0.1); r = W('l04', 'je'); place(tap(), r - 0.12, -17, 0.1); carillon(1.1, b3 + 0.05, -21)
     else:
         place(whoosh(0.35, 700, 6000, 0.4), a2 - 0.05, -20); carillon(1, a2 + 0.3); place(tampon(), a3 + 0.03, -18, 0.2)
     if 'garagiste' in EP: carillon(1.12, ac, -20)
-    elif 'peintre' in EP or 'macon' in EP: place(crayon(0.8), ac - 0.05, -22, 0.2); place(tampon(), ac + 0.8, -19, 0.2)
-    elif any(m in EP for m in ('coiffeur', 'restaurateur', 'coach', 'demenageur', 'photographe')): place(tampon(), ac + 0.05, -20, 0.2); carillon(1.12, ac + 0.1, -21)
+    elif 'peintre' in EP or 'macon' in EP or 'cuisiniste' in EP: place(crayon(0.8), ac - 0.05, -22, 0.2); place(tampon(), ac + 0.8, -19, 0.2)
+    elif any(m in EP for m in ('coiffeur', 'restaurateur', 'coach', 'demenageur', 'photographe', 'vitrier', 'estheticienne', 'boulanger', 'immobilier', 'traiteur', 'toiletteur')): place(tampon(), ac + 0.05, -20, 0.2); carillon(1.12, ac + 0.1, -21)
     else:
         q = b3 if 'menuisier' in EP else ac
         place(tap(), q, -18, 0.2); place(sonnerie(0.8), q + 0.25, -24, -0.2)
