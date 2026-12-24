@@ -215,19 +215,30 @@ function taxes(D) {
 }
 
 // ------------------------------------------------------------ emprunts
-/** Échéancier : payment hors assurance. null si la dette ne se termine jamais. */
-function schedule(left, rate, payment, extra = 0, start = "2000-01") {
-  const i = rate / 1200, rows = []; let paid = 0;
-  if (left <= 0) return { months: 0, interest: 0, rows }; if (!(payment + extra > left * i)) return null;
-  for (let k = 0; left > .5 && k < 720; k++) { const int = left * i; let cap = Math.min(left, payment + extra - int); if (left - cap < payment * .01) cap = left; /* la dernière échéance absorbe les arrondis */ left -= cap; paid += int; rows.push({ month: shift(start, k), interest: int, capital: cap, left: Math.max(0, left) }); }
+const dueDate = (l, m) => `${m}-${String(l.day).padStart(2, "0")}`;
+/** Premier mois d'échéance après le solde connu. */
+const firstDue = (l) => { const m = l.balance_date.slice(0, 7); return dueDate(l, m) > l.balance_date ? m : shift(m, 1); };
+/** Nombre d'échéances d'intérêts seuls encore à venir à partir d'un mois (différé). */
+const graceLeft = (l, m) => Math.max(0, between(m, shift(firstDue(l), l.grace || 0)));
+/** Une échéance : intérêts arrondis au centime comme le fait la banque, puis capital. La dernière absorbe les arrondis. */
+function due(left, rate, payment, extra, grace) {
+  const interest = Math.round(left * rate / 1200); let capital = Math.max(0, Math.min(left, (grace ? 0 : payment - interest) + extra));
+  if (!grace && left - capital < payment * .01) capital = left; return { interest, capital };
+}
+/** Échéancier : payment hors assurance, grace premiers mois sans remboursement de capital. null si la dette ne se termine jamais. */
+function schedule(left, rate, payment, extra = 0, start = "2000-01", grace = 0) {
+  const rows = []; let paid = 0;
+  if (left <= 0) return { months: 0, interest: 0, rows }; if (!(payment + extra > left * rate / 1200)) return null;
+  for (let k = 0; left > .5 && k < 720; k++) { const e = due(left, rate, payment, extra, k < grace); left -= e.capital; paid += e.interest; rows.push({ month: shift(start, k), ...e, left: Math.max(0, left) }); }
   return left > .5 ? null : { months: rows.length, interest: paid, rows };
 }
 function loan(D, l, date = D.today) {
   const P = D.repays.filter((r) => r.loan_id === l.id && r.date <= date), cap = (r) => r.amount_cents - interestPart(r), left = Math.max(0, l.balance_cents - sum(P.filter((r) => r.date > l.balance_date), cap));
-  const now = date.slice(0, 7), done = P.some((r) => !r.extra && r.date.slice(0, 7) === now), regular = P.filter((r) => r.date.slice(0, 7) > shift(now, -6));
+  const now = date.slice(0, 7), done = P.some((r) => !r.extra && r.date.slice(0, 7) === now) || l.skips.split(",").includes(now), regular = P.filter((r) => r.date.slice(0, 7) > shift(now, -6));
   const months = regular.length ? Math.max(1, between(regular.map((r) => r.date.slice(0, 7)).sort()[0], now) + (done ? 1 : 0)) : 0, payment = l.payment_cents || (months ? Math.round(sum(regular, cap) / months + left * l.rate / 1200) : 0);
-  const start = done || !l.payment_cents ? shift(now, 1) : now, plan = payment ? schedule(left, l.rate, payment, 0, start) : null;
-  return { loan: l, repays: P, left, paid: sum(P, (r) => r.amount_cents), interest: sum(P, (r) => r.interest_cents), insurance: sum(P, (r) => r.insurance_cents), capital: sum(P, cap), payment, estimated: !l.payment_cents, start, plan,
+  const first = firstDue(l), next = done || !l.payment_cents ? shift(now, 1) : now, start = first > next ? first : next, grace = graceLeft(l, start), run = (extra) => payment ? schedule(left, l.rate, payment, extra, start, grace) : null, plan = run(0), r0 = plan && plan.rows[0];
+  return { loan: l, repays: P, left, paid: sum(P, (r) => r.amount_cents), interest: sum(P, (r) => r.interest_cents), insurance: sum(P, (r) => r.insurance_cents), capital: sum(P, cap), payment, estimated: !l.payment_cents, start, grace, plan, run,
+    next: r0 ? { date: dueDate(l, r0.month), amount: r0.interest + r0.capital + l.insurance_cents, ...r0 } : null,
     pct: l.principal_cents ? Math.min(1, Math.max(0, (l.principal_cents - left) / l.principal_cents)) : null, end: plan && plan.months ? plan.rows[plan.months - 1].month : null, insuranceLeft: plan ? plan.months * l.insurance_cents : 0 };
 }
 /** Échéances déjà payées avant le solde connu, reconstituées en remontant le temps. */
@@ -238,42 +249,78 @@ function loanPast(l, from) {
   return out;
 }
 
-// ------------------------------------------------------------ propositions à confirmer
+// ------------------------------------------------------------ investissements programmés
+/** Dates d'un programme entre deux jours compris. Le 31 devient le dernier jour des mois plus courts. */
+function occurrences(p, from, to) {
+  const out = [], d = p.start.slice(8), last = p.until && p.until < to ? p.until : to;
+  for (let k = 0; k < 1200; k++) { const m = shift(p.start.slice(0, 7), k * p.every), e = monthEnd(m), date = e.slice(8) < d ? e : `${m}-${d}`; if (date > last) break; if (date >= from) out.push(date); if (!p.every) break; }
+  return out;
+}
+/** Date déjà traitée : passée, confirmée, ou achat saisi à la main le même mois pour un montant proche. À appeler dans l'ordre des dates. */
+function settled(D, p) {
+  const skip = new Set((p.skips || "").split(",")), used = new Set(), L = p.loan_id ? D.repays.filter((r) => r.loan_id === p.loan_id) : D.ops.filter((o) => o.asset_id === p.asset_id && (o.type === "achat" || o.type === "versement"));
+  return (date) => {
+    if (skip.has(date)) return true;
+    const hit = L.find((o) => { if (used.has(o.id)) return false; if (o.plan_ref) { const [id, d] = o.plan_ref.split(":"); return +id === p.id && (!p.every || Math.abs(days(d, date)) < 15); }
+      return !p.loan_id && (!p.account_id || o.account_id === p.account_id) && o.date.slice(0, 7) === date.slice(0, 7) && Math.abs(days(o.date, date)) <= 10 && Math.abs(o.amount_cents - p.amount_cents) <= p.amount_cents * .3; });
+    if (hit) used.add(hit.id); return !!hit;
+  };
+}
+const planGroup = (D, p) => { if (p.loan_id) { const l = D.loans.find((x) => x.id === p.loan_id); return l ? loanGroup(l) : null; } const a = ctx(D).assets[p.asset_id]; return a ? groupOf(a) : null; };
+const plansOf = (D) => (D.plans || []).filter((p) => planGroup(D, p));
+
+/** Échéances et programmes arrivés à leur date, pas encore traités. key identifie la proposition : un mois pour un emprunt, une date pour un programme. */
 function pending(D) {
   const now = D.today.slice(0, 7), out = [];
   for (const l of D.loans) {
     if (!l.propose || !l.payment_cents) continue;
-    let left = l.balance_cents; const P = D.repays.filter((r) => r.loan_id === l.id), skip = l.skips.split(",");
+    let left = l.balance_cents; const P = D.repays.filter((r) => r.loan_id === l.id), skip = l.skips.split(","), first = firstDue(l);
     const capIn = (m) => sum(P.filter((r) => r.date > l.balance_date && r.date.slice(0, 7) === m), (r) => r.amount_cents - interestPart(r));
     for (let m = l.balance_date.slice(0, 7), k = 0; m <= now && k < 600; m = shift(m, 1), k++) {
-      const date = `${m}-${String(l.day).padStart(2, "0")}`;
-      if (date > l.balance_date && date <= D.today && left > .5 && !skip.includes(m) && !P.some((r) => !r.extra && r.date.slice(0, 7) === m)) { const int = Math.round(left * l.rate / 1200), cap = Math.min(left, l.payment_cents - int); out.push({ kind: "loan", id: l.id, month: m, date, amount_cents: Math.round(cap) + int + l.insurance_cents, interest_cents: int, insurance_cents: l.insurance_cents }); left -= cap; }
-      else left -= capIn(m);
+      const date = dueDate(l, m);
+      if (m >= first && date <= D.today && left > .5 && !skip.includes(m) && !P.some((r) => !r.extra && r.date.slice(0, 7) === m)) { const e = due(left, l.rate, l.payment_cents, 0, graceLeft(l, m) > 0); out.push({ kind: "loan", id: l.id, loan_id: l.id, key: m, date, amount_cents: e.capital + e.interest + l.insurance_cents, interest_cents: e.interest, insurance_cents: l.insurance_cents }); left -= e.capital; }
+      left -= capIn(m);
     }
   }
-  for (const a of D.assets) {
-    if (!a.plan_cents || !a.plan_since) continue; const skip = a.plan_skips.split(",");
-    for (let m = a.plan_since; m <= now; m = shift(m, 1)) if (!skip.includes(m) && !D.ops.some((o) => o.asset_id === a.id && ["achat", "versement"].includes(o.type) && o.date.slice(0, 7) === m)) out.push({ kind: "plan", id: a.id, month: m, date: m === now ? D.today : monthEnd(m), amount_cents: a.plan_cents });
-  }
-  return out.sort((a, b) => a.date.localeCompare(b.date)).slice(-24);
+  for (const p of plansOf(D)) { const ok = settled(D, p); for (const date of occurrences(p, p.start, D.today)) if (!ok(date)) out.push({ kind: "plan", id: p.id, asset_id: p.asset_id, loan_id: p.loan_id, account_id: p.account_id, key: date, date, amount_cents: p.amount_cents, ref: `${p.id}:${date}` }); }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
+/** Ce qui est prévu après aujourd'hui, jusqu'à la fin du énième mois suivant. */
+function upcoming(D, n = 12) {
+  const end = monthEnd(shift(D.today.slice(0, 7), n)), out = [];
+  for (const l of D.loans) { if (!l.payment_cents) continue; const x = loan(D, l), skip = l.skips.split(",");
+    for (const r of x.plan ? x.plan.rows : []) { const date = dueDate(l, r.month); if (date > end) break; if (date > D.today && !skip.includes(r.month)) out.push({ kind: "loan", id: l.id, loan_id: l.id, date, group: loanGroup(l), amount_cents: r.interest + r.capital + l.insurance_cents, capital: r.capital }); } }
+  for (const p of plansOf(D)) { const ok = settled(D, p); for (const date of occurrences(p, p.start, end)) if (!ok(date) && date > D.today) out.push({ kind: "plan", id: p.id, asset_id: p.asset_id, loan_id: p.loan_id, date, group: planGroup(D, p), amount_cents: p.amount_cents, capital: p.amount_cents, every: p.every }); }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+/** Douze mois à venir, dans les mêmes familles que le passé. Le mois en cours compte s'il reste des échéances. */
+function ahead(D) {
+  const now = D.today.slice(0, 7), U = upcoming(D, 12), first = U.length && U[0].date.slice(0, 7) === now ? now : shift(now, 1);
+  const rows = Array.from({ length: 12 }, (_, i) => ({ ...EMPTY, month: shift(first, i) }));
+  for (const u of U) { const r = rows[between(first, u.date.slice(0, 7))]; if (!r) continue; const v = u.kind === "loan" && D.settings.loan_count === "capital" ? u.capital : u.amount_cents; r[u.group] += v; r.total += v; }
+  return { rows, items: U, total: sum(rows, (r) => r.total) };
+}
+/** Versements réguliers programmés, ramenés au mois, pour une famille. */
+const recurring = (D, g, m) => sum(plansOf(D).filter((p) => p.asset_id && p.every && planGroup(D, p) === g && p.start.slice(0, 7) <= m && (!p.until || p.until.slice(0, 7) >= m)), (p) => p.amount_cents / p.every);
+const oneOff = (D, g, m) => sum(plansOf(D).filter((p) => p.asset_id && !p.every && planGroup(D, p) === g && p.start > D.today && p.start.slice(0, 7) === m), (p) => p.amount_cents);
 
 // ------------------------------------------------------------ projection
-/** Point de départ : valeur, versement moyen et rendement supposé de chaque famille. */
+/** Point de départ : valeur, versement par mois (choisi, sinon le plus élevé entre la moyenne réelle et les programmes) et rendement supposé de chaque famille. */
 function base(D) {
   const s = D.settings, avg = average(D), start = Object.fromEntries(allocation(D, "group").map((g) => [g.key, g]));
-  return INVEST.map((g) => ({ group: g, value: (start[g] || {}).value || 0, cost: (start[g] || {}).cost || 0, average: Math.max(0, Math.round(avg[g])), monthly: s.monthly && s.monthly[g] != null ? s.monthly[g] : Math.max(0, Math.round(avg[g])), rate: s.rates[g] }));
+  return INVEST.map((g) => ({ group: g, value: (start[g] || {}).value || 0, cost: (start[g] || {}).cost || 0, average: Math.max(0, Math.round(avg[g])), fixed: !!s.monthly && s.monthly[g] != null, monthly: s.monthly && s.monthly[g] != null ? s.monthly[g] : Math.max(0, Math.round(avg[g]), Math.round(recurring(D, g, shift(D.today.slice(0, 7), 1)))), rate: s.rates[g] }));
 }
 function project(D, { shiftRate = 0, only = null, years, extra = 0 } = {}) {
-  const s = D.settings, B = base(D), n = (years || s.years) * 12, L = D.loans.map((l) => loan(D, l)).filter((l) => l.left > 0), tax = taxes(D).avg / 100;
-  const G = B.map((b) => ({ v: b.value, m: b.monthly + (b.group === "bourse" ? extra : 0), g: b.group, r: Math.pow(1 + Math.max(-.99, (only !== null ? only : b.rate + (b.group === "epargne" ? 0 : shiftRate)) / 100), 1 / 12) - 1 }));
+  const s = D.settings, B = base(D), now = D.today.slice(0, 7), n = (years || s.years) * 12, L = D.loans.map((l) => loan(D, l)).filter((l) => l.left > 0), tax = taxes(D).avg / 100;
+  const G = B.map((b) => ({ v: b.value, b, more: b.group === "bourse" ? extra : 0, g: b.group, r: Math.pow(1 + Math.max(-.99, (only !== null ? only : b.rate + (b.group === "epargne" ? 0 : shiftRate)) / 100), 1 / 12) - 1 }));
   let put = sum(B, (b) => b.cost); const rows = [];
-  const snap = (k) => { const value = sum(G, (g) => g.v), debt = sum(L, (l) => l.plan ? (k === 0 ? l.left : l.plan.rows[k - 1] ? l.plan.rows[k - 1].left : 0) : l.left), real = Math.pow(1 + s.inflation / 100, k / 12), net = value - Math.max(0, value - put) * tax;
+  const snap = (k) => { const value = sum(G, (g) => g.v), debt = sum(L, (l) => { if (!l.plan) return l.left; const i = between(l.start, shift(now, k)); return k === 0 || i < 0 ? l.left : (l.plan.rows[i] || { left: 0 }).left; }), real = Math.pow(1 + s.inflation / 100, k / 12), net = value - Math.max(0, value - put) * tax;
     return { k, value, put, gain: value - put, debt, wealth: value - debt, real: value / real, net, netReal: net / real, passive: value * s.withdraw / 1200, passiveReal: value * s.withdraw / 1200 / real }; };
   rows.push(snap(0));
+  const planned = plansOf(D).some((p) => p.asset_id);
   for (let k = 1; k <= n; k++) {
-    const up = Math.pow(1 + s.growth / 100, Math.floor((k - 1) / 12)), freed = s.reinvest ? sum(L, (l) => l.plan && k > l.plan.months ? l.payment + l.loan.insurance_cents : 0) : 0;
-    for (const g of G) { const c = g.m * up + (g.g === "bourse" ? freed : 0); g.v = g.v * (1 + g.r) + c; put += c; }
+    const m = shift(now, k), up = Math.pow(1 + s.growth / 100, Math.floor((k - 1) / 12)), freed = s.reinvest ? sum(L, (l) => l.plan && m > l.end ? l.payment + l.loan.insurance_cents : 0) : 0;
+    for (const g of G) { const c = ((g.b.fixed || !planned ? g.b.monthly : Math.max(0, Math.round(g.b.average), recurring(D, g.g, m))) + g.more) * up + (planned ? oneOff(D, g.g, m) + (k === 1 ? oneOff(D, g.g, now) : 0) : 0) + (g.g === "bourse" ? freed : 0); g.v = g.v * (1 + g.r) + c; put += c; }
     rows.push(snap(k));
   }
   return rows;
@@ -283,5 +330,5 @@ function goal(D) {
   const g = D.settings.goal_cents; if (!g) return null; const R = project(D, { years: 60 }), k = R.findIndex((r) => r.value >= g), n = D.settings.years * 12;
   const a = R[n] ? R[n].value : 0, b = project(D, { extra: 1e4 })[n].value; return { target: g, k: k < 0 ? null : k, now: R[0].value / g, need: a >= g ? 0 : (g - a) / ((b - a) / 1e4) };
 }
-return { GROUPS, INVEST, groupOf, loanGroup, days, addDays, shift, between, monthEnd, at, eurAt, summary, monthly, average, year, history, xirr, irr, perf, versus, indexed, change, dividends, allocation, spreadCount, taxRate, taxes, schedule, loan, loanPast, pending, base, project, goal, flow, firstMonth, addUp, sum };
+return { GROUPS, INVEST, groupOf, loanGroup, days, addDays, shift, between, monthEnd, at, eurAt, summary, monthly, average, year, history, xirr, irr, perf, versus, indexed, change, dividends, allocation, spreadCount, taxRate, taxes, schedule, loan, loanPast, firstDue, graceLeft, occurrences, pending, upcoming, ahead, recurring, base, project, goal, flow, firstMonth, addUp, sum };
 });

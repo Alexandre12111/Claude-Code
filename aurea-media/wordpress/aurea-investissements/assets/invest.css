@@ -49,3 +49,4 @@ i[data-i] { display: inline-flex; }
 @media (max-width: 900px) { .chart-panel { padding: 14px; } .chart-panel .chart { height: 200px; } .chart-panel .chart.tall { height: 240px; } .split, .split.three { grid-template-columns: minmax(0, 1fr); gap: 0; } .show-sm { display: inline; } .view .cards.cards { grid-template-columns: 1fr 1fr !important; } .card.hero { grid-column: 1 / -1; } .card.hero .value { font-size: 28px; } .hyp > div { grid-template-columns: 1.2fr 1fr 1fr; } .hyp .h span:nth-child(2), .hyp .r .num { display: none; } .sim input { width: 80px; } }
 @media (max-width: 900px) { .top-actions:empty { display: none; } .top-actions:has(> .rf:only-child) { order: 2; width: auto; } .cards:has(> .hero) > .card:last-child:nth-child(even) { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .tiles { grid-template-columns: 1fr; } .tile { padding: 11px 13px; } }
+.dn { display: flex; align-items: baseline; min-width: 0; } .dn .dotg { flex: none; }

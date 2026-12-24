@@ -6,8 +6,10 @@ class IV_Error extends Exception {}
 
 class IV_Store {
 
-	const SCHEMA   = 1;
-	const TABLES   = array( 'accounts', 'assets', 'ops', 'loans', 'repays', 'prices', 'fx' );
+	const SCHEMA   = 2;
+	const TABLES   = array( 'accounts', 'assets', 'ops', 'loans', 'repays', 'plans', 'prices', 'fx' );
+	/** Rythmes d'un investissement programmé, en mois (0 : une seule fois). */
+	const EVERY    = array( 0 => 'Une seule fois', 1 => 'Chaque mois', 2 => 'Tous les deux mois', 3 => 'Chaque trimestre', 6 => 'Chaque semestre', 12 => 'Chaque année' );
 	const CLASSES  = array( 'action' => 'Actions', 'etf' => 'ETF', 'fonds' => 'Fonds et obligations', 'crypto' => 'Cryptos', 'epargne' => 'Épargne', 'immobilier' => 'Immobilier', 'autre' => 'Autre' );
 	const ACCOUNTS = array( 'pea' => 'PEA', 'cto' => 'Compte titres', 'av' => 'Assurance vie', 'per' => 'PER', 'crypto' => 'Portefeuille crypto', 'livret' => 'Livret', 'immobilier' => 'Immobilier', 'autre' => 'Autre' );
 	const LENDERS  = array( 'banque' => 'Banque', 'famille' => 'Famille ou proche', 'autre' => 'Autre' );
@@ -75,19 +77,50 @@ class IV_Store {
 				plan_cents BIGINT NOT NULL DEFAULT 0, plan_since CHAR(7) NULL, plan_skips VARCHAR(250) NOT NULL DEFAULT ''",
 			'ops'      => "id BIGINT AUTO_INCREMENT PRIMARY KEY, asset_id BIGINT NOT NULL, account_id BIGINT NOT NULL, date DATE NOT NULL, type VARCHAR(12) NOT NULL, qty DECIMAL(30,12) NOT NULL DEFAULT 0,
 				price DECIMAL(30,12) NULL, currency CHAR(3) NOT NULL DEFAULT 'EUR', fx DECIMAL(18,8) NOT NULL DEFAULT 1, amount_cents BIGINT NOT NULL DEFAULT 0, fees_cents BIGINT NOT NULL DEFAULT 0,
-				date_unknown TINYINT NOT NULL DEFAULT 0, note VARCHAR(250) NOT NULL DEFAULT '', KEY asset_id (asset_id), KEY date (date)",
+				date_unknown TINYINT NOT NULL DEFAULT 0, note VARCHAR(250) NOT NULL DEFAULT '', plan_ref VARCHAR(40) NOT NULL DEFAULT '', KEY asset_id (asset_id), KEY date (date)",
 			'loans'    => "id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(150) NOT NULL, lender VARCHAR(20) NOT NULL DEFAULT 'banque', principal_cents BIGINT NOT NULL DEFAULT 0, balance_cents BIGINT NOT NULL,
 				balance_date DATE NOT NULL, rate DECIMAL(7,3) NOT NULL DEFAULT 0, payment_cents BIGINT NOT NULL DEFAULT 0, insurance_cents BIGINT NOT NULL DEFAULT 0, day TINYINT NOT NULL DEFAULT 5,
-				propose TINYINT NOT NULL DEFAULT 1, skips VARCHAR(250) NOT NULL DEFAULT ''",
+				propose TINYINT NOT NULL DEFAULT 1, skips VARCHAR(250) NOT NULL DEFAULT '', first_date DATE NULL, grace SMALLINT NOT NULL DEFAULT 0",
 			'repays'   => "id BIGINT AUTO_INCREMENT PRIMARY KEY, loan_id BIGINT NOT NULL, date DATE NOT NULL, amount_cents BIGINT NOT NULL, interest_cents BIGINT NOT NULL DEFAULT 0, insurance_cents BIGINT NOT NULL DEFAULT 0,
-				extra TINYINT NOT NULL DEFAULT 0, note VARCHAR(250) NOT NULL DEFAULT '', KEY loan_id (loan_id), KEY date (date)",
+				extra TINYINT NOT NULL DEFAULT 0, note VARCHAR(250) NOT NULL DEFAULT '', plan_ref VARCHAR(40) NOT NULL DEFAULT '', KEY loan_id (loan_id), KEY date (date)",
+			'plans'    => "id BIGINT AUTO_INCREMENT PRIMARY KEY, asset_id BIGINT NOT NULL DEFAULT 0, loan_id BIGINT NOT NULL DEFAULT 0, account_id BIGINT NOT NULL DEFAULT 0, amount_cents BIGINT NOT NULL,
+				every TINYINT NOT NULL DEFAULT 0, start DATE NOT NULL, until DATE NULL, skips TEXT NOT NULL, note VARCHAR(250) NOT NULL DEFAULT '', KEY asset_id (asset_id), KEY loan_id (loan_id)",
 			'prices'   => 'asset_id BIGINT NOT NULL, date DATE NOT NULL, close DECIMAL(30,12) NOT NULL, PRIMARY KEY (asset_id, date)',
 			'fx'       => 'currency CHAR(3) NOT NULL, date DATE NOT NULL, rate DECIMAL(18,8) NOT NULL, PRIMARY KEY (currency, date)',
 		) as $name => $cols ) {
 			self::run( 'CREATE TABLE IF NOT EXISTS ' . self::t( $name ) . " ($cols) $c" );
 		}
+		// tables créées par une version antérieure
+		foreach ( array( 'ops' => array( 'plan_ref' => "VARCHAR(40) NOT NULL DEFAULT ''" ), 'repays' => array( 'plan_ref' => "VARCHAR(40) NOT NULL DEFAULT ''" ), 'loans' => array( 'first_date' => 'DATE NULL', 'grace' => 'SMALLINT NOT NULL DEFAULT 0' ) ) as $name => $cols ) {
+			$have = array_column( self::rows( 'SHOW COLUMNS FROM ' . self::t( $name ) ), 'Field' );
+			foreach ( $cols as $col => $def ) {
+				if ( ! in_array( $col, $have, true ) ) {
+					self::run( 'ALTER TABLE ' . self::t( $name ) . " ADD COLUMN $col $def" );
+				}
+			}
+		}
+		self::tx( array( __CLASS__, 'move_plans' ) );
 		self::sync_indexes();
 		update_option( self::opt( 'schema' ), self::SCHEMA, false );
+	}
+
+	/** Version 1.0 : un montant mensuel était rangé dans le support. Il devient un investissement programmé, à partir du premier mois pas encore traité. */
+	public static function move_plans(): void {
+		foreach ( self::rows( 'SELECT * FROM ' . self::t( 'assets' ) . ' WHERE plan_cents>0' ) as $a ) {
+			$ops  = self::rows( 'SELECT account_id, date, type FROM ' . self::t( 'ops' ) . ' WHERE asset_id=%d ORDER BY date, id', array( $a['id'] ) );
+			$done = explode( ',', $a['plan_skips'] );
+			foreach ( $ops as $o ) {
+				if ( in_array( $o['type'], array( 'achat', 'versement' ), true ) ) {
+					$done[] = substr( $o['date'], 0, 7 );
+				}
+			}
+			$d = ( $a['plan_since'] ?: current_time( 'Y-m' ) ) . '-01';
+			while ( in_array( substr( $d, 0, 7 ), $done, true ) ) {
+				$d = gmdate( 'Y-m-d', strtotime( "$d +1 month" ) );
+			}
+			self::save( 'plans', array( 'asset_id' => $a['id'], 'account_id' => $ops ? end( $ops )['account_id'] : 0, 'amount_cents' => $a['plan_cents'], 'every' => 1, 'start' => $d, 'skips' => '' ) );
+			self::save( 'assets', array( 'plan_cents' => 0, 'plan_since' => null, 'plan_skips' => '' ), (int) $a['id'] );
+		}
 	}
 
 	public static function run( string $sql, array $p = array() ): int {
@@ -165,8 +198,9 @@ class IV_Store {
 			'accounts' => self::typed( self::rows( 'SELECT * FROM ' . self::t( 'accounts' ) . ' ORDER BY name' ), array( 'id' ) ),
 			'assets'   => self::typed( self::rows( 'SELECT * FROM ' . self::t( 'assets' ) . ' ORDER BY name' ), array( 'id', 'watch', 'plan_cents' ), array( 'rate', 'price', 'prev_price' ) ),
 			'ops'      => self::typed( self::rows( 'SELECT * FROM ' . self::t( 'ops' ) . ' ORDER BY date, id' ), array( 'id', 'asset_id', 'account_id', 'amount_cents', 'fees_cents', 'date_unknown' ), array( 'qty', 'price', 'fx' ) ),
-			'loans'    => self::typed( self::rows( 'SELECT * FROM ' . self::t( 'loans' ) . ' ORDER BY id' ), array( 'id', 'principal_cents', 'balance_cents', 'payment_cents', 'insurance_cents', 'day', 'propose' ), array( 'rate' ) ),
+			'loans'    => self::typed( self::rows( 'SELECT * FROM ' . self::t( 'loans' ) . ' ORDER BY id' ), array( 'id', 'principal_cents', 'balance_cents', 'payment_cents', 'insurance_cents', 'day', 'propose', 'grace' ), array( 'rate' ) ),
 			'repays'   => self::typed( self::rows( 'SELECT * FROM ' . self::t( 'repays' ) . ' ORDER BY date, id' ), array( 'id', 'loan_id', 'amount_cents', 'interest_cents', 'insurance_cents', 'extra' ) ),
+			'plans'    => self::typed( self::rows( 'SELECT * FROM ' . self::t( 'plans' ) . ' ORDER BY start, id' ), array( 'id', 'asset_id', 'loan_id', 'account_id', 'amount_cents', 'every' ) ),
 			'prices'   => (object) self::thin( self::rows( 'SELECT asset_id k, date, close v FROM ' . self::t( 'prices' ) . ' ORDER BY asset_id, date' ) ),
 			'fx'       => (object) self::thin( self::rows( 'SELECT currency k, date, rate v FROM ' . self::t( 'fx' ) . ' ORDER BY currency, date' ) ),
 			'settings' => self::settings(),
@@ -235,11 +269,11 @@ class IV_Store {
 		return round( (float) $v, 3 );
 	}
 
-	public static function date( $v ): string {
+	public static function date( $v, bool $future = false ): string {
 		if ( ! is_string( $v ) || ! preg_match( '/^(19[789]\d|20\d\d)-(\d\d)-(\d\d)$/', $v, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
 			throw new IV_Error( 'Date incorrecte.' );
 		}
-		if ( $v > current_time( 'Y-m-d' ) ) {
+		if ( ! $future && $v > current_time( 'Y-m-d' ) ) {
 			throw new IV_Error( 'La date est dans le futur.' );
 		}
 		return $v;
@@ -288,6 +322,9 @@ class IV_Store {
 		if ( self::rows( 'SELECT id FROM ' . self::t( 'ops' ) . ' WHERE account_id=%d LIMIT 1', array( $id ) ) ) {
 			throw new IV_Error( 'Ce compte contient des opérations : déplacez les ou supprimez les avant.' );
 		}
+		if ( self::rows( 'SELECT id FROM ' . self::t( 'plans' ) . ' WHERE account_id=%d LIMIT 1', array( $id ) ) ) {
+			throw new IV_Error( 'Un investissement programmé utilise ce compte : modifiez le ou supprimez le avant.' );
+		}
 		self::run( 'DELETE FROM ' . self::t( 'accounts' ) . ' WHERE id=%d', array( $id ) );
 	}
 
@@ -322,10 +359,6 @@ class IV_Store {
 		if ( array_key_exists( 'rate', $d ) ) {
 			$v['rate'] = null === $d['rate'] || '' === $d['rate'] ? null : self::pct( $d['rate'], 'Rendement attendu', -50, 100 );
 		}
-		if ( array_key_exists( 'plan_cents', $d ) ) {
-			$v['plan_cents'] = self::cents( $d['plan_cents'], 'Investissement programmé' );
-			$v['plan_since'] = $v['plan_cents'] ? ( $cur['plan_since'] ?? null ?: current_time( 'Y-m' ) ) : null;
-		}
 		$moved = $cur && ( $cur['provider'] !== $v['provider'] || $cur['symbol'] !== $v['symbol'] || $cur['currency'] !== $v['currency'] );
 		if ( $moved ) { // autre source : les anciens cours ne sont plus comparables
 			$v += array( 'price' => null, 'prev_price' => null, 'price_date' => null, 'checked_at' => null, 'hist_at' => null, 'error' => '' );
@@ -344,7 +377,7 @@ class IV_Store {
 	public static function delete_asset( int $id ): void {
 		self::row( 'assets', $id, 'Support' );
 		self::tx( function () use ( $id ) {
-			foreach ( array( 'ops', 'prices' ) as $t ) {
+			foreach ( array( 'ops', 'prices', 'plans' ) as $t ) {
 				self::run( 'DELETE FROM ' . self::t( $t ) . ' WHERE asset_id=%d', array( $id ) );
 			}
 			self::run( 'DELETE FROM ' . self::t( 'assets' ) . ' WHERE id=%d', array( $id ) );
@@ -386,13 +419,53 @@ class IV_Store {
 		}
 	}
 
-	/** « Pas ce mois ci » : la proposition (emprunt ou investissement programmé) n'est plus affichée pour ce mois. */
-	public static function skip( string $table, int $id, string $month ): void {
-		$col = 'assets' === $table ? 'plan_skips' : 'skips';
+	/** « Pas cette fois » : la proposition n'est plus affichée. Un emprunt se repère par mois, un investissement programmé par date. */
+	public static function skip( string $table, int $id, string $when ): void {
 		$cur = self::row( $table, $id, 'Élément' );
-		$l   = array_unique( array_merge( array_filter( explode( ',', $cur[ $col ] ) ), array( self::month( $month ) ) ) );
+		$l   = array_unique( array_merge( array_filter( explode( ',', $cur['skips'] ) ), array( 'plans' === $table ? self::date( $when, true ) : self::month( $when ) ) ) );
 		sort( $l );
-		self::save( $table, array( $col => implode( ',', array_slice( $l, -24 ) ) ), $id );
+		self::save( $table, array( 'skips' => implode( ',', array_slice( $l, 'plans' === $table ? -500 : -24 ) ) ), $id );
+	}
+
+	// ------------------------------------------------------------ investissements programmés
+	/** Un achat, un versement ou un remboursement prévu. Rien n'est enregistré à l'avance : il est proposé à sa date, à confirmer. */
+	public static function save_plan( array $d, int $id = 0 ): int {
+		$cur = $id ? self::row( 'plans', $id, 'Investissement programmé' ) : null;
+		$v   = array( 'asset_id' => 0, 'loan_id' => 0, 'account_id' => 0, 'amount_cents' => self::cents( $d['amount_cents'] ?? '', 'Montant', true ), 'every' => (int) ( $d['every'] ?? 0 ), 'start' => self::date( $d['start'] ?? '', true ),
+			'until' => empty( $d['until'] ) ? null : self::date( $d['until'], true ), 'skips' => $cur['skips'] ?? '', 'note' => self::text( $d['note'] ?? '', 'Note', 250, false ) );
+		if ( ! isset( self::EVERY[ $v['every'] ] ) ) {
+			throw new IV_Error( 'Rythme inconnu.' );
+		}
+		if ( ! $v['every'] ) {
+			$v['until'] = null;
+		}
+		if ( $v['until'] && $v['until'] < $v['start'] ) {
+			throw new IV_Error( 'La date de fin est avant la première date.' );
+		}
+		$loan = (int) ( $cur['loan_id'] ?? $d['loan_id'] ?? 0 );
+		return self::tx( function () use ( $v, $d, $id, $cur, $loan ) {
+			if ( $loan ) {
+				$v['loan_id'] = (int) self::row( 'loans', $loan, 'Emprunt' )['id'];
+			} else {
+				$v['asset_id']   = $cur ? (int) $cur['asset_id'] : ( (int) ( $d['asset_id'] ?? 0 ) ?: self::save_asset( (array) ( $d['asset'] ?? array() ) ) );
+				$a               = self::row( 'assets', $v['asset_id'], 'Support' );
+				if ( $a['watch'] ) {
+					throw new IV_Error( 'Support introuvable.' );
+				}
+				$v['account_id'] = self::account_id( $d['account'] ?? '' );
+			}
+			return self::save( 'plans', $v, $id );
+		} );
+	}
+
+	public static function delete_plan( int $id ): void {
+		self::run( 'DELETE FROM ' . self::t( 'plans' ) . ' WHERE id=%d', array( $id ) );
+	}
+
+	/** Lien entre une opération confirmée et la date programmée qu'elle réalise. */
+	private static function plan_ref( array $d ): array {
+		$r = (string) ( $d['plan_ref'] ?? '' );
+		return preg_match( '/^\d{1,15}:20\d\d-\d\d-\d\d$/', $r ) ? array( 'plan_ref' => $r ) : array();
 	}
 
 	// ------------------------------------------------------------ opérations
@@ -426,6 +499,7 @@ class IV_Store {
 		} else {
 			$v['amount_cents'] = self::cents( $d['amount_cents'] ?? '', 'Montant', 'valeur' !== $type );
 		}
+		$v += self::plan_ref( $d );
 		return self::tx( function () use ( $v, $d, $id, $a ) {
 			$v['account_id'] = self::account_id( $d['account'] ?? '' );
 			$id              = self::save( 'ops', $v, $id );
@@ -484,9 +558,19 @@ class IV_Store {
 		if ( $id ) {
 			self::row( 'loans', $id, 'Emprunt' );
 		}
+		if ( ! empty( $d['first_date'] ) ) { // échéancier de la banque : tout part du montant emprunté, la veille de la première échéance
+			$f = self::date( $d['first_date'], true );
+			self::cents( $d['principal_cents'] ?? 0, 'Montant emprunté', true );
+			self::cents( $d['payment_cents'] ?? 0, 'Mensualité', true );
+			$d = array( 'balance_cents' => $d['principal_cents'], 'balance_date' => gmdate( 'Y-m-d', strtotime( "$f -1 day" ) ), 'day' => (int) substr( $f, 8 ) ) + $d;
+			if ( $d['day'] > 28 ) { // un jour qui existe tous les mois
+				$d['balance_date'] = substr( $f, 0, 8 ) . '27';
+			}
+		}
 		$v = array( 'name' => self::text( $d['name'] ?? '', 'Nom', 150 ), 'lender' => isset( self::LENDERS[ $d['lender'] ?? '' ] ) ? $d['lender'] : 'autre', 'principal_cents' => self::cents( $d['principal_cents'] ?? 0, 'Montant emprunté' ),
-			'balance_cents' => self::cents( $d['balance_cents'] ?? '', 'Reste à rembourser', true ), 'balance_date' => self::date( $d['balance_date'] ?? '' ), 'rate' => self::pct( $d['rate'] ?? 0, 'Taux', 0, 30 ),
-			'payment_cents' => self::cents( $d['payment_cents'] ?? 0, 'Mensualité' ), 'insurance_cents' => self::cents( $d['insurance_cents'] ?? 0, 'Assurance' ), 'day' => max( 1, min( 28, (int) ( $d['day'] ?? 5 ) ) ), 'propose' => empty( $d['propose'] ) ? 0 : 1 );
+			'balance_cents' => self::cents( $d['balance_cents'] ?? '', 'Reste à rembourser', true ), 'balance_date' => self::date( $d['balance_date'] ?? '', true ), 'rate' => self::pct( $d['rate'] ?? 0, 'Taux', 0, 30 ),
+			'payment_cents' => self::cents( $d['payment_cents'] ?? 0, 'Mensualité' ), 'insurance_cents' => self::cents( $d['insurance_cents'] ?? 0, 'Assurance' ), 'day' => max( 1, min( 28, (int) ( $d['day'] ?? 5 ) ) ), 'propose' => empty( $d['propose'] ) ? 0 : 1,
+			'first_date' => empty( $d['first_date'] ) ? null : $d['first_date'], 'grace' => empty( $d['first_date'] ) ? 0 : max( 0, min( 120, (int) ( $d['grace'] ?? 0 ) ) ) );
 		if ( $v['principal_cents'] && $v['principal_cents'] < $v['balance_cents'] ) {
 			throw new IV_Error( 'Le reste à rembourser dépasse le montant emprunté.' );
 		}
@@ -499,6 +583,7 @@ class IV_Store {
 	public static function delete_loan( int $id ): void {
 		self::tx( function () use ( $id ) {
 			self::run( 'DELETE FROM ' . self::t( 'repays' ) . ' WHERE loan_id=%d', array( $id ) );
+			self::run( 'DELETE FROM ' . self::t( 'plans' ) . ' WHERE loan_id=%d', array( $id ) );
 			self::run( 'DELETE FROM ' . self::t( 'loans' ) . ' WHERE id=%d', array( $id ) );
 		} );
 	}
@@ -523,7 +608,7 @@ class IV_Store {
 		if ( $v['date'] > $loan['balance_date'] && $v['amount_cents'] - $v['interest_cents'] - $v['insurance_cents'] > $left ) {
 			throw new IV_Error( 'Ce remboursement dépasse le capital restant dû (' . number_format( $left / 100, 2, ',', ' ' ) . ' €).' );
 		}
-		return self::save( 'repays', $v, $id );
+		return self::save( 'repays', $v + self::plan_ref( $d ), $id );
 	}
 
 	// ------------------------------------------------------------ réglages
@@ -624,6 +709,11 @@ class IV_Store {
 				self::row( 'assets', (int) $r['asset_id'], 'Support' );
 				self::check( (int) $r['asset_id'] );
 			}
+			foreach ( self::rows( 'SELECT * FROM ' . self::t( 'plans' ) ) as $r ) { // un programme sans support ni emprunt serait inutilisable
+				$r['loan_id'] ? self::row( 'loans', (int) $r['loan_id'], 'Emprunt' ) : self::row( 'assets', (int) $r['asset_id'], 'Support' );
+				self::date( $r['start'], true );
+			}
+			self::move_plans(); // sauvegarde faite avec la version 1.0
 		} );
 		$s = (array) ( $d['settings'] ?? array() );
 		unset( $s['indexes'] ); // les repères restaurés sont déjà dans les supports

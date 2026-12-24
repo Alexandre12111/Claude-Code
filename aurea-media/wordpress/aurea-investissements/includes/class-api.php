@@ -15,9 +15,9 @@ class IV_Api {
 				array( 'POST', '/add', 'add' ),
 				array( 'POST', '/skip', 'skip' ),
 				array( 'POST', '/repays/bulk', 'repays_bulk' ),
-				array( 'POST', '/(?P<what>accounts|assets|ops|loans|repays)', 'save' ),
-				array( 'PUT', '/(?P<what>accounts|assets|ops|loans|repays)/(?P<id>\d+)', 'save' ),
-				array( 'DELETE', '/(?P<what>accounts|assets|ops|loans|repays)/(?P<id>\d+)', 'delete' ),
+				array( 'POST', '/(?P<what>accounts|assets|ops|loans|repays|plans)', 'save' ),
+				array( 'PUT', '/(?P<what>accounts|assets|ops|loans|repays|plans)/(?P<id>\d+)', 'save' ),
+				array( 'DELETE', '/(?P<what>accounts|assets|ops|loans|repays|plans)/(?P<id>\d+)', 'delete' ),
 				array( 'PUT', '/settings', 'save_settings' ),
 				array( 'PUT', '/key', 'save_key' ),
 				array( 'POST', '/import', 'import' ),
@@ -43,7 +43,7 @@ class IV_Api {
 
 	private static function all( $q ): array {
 		return IV_Store::all() + array(
-			'classes' => IV_Store::CLASSES, 'account_types' => IV_Store::ACCOUNTS, 'lenders' => IV_Store::LENDERS, 'index_list' => array_map( function ( $i ) { return $i[0]; }, IV_Store::INDEXES ),
+			'classes' => IV_Store::CLASSES, 'account_types' => IV_Store::ACCOUNTS, 'lenders' => IV_Store::LENDERS, 'every' => (object) IV_Store::EVERY, 'index_list' => array_map( function ( $i ) { return $i[0]; }, IV_Store::INDEXES ),
 			'quotes' => IV_Quotes::status(), 'revenus' => (object) self::revenus(), 'can_undo' => (bool) get_option( IV_Store::opt( 'avant_import' ) ), 'today' => current_time( 'Y-m-d' ),
 		);
 	}
@@ -82,6 +82,9 @@ class IV_Api {
 				$o = IV_Store::row( 'ops', $id, 'Opération' );
 				IV_Store::save_op( array( 'asset_id' => $op['asset_id'], 'account' => (int) $o['account_id'], 'type' => 'valeur', 'date' => current_time( 'Y-m-d' ), 'amount_cents' => $b['value_cents'] ) );
 			}
+			if ( ! empty( $b['plan'] ) ) { // versement programmé dans la foulée, sur le même compte
+				IV_Store::save_plan( array( 'asset_id' => $op['asset_id'], 'account' => (int) IV_Store::row( 'ops', $id, 'Opération' )['account_id'] ) + (array) $b['plan'] );
+			}
 			return array( 'id' => $id, 'asset_id' => $op['asset_id'] );
 		} );
 	}
@@ -105,7 +108,7 @@ class IV_Api {
 
 	private static function skip( $q ): array {
 		$b = self::body( $q );
-		IV_Store::skip( 'loans' === ( $b['table'] ?? '' ) ? 'loans' : 'assets', (int) ( $b['id'] ?? 0 ), (string) ( $b['month'] ?? '' ) );
+		IV_Store::skip( 'loans' === ( $b['table'] ?? '' ) ? 'loans' : 'plans', (int) ( $b['id'] ?? 0 ), (string) ( $b['when'] ?? '' ) );
 		return array( 'ok' => true );
 	}
 
