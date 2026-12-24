@@ -1,6 +1,6 @@
 # Épisode 16 « Si j'étais garagiste » : légendes
 
-Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende **à valider**. Créneau proposé : jeudi 24/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publiée sur Instagram le 24/12 à 19 h 40 : https://www.instagram.com/reel/DhVZVELB1jM/. Facebook : à poster à la main. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
 ## Instagram et Facebook (Reels)
 

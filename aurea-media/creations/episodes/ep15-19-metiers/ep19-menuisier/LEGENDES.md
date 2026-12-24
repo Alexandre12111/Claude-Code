@@ -1,6 +1,6 @@
 # Épisode 19 « Si j'étais menuisier » : légendes
 
-Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende **à valider**. Créneau proposé : dimanche 27/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publication Instagram programmée : dimanche 27/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
 ## Instagram et Facebook (Reels)
 
