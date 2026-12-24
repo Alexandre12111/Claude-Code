@@ -19,3 +19,4 @@ T=$(curl -s -G $G/$ID --data-urlencode "access_token@$J" -d fields=status_code |
 [ "$2" = --essai ] && { echo "essai : rien n'est publié"; exit 0; }
 curl -s -X POST $G/$IG/media_publish -F "access_token=<$J" -F creation_id=$ID | python3 -c "import sys,json;d=json.load(sys.stdin);print('réponse',d.get('id') or d.get('error',{}).get('message'))"
 sleep 6; echo "après : $(derniers)"
+bash "$(dirname "$0")/controler_fb.sh" $ep attendre
