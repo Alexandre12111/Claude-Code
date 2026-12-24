@@ -1,6 +1,6 @@
 # Épisode 16 « Si j'étais garagiste » : légendes
 
-Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publiée sur Instagram le 24/12 à 19 h 40 : https://www.instagram.com/reel/DhVZVELB1jM/ ; Facebook : publiée par l'API le 24/12 à 19 h 42 (https://www.facebook.com/reel/1477720844342956/) visible par le public depuis la mise en ligne de l'application Meta le soir même Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publiée sur Instagram le 24/12 à 19 h 40 : https://www.instagram.com/reel/DhVZVELB1jM/ ; Facebook : postée à la main par Alexandre le 24/12 (https://www.facebook.com/reel/1174463328548562/) Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
 ## Instagram et Facebook (Reels)
 

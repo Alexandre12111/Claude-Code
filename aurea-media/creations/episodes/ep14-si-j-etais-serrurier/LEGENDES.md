@@ -1,6 +1,6 @@
 # Épisode 14 « Si j'étais serrurier » : légendes
 
-Statut : **validé par Alexandre le 22/12**, publié le mardi 22/12 sur Facebook à 18 h 45 (https://www.facebook.com/reel/1190193983467581/, invisible sans connexion au contrôle) et sur Instagram à 19 h 45 (https://www.instagram.com/reel/DhQVAkohplT/). Texte de la voix validé le 22/12. Format BD plein écran (nouveau) : une seule idée par plan, grands sous titres jamais grisés, téléphones en gros plan, fin sans fondu au noir. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
+Statut : **validé par Alexandre le 22/12**, publié le mardi 22/12 sur Facebook à 18 h 45 (https://www.facebook.com/reel/1482406363487719/, invisible sans connexion au contrôle) et sur Instagram à 19 h 45 (https://www.instagram.com/reel/DhQVAkohplT/). Texte de la voix validé le 22/12. Format BD plein écran (nouveau) : une seule idée par plan, grands sous titres jamais grisés, téléphones en gros plan, fin sans fondu au noir. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
 
 ## Instagram et Facebook (Reels)
 

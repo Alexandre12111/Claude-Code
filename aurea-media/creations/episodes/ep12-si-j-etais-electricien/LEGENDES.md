@@ -1,6 +1,6 @@
 # Épisode 12 « Si j'ouvrais une entreprise d'électricité » : légendes
 
-Statut : **validé par Alexandre le 17/12**, publié le jeudi 17/12 à 18 h 30 sur Facebook (https://www.facebook.com/reel/30060997666924115/) et Instagram (https://www.instagram.com/reel/DhDrO5NtRnz/). Prend le créneau de l'épisode 9, décalé au samedi 19/12 à 18 h 30. Même trame mot pour mot que l'épisode 11 v2 (plombier), secteur électricien, rythme un peu plus lent et moins de bruitages. Format BD animée, 8 cases, gros sous-titres incrustés mot à mot, pastille « Commente ÉLECTRICIEN » fixe à l'écran. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
+Statut : **validé par Alexandre le 17/12**, publié le jeudi 17/12 à 18 h 30 sur Facebook (https://www.facebook.com/reel/1832423891354917/) et Instagram (https://www.instagram.com/reel/DhDrO5NtRnz/). Prend le créneau de l'épisode 9, décalé au samedi 19/12 à 18 h 30. Même trame mot pour mot que l'épisode 11 v2 (plombier), secteur électricien, rythme un peu plus lent et moins de bruitages. Format BD animée, 8 cases, gros sous-titres incrustés mot à mot, pastille « Commente ÉLECTRICIEN » fixe à l'écran. Code dans `bd/`, vidéo rendue par `bd/rendu.js` (non versionnée).
 
 ## Instagram et Facebook (Reels)
 
