@@ -78,7 +78,7 @@ Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy
   Instagram @aurea.media_paris `17841449676776996`. API `https://graph.facebook.com/v21.0`.
 - Publier sur la page exige le **jeton de page** : `GET /1363990990141611?fields=access_token`, à écrire dans un fichier
   privé du scratchpad (umask 077), jamais affiché, supprimé après usage.
-- **Facebook, problème ouvert (24/12)** : tout Reel publié par l'app « Aurea Media API » depuis le 01/12 est « ready », EVERYONE, mais a 0 vue et reste invisible sans connexion, même après la mise en ligne annoncée de l'app le 22/12. Les Reels d'avant le 01/12 sont visibles. Contrôler la visibilité sans connexion après chaque publication.
+- **Facebook, problème résolu (24/12)** : l'app « Aurea Media API » était restée « Non publiée », donc ses Reels étaient invisibles pour le public. Alexandre l'a publiée le 24/12 au soir : les 13 Reels depuis le 01/12 sont devenus visibles. Continuer à contrôler la visibilité sans connexion après chaque publication.
 - Facebook : `POST /{page}/videos` (fichier `source`, `published=false`, `scheduled_publish_time`) → programmé par Meta.
 - Instagram : pas de programmation par l'API. Créer un conteneur Reels en envoi direct
   (`upload_type=resumable` avec le jeton de page, puis envoi du fichier à l'`uri` exacte renvoyée, en-tête
