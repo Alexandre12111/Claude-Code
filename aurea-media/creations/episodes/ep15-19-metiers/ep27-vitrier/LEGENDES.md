@@ -2,6 +2,8 @@
 
 Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées le 23/12. Publication Instagram programmée : lundi 04/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
 
+Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/3612473592260798/
+
 ## Instagram et Facebook (Reels)
 
 ```
