@@ -102,6 +102,8 @@ Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy
 
 ## 5. Site WordPress aurea-media.fr
 
+- Extension privée **Aurea Vidéos** (`aurea-media/wordpress/aurea-videos`, zip à côté, guide `GUIDE-AUREA-VIDEOS.md`) : statistiques,
+  commentaires et vidéos à venir, adresse `/stats/`. Livrée à Alexandre le 25/12/2026, installation par ses soins.
 - Extension **Intégration Claude** (`aurea-media/wordpress/integration-claude`) : utilisateur `claude-integration`
   (rôle Éditeur), mot de passe d'application dans l'environnement (authentification « basic », hôte `aurea-media.fr`).
   L'option 2 « autoriser les mots de passe d'application pour le seul compte Claude » est active (un filtre les désactivait).
