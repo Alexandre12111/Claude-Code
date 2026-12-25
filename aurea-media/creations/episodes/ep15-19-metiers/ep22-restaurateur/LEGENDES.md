@@ -1,6 +1,6 @@
 # Épisode 22 « Si j'étais restaurateur » : légendes
 
-Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : mercredi 30/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : mercredi 30/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12.
 
 Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1186787717549043/
 
