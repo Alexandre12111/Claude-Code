@@ -39,7 +39,13 @@ class IV_Socle {
 		return self::$c['url'] . "assets/$f?v=" . self::$c['version'] . '-' . filemtime( self::$c['dir'] . "/assets/$f" );
 	}
 
+	/** Une extension de cache (WP Optimize par exemple) ajoute sinon un commentaire HTML après nos données, qui deviennent illisibles. */
+	private static function raw(): void {
+		while ( ob_get_level() && @ob_end_clean() ); // phpcs:ignore
+	}
+
 	private static function json( array $d, int $status = 200 ): void {
+		self::raw();
 		status_header( $status );
 		header( 'Content-Type: application/json; charset=utf-8' );
 		header( 'X-Content-Type-Options: nosniff' );
@@ -85,6 +91,7 @@ class IV_Socle {
 
 	private static function manifest(): void {
 		$icon = function ( $s ) { return array( 'src' => self::$c['url'] . "assets/icon-$s.png", 'sizes' => "{$s}x$s", 'type' => 'image/png' ); };
+		self::raw();
 		header( 'Content-Type: application/manifest+json' );
 		echo wp_json_encode( array( 'id' => self::url(), 'name' => self::$c['name'], 'short_name' => self::$c['short'], 'start_url' => self::url(), 'scope' => home_url( '/' ), 'display' => 'standalone',
 			'background_color' => '#0b0b0e', 'theme_color' => '#0b0b0e', 'lang' => 'fr', 'icons' => array( $icon( 192 ), $icon( 512 ) ) ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
@@ -95,6 +102,7 @@ class IV_Socle {
 	 * Service du navigateur : garde les fichiers de l'application sur l'appareil (jamais les montants ni les pages), affiche les notifications.
 	 */
 	private static function service(): void {
+		self::raw();
 		header( 'Content-Type: application/javascript; charset=utf-8' );
 		header( 'Service-Worker-Allowed: ' . ( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/' ) );
 		$v = wp_json_encode( array( 'cache' => 'aurea-' . self::$c['slug'] . '-' . self::$c['version'], 'family' => 'aurea-' . self::$c['slug'] . '-', 'assets' => self::$c['url'] . 'assets/', 'home' => self::url(),
