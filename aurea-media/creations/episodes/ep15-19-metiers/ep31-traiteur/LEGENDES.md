@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente TRAITEUR et je te fais ta maquette gratuite
 #traiteur #buffet #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais traiteur, voici pourquoi je te prendrais beaucoup de clients 🥂
+
+Louis fête ses 40 ans. Il tape « traiteur » sur Google. Il me trouve en premier, voit mes buffets avec un prix par personne, puis indique la date et le nombre d'invités. C'est moi qui régale. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente TRAITEUR et je te fais ta maquette gratuitement 👇
+
+#traiteur #buffet #anniversaire #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais traiteur, je te prendrais tes clients 🥂
+```
+
+## YouTube description
+
+```
+Louis fête ses 40 ans. Il tape « traiteur » sur Google. Il me trouve en premier, voit mes buffets avec un prix par personne, puis indique la date et le nombre d'invités. C'est moi qui régale.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente TRAITEUR, ou demande ta maquette gratuite sur aurea-media.fr
+
+#traiteur #buffet #siteinternet
+```
+
+## Fiche Google
+
+```
+Traiteur, tu affiches un prix par personne ? 🥂
+
+Le client veut une idée du budget avant de te contacter. Je crée des sites de traiteur avec tes buffets en photos, tes formules et une demande de devis avec la date et le nombre d'invités.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « TRAITEUR »)
 
 ```

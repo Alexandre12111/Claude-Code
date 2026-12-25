@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente CUISINISTE et je te fais ta maquette gratui
 #cuisiniste #cuisine #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais cuisiniste, voici pourquoi je te prendrais beaucoup de clients 👨‍🍳
+
+Yanis rêve d'une nouvelle cuisine. Il tape « cuisiniste » sur Google. Il me trouve en premier, découvre mes cuisines déjà posées chez mes clients et m'envoie ses dimensions. Il signe chez moi. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente CUISINISTE et je te fais ta maquette gratuitement 👇
+
+#cuisiniste #cuisine #cuisinesurmesure #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais cuisiniste, je te prendrais tes clients 👨‍🍳
+```
+
+## YouTube description
+
+```
+Yanis rêve d'une nouvelle cuisine. Il tape « cuisiniste » sur Google. Il me trouve en premier, découvre mes cuisines déjà posées chez mes clients et m'envoie ses dimensions. Il signe chez moi.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente CUISINISTE, ou demande ta maquette gratuite sur aurea-media.fr
+
+#cuisiniste #cuisine #siteinternet
+```
+
+## Fiche Google
+
+```
+Cuisiniste, tes clients peuvent se projeter avant de venir te voir ? 👨‍🍳
+
+Une cuisine se choisit d'abord avec les yeux. Je crée ton site avec tes cuisines posées chez de vrais clients et un formulaire pour envoyer les dimensions de la pièce.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-artisan-btp/
+```
+
 ## Réponse en commentaire (à chaque « CUISINISTE »)
 
 ```

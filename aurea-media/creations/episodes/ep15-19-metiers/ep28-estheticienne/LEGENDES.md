@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente ESTHÉTICIENNE et je te fais ta maquette gr
 #estheticienne #institutdebeaute #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais esthéticienne, voici pourquoi je te prendrais beaucoup de clients 💅
+
+Clara a un entretien vendredi. Elle tape « esthéticienne » sur Google. Elle me trouve en premier, voit mes soins avec leur durée et leur prix, puis réserve pendant sa pause déjeuner. Elle s'installe chez moi. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente ESTHÉTICIENNE et je te fais ta maquette gratuitement 👇
+
+#estheticienne #institutdebeaute #beaute #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais esthéticienne, je te prendrais tes clients 💅
+```
+
+## YouTube description
+
+```
+Clara a un entretien vendredi. Elle tape « esthéticienne » sur Google. Elle me trouve en premier, voit mes soins avec leur durée et leur prix, puis réserve pendant sa pause déjeuner. Elle s'installe chez moi.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente ESTHÉTICIENNE, ou demande ta maquette gratuite sur aurea-media.fr
+
+#estheticienne #institutdebeaute #siteinternet
+```
+
+## Fiche Google
+
+```
+Esthéticienne, tes soins et tes prix sont faciles à trouver ? 💅
+
+Une cliente qui voit la durée et le tarif réserve plus facilement. Je crée des sites d'institut avec tes soins bien présentés et la réservation en ligne.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « ESTHÉTICIENNE »)
 
 ```

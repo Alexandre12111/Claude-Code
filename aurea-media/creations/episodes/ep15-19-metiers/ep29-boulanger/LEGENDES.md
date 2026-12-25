@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente BOULANGER et je te fais ta maquette gratuit
 #boulanger #galettedesrois #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais boulanger, voici pourquoi je te prendrais beaucoup de clients 👑
+
+C'est l'Épiphanie. Samir veut une galette pour ce soir et tape « boulanger » sur Google. Il me trouve en premier, voit mes galettes, leurs parfums et leurs prix, puis commande en ligne. Il mange ma galette. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente BOULANGER et je te fais ta maquette gratuitement 👇
+
+#boulanger #galettedesrois #epiphanie #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais boulanger, je te prendrais tes clients 👑
+```
+
+## YouTube description
+
+```
+C'est l'Épiphanie. Samir veut une galette pour ce soir et tape « boulanger » sur Google. Il me trouve en premier, voit mes galettes, leurs parfums et leurs prix, puis commande en ligne. Il mange ma galette.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente BOULANGER, ou demande ta maquette gratuite sur aurea-media.fr
+
+#boulanger #galettedesrois #siteinternet
+```
+
+## Fiche Google
+
+```
+Boulanger, on peut commander ta galette en ligne ? 👑
+
+C'est l'Épiphanie ! Je crée des sites de boulangerie avec tes produits en photos, leurs prix et la commande en ligne, à retirer en boutique.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « BOULANGER »)
 
 ```

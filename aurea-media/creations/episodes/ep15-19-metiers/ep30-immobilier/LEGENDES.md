@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente AGENT IMMOBILIER et je te fais ta maquette 
 #agentimmobilier #immobilier #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais agent immobilier, voici pourquoi je te prendrais beaucoup de clients 🔑
+
+Fatou veut vendre son appartement. Elle tape « agent immobilier » sur Google. Elle me trouve en premier, voit les biens que j'ai vendus dans son quartier et demande son estimation en deux minutes. Elle me confie ses clés. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente AGENT IMMOBILIER et je te fais ta maquette gratuitement 👇
+
+#agentimmobilier #immobilier #estimation #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais agent immobilier, je te prendrais tes clients 🔑
+```
+
+## YouTube description
+
+```
+Fatou veut vendre son appartement. Elle tape « agent immobilier » sur Google. Elle me trouve en premier, voit les biens que j'ai vendus dans son quartier et demande son estimation en deux minutes. Elle me confie ses clés.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente AGENT IMMOBILIER, ou demande ta maquette gratuite sur aurea-media.fr
+
+#agentimmobilier #immobilier #siteinternet
+```
+
+## Fiche Google
+
+```
+Agent immobilier, tu montres les biens que tu as vendus dans le quartier ? 🔑
+
+C'est ce qui rassure un propriétaire. Je crée des sites pour les agents immobiliers avec tes ventes récentes, ton secteur et une demande d'estimation en ligne.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « AGENT IMMOBILIER »)
 
 ```

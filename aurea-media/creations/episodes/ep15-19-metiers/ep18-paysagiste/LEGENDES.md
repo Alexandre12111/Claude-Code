@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente PAYSAGISTE et je te fais ta maquette gratui
 #paysagiste #artisan #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais paysagiste, voici pourquoi je te prendrais beaucoup de clients 🌿
+
+Le jardin de Nadia est une jungle. Elle tape « paysagiste » sur Google. Elle me trouve en premier, voit que je travaille dans sa ville et lit les avis de mes clients. Elle m'appelle. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente PAYSAGISTE et je te fais ta maquette gratuitement 👇
+
+#paysagiste #jardin #artisan #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais paysagiste, je te prendrais tes clients 🌿
+```
+
+## YouTube description
+
+```
+Le jardin de Nadia est une jungle. Elle tape « paysagiste » sur Google. Elle me trouve en premier, voit que je travaille dans sa ville et lit les avis de mes clients. Elle m'appelle.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente PAYSAGISTE, ou demande ta maquette gratuite sur aurea-media.fr
+
+#paysagiste #jardin #siteinternet
+```
+
+## Fiche Google
+
+```
+Paysagiste, tes futurs clients savent que tu interviens dans leur ville ? 🌿
+
+Un bon site leur répond tout de suite : tes zones d'intervention, tes jardins en photos et les avis de tes clients, au même endroit.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-artisan-btp/
+```
+
 ## Réponse en commentaire (à chaque « PAYSAGISTE »)
 
 ```

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Programme un épisode par Buffer. Usage : programmer_buffer.py ep17-peintre 2026-12-25 image_google.jpg [--essai]
-Les textes viennent de LEGENDES.md (TikTok, YouTube titre, YouTube description, Fiche Google). 18 h 45, heure de Paris.
+Les textes viennent de LEGENDES.md (TikTok, YouTube titre, YouTube description, Fiche Google, Fiche Google lien). 18 h 45, heure de Paris.
 Refuse un doublon : un post de la même heure sur le même compte. La clé est ajoutée par le proxy, jamais ici."""
 import sys, re, json, subprocess, base64, os
 from datetime import datetime, timezone
@@ -32,7 +32,7 @@ if essai: sys.exit()
 vid = envoyer(film) if {COMPTES['tiktok'], COMPTES['youtube']} - pris else None
 META = {'tiktok': {'tiktok': {'isAiGenerated': True, 'isBrandOrganic': True}},
         'youtube': {'youtube': {'title': titre, 'categoryId': '27', 'privacy': 'public', 'madeForKids': False, 'type': 'short'}},
-        'google': {'google': {'type': 'whats_new', 'detailsWhatsNew': {'button': 'learn_more', 'link': os.environ.get('LIEN', 'https://aurea-media.fr/site-internet-artisan-btp/')}}}}
+        'google': {'google': {'type': 'whats_new', 'detailsWhatsNew': {'button': 'learn_more', 'link': texte('Fiche Google lien')}}}}
 for k, c in COMPTES.items():
     if c in pris: print(k, 'déjà programmé, ignoré'); continue
     if k == 'google': a = [{'image': {'id': envoyer(image)}}]

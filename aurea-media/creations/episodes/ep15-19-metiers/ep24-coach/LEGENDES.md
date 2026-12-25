@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente COACH SPORTIF et je te fais ta maquette gra
 #coachsportif #remiseenforme #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais coach sportif, voici pourquoi je te prendrais beaucoup de clients 💪
+
+Premier janvier. Julie veut se remettre au sport. Elle tape « coach sportif » sur Google. Elle me trouve en premier, comprend ma méthode en dix secondes et réserve sa séance d'essai sur mon site. Elle commence avec moi. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente COACH SPORTIF et je te fais ta maquette gratuitement 👇
+
+#coachsportif #remiseenforme #bonneresolution #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais coach sportif, je te prendrais tes clients 💪
+```
+
+## YouTube description
+
+```
+Premier janvier. Julie veut se remettre au sport. Elle tape « coach sportif » sur Google. Elle me trouve en premier, comprend ma méthode en dix secondes et réserve sa séance d'essai sur mon site. Elle commence avec moi.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente COACH SPORTIF, ou demande ta maquette gratuite sur aurea-media.fr
+
+#coachsportif #remiseenforme #siteinternet
+```
+
+## Fiche Google
+
+```
+Coach sportif, prêt pour les bonnes résolutions de janvier ? 💪
+
+Bonne année ! C'est le moment où l'on cherche un coach. Je crée ton site pour présenter ta méthode en quelques secondes et faire réserver une séance d'essai en ligne.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-coach-consultant/
+```
+
 ## Réponse en commentaire (à chaque « COACH SPORTIF »)
 
 ```

@@ -65,6 +65,12 @@ Je crée des sites internet pour les peintres et les artisans, à Paris et dans 
 Demande ta maquette gratuite 👇
 ```
 
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-artisan-btp/
+```
+
 ## Réponse en commentaire (à chaque « PEINTRE »)
 
 ```

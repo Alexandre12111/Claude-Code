@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente CARRELEUR et je te fais ta maquette gratuit
 #carreleur #salledebain #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais carreleur, voici pourquoi je te prendrais beaucoup de clients 🚿
+
+La douche de Camille fuit. Elle tape « carreleur » sur Google. Elle me trouve en premier, voit mes salles de bain avant et après, et sait combien de temps durent les travaux. Elle me choisit. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente CARRELEUR et je te fais ta maquette gratuitement 👇
+
+#carreleur #salledebain #artisan #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais carreleur, je te prendrais tes clients 🚿
+```
+
+## YouTube description
+
+```
+La douche de Camille fuit. Elle tape « carreleur » sur Google. Elle me trouve en premier, voit mes salles de bain avant et après, et sait combien de temps durent les travaux. Elle me choisit.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente CARRELEUR, ou demande ta maquette gratuite sur aurea-media.fr
+
+#carreleur #salledebain #siteinternet
+```
+
+## Fiche Google
+
+```
+Carreleur, tu montres tes salles de bain avant et après ? 🚿
+
+C'est souvent la photo qui décide le client. Je crée ton site avec tes photos avant et après, la durée de tes chantiers et une demande de devis simple à remplir.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-artisan-btp/
+```
+
 ## Réponse en commentaire (à chaque « CARRELEUR »)
 
 ```

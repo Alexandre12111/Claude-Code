@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente TOILETTEUR et je te fais ta maquette gratui
 #toiletteur #toilettage #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais toiletteur, voici pourquoi je te prendrais beaucoup de clients 🐶
+
+Le chien d'Élodie s'est roulé dans la boue. Elle tape « toiletteur » sur Google. Elle me trouve en premier, voit les chiens que j'ai toilettés, choisit la taille du sien et réserve son créneau. Son chien sent bon grâce à moi. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente TOILETTEUR et je te fais ta maquette gratuitement 👇
+
+#toiletteur #toilettage #chien #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais toiletteur, je te prendrais tes clients 🐶
+```
+
+## YouTube description
+
+```
+Le chien d'Élodie s'est roulé dans la boue. Elle tape « toiletteur » sur Google. Elle me trouve en premier, voit les chiens que j'ai toilettés, choisit la taille du sien et réserve son créneau. Son chien sent bon grâce à moi.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente TOILETTEUR, ou demande ta maquette gratuite sur aurea-media.fr
+
+#toiletteur #toilettage #siteinternet
+```
+
+## Fiche Google
+
+```
+Toiletteur, et si tes photos avant et après travaillaient pour toi ? 🐶
+
+Je crée des sites de toilettage avec tes plus belles transformations, tes tarifs selon la taille du chien et la réservation d'un créneau en ligne.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « TOILETTEUR »)
 
 ```

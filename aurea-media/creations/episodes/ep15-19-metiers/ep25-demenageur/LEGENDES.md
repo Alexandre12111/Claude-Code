@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente DÉMÉNAGEUR et je te fais ta maquette grat
 #demenageur #demenagement #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais déménageur, voici pourquoi je te prendrais beaucoup de clients 📦
+
+Mehdi a trouvé son appartement. Il tape « déménageur » sur Google. Il me trouve en premier, lit les avis de mes clients, indique ses deux adresses et demande son devis en deux minutes. Je porte ses cartons. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente DÉMÉNAGEUR et je te fais ta maquette gratuitement 👇
+
+#demenageur #demenagement #devis #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais déménageur, je te prendrais tes clients 📦
+```
+
+## YouTube description
+
+```
+Mehdi a trouvé son appartement. Il tape « déménageur » sur Google. Il me trouve en premier, lit les avis de mes clients, indique ses deux adresses et demande son devis en deux minutes. Je porte ses cartons.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente DÉMÉNAGEUR, ou demande ta maquette gratuite sur aurea-media.fr
+
+#demenageur #demenagement #siteinternet
+```
+
+## Fiche Google
+
+```
+Déménageur, on peut te demander un devis en deux minutes ? 📦
+
+Adresse de départ, adresse d'arrivée, et c'est envoyé. Je crée des sites de déménageur avec une demande de devis rapide et les avis de tes clients bien en vue.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « DÉMÉNAGEUR »)
 
 ```

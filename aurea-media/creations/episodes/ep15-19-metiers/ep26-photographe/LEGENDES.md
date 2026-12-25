@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente PHOTOGRAPHE et je te fais ta maquette gratu
 #photographe #photographemariage #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais photographe, voici pourquoi je te prendrais beaucoup de clients 📸
+
+Manon se marie en juin. Elle tape « photographe de mariage » sur Google. Elle me trouve en premier, découvre un mariage entier et vérifie si sa date est libre. Elle me réserve. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente PHOTOGRAPHE et je te fais ta maquette gratuitement 👇
+
+#photographe #photographemariage #mariage #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais photographe, je te prendrais tes clients 📸
+```
+
+## YouTube description
+
+```
+Manon se marie en juin. Elle tape « photographe de mariage » sur Google. Elle me trouve en premier, découvre un mariage entier et vérifie si sa date est libre. Elle me réserve.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente PHOTOGRAPHE, ou demande ta maquette gratuite sur aurea-media.fr
+
+#photographe #photographemariage #siteinternet
+```
+
+## Fiche Google
+
+```
+Photographe, tes plus belles images méritent mieux qu'un simple album en ligne. 📸
+
+Je crée des sites de photographe qui racontent un reportage entier, du matin à la dernière danse, avec tes disponibilités et une prise de contact directe.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « PHOTOGRAPHE »)
 
 ```

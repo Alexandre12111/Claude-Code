@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente RESTAURATEUR et je te fais ta maquette grat
 #restaurateur #restaurant #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais restaurateur, voici pourquoi je te prendrais beaucoup de clients 🍽️
+
+Amine cherche une table pour huit. Il tape « restaurant » sur Google. Il me trouve en premier, lit ma carte sur son téléphone sans rien télécharger et réserve en trente secondes. Ils dînent chez moi. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente RESTAURATEUR et je te fais ta maquette gratuitement 👇
+
+#restaurateur #restaurant #reservation #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais restaurateur, je te prendrais tes clients 🍽️
+```
+
+## YouTube description
+
+```
+Amine cherche une table pour huit. Il tape « restaurant » sur Google. Il me trouve en premier, lit ma carte sur son téléphone sans rien télécharger et réserve en trente secondes. Ils dînent chez moi.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente RESTAURATEUR, ou demande ta maquette gratuite sur aurea-media.fr
+
+#restaurateur #restaurant #siteinternet
+```
+
+## Fiche Google
+
+```
+Restaurateur, ta carte se lit facilement sur un téléphone ? 🍽️
+
+Fini le fichier à télécharger et à agrandir. Je crée des sites de restaurant avec une carte lisible, tes plats en photos et la réservation en quelques secondes.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-restaurant/
+```
+
 ## Réponse en commentaire (à chaque « RESTAURATEUR »)
 
 ```

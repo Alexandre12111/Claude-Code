@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente VITRIER et je te fais ta maquette gratuitem
 #vitrier #vitrerie #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais vitrier, voici pourquoi je te prendrais beaucoup de clients 🪟
+
+Un ballon traverse la fenêtre d'Antoine. Il tape « vitrier » sur Google. Il me trouve en premier, voit mon délai d'intervention, m'envoie une photo et reçoit son prix dans l'heure. Je répare sa fenêtre. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente VITRIER et je te fais ta maquette gratuitement 👇
+
+#vitrier #vitrerie #depannage #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais vitrier, je te prendrais tes clients 🪟
+```
+
+## YouTube description
+
+```
+Un ballon traverse la fenêtre d'Antoine. Il tape « vitrier » sur Google. Il me trouve en premier, voit mon délai d'intervention, m'envoie une photo et reçoit son prix dans l'heure. Je répare sa fenêtre.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente VITRIER, ou demande ta maquette gratuite sur aurea-media.fr
+
+#vitrier #vitrerie #siteinternet
+```
+
+## Fiche Google
+
+```
+Vitrier, ton délai d'intervention est visible dès la première ligne ? 🪟
+
+Une vitre cassée, ça n'attend pas. Je crée ton site avec ton délai affiché en haut de page, l'envoi d'une photo et un bouton d'appel.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-artisan-btp/
+```
+
 ## Réponse en commentaire (à chaque « VITRIER »)
 
 ```

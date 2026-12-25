@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente MAÇON et je te fais ta maquette gratuiteme
 #maçon #extensionmaison #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais maçon, voici pourquoi je te prendrais beaucoup de clients 🧱
+
+Lucas veut agrandir sa maison. Il tape « maçon » sur Google. Il me trouve en premier, voit mes extensions du premier coup de pelle à la remise des clés et décrit son projet en ligne. Il signe avec moi. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente MAÇON et je te fais ta maquette gratuitement 👇
+
+#maçon #extensionmaison #artisan #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais maçon, je te prendrais tes clients 🧱
+```
+
+## YouTube description
+
+```
+Lucas veut agrandir sa maison. Il tape « maçon » sur Google. Il me trouve en premier, voit mes extensions du premier coup de pelle à la remise des clés et décrit son projet en ligne. Il signe avec moi.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente MAÇON, ou demande ta maquette gratuite sur aurea-media.fr
+
+#maçon #extensionmaison #siteinternet
+```
+
+## Fiche Google
+
+```
+Maçon, tes futurs clients voient la qualité de tes chantiers ? 🧱
+
+Une extension, ça se choisit sur la confiance. Je crée ton site avec tes chantiers étape par étape et un formulaire où le client décrit son projet avant même que tu le rappelles.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-artisan-btp/
+```
+
 ## Réponse en commentaire (à chaque « MAÇON »)
 
 ```

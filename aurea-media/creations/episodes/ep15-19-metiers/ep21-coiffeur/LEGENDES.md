@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente COIFFEUR et je te fais ta maquette gratuite
 #coiffeur #salondecoiffure #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais coiffeur, voici pourquoi je te prendrais beaucoup de clients ✂️
+
+Le réveillon est dans deux jours. Inès tape « coiffeur » sur Google. Elle me trouve en premier, voit mes coupes et mes prix, puis réserve en ligne à onze heures du soir. Elle est dans mon fauteuil. Et toi, tu n'as jamais su qu'elle te cherchait.
+
+Tu veux un site similaire ? Commente COIFFEUR et je te fais ta maquette gratuitement 👇
+
+#coiffeur #salondecoiffure #reveillon #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais coiffeur, je te prendrais tes clients ✂️
+```
+
+## YouTube description
+
+```
+Le réveillon est dans deux jours. Inès tape « coiffeur » sur Google. Elle me trouve en premier, voit mes coupes et mes prix, puis réserve en ligne à onze heures du soir. Elle est dans mon fauteuil.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente COIFFEUR, ou demande ta maquette gratuite sur aurea-media.fr
+
+#coiffeur #salondecoiffure #siteinternet
+```
+
+## Fiche Google
+
+```
+Coiffeur, on peut réserver chez toi quand le salon est fermé ? ✂️
+
+Beaucoup de clients cherchent un créneau le soir. Je crée des sites pour les salons de coiffure avec tes coupes en photos, tes tarifs et la réservation en ligne à toute heure.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/creation-site-vitrine/
+```
+
 ## Réponse en commentaire (à chaque « COIFFEUR »)
 
 ```

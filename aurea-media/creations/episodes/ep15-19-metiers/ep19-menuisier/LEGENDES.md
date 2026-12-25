@@ -23,6 +23,52 @@ Tu veux un site similaire ? Commente MENUISIER et je te fais ta maquette gratuit
 #menuisier #artisan #siteinternet #referencementlocal #gaspard
 ```
 
+## TikTok
+
+```
+Si j'étais menuisier, voici pourquoi je te prendrais beaucoup de clients 🪚
+
+Paul veut un dressing sur mesure. Il tape « menuisier » sur son téléphone. Il me trouve en premier, mon site s'ouvre tout de suite et un seul bouton suffit pour m'appeler. Son dressing, c'est moi qui le fais. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente MENUISIER et je te fais ta maquette gratuitement 👇
+
+#menuisier #dressing #artisan #siteinternet #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais menuisier, je te prendrais tes clients 🪚
+```
+
+## YouTube description
+
+```
+Paul veut un dressing sur mesure. Il tape « menuisier » sur son téléphone. Il me trouve en premier, mon site s'ouvre tout de suite et un seul bouton suffit pour m'appeler. Son dressing, c'est moi qui le fais.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente MENUISIER, ou demande ta maquette gratuite sur aurea-media.fr
+
+#menuisier #dressing #siteinternet
+```
+
+## Fiche Google
+
+```
+Menuisier, ton site s'ouvre vite sur un téléphone ? 🪚
+
+Quand la page est lente ou illisible, le client passe au suivant. Je crée des sites rapides, clairs sur mobile, avec tes réalisations sur mesure et un bouton d'appel toujours visible.
+
+Le tout pensé pour être bien référencé sur Google comme sur ChatGPT. Demande ta maquette gratuite 👇
+```
+
+## Fiche Google lien
+
+```
+https://aurea-media.fr/site-internet-artisan-btp/
+```
+
 ## Réponse en commentaire (à chaque « MENUISIER »)
 
 ```
