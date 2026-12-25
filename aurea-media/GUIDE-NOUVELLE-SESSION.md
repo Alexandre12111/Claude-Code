@@ -92,7 +92,7 @@ Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy
 - Offre gratuite : 3 comptes, 10 publications programmées par compte, 1 vidéo YouTube par jour. Clé ajoutée par le proxy pour `api.buffer.com` et `uploads.buffer.com`.
 - `programmer_buffer.py <ep> <date> <image Google>` puis `controler_buffer.py <date>` (dossier `moteur/publication`), image Google par `moteur/image_google.js`. Textes dans `LEGENDES.md`, validés par Alexandre avant toute programmation.
 - La fiche Google n'accepte pas la vidéo : image, texte et bouton.
-- Alerte mail des commentaires (demande du 25/12) : tâche programmée « Alerte commentaires », 6 passages par jour, script `commentaires.py` (Instagram, Facebook, TikTok, YouTube, avis Google). Elle prévient seulement, elle ne répond jamais.
+- Alerte mail des commentaires (demande du 25/12) : tâche programmée « Alerte commentaires », 2 passages par jour au maximum, vers 10 h et 20 h (choix d'Alexandre), script `commentaires.py` (Instagram, Facebook, TikTok, YouTube, avis Google). Elle prévient seulement, elle ne répond jamais.
 
 **LinkedIn**
 - Profil personnel connecté (`api.linkedin.com`), mais **Alexandre ne veut pas publier sur son profil**.
