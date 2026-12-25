@@ -20,6 +20,7 @@ class IV_Api {
 				array( 'DELETE', '/(?P<what>accounts|assets|ops|loans|repays|plans)/(?P<id>\d+)', 'delete' ),
 				array( 'PUT', '/settings', 'save_settings' ),
 				array( 'PUT', '/key', 'save_key' ),
+				array( 'POST', '/sheet-script', 'sheet_script' ),
 				array( 'POST', '/import', 'import' ),
 				array( 'POST', '/restore', 'restore' ),
 				array( 'GET', '/export/(?P<type>csv|json)', 'export' ),
@@ -135,6 +136,10 @@ class IV_Api {
 		} catch ( IV_Error $e ) {
 			return array( 'ok' => true, 'sheet_error' => $e->getMessage() );
 		}
+	}
+
+	private static function sheet_script( $q ): array {
+		return array( 'script' => IV_Sheet::script( ! empty( self::body( $q )['renew'] ) ) );
 	}
 
 	private static function save_key( $q ): array {

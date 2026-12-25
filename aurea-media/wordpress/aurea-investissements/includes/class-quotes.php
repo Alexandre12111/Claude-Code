@@ -80,7 +80,7 @@ class IV_Quotes {
 		return false === strpos( $s, '.' ) ? $s : rtrim( rtrim( substr( $s, 0, strpos( $s, '.' ) + 13 ), '0' ), '.' );
 	}
 
-	private static function valid_date( $d ): bool {
+	public static function valid_date( $d ): bool {
 		return is_string( $d ) && preg_match( '/^\d{4}-\d\d-\d\d$/', $d ) && $d <= gmdate( 'Y-m-d', time() + DAY_IN_SECONDS );
 	}
 
@@ -259,7 +259,7 @@ class IV_Quotes {
 	public static function sheet_rows(): array {
 		$url = IV_Store::settings()['sheet_url'];
 		if ( ! $url ) {
-			throw new IV_Error( 'Ajoutez le lien de votre feuille Google dans les réglages.' );
+			throw new IV_Error( 'Connectez votre feuille Google dans les réglages.' );
 		}
 		$body = self::get( $url );
 		if ( false !== stripos( substr( $body, 0, 500 ), '<html' ) ) {
@@ -277,31 +277,55 @@ class IV_Quotes {
 	}
 
 	private static function refresh_sheet( array $assets ): void {
+		$last = IV_Sheet::last()['at'];
+		if ( IV_Sheet::alive() || ( $last && ! IV_Store::settings()['sheet_url'] ) ) { // la feuille envoie elle même ses cours
+			foreach ( $assets as $a ) {
+				if ( ! IV_Sheet::alive() ) {
+					self::failed( $a, "Votre feuille Google n'envoie plus de cours depuis le " . wp_date( 'd/m/Y à H:i', $last ) . '. Ouvrez la, puis menu Aurea, Actualiser maintenant.' );
+				} elseif ( null === $a['price'] && ! $a['error'] ) {
+					self::failed( $a, 'Nouveau titre : votre feuille Google envoie son cours dans les 10 minutes.' );
+				} else {
+					IV_Store::save( 'assets', array( 'checked_at' => current_time( 'mysql', true ) ), (int) $a['id'] );
+				}
+			}
+			return;
+		}
 		try {
-			$rows = self::sheet_rows();
+			self::apply_sheet( $assets, self::sheet_rows() );
 		} catch ( IV_Error $e ) {
 			foreach ( $assets as $a ) {
 				self::failed( $a, $e->getMessage() );
 			}
-			return;
 		}
-		// Google ne donne pas la date du cours : le samedi et le dimanche, il s'agit de celui du vendredi
-		$day = current_time( 'Y-m-d' );
-		$w   = (int) gmdate( 'N', strtotime( $day ) );
-		$day = $w > 5 ? gmdate( 'Y-m-d', strtotime( $day ) - ( $w - 5 ) * DAY_IN_SECONDS ) : $day;
+	}
+
+	/**
+	 * Enregistre les cours d'une feuille : code => array( cours, veille, devise, date ). Renvoie le nombre de cours trouvés.
+	 * $push : envoi du script. Un titre ajouté à l'instant peut y manquer, et un trou passager chez Google n'est pas signalé.
+	 */
+	public static function apply_sheet( array $assets, array $rows, bool $push = false ): int {
+		// sans date, il s'agit du cours du jour ; le samedi et le dimanche, de celui du vendredi
+		$today = current_time( 'Y-m-d' );
+		$w     = (int) gmdate( 'N', strtotime( $today ) );
+		$day   = $w > 5 ? gmdate( 'Y-m-d', strtotime( $today ) - ( $w - 5 ) * DAY_IN_SECONDS ) : $today;
+		$old   = gmdate( 'Y-m-d', strtotime( $today ) - 10 * DAY_IN_SECONDS );
+		$n     = 0;
 		foreach ( $assets as $a ) {
 			$r = $rows[ strtoupper( $a['symbol'] ) ] ?? null;
-			if ( ! $r ) {
-				self::failed( $a, 'La ligne « ' . $a['symbol'] . " » n'est pas dans votre feuille Google." );
-			} elseif ( ! $r[0] ) {
-				self::failed( $a, 'Votre feuille Google ne donne pas de cours pour « ' . $a['symbol'] . ' ».' );
-			} else {
+			if ( $r && $r[0] ) {
 				if ( $r[2] && $r[2] !== $a['currency'] ) {
 					IV_Store::save( 'assets', array( 'currency' => $r[2] ), (int) $a['id'] );
 				}
-				IV_Store::set_price( (int) $a['id'], $r[0], $day, $r[1] );
+				$d = $r[3] ?? '';
+				IV_Store::set_price( (int) $a['id'], $r[0], self::valid_date( $d ) && $d <= $today && $d >= $old ? $d : $day, $r[1] );
+				$n++;
+			} elseif ( ! $r && ! $push ) {
+				self::failed( $a, 'La ligne « ' . $a['symbol'] . " » n'est pas dans votre feuille Google." );
+			} elseif ( $r && ( ! $push || ! $a['price'] || $a['price_date'] < gmdate( 'Y-m-d', strtotime( $today ) - 4 * DAY_IN_SECONDS ) ) ) {
+				self::failed( $a, 'Votre feuille Google ne donne pas de cours pour « ' . $a['symbol'] . ' ».' );
 			}
 		}
+		return $n;
 	}
 
 	// ------------------------------------------------------------ devises : taux officiels de la BCE (unités de devise pour 1 euro)
@@ -403,6 +427,7 @@ class IV_Quotes {
 		return array(
 			'keys'    => array( 'alphavantage' => ! empty( $k['alphavantage'] ), 'coingecko' => ! empty( $k['coingecko'] ) ),
 			'av_used' => self::av_used(),
+			'sheet'   => IV_Sheet::last() + array( 'alive' => IV_Sheet::alive() ),
 			'stale'   => (bool) array_filter( $l, function ( $a ) use ( $av, $k ) { return ( 'alphavantage' !== $a['provider'] || ! empty( $k['alphavantage'] ) ) && self::stale( $a, $av ); } ),
 			'last'    => $l ? max( array_map( function ( $a ) { return $a['checked_at'] ? strtotime( $a['checked_at'] . ' UTC' ) : 0; }, $l ) ) : 0,
 		);

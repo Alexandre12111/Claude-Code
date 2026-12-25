@@ -50,3 +50,4 @@ i[data-i] { display: inline-flex; }
 @media (max-width: 900px) { .top-actions:empty { display: none; } .top-actions:has(> .rf:only-child) { order: 2; width: auto; } .cards:has(> .hero) > .card:last-child:nth-child(even) { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .tiles { grid-template-columns: 1fr; } .tile { padding: 11px 13px; } }
 .dn { display: flex; align-items: baseline; min-width: 0; } .dn .dotg { flex: none; }
+h3 .badge { letter-spacing: normal; text-transform: none; }

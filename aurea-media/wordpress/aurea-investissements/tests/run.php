@@ -141,7 +141,7 @@ IV_Quotes::refresh();
 eq( array( (float) a( $btc )['price'], (float) a( $btc )['prev_price'], a( $btc )['error'] ), array( 50000.5, 40000.4, '' ), 'cours et veille du bitcoin' );
 eq( array_column( IV_Store::rows( 'SELECT close+0 c FROM ' . IV_Store::t( 'prices' ) . ' WHERE asset_id=%d ORDER BY date', array( $btc ) ), 'c' )[0] == 30000 && count( IV_Store::rows( 'SELECT 1 FROM ' . IV_Store::t( 'prices' ) . ' WHERE asset_id=%d', array( $btc ) ) ) > 40, true, 'historique : jours récents et anciens mois' );
 foreach ( $LOG as $x ) { if ( false !== strpos( wp_json_encode( $x ), 'localhost' ) || false !== strpos( wp_json_encode( $x ), get_option( 'admin_email' ) ) ) { eq( 'adresse transmise', 'rien', 'aucune donnée personnelle envoyée' ); } }
-eq( strpos( a( $cw )['error'], 'Ajoutez le lien' ) === 0, true, 'feuille Google absente : expliqué' );
+eq( strpos( a( $cw )['error'], 'Connectez votre feuille' ) === 0, true, 'feuille Google absente : expliqué' );
 $c = count( $LOG ); IV_Quotes::refresh(); eq( count( $LOG ), $c, 'cours frais : aucun appel inutile' );
 $NET = array( 'simple/price' => 429, 'ticker/24hr' => array( 'lastPrice' => '52000.00', 'openPrice' => '51500.00' ) ); old( $btc ); IV_Quotes::refresh(); eq( array( (float) a( $btc )['price'], (float) a( $btc )['prev_price'] ), array( 52000.0, 51500.0 ), 'secours Binance' );
 $NET = array( 'simple/price' => 429, 'coinbase' => array( 'data' => array( 'amount' => '51000' ) ) ); old( $btc ); IV_Quotes::refresh(); eq( (float) a( $btc )['price'], 51000.0, 'secours Coinbase' );
@@ -160,6 +160,22 @@ eq( array( (float) a( $cw )['price'], (float) a( $cw )['prev_price'], a( $cw )['
 $ri = IV_Store::save_asset( array( 'name' => 'Rien', 'class' => 'etf', 'provider' => 'gsheet', 'symbol' => 'EPA:RIEN' ) ); $ab = IV_Store::save_asset( array( 'name' => 'Absent', 'class' => 'etf', 'provider' => 'gsheet', 'symbol' => 'EPA:ABS' ) );
 old( $cw ); IV_Quotes::refresh(); eq( array( strpos( a( $ri )['error'], 'ne donne pas de cours' ) > 0, strpos( a( $ab )['error'], "n'est pas dans" ) > 0 ), array( true, true ), 'erreurs distinguées' );
 $NET = array( 'docs.google.com' => '<!DOCTYPE html><html>' ); old( $cw ); IV_Quotes::refresh(); eq( array( (float) a( $cw )['price'], strpos( a( $cw )['error'], 'plus publiée' ) > 0 ), array( 612.5, true ), 'feuille dépubliée' );
+// liaison automatique : la feuille demande les codes puis envoie les cours
+$req = function ( $body ) { $q = new WP_REST_Request( 'POST', '/x' ); $q->set_header( 'content-type', 'application/json' ); $q->set_body( wp_json_encode( $body ) ); return IV_Sheet::allowed( $q ); };
+eq( array( $req( array( 'cle' => '' ) ), $req( array() ) ), array( false, false ), 'sans clé créée, aucun accès' );
+$js = IV_Sheet::script(); $key = get_option( IV_Store::opt( 'sheet_key' ) ); eq( array( strlen( $key ), substr_count( $js, $key ), strpos( $js, '__' ), strpos( $js, '/feuille"' ) > 0, IV_Sheet::script() === $js ), array( 48, 1, false, true, true ), 'script prêt à coller, stable' );
+eq( array( $req( array( 'cle' => $key ) ), $req( array( 'cle' => $key . 'x' ) ), $req( array( 'cle' => array( $key ) ) ), $req( array( 'cle' => true ) ) ), array( true, false, false, false ), 'clé exigée' );
+IV_Store::save_settings( array( 'sheet_url' => '' ) ); $NET = array(); $r = IV_Sheet::receive( array() ); eq( array( in_array( 'EPA:CW8', $r['codes'], true ), in_array( 'EPA:RIEN', $r['codes'], true ), $r['recus'], IV_Sheet::last()['at'] ), array( true, true, 0, 0 ), 'liste des codes, sans compter comme un envoi' );
+IV_Store::save( 'assets', array( 'error' => 'ancienne' ), $cw ); $d3 = gmdate( 'Y-m-d', strtotime( $today ) - 3 * DAY_IN_SECONDS );
+$r = IV_Sheet::receive( array( array( 'EPA:CW8', 620.25, 615, 'EUR', $d3 ), array( 'EPA:RIEN', null, null, '', '' ), array( 'EPA:PIRATE', 1, 1, 'EUR', '' ), 'x', array( 1 ) ) );
+eq( array( $r['recus'], (float) a( $cw )['price'], (float) a( $cw )['prev_price'], a( $cw )['price_date'], a( $cw )['error'], strpos( a( $ri )['error'], 'ne donne pas' ) > 0, a( $ab )['error'] ), array( 1, 620.25, 615.0, $d3, '', true, a( $ab )['error'] ), 'cours reçus, à leur date' );
+IV_Sheet::receive( array( array( 'EPA:CW8', null, null, '', '' ) ) ); eq( array( (float) a( $cw )['price'], a( $cw )['error'] ), array( 620.25, '' ), 'trou passager chez Google : dernier cours gardé, sans alerte' );
+IV_Sheet::receive( array( array( 'EPA:CW8', 621, 0, 'EUR', '2099-01-01' ) ) ); eq( array( (float) a( $cw )['price'], a( $cw )['price_date'] <= $today ), array( 621.0, true ), 'date future ignorée' ); IV_Sheet::receive( array( array( 'EPA:CW8', -5, 1, 'EUR', '' ), array( 'EPA:CW8', '9e99', 1, 'EUR', '' ) ) ); eq( (float) a( $cw )['price'], 621.0, 'cours absurde refusé' );
+$ne = IV_Store::save_asset( array( 'name' => 'Nouveau', 'class' => 'action', 'provider' => 'gsheet', 'symbol' => 'EPA:NEW' ) ); old( $cw ); IV_Quotes::refresh(); eq( array( strpos( a( $ne )['error'], 'Nouveau titre' ), a( $cw )['error'], IV_Quotes::status()['sheet']['alive'] ), array( 0, '', true ), 'nouveau titre annoncé, les autres tranquilles' );
+$r = IV_Sheet::receive( array( array( 'EPA:NEW', 10, 9, 'EUR', $today ) ) ); eq( array( in_array( 'EPA:NEW', $r['codes'], true ), a( $ne )['error'] ), array( true, '' ), 'nouveau titre servi au passage suivant' );
+update_option( IV_Store::opt( 'sheet_push' ), array( 'at' => time() - 5 * HOUR_IN_SECONDS, 'n' => 1 ) ); old( $cw ); IV_Quotes::refresh(); eq( strpos( a( $cw )['error'], "n'envoie plus" ) > 0, true, 'feuille muette signalée' );
+$j2 = IV_Sheet::script( true ); eq( array( $j2 === $js, $req( array( 'cle' => $key ) ), IV_Sheet::last()['at'] ), array( false, false, 0 ), "accès coupé pour l'ancien script" ); eq( strpos( wp_json_encode( IV_Store::dump() ), get_option( IV_Store::opt( 'sheet_key' ) ) ), false, 'clé absente des sauvegardes' ); eq( strpos( wp_json_encode( IV_Quotes::status() ), get_option( IV_Store::opt( 'sheet_key' ) ) ), false, 'clé absente des données de la page' );
+IV_Store::delete_asset( $ne ); delete_option( IV_Store::opt( 'sheet_key' ) ); delete_option( IV_Store::opt( 'sheet_push' ) );
 IV_Store::delete_asset( $ri ); IV_Store::delete_asset( $ab );
 
 // Alpha Vantage et devises
