@@ -4,6 +4,8 @@ Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et l
 
 Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/2103911607050296/
 
+TikTok, YouTube et fiche Google programmés par Buffer à 18 h 45 (`moteur/publication/programmer_buffer.py`), premier test.
+
 ## Instagram et Facebook (Reels)
 
 ```
@@ -21,6 +23,46 @@ La solution : un site ultra performant, pensé pour être bien référencé sur 
 Tu veux un site similaire ? Commente PEINTRE et je te fais ta maquette gratuitement 👇
 
 #peintre #artisan #siteinternet #referencementlocal #gaspard
+```
+
+## TikTok
+
+```
+Si j'étais peintre, voici pourquoi je te prendrais beaucoup de clients 🎨
+
+Thomas tape « peintre » sur Google. Il me trouve en premier, voit mes chantiers et demande son devis en deux minutes. Et toi, tu n'as jamais su qu'il te cherchait.
+
+Tu veux un site similaire ? Commente PEINTRE et je te fais ta maquette gratuitement 👇
+
+#peintre #artisan #siteinternet #referencement #gaspard
+```
+
+## YouTube titre
+
+```
+Si j'étais peintre, je te prendrais tes clients 🎨
+```
+
+## YouTube description
+
+```
+Thomas cherche un peintre sur Google. Il me trouve en premier, voit mes chantiers pièce par pièce et demande son devis en deux minutes.
+
+La solution : un site ultra performant, pensé pour être bien référencé sur Google comme sur ChatGPT ou Claude.
+
+Tu veux un site similaire ? Commente PEINTRE, ou demande ta maquette gratuite sur aurea-media.fr
+
+#peintre #artisan #siteinternet
+```
+
+## Fiche Google
+
+```
+Tu es peintre et tu veux recevoir plus de demandes de devis ? 🎨
+
+Je crée des sites internet pour les peintres et les artisans, à Paris et dans les Hauts de Seine : tes chantiers en photos, une demande de devis en ligne et un bouton d'appel bien visible. Le tout pensé pour être bien référencé sur Google comme sur ChatGPT.
+
+Demande ta maquette gratuite 👇
 ```
 
 ## Réponse en commentaire (à chaque « PEINTRE »)

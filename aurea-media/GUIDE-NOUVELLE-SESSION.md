@@ -88,6 +88,11 @@ Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy
   (« ProcessingFailedError »), renvoyer le fichier : le conteneur reste sinon bloqué en IN_PROGRESS (vu le 08/12).
 - Statistiques : `/{ig-media-id}/insights?metric=views,reach,saved,shares,total_interactions,ig_reels_avg_watch_time`.
 
+**Buffer (TikTok, YouTube, fiche Google), depuis le 25/12**
+- Offre gratuite : 3 comptes, 10 publications programmées par compte, 1 vidéo YouTube par jour. Clé ajoutée par le proxy pour `api.buffer.com` et `uploads.buffer.com`.
+- `programmer_buffer.py <ep> <date> <image Google>` puis `controler_buffer.py <date>` (dossier `moteur/publication`), image Google par `moteur/image_google.js`. Textes dans `LEGENDES.md`, validés par Alexandre avant toute programmation.
+- La fiche Google n'accepte pas la vidéo : image, texte et bouton.
+
 **LinkedIn**
 - Profil personnel connecté (`api.linkedin.com`), mais **Alexandre ne veut pas publier sur son profil**.
 - Page Aurea Media : demande « Community Management API » envoyée le 01/12 (application dédiée). Quand c'est accordé,
