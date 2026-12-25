@@ -120,11 +120,16 @@ class RV_Import {
 		}
 		RV_Store::tx( function () use ( $months, $jobs, &$n ) {
 			foreach ( $months as $m => $d ) {
+				$kinds = array(); // choix d'encaissement déjà faits ce mois là : repris pour le même revenu, ou le seul de cette source
+				foreach ( RV_Store::rows( 'SELECT s.name_key k, e.net_cents c, e.tax_kind t, (SELECT COUNT(*) FROM ' . RV_Store::t( 'entries' ) . ' x WHERE x.month=e.month AND x.source_id=e.source_id) n FROM ' . RV_Store::t( 'entries' ) . ' e JOIN ' . RV_Store::t( 'sources' ) . ' s ON s.id=e.source_id WHERE e.month=%s AND e.tax_kind IS NOT NULL', array( $m ) ) as $o ) {
+					$kinds[ 1 === (int) $o['n'] ? $o['k'] : $o['k'] . '|' . $o['c'] ] = $o['t'];
+				}
 				RV_Store::run( 'DELETE FROM ' . RV_Store::t( 'entries' ) . ' WHERE month=%s', array( $m ) );
 				$old = RV_Store::rows( 'SELECT invested_cents FROM ' . RV_Store::t( 'months' ) . ' WHERE month=%s', array( $m ) );
 				RV_Store::save_month( $m, $d + array( 'invested_cents' => $old[0]['invested_cents'] ?? null ) );
 				foreach ( $d['lines'] as $l ) {
-					RV_Store::save_entry( $l + array( 'month' => $m, 'category' => $jobs[ RV_Store::key( $l['source'] ) ] ?? null ) );
+					$key = RV_Store::key( $l['source'] );
+					RV_Store::keep_kind( RV_Store::save_entry( $l + array( 'month' => $m, 'category' => $jobs[ $key ] ?? null ) ), $kinds[ $key ] ?? ( $kinds[ $key . '|' . $l['net_cents'] ] ?? null ) );
 					$n++;
 				}
 			}

@@ -6,7 +6,7 @@ class RV_Api {
 
 	const NS = 'aurea-revenus/v1';
 	/** Actions que le bouton « Annuler » sait défaire (l'import et la restauration ont leur propre retour en arrière). */
-	const UNDO = array( 'save_entry', 'bulk', 'confirm_hours', 'delete_entry', 'save_source', 'skip' );
+	const UNDO = array( 'save_entry', 'bulk', 'confirm_hours', 'delete_entry', 'save_source', 'skip', 'kinds' );
 
 	public static function init(): void {
 		add_action( 'rest_api_init', function () {
@@ -19,6 +19,7 @@ class RV_Api {
 				array( 'DELETE', '/entries/(?P<id>\d+)', 'delete_entry' ),
 				array( 'PUT', '/sources/(?P<id>\d+)', 'save_source' ),
 				array( 'POST', '/sources/(?P<id>\d+)/skip', 'skip' ),
+				array( 'POST', '/kinds', 'kinds' ),
 				array( 'PUT', '/settings', 'save_settings' ),
 				array( 'POST', '/import', 'import' ),
 				array( 'POST', '/import/undo', 'undo' ),
@@ -98,6 +99,11 @@ class RV_Api {
 		return array( 'ok' => true );
 	}
 
+	private static function kinds( $q ): array {
+		$b = self::body( $q );
+		return array( 'count' => RV_Store::set_kinds( (array) ( $b['sources'] ?? array() ), (array) ( $b['entries'] ?? array() ), (string) ( $b['year'] ?? '' ) ) );
+	}
+
 	private static function save_settings( $q ): array {
 		RV_Store::save_settings( self::body( $q ) );
 		return array( 'ok' => true );
@@ -147,11 +153,11 @@ class RV_Api {
 		$t   = function ( $v ) { // un texte commençant par = + - @ serait exécuté comme une formule par le tableur
 			return '"' . str_replace( '"', '""', preg_match( '/^[=+\-@\t]/', $v ) ? "'$v" : $v ) . '"';
 		};
-		$out = "\xEF\xBB\xBFMois;Date;Source;Catégorie;Net;Heures;Prestations;Net par heure;Note\r\n";
+		$out = "\xEF\xBB\xBFMois;Date;Source;Catégorie;Net;Heures;Prestations;Net par heure;Note;Encaissement\r\n";
 		foreach ( $a['entries'] as $e ) {
 			$s    = $src[ $e['source_id'] ];
 			$out .= implode( ';', array( $e['month'], $e['day'] ?: '', $t( $s['name'] ), $t( RV_Store::CATEGORIES[ $s['category'] ] ?? '' ), $n( $e['net_cents'] ), $n( $e['hours_c'] ), $e['sessions'],
-				$e['hours_c'] ? $n( round( $e['net_cents'] / $e['hours_c'] * 100 ) ) : '', $t( $e['note'] ) ) ) . "\r\n";
+				$e['hours_c'] ? $n( round( $e['net_cents'] / $e['hours_c'] * 100 ) ) : '', $t( $e['note'] ), $t( RV_Store::KINDS[ RV_Store::kind_of( $e, $s, $a['settings']['tax'] ) ] ) ) ) . "\r\n";
 		}
 		return $out;
 	}

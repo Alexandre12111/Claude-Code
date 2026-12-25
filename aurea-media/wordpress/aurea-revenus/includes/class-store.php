@@ -6,11 +6,15 @@ class RV_Error extends Exception {}
 
 class RV_Store {
 
-	const SCHEMA     = 3;
+	const SCHEMA     = 4;
 	const CATEGORIES = array( 'salaire' => 'Salaire', 'prime' => 'Primes et avantages', 'freelance' => 'Sites et freelance', 'job' => 'Petits boulots', 'vente' => 'Ventes', 'autre' => 'Autre' );
-	/** Impôt : ce qui dépend du foyer. kinds : comment chaque catégorie est imposée, rate : taux de prélèvement à la source en % (null : inconnu), ok : vérifié par vous. */
-	const TAX        = array( 'kinds' => array( 'salaire' => 'salaire', 'prime' => 'salaire', 'freelance' => 'societe', 'job' => 'salaire', 'vente' => 'non', 'autre' => 'non' ), 'parts' => 1.0, 'couple' => false, 'rate' => null, 'after' => true, 'extra_cents' => 0, 'ok' => false );
-	const KINDS      = array( 'salaire', 'bnc', 'bic', 'vente', 'societe', 'non' );
+	/** Impôt : ce qui dépend du foyer. kinds : proposition par catégorie tant que vous n'avez pas choisi, rates : taux modifiables dans les réglages, en % (pay : à payer sur le montant encaissé, cut : abattement avant l'impôt sur le revenu, 100 : hors impôt), vl : l'impôt est compris dans le taux de la micro entreprise, plus : écart entre net imposable et net versé d'un salaire, rate : taux de prélèvement à la source en % (null : inconnu), ok : vérifié par vous. */
+	const TAX        = array( 'kinds' => array( 'salaire' => 'salaire', 'prime' => 'salaire', 'freelance' => 'societe', 'job' => 'salaire', 'vente' => 'non', 'autre' => 'non' ), 'parts' => 1.0, 'couple' => false, 'rate' => null, 'after' => true, 'extra_cents' => 0, 'rates' => self::RATES, 'vl' => true, 'plus' => 3.7, 'ok' => false );
+	const RATES      = array( 'salaire' => array( 'pay' => 0.0, 'cut' => 10.0 ), 'micro' => array( 'pay' => 23.0, 'cut' => 50.0 ), 'societe' => array( 'pay' => 0.0, 'cut' => 100.0 ), 'direct' => array( 'pay' => 0.0, 'cut' => 34.0 ), 'non' => array( 'pay' => 0.0, 'cut' => 100.0 ) );
+	/** Qui encaisse un revenu : choisi pour la source, avec des exceptions revenu par revenu. */
+	const KINDS      = array( 'salaire' => 'Salaire', 'micro' => 'Micro entreprise', 'societe' => 'Ma SASU', 'direct' => 'En direct', 'non' => 'Non imposable' );
+	/** Jusqu'à la 1.4, l'activité de la micro entreprise se choisissait par catégorie : l'abattement correspondant. */
+	const OLD        = array( 'bnc' => 34.0, 'bic' => 50.0, 'vente' => 71.0 );
 	const DEFAULTS   = array( 'brut_pct' => 125, 'objectif_cents' => 0, 'tax' => self::TAX );
 
 	public static function t( string $name ): string {
@@ -48,6 +52,12 @@ class RV_Store {
 		}
 		if ( ! self::rows( 'SHOW COLUMNS FROM ' . self::t( 'entries' ) . " LIKE 'hours_ok'" ) ) {
 			self::run( 'ALTER TABLE ' . self::t( 'entries' ) . ' ADD COLUMN hours_ok INT NULL' ); // heures vérifiées par l'utilisateur (0 : aucune heure, c'est normal)
+		}
+		if ( ! self::rows( 'SHOW COLUMNS FROM ' . self::t( 'entries' ) . " LIKE 'tax_kind'" ) ) {
+			self::run( 'ALTER TABLE ' . self::t( 'entries' ) . ' ADD COLUMN tax_kind VARCHAR(12) NULL' );
+		}
+		if ( ! self::rows( 'SHOW COLUMNS FROM ' . self::t( 'sources' ) . " LIKE 'tax_kind'" ) ) {
+			self::run( 'ALTER TABLE ' . self::t( 'sources' ) . ' ADD COLUMN tax_kind VARCHAR(12) NULL' );
 		}
 		update_option( self::opt( 'schema' ), self::SCHEMA, false );
 	}
@@ -108,16 +118,78 @@ class RV_Store {
 			return $rows;
 		};
 		return array(
-			'sources'  => $int( self::rows( 'SELECT id, name, category, recurring_since, skips FROM ' . self::t( 'sources' ) . ' ORDER BY name' ), array( 'id' ) ),
+			'sources'  => $int( self::rows( 'SELECT id, name, category, recurring_since, skips, tax_kind FROM ' . self::t( 'sources' ) . ' ORDER BY name' ), array( 'id' ) ),
 			'entries'  => $int( self::rows( 'SELECT * FROM ' . self::t( 'entries' ) . ' ORDER BY month, id' ), array( 'id', 'source_id', 'net_cents', 'hours_c', 'sessions', 'hours_ok' ) ),
 			'months'   => $int( self::rows( 'SELECT * FROM ' . self::t( 'months' ) . ' ORDER BY month' ), array( 'invest_pct', 'threshold_cents', 'invested_cents' ) ),
 			'settings' => self::settings(),
 		);
 	}
 
+	/** Qui encaisse ce revenu : le choix fait sur le revenu, sinon celui de sa source, sinon la proposition de la catégorie. Même règle que Calc.kindOf. */
+	public static function kind_of( array $e, array $source, array $tax ): string {
+		return $e['tax_kind'] ?: ( $source['tax_kind'] ?: ( $tax['kinds'][ $source['category'] ] ?? 'non' ) );
+	}
+
+	/** Choix fait à l'écran : sources (tous leurs revenus de l'année suivent) et revenus pris un par un. */
+	public static function set_kinds( array $sources, array $entries, string $year ): int {
+		return self::tx( function () use ( $sources, $entries, $year ) {
+			$n = 0;
+			foreach ( $sources as $id => $k ) {
+				self::known( $k );
+				self::source_kind( (int) $id, $k, $year );
+				$n++;
+			}
+			foreach ( $entries as $id => $k ) {
+				self::known( $k );
+				self::set_kind( (int) $id, $k );
+				$n++;
+			}
+			return $n;
+		} );
+	}
+
+	private static function source_kind( int $id, string $k, string $year ): void {
+		if ( ! preg_match( '/^20\d\d$/', $year ) ) {
+			throw new RV_Error( 'Année incorrecte.' );
+		}
+		self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET tax_kind=%s WHERE id=%d', array( $k, $id ) );
+		self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET tax_kind=NULL WHERE source_id=%d AND month LIKE %s', array( $id, $year . '-%' ) );
+	}
+
+	private static function known( $k ): void {
+		if ( ! is_string( $k ) || ! isset( self::KINDS[ $k ] ) ) {
+			throw new RV_Error( 'Choix inconnu.' );
+		}
+	}
+
+	/** Reprend tel quel un choix déjà fait (sauvegarde restaurée, mois réimporté). */
+	public static function keep_kind( int $id, $k ): void {
+		if ( isset( self::KINDS[ $k ?? '' ] ) ) {
+			self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET tax_kind=%s WHERE id=%d', array( $k, $id ) );
+		}
+	}
+
+	/** Enregistre le choix sur un revenu. Le premier revenu d'une source décide pour elle ; ensuite, seule une différence est notée. */
+	private static function set_kind( int $id, string $k ): void {
+		$r = self::rows( 'SELECT e.source_id, s.tax_kind, (SELECT COUNT(*) FROM ' . self::t( 'entries' ) . ' x WHERE x.source_id=e.source_id) n FROM ' . self::t( 'entries' ) . ' e JOIN ' . self::t( 'sources' ) . ' s ON s.id=e.source_id WHERE e.id=%d', array( $id ) );
+		if ( ! $r ) {
+			throw new RV_Error( 'Ligne introuvable.' );
+		}
+		if ( ! $r[0]['tax_kind'] && 1 === (int) $r[0]['n'] ) {
+			self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET tax_kind=%s WHERE id=%d', array( $k, $r[0]['source_id'] ) );
+			$r[0]['tax_kind'] = $k;
+		}
+		if ( $k === $r[0]['tax_kind'] ) {
+			self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET tax_kind=NULL WHERE id=%d', array( $id ) );
+		} else {
+			self::keep_kind( $id, $k );
+		}
+	}
+
 	public static function settings(): array {
 		$s        = array_merge( self::DEFAULTS, (array) get_option( self::opt( 'settings' ), array() ) );
-		$s['tax'] = array_merge( self::TAX, (array) $s['tax'] );
+		$s['tax'] = self::upgrade( (array) $s['tax'] ) + self::TAX;
+		$s['tax']['rates'] = array_replace_recursive( self::RATES, (array) $s['tax']['rates'] );
 		return $s;
 	}
 
@@ -201,12 +273,18 @@ class RV_Store {
 			self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET month=%s, source_id=%d, net_cents=%d, hours_c=%d, sessions=%d, note=%s, day=' . ( $day ? '%s' : 'NULL' ) . ' WHERE id=%d',
 				array_merge( $v, $day ? array( $day ) : array(), array( $id ) ) );
 			self::confirm_hours( $id ); // la ligne vient d'être relue et enregistrée
+			if ( isset( self::KINDS[ $d['tax_kind'] ?? '' ] ) ) {
+				self::set_kind( $id, $d['tax_kind'] );
+			}
 			return $id;
 		}
 		self::run( 'INSERT INTO ' . self::t( 'entries' ) . ' (month,source_id,net_cents,hours_c,sessions,note,day) VALUES(%s,%d,%d,%d,%d,%s,' . ( $day ? '%s' : 'NULL' ) . ')', array_merge( $v, $day ? array( $day ) : array() ) );
 		$new = (int) $wpdb->insert_id;
 		if ( isset( $d['hours_ok'] ) && (int) $d['hours_ok'] === $v[3] ) {
 			self::confirm_hours( $new ); // restauration d'une sauvegarde
+		}
+		if ( isset( self::KINDS[ $d['tax_kind'] ?? '' ] ) ) {
+			self::set_kind( $new, $d['tax_kind'] );
 		}
 		self::ensure_month( $month );
 		return $new;
@@ -248,9 +326,12 @@ class RV_Store {
 		if ( '' === $name ) {
 			throw new RV_Error( 'Le nom est obligatoire.' );
 		}
-		return self::tx( function () use ( $id, $name, $cat, $rec ) {
+		return self::tx( function () use ( $id, $name, $cat, $rec, $cur, $d ) {
 			$other = self::rows( 'SELECT id FROM ' . self::t( 'sources' ) . ' WHERE name_key=%s AND id<>%d', array( self::key( $name ), $id ) );
 			if ( $other ) {
+				if ( $cur[0]['tax_kind'] ) { // le choix fait sur la source fusionnée reste sur ses revenus
+					self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET tax_kind=%s WHERE source_id=%d AND tax_kind IS NULL', array( $cur[0]['tax_kind'], $id ) );
+				}
 				self::run( 'UPDATE ' . self::t( 'entries' ) . ' SET source_id=%d WHERE source_id=%d', array( $other[0]['id'], $id ) );
 				if ( $rec ) {
 					self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET recurring_since=COALESCE(recurring_since,%s) WHERE id=%d', array( $rec, $other[0]['id'] ) );
@@ -260,6 +341,9 @@ class RV_Store {
 			}
 			self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET name=%s, name_key=%s, category=%s WHERE id=%d', array( $name, self::key( $name ), $cat, $id ) );
 			self::set_recurring( $id, $rec );
+			if ( isset( self::KINDS[ $d['tax_kind'] ?? '' ] ) ) {
+				self::source_kind( $id, $d['tax_kind'], (string) ( $d['year'] ?? '' ) );
+			}
 			return array( 'id' => $id, 'merged' => false );
 		} );
 	}
@@ -296,11 +380,28 @@ class RV_Store {
 		update_option( self::opt( 'settings' ), $s, false );
 	}
 
+	private static function percent( $v ): float {
+		if ( ! is_numeric( $v ) || $v < 0 || $v > 100 ) {
+			throw new RV_Error( 'Un taux doit être compris entre 0 et 100 %.' );
+		}
+		return round( (float) $v, 2 );
+	}
+
+	private static function upgrade( array $t ): array {
+		$used = array_values( array_intersect( (array) ( $t['kinds'] ?? array() ), array_keys( self::OLD ) ) );
+		if ( $used ) {
+			$t['kinds'] = array_map( function ( $k ) { return isset( self::OLD[ $k ] ) ? 'micro' : $k; }, $t['kinds'] );
+			$t['rates']['micro']['cut'] = $t['rates']['micro']['cut'] ?? self::OLD[ $used[0] ];
+		}
+		return $t;
+	}
+
 	private static function tax( array $d ): array {
 		$t = self::TAX;
+		$d = self::upgrade( $d );
 		foreach ( array_keys( $t['kinds'] ) as $k ) {
 			$v = $d['kinds'][ $k ] ?? null;
-			if ( in_array( $v, self::KINDS, true ) ) {
+			if ( isset( self::KINDS[ $v ?? '' ] ) ) {
 				$t['kinds'][ $k ] = $v;
 			}
 		}
@@ -322,6 +423,13 @@ class RV_Store {
 		}
 		$t['after']       = ! isset( $d['after'] ) || ! empty( $d['after'] );
 		$t['extra_cents'] = self::amount( $d['extra_cents'] ?? 0, 'Autres revenus du foyer', 1000000000 );
+		foreach ( self::RATES as $k => $r ) {
+			foreach ( $r as $f => $v ) {
+				$t['rates'][ $k ][ $f ] = self::percent( $d['rates'][ $k ][ $f ] ?? $v );
+			}
+		}
+		$t['plus']        = self::percent( $d['plus'] ?? $t['plus'] );
+		$t['vl']          = ! isset( $d['vl'] ) || ! empty( $d['vl'] );
 		$t['ok']          = ! empty( $d['ok'] );
 		return $t;
 	}
@@ -344,6 +452,9 @@ class RV_Store {
 			foreach ( $d['sources'] as $s ) {
 				$names[ (int) $s['id'] ] = (string) $s['name'];
 				$sid = self::source_id( (string) $s['name'], $s['category'] ?? null );
+				if ( isset( self::KINDS[ $s['tax_kind'] ?? '' ] ) ) {
+					self::run( 'UPDATE ' . self::t( 'sources' ) . ' SET tax_kind=%s WHERE id=%d', array( $s['tax_kind'], $sid ) );
+				}
 				if ( ! empty( $s['recurring_since'] ) ) {
 					self::set_recurring( $sid, self::month( $s['recurring_since'] ), preg_replace( '/[^\d,-]/', '', substr( (string) ( $s['skips'] ?? '' ), 0, 250 ) ) );
 				}
@@ -352,7 +463,8 @@ class RV_Store {
 				self::save_month( (string) $m['month'], $m );
 			}
 			foreach ( $d['entries'] as $e ) {
-				self::save_entry( array( 'source' => $names[ (int) $e['source_id'] ] ?? '' ) + $e );
+				$id = self::save_entry( array( 'source' => $names[ (int) $e['source_id'] ] ?? '', 'tax_kind' => null ) + $e );
+				self::keep_kind( $id, $e['tax_kind'] ?? null );
 			}
 		} );
 		if ( ! empty( $d['settings'] ) ) {

@@ -35,40 +35,52 @@ const Calc = {
   /* Fin d'année : ce qui est saisi, les revenus récurrents encore attendus, puis la moyenne des autres sur 12 mois. Fourchette : la dispersion de ces autres revenus. */
   yearEnd(data, y, today) {
     const cur = today.slice(0, 7); if (!cur.startsWith(String(y))) return null;
-    const cat = Object.fromEntries(data.sources.map((s) => [s.id, s.category])), rec = new Set(data.sources.filter((s) => s.recurring_since).map((s) => s.id)), have = new Set(data.entries.map((e) => e.month));
+    const src = Object.fromEntries(data.sources.map((s) => [s.id, s])), tax = (data.settings || {}).tax, kind = (e) => Calc.kindOf(e, src[e.source_id], tax), rec = new Set(data.sources.filter((s) => s.recurring_since).map((s) => s.id)), have = new Set(data.entries.map((e) => e.month));
     const W = []; for (let i = -12; i < 0; i++) if (have.has(Calc.shift(cur, i))) W.push(Calc.shift(cur, i)); if (W.length < 2) return null;
     const C = {}, at = (k) => C[k] = C[k] || { sure: 0, recurring: 0, other: 0 }, months = Calc.yearMonths(y).map((m) => ({ month: m, sure: 0, recurring: 0, other: 0 })), row = Object.fromEntries(months.map((m) => [m.month, m]));
-    for (const e of data.entries) if (row[e.month]) { row[e.month].sure += e.net_cents; at(cat[e.source_id]).sure += e.net_cents; }
+    for (const e of data.entries) if (row[e.month]) { row[e.month].sure += e.net_cents; at(kind(e)).sure += e.net_cents; }
     const add = (m, k, f, v) => { row[m][f] += v; at(k)[f] += v; };
     for (const s of data.sources.filter((x) => x.recurring_since)) {
       const mine = data.entries.filter((e) => e.source_id === s.id).sort((a, b) => a.month.localeCompare(b.month) || a.net_cents - b.net_cents), skip = (s.skips || "").split(",");
-      for (const { month: m } of months) { if (m <= s.recurring_since || skip.includes(m) || mine.some((e) => e.month === m)) continue; const l = mine.filter((e) => e.month < m).pop(); if (l) add(m, s.category, "recurring", l.net_cents); }
+      for (const { month: m } of months) { if (m <= s.recurring_since || skip.includes(m) || mine.some((e) => e.month === m)) continue; const l = mine.filter((e) => e.month < m).pop(); if (l) add(m, kind(l), "recurring", l.net_cents); }
     }
-    const V = W.map((m) => data.entries.filter((e) => e.month === m && !rec.has(e.source_id))), per = V.map((l) => l.reduce((a, e) => a + e.net_cents, 0)), avg = per.reduce((a, v) => a + v, 0) / W.length, avgCat = {};
-    for (const e of V.flat()) avgCat[cat[e.source_id]] = (avgCat[cat[e.source_id]] || 0) + e.net_cents / W.length;
+    const V = W.map((m) => data.entries.filter((e) => e.month === m && !rec.has(e.source_id))), per = V.map((l) => l.reduce((a, e) => a + e.net_cents, 0)), avg = per.reduce((a, v) => a + v, 0) / W.length, mean = {};
+    for (const e of V.flat()) mean[kind(e)] = (mean[kind(e)] || 0) + e.net_cents / W.length;
     const started = data.entries.some((e) => e.month === cur && !rec.has(e.source_id)), dim = Calc.daysIn(cur); let n = 0;
-    for (const { month: m } of months) { if (m < cur) continue; const f = m > cur || !started ? 1 : (dim - Number(today.slice(8))) / dim; n += f; for (const k in avgCat) add(m, k, "other", avgCat[k] * f); }
+    for (const { month: m } of months) { if (m < cur) continue; const f = m > cur || !started ? 1 : (dim - Number(today.slice(8))) / dim; n += f; for (const k in mean) add(m, k, "other", mean[k] * f); }
     const sum = (f) => months.reduce((a, m) => a + m[f], 0), sure = sum("sure"), recurring = sum("recurring"), other = sum("other"), total = sure + recurring + other, sd = Math.sqrt(per.reduce((a, v) => a + (v - avg) ** 2, 0) / (W.length - 1)) * Math.sqrt(n);
-    return { sure, recurring, other: Math.round(other), total: Math.round(total), low: Math.round(Math.max(sure + recurring, total - sd)), high: Math.round(total + sd), months, categories: C, base: W.length };
+    return { sure, recurring, other: Math.round(other), total: Math.round(total), low: Math.round(Math.max(sure + recurring, total - sd)), high: Math.round(total + sd), months, kinds: C, base: W.length };
   },
   /* Impôt sur le revenu, règles votées pour les revenus de 2026 (loi de finances pour 2027). Montants du barème en euros. */
-  TAX: { year: 2026, steps: [[11855, 0], [30230, .11], [86438, .3], [185919, .41], [Infinity, .45]], decote: [915, 1513], slope: .4525, cap: 1847, work: { rate: .1, min: 509, max: 14555 }, floor: 61 },
-  KINDS: { salaire: "Salaire (abattement de 10 %)", bnc: "Micro entreprise, prestations libérales (34 %)", bic: "Micro entreprise, services (50 %)", vente: "Micro entreprise, ventes (71 %)", societe: "Encaissé par ma société", non: "Non imposable ou déjà taxé" },
+  TAX: { year: 2026, steps: [[11855, 0], [30230, .11], [86438, .3], [185919, .41], [Infinity, .45]], decote: [915, 1513], slope: .4525, cap: 1847, work: { min: 509, max: 14555 }, floor: 61 },
+  /* Qui encaisse un revenu, et ce que cela change pour l'impôt. */
+  KINDS: { salaire: "Salaire", micro: "Micro entreprise", societe: "Ma SASU", direct: "En direct", non: "Non imposable" },
+  /* Taux de départ, en %, modifiables dans les réglages. pay : à payer sur le montant encaissé. cut : abattement avant l'impôt sur le revenu (100 : hors impôt). */
+  RATES: { salaire: { pay: 0, cut: 10 }, micro: { pay: 23, cut: 50 }, societe: { pay: 0, cut: 100 }, direct: { pay: 0, cut: 34 }, non: { pay: 0, cut: 100 } },
+  /* Le choix fait sur le revenu, sinon celui de sa source, sinon la proposition de la catégorie (même règle que RV_Store::kind_of). */
+  kindOf: (e, s, tax) => (e && e.tax_kind) || s.tax_kind || ((tax || {}).kinds || {})[s.category] || "non",
+  /* Sources de l'année dont personne n'a encore dit qui encaisse. Salaires et primes : pas de doute. */
+  undecided(data, y) {
+    const o = {}; for (const e of data.entries) if (e.month.startsWith(String(y))) (o[e.source_id] = o[e.source_id] || []).push(e);
+    return data.sources.filter((s) => o[s.id] && !s.tax_kind && !["salaire", "prime"].includes(s.category)).map((s) => ({ ...s, open: o[s.id].filter((e) => !e.tax_kind), all: o[s.id].length })).filter((s) => s.open.length);
+  },
   /* Impôt d'un foyer. base : revenu net imposable en euros, après abattements. */
   incomeTax(base, parts = 1, couple = false) {
     const T = Calc.TAX, one = (r) => { let t = 0, from = 0; for (const [to, k] of T.steps) { if (r > from) t += (Math.min(r, to) - from) * k; from = to; } return t; }, own = couple ? 2 : 1, R = Math.max(0, Math.floor(base));
     const split = parts * one(R / parts), full = own * one(R / own), least = full - Math.max(0, parts - own) * 2 * T.cap, gross = Math.max(split, least), cut = gross ? Math.max(0, Math.min(gross, T.decote[couple ? 1 : 0] - T.slope * gross)) : 0, tax = Math.round(gross - cut);
     return { tax: tax < T.floor ? 0 : tax, gross: Math.round(gross), decote: Math.round(cut), capped: least > split, marginal: (T.steps.find(([to]) => R / (least > split ? own : parts) <= to) || T.steps[4])[1] };
   },
-  /* Impôt à prévoir sur l'année, à partir de l'estimation de fin d'année. Le net imposable d'un salaire dépasse le net versé d'environ 3,7 % (CSG et CRDS non déductibles). */
+  /* Impôt à prévoir sur l'année, à partir de l'estimation de fin d'année. Deux morceaux : l'impôt sur le revenu (tax), et ce qui se paie en part du montant encaissé (due). */
   taxAhead(end, t) {
-    const T = Calc.TAX, UP = 1.037, rate = (t.rate || 0) / 100, lines = [], by = {}; let withheld = 0;
-    for (const [k, c] of Object.entries(end.categories)) { const kind = (t.kinds || {})[k] || "non", net = c.sure + c.recurring + c.other; let imp = 0;
-      if (kind === "salaire") { const before = t.after && rate ? net / (1 - UP * rate) : net; imp = before * UP; withheld += imp * rate; } else if (kind !== "societe" && kind !== "non") imp = net;
-      lines.push({ category: k, kind, net: Math.round(net), taxable: Math.round(imp) }); by[kind] = (by[kind] || 0) + imp; }
-    const pay = Math.max(0, by.salaire || 0) + (t.extra_cents || 0), work = pay ? Math.min(pay, Math.max(T.work.min * 100, Math.min(T.work.max * 100, pay * T.work.rate))) : 0, micro = (v, k) => v > 0 ? Math.max(0, v - Math.max(30500, v * k)) : 0;
-    const base = pay - work + micro(by.bnc, .34) + micro(by.bic, .5) + micro(by.vente, .71), r = Calc.incomeTax(base / 100, t.parts || 1, !!t.couple), tax = r.tax * 100, net = lines.filter((l) => l.taxable > 0).reduce((a, l) => a + l.net, 0);
-    return { ...r, tax, lines: lines.sort((a, b) => b.net - a.net), base: Math.round(base), work: Math.round(work), withheld: Math.round(withheld), left: Math.round(tax - withheld), share: net ? tax / net : 0 };
+    const T = Calc.TAX, R = Object.fromEntries(Object.entries(Calc.RATES).map(([k, r]) => [k, { ...r, ...(t.rates || {})[k] }])), UP = 1 + (t.plus ?? 3.7) / 100, rate = (t.rate || 0) / 100, net = Object.fromEntries(Object.entries(end.kinds).map(([k, c]) => [k, c.sure + c.recurring + c.other])); let withheld = 0, pay = 0;
+    if (net.salaire) { const before = t.after && rate ? net.salaire / (1 - UP * rate) : net.salaire; pay = Math.max(0, before * UP); withheld = before * UP * rate; }
+    const wages = pay + (t.extra_cents || 0), work = wages && R.salaire.cut ? Math.min(wages, Math.max(T.work.min * 100, Math.min(T.work.max * 100, wages * R.salaire.cut / 100))) : 0, less = (k) => { const v = Math.max(0, net[k] || 0), c = R[k].cut; return c >= 100 ? 0 : c ? Math.max(0, v - Math.max(30500, v * c / 100)) : v; };
+    const taxed = { salaire: wages ? pay - work * pay / wages : 0 }; for (const k in net) if (k !== "salaire") taxed[k] = less(k);
+    /* Impôt compris dans le taux de la micro entreprise (versement libératoire) : elle compte seulement pour fixer le taux des autres revenus. */
+    const micro = taxed.micro || 0, base = wages - work + Object.entries(taxed).reduce((a, [k, v]) => a + (k === "salaire" ? 0 : v), 0), r = Calc.incomeTax(base / 100, t.parts || 1, !!t.couple), tax = Math.round(r.tax * (1 - (t.vl && base ? micro / base : 0))) * 100;
+    const due = Object.keys(net).filter((k) => R[k].pay && net[k] > 0).map((k) => ({ kind: k, net: Math.round(net[k]), rate: R[k].pay, amount: Math.round(net[k] * R[k].pay / 100) })), total = tax + due.reduce((a, d) => a + d.amount, 0);
+    const lines = Object.entries(net).map(([k, v]) => ({ kind: k, net: Math.round(v), cut: R[k].cut, taxable: Math.round(taxed[k] || 0), free: k === "micro" && !!t.vl })).sort((a, b) => b.net - a.net), own = lines.filter((l) => l.taxable > 0 || due.some((d) => d.kind === l.kind)).reduce((a, l) => a + l.net, 0);
+    return { ...r, tax, due, total, lines, base: Math.round(base), work: Math.round(work), withheld: Math.round(withheld), left: Math.round(tax - withheld), share: own ? total / own : 0 };
   },
   /* Part du revenu net investie, mois par mois. inv : montants investis par mois (Aurea Investissements). */
   invested(data, y, today) {
@@ -108,7 +120,7 @@ const Calc = {
         if (skip.includes(m) || mine.some((e) => e.month === m)) continue;
         const l = mine.filter((e) => e.month < m).sort((a, b) => a.month.localeCompare(b.month) || a.net_cents - b.net_cents).pop(); if (!l) continue;
         const daily = l.sessions >= 4 && l.hours_c > 0, days = daily ? Calc.workdays(m) : l.sessions;
-        out.push({ source_id: s.id, month: m, net_cents: l.net_cents, sessions: days, hours_c: daily ? Math.round(l.hours_c / l.sessions * days) : l.hours_c, daily, from: l.month });
+        out.push({ source_id: s.id, month: m, net_cents: l.net_cents, tax_kind: l.tax_kind || null, sessions: days, hours_c: daily ? Math.round(l.hours_c / l.sessions * days) : l.hours_c, daily, from: l.month });
       }
     }
     return out.sort((a, b) => a.month.localeCompare(b.month));
