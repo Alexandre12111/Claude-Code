@@ -1,0 +1,81 @@
+{
+ "titre": "ep35-elagueur : si j'étais élagueur",
+ "fin": {
+  "texte_ecran": "Commente ÉLAGUEUR",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais élagueur, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *élagueur,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep35f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Après la tempête, une branche menace le toit de Sarah. Elle tape élagueur sur Google.",
+   "sous_titre": "Après la *tempête,* une *branche menace* le *toit* de Sarah. Elle tape *élagueur* sur *Google.*",
+   "source": [
+    "sortie_ep35f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Elle me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Elle me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep35f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Elle voit mes chantiers et mon assurance, sur la même page.",
+   "sous_titre": "*2.* Elle voit mes *chantiers* et mon *assurance,* sur la *même page.*",
+   "source": [
+    "sortie_ep35f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Elle m'envoie une photo de son arbre, et elle reçoit son devis le jour même.",
+   "sous_titre": "*3.* Elle m'envoie une *photo* de son *arbre,* et elle reçoit son *devis* le *jour même.*",
+   "source": [
+    "sortie_ep35f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc je sauve son toit, et toi, tu n'as jamais su qu'elle te cherchait.",
+   "sous_titre": "Donc je *sauve* son *toit,* et *toi,* tu n'as *jamais su* qu'elle te *cherchait.*",
+   "source": [
+    "sortie_ep35f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep35f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente ÉLAGUEUR, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *ÉLAGUEUR,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep35f",
+    7
+   ]
+  }
+ ]
+}

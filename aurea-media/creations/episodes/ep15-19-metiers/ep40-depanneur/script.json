@@ -1,0 +1,81 @@
+{
+ "titre": "ep40-depanneur : si j'étais dépanneur",
+ "fin": {
+  "texte_ecran": "Commente DÉPANNEUR",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais dépanneur, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *dépanneur,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep40f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "La machine à laver de Sophie s'arrête, pleine d'eau. Elle tape dépanneur machine à laver sur Google.",
+   "sous_titre": "La *machine à laver* de Sophie *s'arrête,* *pleine d'eau.* Elle tape *dépanneur machine à laver* sur *Google.*",
+   "source": [
+    "sortie_ep40f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Elle me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Elle me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep40f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Elle voit les marques que je répare.",
+   "sous_titre": "*2.* Elle voit les *marques* que je *répare.*",
+   "source": [
+    "sortie_ep40f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Elle indique son modèle, et elle choisit l'heure de mon passage.",
+   "sous_titre": "*3.* Elle indique son *modèle,* et elle choisit *l'heure* de mon *passage.*",
+   "source": [
+    "sortie_ep40f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc je répare sa machine, et toi, tu n'as jamais su qu'elle te cherchait.",
+   "sous_titre": "Donc je *répare* sa *machine,* et *toi,* tu n'as *jamais su* qu'elle te *cherchait.*",
+   "source": [
+    "sortie_ep40f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep40f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente DÉPANNEUR, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *DÉPANNEUR,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep40f",
+    7
+   ]
+  }
+ ]
+}

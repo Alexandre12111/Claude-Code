@@ -184,5 +184,73 @@
     s += `<path d="M 930 1330 V 1240 Q 930 1200 890 1200 H 860 V 1226" fill="none" stroke="${L}" stroke-width="32"/><path d="M 930 1330 V 1240 Q 930 1200 890 1200 H 860 V 1226" fill="none" stroke="#A9AFB8" stroke-width="19"/>`;
     return s + `<rect x="-20" y="1660" width="1120" height="34" fill="#6E4C28" ${st(6)}/>` + sol('#A89A78', '#8A7C5C', 1694);
   };
+
+  // ---------- épisodes 34 à 40 ----------
+  B.ramoneur = () => {   // le salon de Karim et sa cheminée (le feu et la fumée sont dessinés dans scenes.js)
+    let s = `<defs>${lg('r1', '#E9C9A0', '#CF9A6A')}</defs><rect width="1080" height="1920" fill="url(#r1)"/>`;
+    for (let y = 640; y < 1640; y += 130) for (let x = (y / 130 | 0) % 2 * 70 - 20; x < 1100; x += 140) s += `<path d="M ${x} ${y} q 16 -30 32 0 q -16 30 -32 0" fill="#DDB286"/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#FBF1E0" ${st(6)}/>` + sol('#8A5A36', '#6C4224');
+    s += `<rect x="560" y="-20" width="420" height="1180" fill="#B4553A" ${st(8)}/>`; for (let r = 0; r < 20; r++) for (let k = 0; k < 4; k++) s += `<rect x="${566 + k * 104 - (r % 2) * 50 + (r % 2 && !k ? 50 : 0)}" y="${570 + r * 30}" width="${r % 2 && !k ? 46 : 96}" height="24" fill="${['#C4623A', '#A84A30', '#BC5A3C'][(r + k) % 3]}"/>`;
+    s += `<rect x="566" y="1140" width="408" height="1" fill="none"/><rect x="500" y="1200" width="540" height="500" fill="#EFE3CC" ${st(9)}/><rect x="470" y="1140" width="600" height="66" rx="10" fill="#FBF3E2" ${st(9)}/><path d="M 590 1690 V 1390 Q 590 1290 770 1290 Q 950 1290 950 1390 V 1690 Z" fill="#241812" ${st(9)}/><rect x="450" y="1684" width="640" height="42" rx="8" fill="#9A938A" ${st(8)}/>`;
+    s += `<rect x="520" y="1050" width="70" height="90" rx="8" fill="#5B8FD6" ${st(6)}/><circle cx="1000" cy="1098" r="42" fill="#fff" ${st(7)}/><path d="M 1000 1098 V 1070 M 1000 1098 L 1020 1106" ${st(6)}/>`;
+    return s;
+  };
+
+  B.elagueur = () => {   // le jardin de Sarah après la tempête (la branche est dessinée dans scenes.js)
+    let s = `<defs>${lg('g1', '#6E8496', '#C6D3CC')}</defs><rect width="1080" height="1920" fill="url(#g1)"/>`;
+    [[180, 700, 1], [620, 660, .8], [900, 780, 1]].forEach(([x, y, k]) => { s += nuage(x, y, k).replace('#fff', '#A9B8C2'); });
+    s += `<path d="M -20 1500 Q 260 1400 560 1470 T 1100 1440 V 1950 H -20 Z" fill="#7DA765" ${st(6)}/>` + arbreR(60, 1290, 70, '#5C8F4A');
+    s += `<rect x="470" y="1360" width="430" height="350" fill="#F6E4C4" ${st(8)}/><rect x="560" y="1440" width="110" height="120" fill="#BFDDEE" ${st(7)}/><path d="M 615 1440 v 120 M 560 1500 h 110" ${st(5)}/><rect x="735" y="1490" width="110" height="220" rx="6" fill="#4E7FA8" ${st(7)}/><circle cx="822" cy="1610" r="8" fill="#F4CF57" ${st(4)}/>`;
+    s += `<path d="M 425 1378 L 540 1190 H 830 L 945 1378 Z" fill="#B4553A" ${st(9)}/>`; for (let k = 0; k < 4; k++) s += `<path d="M ${515 - k * 26} ${1232 + k * 40} H ${855 + k * 26}" stroke="#8E3E28" stroke-width="7"/>`;
+    s += `<path d="M 960 1760 Q 1000 1500 985 1200 Q 975 900 1000 560 H 1100 V 1780 Z" fill="#7A5230" ${st(9)}/><path d="M 1030 700 Q 1016 1100 1040 1600" fill="none" stroke="#5C3B20" stroke-width="9"/>`;
+    return s + `<path d="M -20 1710 H 1100 V 1950 H -20 Z" fill="#8FBB72" ${st(6)}/>`;
+  };
+
+  B.deratiseur = () => {   // la cuisine de Théo, la nuit
+    let s = `<defs>${lg('d1', '#2B3560', '#46507E')}${lg('d2', '#141B3A', '#3A4A86')}</defs><rect width="1080" height="1920" fill="url(#d1)"/>`;
+    s += fenetre(60, 760, 250, 310, 'url(#d2)') + `<circle cx="240" cy="840" r="34" fill="#FFF1C9"/>`;
+    for (let y = 1090; y < 1330; y += 80) for (let x = 400; x < 1100; x += 80) s += `<rect x="${x}" y="${y}" width="74" height="74" rx="4" fill="${(x / 80 + y / 80 | 0) % 2 ? '#5A6696' : '#52608E'}" stroke="#39446E" stroke-width="4"/>`;
+    for (let i = 0; i < 3; i++) s += `<rect x="${420 + i * 224}" y="690" width="212" height="290" fill="#7C86B4" ${st(7)}/><rect x="${444 + i * 224}" y="714" width="164" height="242" fill="none" stroke="#5E689A" stroke-width="7"/><circle cx="${(i ? 446 : 606) + i * 224}" cy="870" r="9" fill="#C9CFDA" ${st(4)}/>`;
+    s += `<rect x="400" y="1322" width="700" height="46" fill="#C2C9DE" ${st(7)}/><rect x="400" y="1368" width="700" height="292" fill="#6A74A4" ${st(7)}/>`;
+    for (let i = 0; i < 3; i++) if (i !== 1) s += `<rect x="${424 + i * 224}" y="1392" width="196" height="240" fill="#7C86B4" ${st(6)}/><circle cx="${594 + i * 224}" cy="1510" r="9" fill="#C9CFDA" ${st(4)}/>`;
+    s += `<rect x="648" y="1392" width="196" height="240" fill="#10142A" ${st(6)}/>`;
+    return s + `<rect x="-20" y="1660" width="1120" height="34" fill="#39446E" ${st(6)}/>` + sol('#5A5478', '#464062', 1694);
+  };
+
+  B.storiste = () => {   // la chambre de Léa, le matin (le volet est dessiné dans scenes.js)
+    let s = `<defs>${lg('s1', '#A9B6CE', '#8494B4')}${lg('s2', '#8FD0F2', '#FBF0D4')}</defs><rect width="1080" height="1920" fill="url(#s1)"/>`;
+    for (let x = 30; x < 1080; x += 100) s += `<path d="M ${x} 600 V 1640" stroke="#9AA8C4" stroke-width="20" opacity=".7"/>`;
+    s += `<rect x="500" y="770" width="520" height="590" fill="url(#s2)" ${st(8)}/>` + nuage(860, 1240, .7) + `<path d="M 504 1300 Q 640 1220 800 1290 T 1016 1270 V 1356 H 504 Z" fill="#8FC98A" ${st(5)}/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#F4F0E8" ${st(6)}/>` + sol('#A8764A', '#885A34');
+    return s + `<rect x="560" y="1560" width="560" height="150" rx="30" fill="#D98A7E" ${st(8)}/><rect x="560" y="1500" width="190" height="100" rx="36" fill="#fff" ${st(7)}/><path d="M 740 1560 H 1110 V 1660 H 700 Q 700 1580 740 1560 Z" fill="#F4CF57" ${st(7)}/>`;
+  };
+
+  B.informaticien = () => {   // le bureau de Hugo, la veille de l'examen
+    let s = `<defs>${lg('h1', '#4C5E92', '#7E8EC0')}</defs><rect width="1080" height="1920" fill="url(#h1)"/>`;
+    for (let i = 0; i < 26; i++) s += `<path d="M ${(i * 197) % 1080} ${640 + (i * 283) % 960} h 34 m -17 -17 v 34" stroke="#8C9CCC" stroke-width="7" opacity=".55"/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#E9ECF6" ${st(6)}/>` + sol('#8A6A52', '#6C5040');
+    s += `<rect x="60" y="850" width="270" height="24" fill="#B9794A" ${st(6)}/>`; [['#D9523C', 40, 120], ['#F4CF57', 34, 140], ['#4B8F6B', 46, 104], ['#E9ECF6', 34, 130], ['#5B8FD6', 42, 116]].reduce((x, [c, w, h]) => { s += `<rect x="${x}" y="${850 - h}" width="${w}" height="${h}" rx="5" fill="${c}" ${st(5)}/>`; return x + w; }, 74);
+    s += `<path d="M 540 1540 V 1850 M 1040 1540 V 1850" stroke="${L}" stroke-width="42"/><path d="M 540 1540 V 1850 M 1040 1540 V 1850" stroke="#9A6440" stroke-width="28"/><rect x="450" y="1490" width="670" height="60" rx="12" fill="#C98A52" ${st(8)}/>`;
+    return s + `<rect x="700" y="1408" width="120" height="70" fill="#8E96AA" ${st(7)}/><rect x="650" y="1466" width="220" height="28" rx="12" fill="#A9B1C4" ${st(7)}/><rect x="960" y="1400" width="74" height="92" rx="12" fill="#F4CF57" ${st(7)}/><path d="M 1034 1420 q 34 4 30 30 q -4 22 -30 22" fill="none" ${st(9)}/><path d="M 486 1488 h 130 v -22 h -130 z M 494 1466 h 116 v -20 h -116 z" fill="#E9657F" ${st(5)}/>`;
+  };
+
+  B.taxi = () => {   // l'entrée de Julien, la veille au soir
+    let s = `<defs>${lg('x1', '#3A3560', '#6E5A8E')}${lg('x2', '#151B40', '#4A4E90')}</defs><rect width="1080" height="1920" fill="url(#x1)"/>`;
+    for (let x = 0; x < 1080; x += 90) s += `<rect x="${x}" y="600" width="38" height="1040" fill="#4A4374" opacity=".5"/>`;
+    s += `<rect x="470" y="690" width="570" height="430" fill="url(#x2)"/>` + Array.from({ length: 16 }, (_, i) => `<circle cx="${490 + (i * 137) % 530}" cy="${710 + (i * 71) % 260}" r="${3 + i % 3}" fill="#FFF6DC"/>`).join('');
+    for (let i = 0; i < 8; i++) { const h = 50 + (i * 53) % 90; s += `<rect x="${474 + i * 71}" y="${1118 - h}" width="68" height="${h}" fill="#0E1230"/><rect x="${490 + i * 71}" y="${1134 - h}" width="12" height="14" fill="#F7C76A"/>`; }
+    s += `<rect x="470" y="690" width="570" height="430" fill="none" stroke="#F1E9DA" stroke-width="30"/><path d="M 456 676 H 1054 V 1134 H 456 Z M 486 706 H 1024 V 1104 H 486 Z" fill="none" ${st(6)}/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#D8CDE6" ${st(6)}/>` + sol('#7A5640', '#5E402E');
+    return s + `<path d="M 560 1500 V 1740 M 860 1500 V 1740" stroke="${L}" stroke-width="38"/><path d="M 560 1500 V 1740 M 860 1500 V 1740" stroke="#9A6440" stroke-width="24"/><rect x="510" y="1456" width="400" height="54" rx="12" fill="#C98A52" ${st(8)}/>`;
+  };
+
+  B.depanneur = () => {   // la buanderie de Sophie (la machine est dessinée dans scenes.js)
+    let s = `<defs>${lg('k1', '#BFE4E0', '#8EC6C2')}</defs><rect width="1080" height="1920" fill="url(#k1)"/>`;
+    for (let y = 1100; y < 1640; y += 108) for (let x = -20; x < 1100; x += 108) s += `<rect x="${x}" y="${y}" width="102" height="102" rx="8" fill="${(x / 108 + y / 108 | 0) % 2 ? '#E4F6F4' : '#D2EEEA'}" stroke="#8FC4C0" stroke-width="4"/>`;
+    s += `<rect x="-20" y="1078" width="1120" height="26" fill="#0C7A72" ${st(5)}/><rect x="470" y="880" width="580" height="30" fill="#B9794A" ${st(6)}/>`;
+    [['#5B8FD6', 520, 130], ['#F4CF57', 620, 106], ['#E9657F', 710, 120]].forEach(([c, x, h]) => { s += `<rect x="${x}" y="${880 - h}" width="74" height="${h}" rx="14" fill="${c}" ${st(6)}/><rect x="${x + 20}" y="${858 - h}" width="34" height="26" fill="#fff" ${st(5)}/><circle cx="${x + 37}" cy="${880 - h / 2}" r="18" fill="#fff"/>`; });
+    s += `<path d="M 850 820 h 170 l -16 58 h -138 z" fill="#F6E4C4" ${st(6)}/><path d="M 862 820 q 20 -50 60 -24 q 30 -40 64 -6 q 24 4 22 30 z" fill="#fff" ${st(6)}/>`;
+    return s + `<rect x="-20" y="1630" width="1120" height="62" fill="#fff" ${st(6)}/>` + sol('#A9B8BC', '#8E9EA4');
+  };
   window.BG_METIERS = B;
 })();

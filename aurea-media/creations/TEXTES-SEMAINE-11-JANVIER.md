@@ -1,6 +1,6 @@
 # Textes de la semaine du 11 au 17 janvier 2027
 
-Statut : à valider par Alexandre. Même structure que les épisodes 27 à 33. Choix des métiers : dépannage et urgence à la maison, car le plombier, l'électricien et le serrurier font plus de 1 100 vues sur Instagram (relevé du 25/12).
+Statut : textes validés par Alexandre le 25/12, vidéos en production (épisodes 34 à 40). Même structure que les épisodes 27 à 33. Choix des métiers : dépannage et urgence à la maison, car le plombier, l'électricien et le serrurier font plus de 1 100 vues sur Instagram (relevé du 25/12).
 
 Première phrase de chaque vidéo : « Si j'étais [métier], voici pourquoi je te prendrais beaucoup de clients ! »
 Raison 1, commune : « Il (elle) me trouve en premier, sur Google et sur ChatGPT. »

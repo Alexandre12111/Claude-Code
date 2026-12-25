@@ -54,7 +54,7 @@ const toS = (cam, x, y) => ({ x: 540 + (x - cam.x) * cam.z, y: 960 + (y - cam.y)
 // découpage à la main, par groupes de sens (nombre de mots par sous-titre, numéros « 1. » exclus) : ~1,2 s chacun
 const CUTS = Object.assign({ l00: [3, 2, 3, 3], l02: [5, 2, 3], l06: [2, 4, 5, 2, 3, 2, 4, 3] }, FI.cuts);
 const MOT2 = FI.MOT.length > 14 ? FI.MOT.split(' ') : null;   // mot clé trop long : deux lignes
-const FSM = MOT2 ? 118 : Math.min(200, Math.round((/^(DÉ|ESTHÉ)/.test(FI.MOT) ? 1400 : 1560) / FI.MOT.length));   // taille du mot clé final
+const FSM = MOT2 ? 118 : Math.min(200, Math.round((/^(É|DÉ|ESTHÉ)/.test(FI.MOT) ? 1400 : 1560) / FI.MOT.length));   // taille du mot clé final
 const CAPS = (() => {
   const out = [];
   for (const id of Object.keys(VT)) {

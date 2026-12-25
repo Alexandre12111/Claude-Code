@@ -1,6 +1,6 @@
-# Épisodes 15 à 33 « Si j'étais … »
+# Épisodes 15 à 40 « Si j'étais … »
 
-Même trame que l'épisode 14 (accroche, une situation, trois points, la solution, « Commente MÉTIER »), un univers par métier : couvreur, garagiste, peintre, paysagiste, menuisier (ép. 15 à 19), puis maçon, coiffeur, restaurateur, carreleur, coach sportif, déménageur et photographe (ép. 20 à 26), puis vitrier, esthéticienne, boulanger, agent immobilier, traiteur, toiletteur et cuisiniste (ép. 27 à 33). Le dossier garde son premier nom, `ep15-19-metiers`, car les scripts de publication s'en servent.
+Même trame que l'épisode 14 (accroche, une situation, trois points, la solution, « Commente MÉTIER »), un univers par métier : couvreur, garagiste, peintre, paysagiste, menuisier (ép. 15 à 19), puis maçon, coiffeur, restaurateur, carreleur, coach sportif, déménageur et photographe (ép. 20 à 26), puis vitrier, esthéticienne, boulanger, agent immobilier, traiteur, toiletteur et cuisiniste (ép. 27 à 33), puis ramoneur, élagueur, dératiseur, storiste, informaticien, chauffeur de taxi et dépanneur électroménager (ép. 34 à 40). Le dossier garde son premier nom, `ep15-19-metiers`, car les scripts de publication s'en servent.
 
 | Dossier | Contenu |
 |---|---|

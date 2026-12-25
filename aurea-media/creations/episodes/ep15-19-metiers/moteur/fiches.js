@@ -40,5 +40,20 @@ const FICHES = {
   'ep32-toiletteur': { m: 'toiletteur', MOT: 'TOILETTEUR', tape: 'toiletteur', c1: /^roulé/, c2: /^boue/, p2a: /^chiens/, p2b: /^avant/, p3a: /^taille/, p3b: /^réserve/, act: /^sent/,
     cuts: { l01: [3, 2, 3, 3, 2], l03: [4, 3, 3], l04: [4, 3, 3, 2], l05: [3, 2, 3, 2, 4, 3] } },
   'ep33-cuisiniste': { m: 'cuisiniste', MOT: 'CUISINISTE', tape: 'cuisiniste', c1: /^rêve/, c2: /^cuisine/, p2a: /^cuisines/, p2b: /^posées/, p3a: /^dimensions/, p3b: /^montre/, act: /^signe/,
-    cuts: { l01: [2, 3, 3, 2], l03: [4, 2, 3], l04: [4, 4, 3], l05: [3, 2, 2, 4, 3] } } };
+    cuts: { l01: [2, 3, 3, 2], l03: [4, 2, 3], l04: [4, 4, 3], l05: [3, 2, 2, 4, 3] } },
+  // épisodes 34 à 40
+  'ep34-ramoneur': { m: 'ramoneur', MOT: 'RAMONEUR', tape: 'ramoneur', c1: /^allume/, c2: /^fumée/, p2a: /^prix/, p2b: /^certificat/, p3a: /^créneau/, p3b: /^m.appeler/, act: /^ramone/,
+    cuts: { l01: [4, 3, 2, 2, 3, 2], l03: [2, 2, 4], l04: [2, 2, 2, 2], l05: [3, 2, 2, 4, 3] } },
+  'ep35-elagueur': { m: 'elagueur', MOT: 'ÉLAGUEUR', tape: 'élagueur', c1: /^branche/, c2: /^toit/, p2a: /^chantiers/, p2b: /^assurance/, p3a: /^photo/, p3b: /^devis/, act: /^sauve/,
+    cuts: { l01: [3, 3, 4, 3, 2], l03: [2, 2, 3, 4], l04: [2, 2, 3, 3, 2, 3], l05: [3, 2, 2, 4, 3] } },
+  'ep36-deratiseur': { m: 'deratiseur', MOT: 'DÉRATISEUR', tape: 'dératiseur', c1: /^gratter/, c2: /^cuisine/, p2a: /^comment/, p2b: /^étape/, p3a: /^passage/, p3b: /^minuit/, act: /^dort/,
+    cuts: { l01: [3, 3, 3, 3, 2], l03: [2, 3, 3], l04: [2, 2, 2, 4], l05: [4, 3, 2, 4, 3] } },
+  'ep37-storiste': { m: 'storiste', MOT: 'STORISTE', tape: 'réparation volet roulant', c1: /^volet/, c2: /^bloqué/, p2a: /^ville/, p2b: /^demain/, p3a: /^panne/, p3b: /^rappelle/, act: /^débloque/,
+    cuts: { l01: [3, 2, 2, 3, 2, 2], l03: [2, 2, 3, 2], l04: [2, 2, 3, 4, 2], l05: [3, 2, 2, 4, 3] } },
+  'ep38-informaticien': { m: 'informaticien', MOT: 'INFORMATICIEN', tape: 'dépannage informatique', c1: /^plante/, c2: /^examen/, p2a: /^tarifs/, p2b: /^appeler/, p3a: /^chez/, p3b: /^distance/, act: /^récupère/,
+    cuts: { l01: [3, 1, 2, 3, 2, 2, 2], l03: [2, 2, 3], l04: [2, 2, 2, 3], l05: [3, 2, 2, 4, 3] } },
+  'ep39-taxi': { m: 'taxi', MOT: 'TAXI', titre: ['CHAUFFEUR', 'DE TAXI'], tape: 'taxi', c1: /^avion/, c2: /^six/, p2a: /^prix/, p2b: /^avant/, p3a: /^veille/, p3b: /^confirmation/, act: /^monte/,
+    cuts: { l00: [5, 2, 3, 3], l01: [4, 3, 2, 3, 2], l03: [2, 2, 3, 3], l04: [2, 2, 3, 2, 3], l05: [3, 3, 2, 4, 3] } },
+  'ep40-depanneur': { m: 'depanneur', MOT: 'DÉPANNEUR', tape: 'dépanneur machine à laver', c1: /^s.arrête/, c2: /^pleine/, p2a: /^marques/, p2b: /^répare/, p3a: /^modèle/, p3b: /^l.heure/, act: /^répare/,
+    cuts: { l01: [4, 2, 1, 2, 3, 3, 2], l03: [2, 2, 3], l04: [2, 2, 3, 4], l05: [3, 2, 2, 4, 3] } } };
 if (typeof module !== 'undefined') module.exports = { FICHES };

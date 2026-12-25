@@ -1,0 +1,81 @@
+{
+ "titre": "ep36-deratiseur : si j'étais dératiseur",
+ "fin": {
+  "texte_ecran": "Commente DÉRATISEUR",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais dératiseur, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *dératiseur,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep36f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "En pleine nuit, Théo entend gratter dans sa cuisine. Il tape dératiseur sur Google.",
+   "sous_titre": "En pleine *nuit,* Théo entend *gratter* dans sa *cuisine.* Il tape *dératiseur* sur *Google.*",
+   "source": [
+    "sortie_ep36f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep36f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il comprend comment je travaille, étape par étape.",
+   "sous_titre": "*2.* Il comprend *comment* je *travaille,* *étape par étape.*",
+   "source": [
+    "sortie_ep36f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il réserve mon passage à minuit, pendant que tu dors.",
+   "sous_titre": "*3.* Il *réserve* mon passage à *minuit,* pendant que *tu dors.*",
+   "source": [
+    "sortie_ep36f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc il dort tranquille grâce à moi, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc il *dort tranquille* grâce à *moi,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep36f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep36f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente DÉRATISEUR, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *DÉRATISEUR,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep36f",
+    7
+   ]
+  }
+ ]
+}

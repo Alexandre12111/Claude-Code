@@ -1,0 +1,81 @@
+{
+ "titre": "ep37-storiste : si j'étais storiste",
+ "fin": {
+  "texte_ecran": "Commente STORISTE",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais storiste, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *storiste,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep37f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Le volet roulant de Léa reste bloqué. Elle tape réparation volet roulant sur Google.",
+   "sous_titre": "Le *volet roulant* de Léa reste *bloqué.* Elle tape *réparation volet roulant* sur *Google.*",
+   "source": [
+    "sortie_ep37f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Elle me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Elle me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep37f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Elle voit que j'interviens dans sa ville, dès demain.",
+   "sous_titre": "*2.* Elle voit que *j'interviens* dans sa *ville,* dès *demain.*",
+   "source": [
+    "sortie_ep37f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Elle décrit sa panne en trois clics, et je la rappelle dans l'heure.",
+   "sous_titre": "*3.* Elle décrit sa *panne* en *trois clics,* et je la *rappelle* dans *l'heure.*",
+   "source": [
+    "sortie_ep37f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc je débloque son volet, et toi, tu n'as jamais su qu'elle te cherchait.",
+   "sous_titre": "Donc je *débloque* son *volet,* et *toi,* tu n'as *jamais su* qu'elle te *cherchait.*",
+   "source": [
+    "sortie_ep37f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep37f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente STORISTE, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *STORISTE,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep37f",
+    7
+   ]
+  }
+ ]
+}
