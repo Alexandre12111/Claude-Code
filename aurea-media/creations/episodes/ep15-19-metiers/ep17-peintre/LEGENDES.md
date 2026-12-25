@@ -1,6 +1,6 @@
 # Épisode 17 « Si j'étais peintre » : légendes
 
-Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publication Instagram programmée : vendredi 25/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publication Instagram programmée : vendredi 25/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Publiée le 25/12 : Instagram https://www.instagram.com/reel/DhX9p9Cgv3a/, Facebook https://www.facebook.com/reel/2103911607050296/, YouTube https://www.youtube.com/shorts/8QnJV-mjKdU, TikTok https://www.tiktok.com/@aurea.media_paris/video/7723299219569773857, fiche Google.
 
 Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/2103911607050296/
 
