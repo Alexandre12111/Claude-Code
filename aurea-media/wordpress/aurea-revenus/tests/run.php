@@ -98,5 +98,20 @@ eq( $ok(), 0, 'aucune heure : confirmé en enregistrant' );
 // accès
 $r = function ( $u ) { wp_set_current_user( $u ); return rest_do_request( new WP_REST_Request( 'GET', '/aurea-revenus/v1/all' ) )->get_status(); };
 eq( array( $r( 0 ), $r( 1 ) ), array( 401, 200 ), 'accès réservé à l\'administrateur' );
+// réglages de l'impôt : enregistrés à part, sans toucher au reste, et contrôlés
+RV_Store::save_settings( array( 'objectif_cents' => 5000000, 'brut_pct' => 130 ) ); $t0 = RV_Store::settings()['tax']; eq( array( $t0['parts'], $t0['rate'], $t0['ok'], $t0['kinds']['salaire'] ), array( 1.0, null, false, 'salaire' ), 'impôt : réglages de départ' );
+RV_Store::save_settings( array( 'tax' => array( 'ok' => true, 'parts' => '2.5', 'couple' => true, 'rate' => '7.4', 'after' => false, 'extra_cents' => 1200000, 'kinds' => array( 'freelance' => 'bnc', 'vente' => 'piege', 'inconnu' => 'non' ) ) ) ); $s = RV_Store::settings();
+eq( array( $s['objectif_cents'], $s['brut_pct'], $s['tax']['parts'], $s['tax']['couple'], $s['tax']['rate'], $s['tax']['after'], $s['tax']['extra_cents'], $s['tax']['kinds']['freelance'], $s['tax']['kinds']['vente'], isset( $s['tax']['kinds']['inconnu'] ) ), array( 5000000, 130, 2.5, true, 7.4, false, 1200000, 'bnc', 'non', false ), 'impôt : réglages enregistrés, valeurs inconnues ignorées' );
+foreach ( array( 'parts nulles' => array( 'parts' => 0 ), 'parts bizarres' => array( 'parts' => 1.3 ), 'couple avec une part' => array( 'parts' => 1, 'couple' => true ), 'taux trop haut' => array( 'parts' => 1, 'rate' => 60 ) ) as $k => $x ) { $r = 0; try { RV_Store::save_settings( array( 'tax' => $x ) ); } catch ( RV_Error $e ) { $r = 1; } eq( $r, 1, "impôt : $k refusé" ); }
+$dump = json_decode( wp_json_encode( RV_Store::dump() ), true ); RV_Store::save_settings( array( 'tax' => array( 'parts' => 1 ) ) ); RV_Store::restore( $dump ); eq( RV_Store::settings()['tax']['parts'], 2.5, 'impôt : réglages repris par une sauvegarde' );
+// annuler : tout revient exactement comme avant
+wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ); rest_get_server(); do_action( 'rest_api_init' );
+$call = function ( $m, $p, $b = array() ) { $q = new WP_REST_Request( $m, '/' . ( '/undo' === $p ? 'aurea-socle-' . RV_Socle::$c['slug'] . '/v1' : RV_Api::NS ) . $p ); $q->set_header( 'content-type', 'application/json' ); $q->set_body( wp_json_encode( $b ) ); return rest_do_request( $q ); };
+$photo = function () { $d = RV_Store::dump(); unset( $d['date'] ); return wp_json_encode( $d ); };
+$x1 = RV_Store::save_entry( array( 'source' => 'Client Essai', 'month' => '2026-05', 'net_cents' => 12300 ) ); $x2 = RV_Store::save_entry( array( 'source' => 'Autre Essai', 'month' => '2026-05', 'net_cents' => 4500 ) ); $sid = (int) array_column( RV_Store::all()['sources'], 'id', 'name' )['Client Essai'];
+foreach ( array( 'ajout' => array( 'POST', '/entries', array( 'source' => 'Toute nouvelle source', 'month' => '2026-06', 'net_cents' => 100 ) ), 'modification' => array( 'PUT', "/entries/$x1", array( 'source' => 'Client Essai', 'month' => '2026-04', 'net_cents' => 9900 ) ), 'suppression' => array( 'DELETE', "/entries/$x1" ), 'fusion de sources' => array( 'PUT', "/sources/$sid", array( 'name' => 'Autre Essai', 'category' => 'freelance' ) ) ) as $k => $a ) {
+	$was = $photo(); $res = $call( $a[0], $a[1], $a[2] ?? array() ); $tok = $res->get_headers()[ RV_Undo::HEAD ] ?? ''; eq( array( $res->get_status(), '' !== $tok, $photo() !== $was ), array( 200, true, true ), "$k : jeton d'annulation" );
+	$u = $call( 'POST', '/undo', array( 'tokens' => array( $tok ) ) ); eq( array( $u->get_status(), $photo() === $was ), array( 200, true ), "$k : annulé à l'identique" );
+}
 clean();
 echo $n - $ko, " réussi(s), $ko échec(s)\n"; exit( $ko ? 1 : 0 );

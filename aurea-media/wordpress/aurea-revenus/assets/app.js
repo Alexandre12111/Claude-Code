@@ -9,23 +9,24 @@ const mName = (m, o = { month: "long", year: "numeric" }) => { const s = new Dat
 const num = (v) => { const s = String(v ?? "").replace(/[\s€]/g, "").replace(",", "."); if (s === "") return 0; const n = Number(s); if (!Number.isFinite(n)) throw new Error(`« ${v} » n'est pas un nombre.`); return Math.round(n * 100); };
 const dec = (c) => c ? String(c / 100).replace(".", ",") : "";
 
-const P = { eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z", home: "M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6", calendar: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", trend: "M3 17l6-6 4 4 8-9M15 6h6v6", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
-  plus: "M12 5v14M5 12h14", sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4", moon: "M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z", external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", menu: "M4 7h16M4 12h16M4 17h16", book: "M5 4h14v16H5zM9 4v16", left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", check: "M5 12l5 5 9-10", alert: "M12 3l10 18H2zM12 10v5M12 18v.5", copy: "M8 8h12v12H8zM16 8V4H4v12h4", up: "M12 16V4M7 9l5-5 5 5M4 20h16" };
+const P = { compass: "M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z", home: "M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6", calendar: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", trend: "M3 17l6-6 4 4 8-9M15 6h6v6", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
+  plus: "M12 5v14M5 12h14", sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4", moon: "M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z", external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", menu: "M4 7h16M4 12h16M4 17h16", book: "M5 4h14v16H5zM9 4v16", left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7", check: "M5 12l5 5 9-10", alert: "M12 3l10 18H2zM12 10v5M12 18v.5", x: "M6 6l12 12M18 6L6 18", info: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 7.5v.5", sparkles: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v4M17 18h4", play: "M7 4.5v15l12-7.5z", coin: "M12 3a9 9 0 100 18 9 9 0 000-18zM14.8 9A3.4 3.4 0 009 11.8a3.4 3.4 0 005.8 2.6M8 11.2h4.5M8 13h4", copy: "M8 8h12v12H8zM16 8V4H4v12h4", up: "M12 16V4M7 9l5-5 5 5M4 20h16" };
 const ic = (n) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const icons = () => $$("i[data-i]").forEach((e) => { e.outerHTML = ic(e.dataset.i); });
 
 let D = null;
 async function api(path, opts = {}) {
-  const o = { credentials: "same-origin", method: opts.method || "GET", headers: { "X-WP-Nonce": RV.nonce } };
+  const o = { credentials: "same-origin", method: opts.method || "GET", headers: {} };
   if (opts.form) o.body = opts.form; else if (opts.body) { o.body = JSON.stringify(opts.body); o.headers["Content-Type"] = "application/json"; }
-  const r = await fetch(RV.root.replace(/\/$/, "") + path, o);
+  const r = await Socle.call((n) => fetch(RV.root.replace(/\/$/, "") + path, { ...o, headers: { ...o.headers, "X-WP-Nonce": n } }), o.method !== "GET");
   let j = null; try { j = await r.json(); } catch (e) { /* réponse vide */ }
-  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "Session expirée : rechargez la page." : (j && j.message) || `Erreur ${r.status}`);
+  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "Session expirée, reconnexion…" : (j && j.message) || `Erreur ${r.status}`);
   return j;
 }
 function toast(t, err) { const e = document.createElement("div"); e.className = "toast" + (err ? " err" : ""); e.innerHTML = ic(err ? "alert" : "check") + `<span>${esc(t)}</span>`; $("#toasts").append(e); setTimeout(() => e.remove(), err ? 7000 : 3200); }
-async function load() { D = await api("/all"); D.src = Object.fromEntries(D.sources.map((s) => [s.id, s])); }
-async function act(fn, ok) { try { const r = await fn(); await load(); closeModal(); render(); if (ok) toast(ok); return r; } catch (e) { toast(e.message, true); return null; } }
+async function load() { D = RV.data || await api("/all"); RV.data = null; D.src = Object.fromEntries(D.sources.map((s) => [s.id, s])); }
+const again = () => load().then(render);
+async function act(fn, ok) { Socle.start(); try { const r = await fn(); await load(); closeModal(); render(); if (ok) Socle.done(ok, again); return r; } catch (e) { toast(e.message, true); return null; } }
 
 function openModal(html) { $("#modal-body").innerHTML = html; $("#modal").classList.add("open"); const f = $("#modal-body input:not([type=hidden]), #modal-body select"); if (f && matchMedia("(min-width: 901px)").matches) f.focus(); }
 function closeModal() { $("#modal").classList.remove("open"); $("#modal-body").innerHTML = ""; }
@@ -58,23 +59,24 @@ V.accueil = (q) => {
   const y = ys.includes(q.annee) ? q.annee : ys[0], t = Calc.year(D, +y), by = Calc.byMonth(D.entries), list = D.entries.filter((e) => e.month.startsWith(y)), py = +y - 1;
   const vs = t.compared && t.compared < t.months ? `vs ${py} (${t.compared} mois comparés)` : `vs ${py}`, cmp = (k) => t.prev ? delta(t.cur[k], t.prev[k], vs) : "";
   const items = Calc.yearMonths(+y).map((m) => { const c = by[m] ? Calc.sum(by[m]) : null, pm = Calc.shift(m, -12), p = by[pm] ? Calc.sum(by[pm]) : null; return { m, c, p }; });
-  const short = (m) => mName(m, { month: "short" }).replace(".", "").slice(0, 4), proj = Calc.projection(D, +y, D.today), goal = D.settings.objectif_cents;
+  const short = (m) => mName(m, { month: "short" }).replace(".", "").slice(0, 4), goal = D.settings.objectif_cents;
   const srcs = Calc.bySource(list, D.sources), cats = Calc.byCategory(list, D.sources);
   const sus = Calc.suspects(D.entries).filter((e) => e.month.startsWith(y));
   const none = list.filter((e) => !e.hours_c && e.hours_ok === null && ["freelance", "job"].includes(D.src[e.source_id].category));
   const todo = [...sus.map((e) => `<li><span class="badge b-warn">Heures</span><span>${esc(D.src[e.source_id].name)}, ${mName(e.month)} : ${hrs(e.hours_c)} contre ${hrs(e.usual)} d'habitude.</span><span class="pbtn"><button class="sm primary" data-act="hoursok" data-id="${e.id}">C'est correct</button><button class="sm" data-act="edit" data-id="${e.id}">Corriger</button></span></li>`),
     ...(none.length ? [`<li><span class="badge b-info">À compléter</span><span>${none.length} mission(s) sans heures : elles ne comptent pas dans votre revenu par heure.</span><button class="sm" data-act="nohours" data-year="${y}">Voir</button></li>`] : [])];
   const d = t.prev ? Calc.delta(t.cur.net, t.prev.net) : null, hv = (i) => ({ v: big(i.c ? i.c.net : 0), s: `<b>${mName(i.m)}</b>${i.c && i.p && i.p.net ? `${chip(i.c.net - i.p.net, pct(Calc.delta(i.c.net, i.p.net)))}<span>vs ${py}</span>` : i.c ? "" : "<span>Rien de saisi</span>"}` });
-  return ["Vue d'ensemble", `${hero({ label: `Revenu net ${y}`, value: t.net, sub: `${d === null ? "" : `${chip(d, pct(d))}<span>${vs}</span>`}<span>${t.months} mois saisis</span>`,
+  return ["Vue d'ensemble", `${Socle.invite()}${hero({ label: `Revenu net ${y}`, value: t.net, sub: `${d === null ? "" : `${chip(d, pct(d))}<span>${vs}</span>`}<span>${t.months} mois saisis</span>`,
       chart: chart("c1", { lead: true, label: `Revenu net par mois en ${y}`, stack: items.map((i) => ({ l: short(i.m), parts: [["--bar", i.c ? i.c.net : 0]], ghost: t.prev && i.p ? i.p.net : 0, href: "#/mois?m=" + i.m, tip: `<b>${mName(i.m)}</b>${i.c ? tipRow("--bar", y, eur(i.c.net)) : "Rien de saisi"}${i.p ? tipRow("--bar-prev", String(py), eur(i.p.net)) : ""}` })), hero: items.map(hv) }),
       foot: t.prev ? legend([["--bar", y, "sq"], ["--bar-prev", String(py), "sq"]]) + `<span class="small muted">Touchez un mois pour l'ouvrir</span>` : "" })}
-    ${pendingHtml(Calc.pending(D, D.today))}
+    ${pendingHtml(Calc.pending(D, D.today))}${y === ys[0] ? Socle.filmCard(D.today, "Votre meilleur mois, vos sources, votre temps") : ""}
     <div class="cards">
       ${card("Revenu par heure", t.rate === null ? "n. c." : eur(t.rate), cmp("rate") || "Sur les activités avec des heures")}
-      ${card("Moyenne par mois", eur(t.avg), proj ? `Projection ${y} : ${eur0(proj)}` : `Sur ${t.months} mois`)}
+      ${card("Moyenne par mois", eur(t.avg), `Sur ${t.months} mois`)}
       ${card("Temps de travail", hrs(Math.round(t.monthly / 100) * 100) + `<small> / mois</small>`, `${hrs(Math.round(t.weekly / 100) * 100)} par semaine, ${hrs(t.hours)} au total`)}
       ${goal ? `<div class="card with-ring">${ring(t.net / goal)}<div><div class="label">Objectif annuel</div><div class="value">${eur0(goal)}</div><div class="sub">${t.net >= goal ? "Objectif atteint" : `Il reste ${eur0(goal - t.net)}`}</div></div></div>` : `<a class="card link with-ring" href="#/reglages" style="text-decoration:none;color:inherit">${ring(0)}<div><div class="label">Objectif annuel</div><div class="sub">Fixez un objectif pour suivre votre progression</div></div></a>`}
     </div>
+    ${Prevoir.tiles(y)}
     ${todo.length ? `<h2>À vérifier</h2><div class="panel check-list"><ul class="issues">${todo.join("")}</ul></div>` : ""}
     <div class="split">${panel("D'où vient votre argent", donut(cats.map((c) => ({ name: catName(c.category), v: c.net, color: COL(c.category) })), { label: "net en " + y, fmt: eur0 }))}
     ${panel("Ce qui rapporte le plus par heure", rank(srcs.filter((s) => s.rate !== null && s.hours >= 100 && s.paid > 0).sort((a, b) => b.rate - a.rate).slice(0, 7).map((s) => ({ name: s.name, v: s.rate, sub: "/h · " + hrs(s.hours) })), eur0), `<a class="small" href="#/sources?annee=${y}">Toutes les sources</a>`)}</div>
@@ -127,8 +129,9 @@ V.evolution = () => {
     <h2>Année par année</h2><div class="table-wrap"><table class="list"><thead><tr><th>Année</th><th class="right">Net</th><th class="right">Évolution</th><th class="right">Moyenne / mois</th><th class="right">Heures / mois</th><th class="right">Net / heure</th></tr></thead><tbody>
     ${Y.map((t) => `<tr class="click" data-go="#/?annee=${t.y}"><td class="m"><b>${t.y}</b><div class="small muted">${t.months} mois, ${eur0(t.avg)} par mois</div></td><td class="num v"><b>${eur0(t.net)}</b></td><td class="num w">${t.prev ? delta(t.cur.net, t.prev.net, "") : ""}${t.prev && t.compared < t.months ? `<div class="small muted">sur ${t.compared} mois</div>` : ""}</td><td class="num">${eur0(t.avg)}</td><td class="num">${hrs(Math.round(t.monthly / 100) * 100)}</td><td class="num">${t.rate === null ? "" : eur(t.rate)}</td></tr>`).join("")}</tbody></table></div>`];
 };
-V.reglages = () => ["Réglages et import", `
-  <h2 style="margin-top:0">Importer mon Google Sheets</h2><div class="panel panel-pad"><p style="margin-top:0">Dans Google Sheets : <b>Fichier, Télécharger, Microsoft Excel (.xlsx)</b>, puis choisissez le fichier ici. Vous verrez un aperçu avant de confirmer.</p>
+V.previsions = Prevoir.view;
+V.reglages = () => ["Réglages et import", `${Socle.box()}
+  <h2>Importer mon Google Sheets</h2><div class="panel panel-pad"><p style="margin-top:0">Dans Google Sheets : <b>Fichier, Télécharger, Microsoft Excel (.xlsx)</b>, puis choisissez le fichier ici. Vous verrez un aperçu avant de confirmer.</p>
   <label class="drop" for="xlsx">${ic("up")}<b>Choisir mon fichier .xlsx</b><span class="small">Les mois du fichier remplacent les mêmes mois ici, les autres ne bougent pas.</span></label><input type="file" id="xlsx" accept=".xlsx" class="sr-only">
   ${D.can_undo ? `<p><button data-act="undo">Annuler le dernier import ou la dernière restauration</button></p>` : ""}</div>
   <h2>Réglages</h2><form class="panel panel-pad" id="setf"><div class="grid2"><div class="field"><label for="obj">Objectif de revenu net par an (€)</label><input id="obj" name="obj" inputmode="decimal" value="${dec(D.settings.objectif_cents)}" placeholder="Par exemple 60000"></div>
@@ -172,6 +175,7 @@ async function preview(file) {
 // ------------------------------------------------------------ événements
 const go = (h) => { if (location.hash === h) render(); else location.hash = h; };
 const A = {
+  taxform: Prevoir.form,
   add: (d) => entryForm(null, d.m || (location.hash.startsWith("#/mois") ? (location.hash.match(/m=(\d{4}-\d\d)/) || [])[1] : "")),
   edit: (d) => entryForm(D.entries.find((e) => e.id === +d.id)), close: closeModal, copy: (d) => copyForm(d.m), source: (d) => sourceForm(+d.id),
   del: (d) => { if (confirm("Supprimer ce revenu ?")) act(() => api("/entries/" + d.id, { method: "DELETE" }), "Revenu supprimé"); },
@@ -194,21 +198,26 @@ document.addEventListener("change", (e) => { const t = e.target; if (t.id === "m
   if (t.id === "json" && t.files[0]) { const f = new FormData(); f.append("file", t.files[0]); t.value = ""; if (confirm("Remplacer toutes les données par celles de cette sauvegarde ?")) act(() => api("/restore", { method: "POST", form: f }), "Sauvegarde restaurée"); } });
 document.addEventListener("submit", (e) => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), btn = $("button.primary", f); btn.disabled = true;
-  const send = { ef: () => { const day = v.day && v.day.startsWith(v.month) ? v.day : ""; return act(() => api("/entries" + (f.dataset.id ? "/" + f.dataset.id : ""), { method: f.dataset.id ? "PUT" : "POST", body: { source: v.source, month: v.month, day, net_cents: num(v.net), hours_c: num(v.hours), sessions: +v.sessions || 0, note: v.note } }), "Revenu enregistré"); },
+  const send = { taxf: () => Prevoir.save(f, v),
+    ef: () => { const day = v.day && v.day.startsWith(v.month) ? v.day : ""; return act(() => api("/entries" + (f.dataset.id ? "/" + f.dataset.id : ""), { method: f.dataset.id ? "PUT" : "POST", body: { source: v.source, month: v.month, day, net_cents: num(v.net), hours_c: num(v.hours), sessions: +v.sessions || 0, note: v.note } }), "Revenu enregistré"); },
     cf: () => { const ids = new FormData(f).getAll("ligne").map(Number); return ids.length ? act(() => api("/entries/bulk", { method: "POST", body: { entries: ids.map((id) => { const x = D.entries.find((y) => y.id === id); return { source: D.src[x.source_id].name, month: f.dataset.m, net_cents: x.net_cents, hours_c: x.hours_c, sessions: x.sessions }; }) } }), ids.length + " revenu(s) recopié(s)") : toast("Cochez au moins un revenu.", true); },
     sf: () => { const name = v.merge ? D.src[v.merge].name : v.name; const other = D.sources.find((s) => s.id === +v.merge); if (other && !confirm(`Fusionner « ${D.src[f.dataset.id].name} » dans « ${other.name} » ?`)) return null; return act(() => api("/sources/" + f.dataset.id, { method: "PUT", body: { name, category: v.category, ...(other ? {} : { recurring: !!v.recurring }) } }), other ? "Sources fusionnées" : "Source enregistrée"); },
     setf: () => act(() => api("/settings", { method: "PUT", body: { objectif_cents: num(v.obj), brut_pct: num(v.brut) } }), "Réglages enregistrés") }[f.getAttribute("id")];
   Promise.resolve().then(send).catch((x) => toast(x.message, true)).finally(() => { btn.disabled = false; });
 });
-addEventListener("hashchange", () => { closeModal(); render(); scrollTo(0, 0); });
+const wantsFilm = () => { if (/[?&]film=1/.test(location.hash)) Socle.play(); };
+addEventListener("hashchange", () => { closeModal(); render(); scrollTo(0, 0); wantsFilm(); });
 function render() {
   const [path, qs] = location.hash.replace(/^#\/?/, "").split("?"), r = V[path] ? path : "accueil"; UI.reset();
   if ($("#sidebar").classList.contains("open")) A.menu();
   const [title, html, actions] = V[r](Object.fromEntries(new URLSearchParams(qs || "")));
   $("#title").textContent = title; $("#view").innerHTML = html; $("#actions").innerHTML = actions || ""; $("#actions").hidden = !actions;
   $$("[data-route]").forEach((a) => { if (a.dataset.route === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  UI.enter($("#view"), location.hash); draw();
+  UI.enter($("#view"), location.hash); draw(); Socle.mount(); Socle.badge(waiting());
 }
+/** Pastille de l'icône : revenus à confirmer, le mois en cours à partir du 25 seulement. */
+const waiting = () => Calc.pending(D, D.today).filter((p) => p.month < D.today.slice(0, 7) || +D.today.slice(8) >= 25).length;
 UI.sheet($("#modal-body"), closeModal);
+Socle.init({ cfg: RV, ic, toast, settings: "#/reglages", count: waiting, today: () => D.today, film: Prevoir.film }); Socle.awake(again);
 icons();
-load().then(render).catch((e) => { $("#view").innerHTML = `<div class="alert bad">${ic("alert")}<span>${esc(e.message)}</span></div>`; });
+load().then(render).then(wantsFilm).catch((e) => { $("#view").innerHTML = `<div class="alert bad">${ic("alert")}<span>${esc(e.message)}</span></div>`; });

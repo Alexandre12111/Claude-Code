@@ -1152,6 +1152,64 @@ test( 'courbes de l\'accueil : mêmes totaux que le compte de résultat, solde q
 	eq( $o['solde_bancaire_cents'], 29600, 'solde actuel' );
 } );
 
+test( 'Abonnements : rythme, coût annuel, hausse de prix', function () {
+	AC_DB::insert( 'fiscal_years', array( 'start_date' => '2025-01-01', 'end_date' => '2025-12-31' ) );
+	foreach ( range( 1, 11 ) as $m ) {
+		tx( "h$m", sprintf( '2026-%02d-05', $m ), $m < 8 ? -1200 : -1500, 'Hébergeur Exemple' ); // hausse en août
+		tx( "f$m", sprintf( '2026-%02d-%02d', $m, 3 + ( $m * 7 ) % 20 ), -1000 * $m, 'Restaurant Exemple' ); // irrégulier
+		tx( "i$m", sprintf( '2026-%02d-15', $m ), -5000, 'DGFIP IMPOT' ); // l'impôt n'est pas un abonnement
+	}
+	foreach ( array( '2025-03-10', '2026-03-10' ) as $i => $d ) {
+		tx( "a$i", $d, -8900, 'Logiciel Annuel' );
+	}
+	foreach ( array( '01', '02', '03', '04' ) as $m ) {
+		tx( "s$m", "2026-$m-20", -990, 'Service Arrete' );
+	}
+	$l = array_column( AC_Subscriptions::all( '2026-11-20' ), null, 'name' );
+	eq( array_keys( $l ), array( 'Hébergeur Exemple', 'Logiciel Annuel', 'Service Arrete' ), 'seulement les prélèvements réguliers, les actifs et les plus chers d\'abord' );
+	$h = $l['Hébergeur Exemple'];
+	eq( array( $h['rhythm'], $h['amount_cents'], $h['yearly_cents'], $h['active'], $h['next'], $h['count'] ), array( 'mois', 1500, 18000, true, '2026-12-05', 11 ), 'abonnement mensuel' );
+	eq( array( $h['rise']['from'], $h['rise']['to'], $h['rise']['date'], round( $h['rise']['pct'], 2 ) ), array( 1200, 1500, '2026-08-05', 0.25 ), 'hausse repérée' );
+	eq( array( $l['Logiciel Annuel']['rhythm'], $l['Logiciel Annuel']['yearly_cents'], $l['Logiciel Annuel']['rise'], $l['Logiciel Annuel']['active'] ), array( 'an', 8900, null, true ), 'abonnement annuel' );
+	eq( $l['Service Arrete']['active'], false, 'abonnement arrêté' );
+	$t = function ( array $c ) { return array_map( function ( $x, $i ) { return array( 'id' => $i, 'date' => gmdate( 'Y-m-d', strtotime( '2026-01-05 +' . $i . ' month' ) ), 'cents' => $x ); }, $c, array_keys( $c ) ); };
+	eq( count( AC_Subscriptions::series( $t( array( 1000, 1010, 995, 1005 ) ) ) ), 1, 'petites variations de change : une seule série' );
+	eq( count( AC_Subscriptions::series( $t( array( 1000, 9000 ) ) ) ), 0, 'deux montants sans rapport' );
+} );
+
+test( 'Tri à la chaîne : une idée, jamais appliquée seule', function () {
+	$a = tx( 't1', '2026-05-02', -4800, 'TOTALENERGIES ACCESS' );
+	$b = tx( 't2', '2026-05-03', -2400, 'Boutique Inconnue' );
+	$c = tx( 't3', '2026-05-04', 90000, 'Client Alpha' );
+	$r = AC_Services::triage();
+	$i = array_combine( array( 't3', 't2', 't1' ), $r['items'] );
+	eq( $r['total'], 3, 'trois opérations en attente' );
+	eq( array( $i['t2']['guess'], $i['t3']['guess'] ), array( null, null ), 'commerçant inconnu ou recette : aucune idée inventée' );
+	ok( ! empty( $i['t1']['guess']['category_id'] ) && 0.5 === $i['t1']['guess']['confidence'], 'idée proposée pour un nom connu' );
+	eq( AC_DB::ival( "SELECT COUNT(*) FROM {expenses}" ) . ':' . AC_DB::ival( "SELECT COUNT(*) FROM {bank_transactions} WHERE status='a_traiter'" ), '0:3', 'rien n\'est enregistré tant que vous n\'avez pas validé' );
+} );
+
+test( 'Annuler : retour exact, sauf une écriture validée', function () {
+	$cols  = array( 'bank_transactions', 'allocations', 'expenses', 'entries', 'entry_lines', 'associate_movements', 'mileage', 'supplier_rules', 'parties' );
+	$photo = function () use ( $cols ) { $o = array(); foreach ( $cols as $t ) { $o[ $t ] = AC_DB::q( "SELECT * FROM {{$t}} ORDER BY 1" ); } foreach ( $o['bank_transactions'] as &$r ) { unset( $r['updated_at'] ); } return wp_json_encode( $o ); };
+	rest_get_server();
+	do_action( 'rest_api_init' );
+	$call = function ( $m, $path, $b ) { $q = new WP_REST_Request( $m, $path ); $q->set_header( 'content-type', 'application/json' ); $q->set_body( wp_json_encode( $b ) ); return rest_do_request( $q ); };
+	$x    = tx( 'u1', '2026-05-02', -12000, 'Bailleur Exemple' );
+	$p    = array( 'type' => 'depense_nouvelle', 'category_id' => (int) cat( 'loyer' ), 'vat_regime' => 'fr', 'vat_rate' => '20' );
+	$url  = '/' . AC_Api::NS . "/transactions/{$x['id']}/classify";
+	$undo = '/aurea-socle-' . AC_Socle::$c['slug'] . '/v1/undo';
+	$was  = $photo();
+	$r    = $call( 'POST', $url, $p );
+	$k    = $r->get_headers()[ AC_Undo::HEAD ] ?? '';
+	ok( 200 === $r->get_status() && $k && $photo() !== $was, 'opération classée, annulation proposée : ' . $r->get_status() . ' ' . wp_json_encode( $r->get_data() ) );
+	eq( $call( 'POST', $undo, array( 'tokens' => array( $k ) ) )->get_status(), 200, 'annulation acceptée' );
+	ok( $photo() === $was, 'tout est revenu exactement comme avant' );
+	ok( $call( 'POST', $undo, array( 'tokens' => array( $k ) ) )->get_status() >= 400, 'une seule fois' );
+	$r = $call( 'POST', $url, $p + array( 'validate' => true ) );
+	eq( array( $r->get_status(), $r->get_headers()[ AC_Undo::HEAD ] ?? null ), array( 200, null ), 'dépense validée : jamais annulée automatiquement' );
+} );
+
 // Nettoyage : les tables de test sont supprimées.
 AC_DB::drop_all();
 echo "\n{$GLOBALS['ac_pass']} réussi(s), {$GLOBALS['ac_fail']} échec(s)\n";

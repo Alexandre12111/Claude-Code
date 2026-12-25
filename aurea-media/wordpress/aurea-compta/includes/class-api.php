@@ -8,6 +8,8 @@ defined( 'ABSPATH' ) || exit;
 class AC_Api {
 
 	const NS = 'aurea/v1';
+	/** Actions que le bouton « Annuler » sait défaire, tant qu'aucune écriture n'a été validée au passage. */
+	const UNDO = array( 'classify', 'accept', 'accept_all', 'tx_bulk', 'create_expense', 'update_expense', 'delete_expense', 'expense_lost', 'expense_unlost', 'mileage_add', 'mileage_delete', 'add_movement', 'link_movement', 'delete_movement' );
 
 	public static function init(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
@@ -34,6 +36,9 @@ class AC_Api {
 			array( 'GET', 'fiscal-years', 'fiscal_years' ),
 			array( 'GET', 'vat/exercise', 'vat_exercise' ),
 			array( 'GET', 'calendar', 'calendar' ),
+			array( 'GET', 'subscriptions', 'subscriptions' ),
+			array( 'GET', 'triage', 'triage' ),
+			array( 'GET', 'year/(\d{4})', 'year' ),
 			array( 'POST', 'checks/not-duplicate', 'not_duplicate' ),
 			array( 'POST', 'calendar/done', 'calendar_done' ),
 			array( 'POST', 'calendar/test-email', 'calendar_test' ),
@@ -143,8 +148,8 @@ class AC_Api {
 			if ( $m === $method && preg_match( "#^$pattern$#", $path, $args ) ) {
 				array_shift( $args );
 				try {
-					$out = call_user_func_array( array( __CLASS__, 'r_' . $fn ), array_merge( array( $req ), $args ) );
-					return rest_ensure_response( $out );
+					$do = function () use ( $fn, $req, $args ) { return call_user_func_array( array( __CLASS__, 'r_' . $fn ), array_merge( array( $req ), $args ) ); };
+					return in_array( $fn, self::UNDO, true ) ? AC_Undo::around( self::undo_tables(), $do, function () { return AC_DB::ival( 'SELECT COALESCE(MAX(vseq),0) FROM {entries}' ); } ) : rest_ensure_response( $do() );
 				} catch ( AC_Error $e ) {
 					return new WP_REST_Response( array( 'detail' => $e->getMessage() ), 400 );
 				} catch ( Throwable $e ) {
@@ -154,6 +159,36 @@ class AC_Api {
 			}
 		}
 		return new WP_REST_Response( array( 'detail' => 'Introuvable' ), 404 );
+	}
+
+	/** Seuls des brouillons sont remis en place : le grand livre validé n'est jamais touché. */
+	private static function undo_tables(): array {
+		$t = array( 'AC_DB', 't' );
+		return array(
+			$t( 'bank_transactions' )   => array( 'cols' => 'id, status, suggestion, comment, kind' ),
+			$t( 'documents' )           => array( 'cols' => 'id, bank_transaction_id, doc_date, party_name, amount_cents, locked' ),
+			$t( 'parties' )             => array(), $t( 'expenses' ) => array(), $t( 'allocations' ) => array(), $t( 'associate_movements' ) => array(), $t( 'fixed_assets' ) => array(), $t( 'mileage' ) => array(),
+			$t( 'supplier_rules' )      => array( 'key' => array( 'pattern' ) ),
+			$t( 'entries' )             => array( 'where' => "status='brouillon'" ),
+			$t( 'entry_lines' )         => array( 'where' => 'entry_id IN (SELECT id FROM `' . $t( 'entries' ) . "` WHERE status='brouillon')" ),
+		);
+	}
+
+	public static function undone( array $l ): void {
+		AC_DB::audit( 'annulation', 'action', 0, null, array_map( function ( $x ) { return array_map( function ( $d ) { return count( $d['add'] ) + count( $d['del'] ) + count( $d['mod'] ); }, $x ); }, array_values( $l ) ), "Dernière action annulée par l'utilisateur" );
+	}
+
+	/** Chiffres de l'accueil joints à la page : l'application s'affiche sans attendre d'autres appels. */
+	public static function first(): array {
+		$out = array();
+		foreach ( array( 'overview' => 'r_overview', 'overview/trends' => 'r_overview_trends' ) as $k => $fn ) {
+			try {
+				$out[ "/api/$k" ] = self::$fn( null );
+			} catch ( Throwable $e ) {
+				error_log( 'Aurea Compta, ouverture : ' . $e->getMessage() ); // l'application les demandera elle même
+			}
+		}
+		return $out;
 	}
 
 	// ------------------------------------------------------------ utilitaires
@@ -211,6 +246,7 @@ class AC_Api {
 			'sync' => array( 'enabled' => ! empty( $q['enabled'] ), 'last_sync' => $q['last_sync'], 'last_error' => get_option( AC_DB::opt( 'sync_error' ) ) ?: null ),
 			'dernier_export_complet' => get_option( AC_DB::opt( 'last_full_export' ) ) ?: null,
 			'mode_demo' => false,
+			'pastille' => AC_Alerts::count(),
 		);
 	}
 
@@ -605,6 +641,27 @@ class AC_Api {
 		$d = self::body( $r );
 		return AC_Services::import_transactions( array( array( 'external_id' => 'manuel:' . wp_generate_uuid4(), 'date' => $d['date'],
 			'amount_cents' => AC_Services::cents( $d['amount_cents'] ), 'label' => $d['label'] ?? '', 'counterparty' => $d['label'] ?? '' ) ), 'manuel' );
+	}
+
+	public static function r_triage( $r ) {
+		return AC_Services::triage();
+	}
+
+	public static function r_subscriptions( $r ) {
+		return array( 'items' => AC_Subscriptions::all(), 'today' => AC_DB::today() );
+	}
+
+	/** Chiffres d'une année civile pour le film de l'année. */
+	public static function r_year( $r, $y ) {
+		$a = array( "$y-01-01", "$y-12-31" );
+		return array(
+			'year' => (int) $y, 'mois' => AC_Reports::by_month( $a[0], $a[1] ),
+			'clients' => AC_DB::q( "SELECT p.name, SUM(CASE WHEN s.kind='avoir' THEN -ABS(s.ht_cents) ELSE s.ht_cents END) cents, COUNT(*) n FROM {sales_invoices} s JOIN {parties} p ON p.id=s.client_id WHERE s.status<>'annulee' AND s.issue_date BETWEEN ? AND ? GROUP BY p.id, p.name HAVING cents>0 ORDER BY cents DESC LIMIT 5", $a ),
+			'categories' => AC_DB::q( "SELECT c.name, SUM(x.ht_cents) cents FROM {expenses} x JOIN {categories} c ON c.id=x.category_id WHERE c.rule<>'personnel' AND x.date BETWEEN ? AND ? GROUP BY c.id, c.name HAVING cents>0 ORDER BY cents DESC LIMIT 4", $a ),
+			'operations' => AC_DB::ival( "SELECT COUNT(*) FROM {bank_transactions} WHERE status='rapproche' AND date BETWEEN ? AND ?", $a ),
+			'factures' => AC_DB::ival( "SELECT COUNT(*) FROM {sales_invoices} WHERE kind='facture' AND status<>'annulee' AND issue_date BETWEEN ? AND ?", $a ),
+			'abonnements' => array_sum( array_column( array_filter( AC_Subscriptions::all(), function ( $s ) { return $s['active']; } ), 'yearly_cents' ) ),
+		);
 	}
 
 	public static function r_tx_groups( $r ) {

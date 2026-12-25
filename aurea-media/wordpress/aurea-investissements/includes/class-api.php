@@ -5,6 +5,8 @@ defined( 'ABSPATH' ) || exit;
 class IV_Api {
 
 	const NS = 'aurea-investissements/v1';
+	/** Actions que le bouton « Annuler » sait défaire. */
+	const UNDO = array( 'add', 'skip', 'repays_bulk', 'save', 'delete' );
 
 	public static function init(): void {
 		add_action( 'rest_api_init', function () {
@@ -29,7 +31,8 @@ class IV_Api {
 					'callback' => function ( WP_REST_Request $q ) use ( $r ) {
 						nocache_headers();
 						try {
-							return rest_ensure_response( self::{ $r[2] }( $q ) );
+							$do = function () use ( $r, $q ) { return self::{ $r[2] }( $q ); };
+							return in_array( $r[2], self::UNDO, true ) ? IV_Undo::around( self::undo_tables( $q ), $do ) : rest_ensure_response( $do() );
 						} catch ( IV_Error $e ) {
 							return new WP_Error( 'iv', $e->getMessage(), array( 'status' => 400 ) );
 						}
@@ -42,8 +45,28 @@ class IV_Api {
 		return (array) $q->get_json_params();
 	}
 
+	private static function undo_tables( $q ): array {
+		$u = $q->get_url_params();
+		$l = array_fill_keys( array_map( array( 'IV_Store', 't' ), array( 'accounts', 'assets', 'ops', 'loans', 'repays', 'plans' ) ), array() );
+		if ( 'assets' === ( $u['what'] ?? '' ) && ! empty( $u['id'] ) ) { // supprimer un support ou corriger son cours touche aussi son historique
+			$l[ IV_Store::t( 'prices' ) ] = array( 'key' => array( 'asset_id', 'date' ), 'where' => 'asset_id=' . (int) $u['id'] );
+		}
+		return $l;
+	}
+
+	/** Données jointes à la page : l'application s'affiche sans attendre un second appel. */
+	public static function first(): ?array {
+		try {
+			return self::all( null );
+		} catch ( Throwable $e ) {
+			return null; // l'application les demandera elle même et affichera l'erreur
+		}
+	}
+
 	private static function all( $q ): array {
-		return IV_Store::all() + array(
+		$d = IV_Store::all();
+		return $d + array(
+			'refs' => (object) IV_Reference::all( $d['assets'], (array) $d['settings']['refs'] ), 'countries' => IV_Reference::COUNTRIES, 'sectors' => IV_Reference::SECTORS, 'refs_date' => IV_Reference::DATE,
 			'classes' => IV_Store::CLASSES, 'account_types' => IV_Store::ACCOUNTS, 'lenders' => IV_Store::LENDERS, 'every' => (object) IV_Store::EVERY, 'index_list' => array_map( function ( $i ) { return $i[0]; }, IV_Store::INDEXES ),
 			'quotes' => IV_Quotes::status(), 'revenus' => (object) self::revenus(), 'can_undo' => (bool) get_option( IV_Store::opt( 'avant_import' ) ), 'today' => current_time( 'Y-m-d' ),
 		);

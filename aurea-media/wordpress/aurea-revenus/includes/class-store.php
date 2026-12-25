@@ -8,7 +8,10 @@ class RV_Store {
 
 	const SCHEMA     = 3;
 	const CATEGORIES = array( 'salaire' => 'Salaire', 'prime' => 'Primes et avantages', 'freelance' => 'Sites et freelance', 'job' => 'Petits boulots', 'vente' => 'Ventes', 'autre' => 'Autre' );
-	const DEFAULTS   = array( 'brut_pct' => 125, 'objectif_cents' => 0 );
+	/** Impôt : ce qui dépend du foyer. kinds : comment chaque catégorie est imposée, rate : taux de prélèvement à la source en % (null : inconnu), ok : vérifié par vous. */
+	const TAX        = array( 'kinds' => array( 'salaire' => 'salaire', 'prime' => 'salaire', 'freelance' => 'societe', 'job' => 'salaire', 'vente' => 'non', 'autre' => 'non' ), 'parts' => 1.0, 'couple' => false, 'rate' => null, 'after' => true, 'extra_cents' => 0, 'ok' => false );
+	const KINDS      = array( 'salaire', 'bnc', 'bic', 'vente', 'societe', 'non' );
+	const DEFAULTS   = array( 'brut_pct' => 125, 'objectif_cents' => 0, 'tax' => self::TAX );
 
 	public static function t( string $name ): string {
 		global $wpdb;
@@ -113,7 +116,9 @@ class RV_Store {
 	}
 
 	public static function settings(): array {
-		return array_merge( self::DEFAULTS, (array) get_option( self::opt( 'settings' ), array() ) );
+		$s        = array_merge( self::DEFAULTS, (array) get_option( self::opt( 'settings' ), array() ) );
+		$s['tax'] = array_merge( self::TAX, (array) $s['tax'] );
+		return $s;
 	}
 
 	// ------------------------------------------------------------ contrôle des saisies
@@ -278,8 +283,47 @@ class RV_Store {
 	}
 
 	public static function save_settings( array $d ): void {
-		update_option( self::opt( 'settings' ), array( 'brut_pct' => max( 100, self::amount( $d['brut_pct'] ?? 125, 'Coefficient', 300 ) ),
-			'objectif_cents' => self::amount( $d['objectif_cents'] ?? 0, 'Objectif', 1000000000 ) ), false );
+		$s = self::settings();
+		if ( isset( $d['brut_pct'] ) ) {
+			$s['brut_pct'] = max( 100, self::amount( $d['brut_pct'], 'Coefficient', 300 ) );
+		}
+		if ( isset( $d['objectif_cents'] ) ) {
+			$s['objectif_cents'] = self::amount( $d['objectif_cents'], 'Objectif', 1000000000 );
+		}
+		if ( isset( $d['tax'] ) ) {
+			$s['tax'] = self::tax( (array) $d['tax'] );
+		}
+		update_option( self::opt( 'settings' ), $s, false );
+	}
+
+	private static function tax( array $d ): array {
+		$t = self::TAX;
+		foreach ( array_keys( $t['kinds'] ) as $k ) {
+			$v = $d['kinds'][ $k ] ?? null;
+			if ( in_array( $v, self::KINDS, true ) ) {
+				$t['kinds'][ $k ] = $v;
+			}
+		}
+		$p = $d['parts'] ?? 1;
+		if ( ! is_numeric( $p ) || $p < 1 || $p > 12 || floor( $p * 4 ) != $p * 4 ) { // phpcs:ignore
+			throw new RV_Error( 'Nombre de parts incorrect : 1, 1,5, 2, 2,5...' );
+		}
+		$t['parts']  = (float) $p;
+		$t['couple'] = ! empty( $d['couple'] );
+		if ( $t['couple'] && $t['parts'] < 2 ) {
+			throw new RV_Error( 'Un couple imposé ensemble a au moins 2 parts.' );
+		}
+		$r = $d['rate'] ?? null;
+		if ( null !== $r && '' !== $r ) {
+			if ( ! is_numeric( $r ) || $r < 0 || $r > 45 ) {
+				throw new RV_Error( 'Taux de prélèvement à la source : entre 0 et 45 %.' );
+			}
+			$t['rate'] = round( (float) $r, 2 );
+		}
+		$t['after']       = ! isset( $d['after'] ) || ! empty( $d['after'] );
+		$t['extra_cents'] = self::amount( $d['extra_cents'] ?? 0, 'Autres revenus du foyer', 1000000000 );
+		$t['ok']          = ! empty( $d['ok'] );
+		return $t;
 	}
 
 	// ------------------------------------------------------------ sauvegarde

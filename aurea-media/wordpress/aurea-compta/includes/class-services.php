@@ -700,7 +700,7 @@ class AC_Services {
 		} );
 	}
 
-	private static function associate_names(): array {
+	public static function associate_names(): array {
 		$c = AC_DB::get_setting( 'company' );
 		return array_values( array_filter( array_merge( array( $c['associate_name'] ?? '' ), (array) ( $c['associate_aliases'] ?? array() ) ) ) );
 	}
@@ -988,6 +988,56 @@ class AC_Services {
 	}
 
 	/** Opérations à traiter regroupées par tiers (abonnements récurrents). */
+	/** Mots reconnus dans le nom d'un commerçant, par catégorie : première idée quand le fournisseur est nouveau. Toujours à confirmer. */
+	const WORDS = array(
+		'repas'        => 'UBER ?EATS|DELIVEROO|JUST EAT|RESTAURANT|RESTO|BRASSERIE|BOULANGERIE|MC ?DONALD\w*|BURGER|STARBUCKS|PRET A MANGER|CAFE|BISTROT?|PIZZ\w+|SUSHI|EXKI|COJEAN|TRAITEUR',
+		'hebergement'  => 'OVH\w*|IONOS|O2SWITCH|GANDI|HOSTINGER|SCALEWAY|CLOUDFLARE|NAMECHEAP|PLANETHOSTER|INFOMANIAK|AMAZON WEB SERVICES|AWS|DIGITALOCEAN|VERCEL|NETLIFY|KINSTA|WPSERVEUR',
+		'communication' => 'GOOGLE ?ADS|FACEBK|FACEBOOK|META ADS|LINKEDIN|TIKTOK|VISTAPRINT|IMPRIM\w+|EXAPRINT|PINTEREST',
+		'logiciels'    => 'ADOBE|CANVA|FIGMA|NOTION|OPENAI|CHATGPT|ANTHROPIC|CLAUDE|GOOGLE|MICROSOFT|SLACK|ZOOM|DROPBOX|GITHUB|ELEMENTOR|RANK ?MATH|SEMRUSH|AHREFS|DOUGS|PENNYLANE|INDY|TIIME|ENVATO|FREEPIK|MIDJOURNEY|CALENDLY|ZAPIER|MAILCHIMP|BREVO|HUBSPOT|1PASSWORD|DEEPL|APPLE COM BILL|WP ROCKET|FIGMA|WEBFLOW|SHOPIFY',
+		'deplacements' => 'SNCF|OUIGO|TGV|RATP|NAVIGO|IDFM|UBER|BOLT|TAXI\w*|G7|BLABLACAR|AIR FRANCE|EASYJET|TRANSAVIA|RYANAIR|BOOKING|AIRBNB|HOTEL|IBIS|NOVOTEL|MERCURE|PARKING|INDIGO|EFFIA|SAEMES|VINCI AUTOROUTES?|SANEF|APRR|ASF|TOTALENERGIES|TOTAL|SHELL|ESSO|EUROSTAR|HERTZ|EUROPCAR|SIXT|GETAROUND|VELIB|LIME|DOTT',
+		'materiel'     => 'APPLE STORE|FNAC|DARTY|BOULANGER|LDLC|AMAZON|AMZN|MATERIEL NET|BACK MARKET|DELL|LOGITECH|IKEA',
+		'fournitures'  => 'BUREAU VALLEE|OFFICE DEPOT|TOP OFFICE|MANUTAN|LA POSTE|PAPETERIE|BRUNEAU|CHRONOPOST|COLISSIMO',
+		'assurances'   => 'AXA|MAIF|MACIF|ALLIANZ|HISCOX|GENERALI|MATMUT|GMF|MMA|GROUPAMA|ASSURANCES?|WAKAM|ORUS',
+		'honoraires'   => 'GREFFE|INFOGREFFE|INPI|NOTAIRE|AVOCATS?|LEGALSTART|CAPTAIN CONTRAT|LEGALPLACE|ANNONCES? LEGALES?',
+		'loyer'        => 'REGUS|WEWORK|COWORKING|LOYER|SPACES|DOMICILIATION|SEDOMICILIER|MORNING',
+		'prestations'  => 'FIVERR|UPWORK|MALT|COMEUP|FREELANCE',
+		'amendes'      => 'AMENDES?|ANTAI',
+		'banque'       => 'STRIPE|SUMUP|PAYPAL|COMMISSION|FRAIS BANCAIRES?',
+	);
+	/** Fournisseurs qui facturent depuis un autre pays d'Europe : la TVA est alors autoliquidée. */
+	const ABROAD = 'GOOGLE|GOOGLE ?ADS|FACEBK|FACEBOOK|META ADS|LINKEDIN|ADOBE|DROPBOX|HOSTINGER|OPENAI|CHATGPT|MICROSOFT|TIKTOK';
+
+	/** @return array|null Idée de catégorie d'après le nom seul (jamais enregistrée ni appliquée sans accord). */
+	public static function guess( array $tx ): ?array {
+		if ( $tx['amount_cents'] >= 0 ) {
+			return null;
+		}
+		$who = self::norm_name( $tx['counterparty'] . ' ' . $tx['label'] );
+		foreach ( self::WORDS as $code => $re ) {
+			if ( preg_match( "/\b($re)\b/", $who ) && ( $c = AC_DB::q1( 'SELECT id, name FROM {categories} WHERE code=? AND active=1', array( $code ) ) ) ) {
+				$free = in_array( $code, array( 'assurances', 'amendes', 'banque' ), true );
+				$out  = preg_match( '/\b(' . self::ABROAD . ')\b/', $who ) && ! (int) $tx['qonto_vat_cents'];
+				return array( 'type' => 'depense_nouvelle', 'category_id' => (int) $c['id'], 'vat_regime' => $free ? 'sans_tva' : ( $out ? 'autoliquidation_ue' : 'fr' ),
+					'vat_rate' => $free ? '0' : ( in_array( $tx['qonto_vat_rate'], array( null, '', '-1' ), true ) ? ( 'repas' === $code ? '10' : '20' ) : $tx['qonto_vat_rate'] ), 'confidence' => 0.5, 'explanation' => "D'après le nom du commerçant, à vérifier." );
+			}
+		}
+		return null;
+	}
+
+	/** Tri à la chaîne : opérations en attente, idée pour chacune et catégories les plus utilisées d'abord. */
+	public static function triage(): array {
+		$docs = array_flip( array_column( AC_DB::q( "SELECT DISTINCT bank_transaction_id t FROM {documents} WHERE bank_transaction_id IS NOT NULL" ), 't' ) );
+		$out  = array();
+		foreach ( AC_DB::q( "SELECT id, date, amount_cents, label, counterparty, operation_type, reference, qonto_vat_cents, qonto_vat_rate, suggestion FROM {bank_transactions} WHERE status IN ('a_traiter','propose') ORDER BY date DESC, id DESC LIMIT 300" ) as $t ) {
+			$t['suggestion'] = $t['suggestion'] ? json_decode( $t['suggestion'], true ) : null;
+			$t['guess']      = $t['suggestion'] ? null : self::guess( $t );
+			$t['doc']        = isset( $docs[ $t['id'] ] );
+			$out[]           = $t;
+		}
+		return array( 'items' => $out, 'total' => AC_DB::ival( "SELECT COUNT(*) FROM {bank_transactions} WHERE status IN ('a_traiter','propose')" ),
+			'categories' => AC_DB::q( 'SELECT c.id, c.name, c.code, COUNT(x.id) uses FROM {categories} c LEFT JOIN {expenses} x ON x.category_id=c.id WHERE c.active=1 AND c.is_asset=0 AND c.rule<>? GROUP BY c.id, c.name, c.code ORDER BY uses DESC, c.name', array( 'ik' ) ) );
+	}
+
 	public static function transaction_groups(): array {
 		$groups = array();
 		foreach ( AC_DB::q( "SELECT id, counterparty, label, amount_cents, date FROM {bank_transactions} WHERE status IN ('a_traiter','propose') ORDER BY date DESC" ) as $t ) {
@@ -1018,6 +1068,7 @@ class AC_Services {
 		$done   = 0;
 		$errors = array();
 		$names  = array();
+		$made   = array();
 		foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
 			$tx = AC_DB::q1( 'SELECT * FROM {bank_transactions} WHERE id=?', array( $id ) );
 			if ( ! $tx ) {
@@ -1029,7 +1080,7 @@ class AC_Services {
 			}
 			unset( $p['supplier_name'], $p['label'] );
 			try {
-				self::classify_transaction( $id, $p, 'Catégorisation en lot' );
+				$made[] = (int) ( self::classify_transaction( $id, $p, 'Catégorisation en lot' )['id'] ?? 0 );
 				$names[ self::norm_name( $tx['counterparty'] ?: $tx['label'] ) ] = $tx['counterparty'] ?: $tx['label'];
 				$done++;
 			} catch ( AC_Error $e ) {
@@ -1045,7 +1096,7 @@ class AC_Services {
 		foreach ( AC_DB::q( "SELECT id FROM {bank_transactions} WHERE status IN ('a_traiter','propose')" ) as $t ) {
 			self::suggest_for_transaction( (int) $t['id'] );
 		}
-		return array( 'done' => $done, 'errors' => $errors );
+		return array( 'done' => $done, 'errors' => $errors, 'expenses' => array_values( array_filter( $made ) ) );
 	}
 
 	/** Ajoute un justificatif à une opération bancaire (et à la dépense qui lui est liée). */

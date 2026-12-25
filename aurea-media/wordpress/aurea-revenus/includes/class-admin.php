@@ -1,5 +1,5 @@
 <?php
-/** Page plein écran, adresse courte /revenus, installation sur l'écran d'accueil du téléphone. */
+/** Page plein écran de l'application (adresse courte et installation : voir class-socle.php). */
 defined( 'ABSPATH' ) || exit;
 
 class RV_Admin {
@@ -11,7 +11,6 @@ class RV_Admin {
 			add_menu_page( 'Mes revenus', 'Mes revenus', RV_CAP, self::SLUG, '__return_null', 'dashicons-chart-bar', 4 );
 		} );
 		add_action( 'admin_init', array( __CLASS__, 'render' ), 1 );
-		add_action( 'init', array( __CLASS__, 'short_url' ), 1 );
 		add_filter( 'plugin_action_links_aurea-revenus/aurea-revenus.php', function ( $l ) {
 			array_unshift( $l, '<a href="' . esc_url( self::url() ) . '">Ouvrir</a>' );
 			return $l;
@@ -19,24 +18,7 @@ class RV_Admin {
 	}
 
 	public static function url(): string {
-		return admin_url( 'admin.php?page=' . self::SLUG );
-	}
-
-	public static function short_url(): void {
-		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
-		$home = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
-		if ( trim( "$home/revenus", '/' ) === $path ) {
-			nocache_headers();
-			wp_safe_redirect( is_user_logged_in() ? self::url() : wp_login_url( self::url() ) );
-			exit;
-		}
-		if ( trim( "$home/revenus/manifest.webmanifest", '/' ) === $path ) {
-			$icon = function ( $s ) { return array( 'src' => RV_URL . "assets/icon-$s.png", 'sizes' => "{$s}x$s", 'type' => 'image/png' ); };
-			header( 'Content-Type: application/manifest+json' );
-			echo wp_json_encode( array( 'id' => home_url( '/revenus' ), 'name' => 'Aurea Revenus', 'short_name' => 'Revenus', 'start_url' => home_url( '/revenus' ), 'scope' => home_url( '/' ), 'display' => 'standalone',
-				'background_color' => '#0b0b0e', 'theme_color' => '#0b0b0e', 'lang' => 'fr', 'icons' => array( $icon( 192 ), $icon( 512 ) ) ), JSON_UNESCAPED_SLASHES );
-			exit;
-		}
+		return RV_Socle::url();
 	}
 
 	public static function render(): void {
@@ -46,12 +28,17 @@ class RV_Admin {
 		if ( ! current_user_can( RV_CAP ) ) {
 			wp_die( 'Accès réservé.', 403 );
 		}
+		self::page();
+	}
+
+	/** La page complète, données comprises : un seul aller et retour avec le site pour ouvrir l'application. */
+	public static function page(): void {
 		nocache_headers();
 		header( 'X-Frame-Options: SAMEORIGIN' );
-		$u   = function ( $f ) { return esc_url( RV_URL . "assets/$f?v=" . RV_VERSION . '-' . filemtime( RV_DIR . "/assets/$f" ) ); };
-		$cfg = array( 'root' => esc_url_raw( rest_url( RV_Api::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'version' => RV_VERSION );
+		$u   = function ( $f ) { return esc_url( RV_Socle::asset( $f ) ); };
+		$cfg = array( 'root' => esc_url_raw( rest_url( RV_Api::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'version' => RV_VERSION, 'socle' => RV_Socle::config() );
 		$nav = array( 'accueil' => array( '#/', 'home', "Vue d'ensemble" ), 'mois' => array( '#/mois', 'calendar', 'Mois par mois' ), 'sources' => array( '#/sources', 'layers', 'Sources' ),
-			'evolution' => array( '#/evolution', 'trend', 'Évolution' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages et import' ) );
+			'evolution' => array( '#/evolution', 'trend', 'Évolution' ), 'previsions' => array( '#/previsions', 'compass', 'Prévisions' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages et import' ) );
 		?><!doctype html>
 <html lang="fr" data-theme="dark">
 <head>
@@ -60,7 +47,7 @@ class RV_Admin {
 <meta name="robots" content="noindex, nofollow">
 <title>Mes revenus</title>
 <link rel="icon" href="<?php echo $u( 'icon-192.png' ); ?>">
-<link rel="manifest" href="<?php echo esc_url( home_url( '/revenus/manifest.webmanifest' ) ); ?>">
+<link rel="manifest" href="<?php echo esc_url( RV_Socle::url( '/manifest.webmanifest' ) ); ?>">
 <link rel="apple-touch-icon" href="<?php echo $u( 'icon-180.png' ); ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -108,9 +95,11 @@ class RV_Admin {
 <div id="modal" class="modal"><div class="modal-panel" id="modal-body" role="dialog" aria-modal="true"></div></div>
 <div id="tip" class="tip" hidden></div>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script>window.RV = <?php echo wp_json_encode( $cfg ); ?>;</script>
+<script>window.RV = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG ); ?>; window.RV.data = <?php echo wp_json_encode( RV_Api::first(), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) ?: 'null'; ?>;</script>
 <script src="<?php echo $u( 'ui.js' ); ?>"></script>
+<script src="<?php echo $u( 'socle.js' ); ?>"></script>
 <script src="<?php echo $u( 'calc.js' ); ?>"></script>
+<script src="<?php echo $u( 'previsions.js' ); ?>"></script>
 <script src="<?php echo $u( 'app.js' ); ?>"></script>
 </body>
 </html>

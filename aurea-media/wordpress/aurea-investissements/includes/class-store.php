@@ -42,6 +42,10 @@ class IV_Store {
 		'withdraw'    => 4.0,
 		'years'       => 30,
 		'reinvest'    => 1,
+		'refs'        => array(), // corrections des frais, pays, secteur et dividendes : support => champs
+		'account_fees' => array(), // frais de gestion annuels d'un compte, en %
+		'target'      => array(), // répartition visée : by (famille ou ligne), goals (clé => %)
+		'alert_pct'   => 5.0, // variation d'une séance à signaler, en %
 		'tax'         => array( 'pfu' => 31.4, 'pea' => 18.6, 'av' => 30.0, 'av8' => 24.7 ),
 	);
 
@@ -230,7 +234,9 @@ class IV_Store {
 			$s[ $k ] = array_merge( self::DEFAULTS[ $k ], (array) ( $s[ $k ] ?? array() ) );
 		}
 		$s            = array_merge( self::DEFAULTS, $s );
-		$s['monthly'] = (object) $s['monthly'];
+		foreach ( array( 'monthly', 'refs', 'account_fees', 'target' ) as $k ) {
+			$s[ $k ] = (object) $s[ $k ];
+		}
 		return $s;
 	}
 
@@ -395,6 +401,11 @@ class IV_Store {
 	}
 
 	/** @param array $points date => cours */
+	/** Cours restés d'un support qui n'existe plus (ajout annulé). */
+	public static function clean_prices(): void {
+		self::run( 'DELETE FROM ' . self::t( 'prices' ) . ' WHERE asset_id NOT IN (SELECT id FROM ' . self::t( 'assets' ) . ')' );
+	}
+
 	public static function add_prices( int $id, array $points ): void {
 		foreach ( array_chunk( $points, 400, true ) as $part ) {
 			$v = array();
@@ -611,6 +622,17 @@ class IV_Store {
 		return self::save( 'repays', $v + self::plan_ref( $d ), $id );
 	}
 
+	/** Total investi par mois (même règle que Calc.monthly) : lu par Aurea Revenus pour la part des revenus investie. */
+	public static function invested(): array {
+		$i   = 'capital' === self::settings()['loan_count'] ? '-interest_cents-insurance_cents' : '';
+		$out = array();
+		foreach ( self::rows( "SELECT LEFT(date,7) m, SUM(n) n FROM (SELECT date, CASE WHEN type IN ('achat','versement') THEN amount_cents+fees_cents WHEN type IN ('vente','retrait') THEN fees_cents-amount_cents ELSE 0 END n FROM " . self::t( 'ops' )
+			. " UNION ALL SELECT date, amount_cents$i FROM " . self::t( 'repays' ) . ') x GROUP BY m HAVING SUM(n)<>0 ORDER BY m' ) as $r ) {
+			$out[ $r['m'] ] = (int) $r['n'];
+		}
+		return $out;
+	}
+
 	// ------------------------------------------------------------ réglages
 	public static function save_settings( array $d ): void {
 		$s   = self::settings();
@@ -653,7 +675,38 @@ class IV_Store {
 		if ( isset( $d['sheet_url'] ) ) {
 			$s['sheet_url'] = IV_Quotes::sheet_url( (string) $d['sheet_url'] );
 		}
-		$s['monthly'] = (array) $s['monthly'];
+		foreach ( array( 'monthly', 'refs', 'account_fees', 'target' ) as $k ) {
+			$s[ $k ] = (array) $s[ $k ];
+		}
+		if ( isset( $d['alert_pct'] ) ) {
+			$s['alert_pct'] = self::pct( $d['alert_pct'], 'Variation à signaler', 1, 50 );
+		}
+		if ( isset( $d['ref']['id'] ) ) {
+			$id = (int) self::row( 'assets', (int) $d['ref']['id'], 'Support' )['id'];
+			unset( $s['refs'][ $id ] );
+			if ( $f = IV_Reference::clean( (array) $d['ref'] ) ) {
+				$s['refs'][ $id ] = $f;
+			}
+		}
+		foreach ( (array) ( $d['account_fees'] ?? array() ) as $id => $v ) {
+			unset( $s['account_fees'][ (int) $id ] );
+			if ( null !== $v && '' !== $v ) {
+				$s['account_fees'][ (int) $id ] = self::pct( $v, 'Frais du compte', 0, 10 );
+			}
+		}
+		if ( isset( $d['target'] ) ) {
+			$t = (array) $d['target'];
+			$g = array();
+			foreach ( (array) ( $t['goals'] ?? array() ) as $k => $v ) {
+				if ( preg_match( '/^(bourse|crypto|immobilier|epargne|\d{1,12})$/', (string) $k ) && is_numeric( $v ) && $v > 0 ) {
+					$g[ $k ] = self::pct( $v, 'Répartition cible' );
+				}
+			}
+			if ( $g && abs( array_sum( $g ) - 100 ) > 0.05 ) {
+				throw new IV_Error( 'La répartition cible doit faire 100 % au total.' );
+			}
+			$s['target'] = $g ? array( 'by' => 'asset' === ( $t['by'] ?? '' ) ? 'asset' : 'group', 'goals' => $g ) : array();
+		}
 		update_option( self::opt( 'settings' ), $s, false );
 		if ( isset( $d['indexes'] ) ) {
 			self::sync_indexes();
@@ -718,8 +771,14 @@ class IV_Store {
 		$s = (array) ( $d['settings'] ?? array() );
 		unset( $s['indexes'] ); // les repères restaurés sont déjà dans les supports
 		$ix = array_map( 'strval', array_column( self::rows( 'SELECT symbol FROM ' . self::t( 'assets' ) . ' WHERE watch=1' ), 'symbol' ) );
+		$refs = array();
+		foreach ( (array) ( $s['refs'] ?? array() ) as $id => $f ) {
+			$refs[ (int) $id ] = IV_Reference::checked( (array) $f );
+		}
+		unset( $s['ref'] );
+		update_option( self::opt( 'settings' ), array_merge( (array) get_option( self::opt( 'settings' ), array() ), array( 'account_fees' => array(), 'target' => array() ) ), false ); // les numéros de comptes et de supports ont changé
 		self::save_settings( $s );
-		update_option( self::opt( 'settings' ), array_merge( (array) get_option( self::opt( 'settings' ) ), array( 'indexes' => $ix ) ), false );
+		update_option( self::opt( 'settings' ), array_merge( (array) get_option( self::opt( 'settings' ) ), array( 'indexes' => $ix, 'refs' => array_filter( $refs ) ) ), false );
 	}
 
 	// ------------------------------------------------------------ clés des fournisseurs de cours (chiffrées, jamais renvoyées au navigateur)

@@ -5,6 +5,8 @@ defined( 'ABSPATH' ) || exit;
 class RV_Api {
 
 	const NS = 'aurea-revenus/v1';
+	/** Actions que le bouton « Annuler » sait défaire (l'import et la restauration ont leur propre retour en arrière). */
+	const UNDO = array( 'save_entry', 'bulk', 'confirm_hours', 'delete_entry', 'save_source', 'skip' );
 
 	public static function init(): void {
 		add_action( 'rest_api_init', function () {
@@ -27,7 +29,8 @@ class RV_Api {
 					'callback' => function ( WP_REST_Request $q ) use ( $r ) {
 						nocache_headers();
 						try {
-							return rest_ensure_response( self::{ $r[2] }( $q ) );
+							$do = function () use ( $r, $q ) { return self::{ $r[2] }( $q ); };
+							return in_array( $r[2], self::UNDO, true ) ? RV_Undo::around( array( RV_Store::t( 'sources' ) => array(), RV_Store::t( 'entries' ) => array(), RV_Store::t( 'months' ) => array( 'key' => array( 'month' ) ) ), $do ) : rest_ensure_response( $do() );
 						} catch ( RV_Error $e ) {
 							return new WP_Error( 'rv', $e->getMessage(), array( 'status' => 400 ) );
 						}
@@ -40,8 +43,26 @@ class RV_Api {
 		return (array) $q->get_json_params();
 	}
 
+	/** Données jointes à la page : l'application s'affiche sans attendre un second appel. */
+	public static function first(): ?array {
+		try {
+			return self::all( null );
+		} catch ( Throwable $e ) {
+			return null; // l'application les demandera elle même et affichera l'erreur
+		}
+	}
+
 	private static function all( $q ): array {
-		return RV_Store::all() + array( 'categories' => RV_Store::CATEGORIES, 'can_undo' => (bool) get_option( RV_Store::opt( 'avant_import' ) ), 'today' => current_time( 'Y-m-d' ) );
+		return RV_Store::all() + array( 'categories' => RV_Store::CATEGORIES, 'can_undo' => (bool) get_option( RV_Store::opt( 'avant_import' ) ), 'today' => current_time( 'Y-m-d' ), 'investi' => (object) self::invested() );
+	}
+
+	/** Montant investi par mois, si Aurea Investissements est installé (lecture seule). */
+	private static function invested(): array {
+		try {
+			return method_exists( 'IV_Store', 'invested' ) && ! defined( 'RV_TEST_PREFIX' ) ? IV_Store::invested() : array();
+		} catch ( Throwable $e ) {
+			return array();
+		}
 	}
 
 	private static function save_entry( $q ): array {

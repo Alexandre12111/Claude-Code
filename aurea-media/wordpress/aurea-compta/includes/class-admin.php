@@ -1,7 +1,6 @@
 <?php
 /**
- * Page de l'application dans l'administration (plein écran), adresse courte /compta,
- * installation sur l'écran d'accueil du téléphone, tâches planifiées.
+ * Page de l'application en plein écran et tâches planifiées (adresse courte et installation : voir class-socle.php).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -12,7 +11,6 @@ class AC_Admin {
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'render_standalone' ), 1 );
-		add_action( 'init', array( __CLASS__, 'short_url' ), 1 );
 		add_action( 'aurea_compta_hourly', array( __CLASS__, 'hourly' ) );
 		add_action( 'init', function () {
 			if ( ! wp_next_scheduled( 'aurea_compta_hourly' ) ) {
@@ -26,7 +24,7 @@ class AC_Admin {
 	}
 
 	public static function url(): string {
-		return admin_url( 'admin.php?page=' . self::SLUG );
+		return AC_Socle::url();
 	}
 
 	public static function menu(): void {
@@ -49,26 +47,6 @@ class AC_Admin {
 		}
 	}
 
-	/** aurea-media.fr/compta → application (connexion WordPress si nécessaire). */
-	public static function short_url(): void {
-		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
-		$home = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
-		if ( $path === trim( "$home/compta", '/' ) ) {
-			wp_safe_redirect( is_user_logged_in() ? self::url() : wp_login_url( self::url() ) );
-			exit;
-		}
-		if ( $path === trim( "$home/compta/manifest.webmanifest", '/' ) ) {
-			header( 'Content-Type: application/manifest+json' );
-			echo wp_json_encode( array(
-				'name' => 'Aurea Compta', 'short_name' => 'Compta', 'start_url' => home_url( '/compta' ), 'scope' => home_url( '/' ), 'display' => 'standalone',
-				'background_color' => '#0b0b0e', 'theme_color' => '#0b0b0e', 'lang' => 'fr',
-				'icons' => array( array( 'src' => AC_URL . 'assets/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png' ),
-					array( 'src' => AC_URL . 'assets/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png' ) ),
-			), JSON_UNESCAPED_SLASHES );
-			exit;
-		}
-	}
-
 	/** L'application s'affiche en plein écran, sans l'habillage de l'administration. */
 	public static function render_standalone(): void {
 		if ( wp_doing_ajax() || ( $_GET['page'] ?? '' ) !== self::SLUG ) {
@@ -77,6 +55,11 @@ class AC_Admin {
 		if ( ! current_user_can( AC_CAP ) ) {
 			wp_die( 'Accès réservé aux administrateurs.', 403 );
 		}
+		self::page();
+	}
+
+	/** La page complète, chiffres de l'accueil compris : un seul aller et retour avec le site pour ouvrir l'application. */
+	public static function page(): void {
 		nocache_headers();
 		header( 'X-Frame-Options: SAMEORIGIN' );
 		$config = array(
@@ -86,8 +69,9 @@ class AC_Admin {
 			'logout' => wp_logout_url( home_url( '/compta' ) ),
 			'user'  => wp_get_current_user()->display_name,
 			'version' => AC_VERSION,
+			'socle' => AC_Socle::config(),
 		);
-		$u = function ( $f ) { return esc_url( AC_URL . "assets/$f?v=" . AC_VERSION . '-' . filemtime( AC_DIR . "/assets/$f" ) ); };
+		$u = function ( $f ) { return esc_url( AC_Socle::asset( $f ) ); };
 		?><!doctype html>
 <html lang="fr" data-theme="dark">
 <head>
@@ -96,7 +80,7 @@ class AC_Admin {
 <meta name="robots" content="noindex, nofollow">
 <title>Aurea Compta</title>
 <link rel="icon" href="<?php echo esc_url( AC_URL . 'assets/icon-192.png' ); ?>">
-<link rel="manifest" href="<?php echo esc_url( home_url( '/compta/manifest.webmanifest' ) ); ?>">
+<link rel="manifest" href="<?php echo esc_url( AC_Socle::url( '/manifest.webmanifest' ) ); ?>">
 <link rel="apple-touch-icon" href="<?php echo esc_url( AC_URL . 'assets/icon-180.png' ); ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -154,8 +138,10 @@ class AC_Admin {
 <div id="modal" class="modal" aria-hidden="true"><div class="modal-panel" id="modal-body" role="dialog" aria-modal="true"></div></div>
 <div id="tip" class="tip" hidden></div>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script>window.AC = <?php echo wp_json_encode( $config ); ?>;</script>
+<script>window.AC = <?php echo wp_json_encode( $config, JSON_HEX_TAG ); ?>; window.AC.first = <?php echo wp_json_encode( (object) AC_Api::first(), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) ?: '{}'; ?>;</script>
 <script src="<?php echo $u( 'ui.js' ); ?>"></script>
+<script src="<?php echo $u( 'socle.js' ); ?>"></script>
+<script src="<?php echo $u( 'tri.js' ); ?>"></script>
 <script src="<?php echo $u( 'app.js' ); ?>"></script>
 </body>
 </html>

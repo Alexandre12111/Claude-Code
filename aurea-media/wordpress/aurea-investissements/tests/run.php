@@ -227,6 +227,37 @@ raises( function () { IV_Store::restore( array( 'app' => 'aurea-revenus' ) ); },
 raises( function () { IV_Store::save_settings( array( 'rates' => array( 'bourse' => 500 ) ) ); }, 'rendement absurde' );
 IV_Store::save_settings( array( 'monthly' => array( 'bourse' => 5000, 'crypto' => '' ), 'loan_count' => 'capital' ) ); eq( array( wp_json_encode( IV_Store::settings()['monthly'] ), IV_Store::settings()['loan_count'] ), array( '{"bourse":5000}', 'capital' ), 'réglages' );
 IV_Store::delete_loan( $l1 ); eq( count( IV_Store::all()['repays'] ), 1, 'emprunt supprimé avec ses remboursements' );
+// repères : frais, pays, secteurs, dividendes
+$f = function ( $x ) { return IV_Reference::find( $x + array( 'name' => '', 'symbol' => '', 'ticker' => '', 'class' => 'etf', 'currency' => 'EUR' ) ); };
+$r = $f( array( 'name' => 'Amundi MSCI World', 'ticker' => 'CW8', 'symbol' => 'EPA:CW8' ) ); eq( array( $r['fee'], isset( $r['countries']['us'], $r['sectors']['tech'] ), $r['divs'], $r['alt']['fee'] < $r['fee'] ), array( 0.38, true, null, true ), 'fonds reconnu par son code' );
+$r = $f( array( 'name' => 'Fonds jamais vu', 'ticker' => 'ZZZZ9' ) ); eq( array( $r['fee'], $r['countries'], $r['sectors'], $r['alt'] ?? null ), array( null, array(), array(), null ), 'fonds inconnu : rien d\'inventé' );
+$r = $f( array( 'name' => 'Société inconnue', 'class' => 'action', 'ticker' => 'ZZZZ9', 'symbol' => 'EPA:ZZZZ9' ) ); eq( $r['divs'], null, 'action inconnue : dividende inconnu, pas zéro' );
+foreach ( array( 'WORLD' => IV_Reference::INDEXES ) as $x ) { foreach ( $x as $k => $i ) { foreach ( array( 'countries', 'sectors' ) as $w ) { if ( ! empty( $i[ $w ] ) ) { $t = array_sum( $i[ $w ] ); eq( $t > 98 && $t < 102, true, "indice $k, $w : total de $t %" ); } } } }
+$id = IV_Store::save_asset( array( 'name' => 'Fonds Exemple', 'class' => 'etf', 'provider' => 'manuel', 'currency' => 'EUR' ) );
+IV_Store::save_settings( array( 'ref' => array( 'id' => $id, 'fee' => '0.45', 'country' => 'fr', 'sector' => '', 'div' => '3', 'months' => array( 6, 12, 12 ) ) ) );
+$r = IV_Reference::all( IV_Store::all()['assets'], (array) IV_Store::settings()['refs'] )[ $id ]; eq( array( $r['fee'], (array) $r['countries'], (array) $r['divs'], $r['mine'] ), array( 0.45, array( 'fr' => 100 ), array( 6 => 1.5, 12 => 1.5 ), array( 'fee', 'country', 'divs' ) ), 'correction à la main, dividende réparti sur ses mois' );
+IV_Store::save_settings( array( 'ref' => array( 'id' => $id, 'div' => '0' ) ) ); eq( ( (array) IV_Store::settings()['refs'] )[ $id ], array( 'divs' => array() ), 'zéro veut dire pas de dividende' );
+IV_Store::save_settings( array( 'ref' => array( 'id' => $id, 'fee' => '', 'div' => '' ) ) ); eq( isset( ( (array) IV_Store::settings()['refs'] )[ $id ] ), false, 'tout vide : retour aux repères automatiques' );
+raises( function () use ( $id ) { IV_Store::save_settings( array( 'ref' => array( 'id' => $id, 'fee' => '45' ) ) ); }, 'frais absurdes' ); raises( function () use ( $id ) { IV_Store::save_settings( array( 'ref' => array( 'id' => $id, 'div' => '2', 'months' => array() ) ) ); }, 'dividende sans mois', 'mois' );
+// frais de compte, cible, seuil
+$ac = (int) IV_Store::all()['accounts'][0]['id']; IV_Store::save_settings( array( 'account_fees' => array( $ac => '0.6' ) ) ); eq( ( (array) IV_Store::settings()['account_fees'] )[ $ac ], 0.6, 'frais du compte' ); IV_Store::save_settings( array( 'account_fees' => array( $ac => null ) ) ); eq( (array) IV_Store::settings()['account_fees'], array(), 'frais du compte retirés' );
+IV_Store::save_settings( array( 'target' => array( 'by' => 'group', 'goals' => array( 'bourse' => '70', 'crypto' => '30', 'epargne' => '0' ) ) ) ); $t = (array) IV_Store::settings()['target']; eq( array( $t['by'], array_sum( (array) $t['goals'] ) ), array( 'group', 100.0 ), 'répartition cible' );
+raises( function () { IV_Store::save_settings( array( 'target' => array( 'by' => 'group', 'goals' => array( 'bourse' => 70 ) ) ) ); }, 'cible qui ne fait pas 100', '100' ); IV_Store::save_settings( array( 'target' => array( 'goals' => array() ) ) ); eq( (array) IV_Store::settings()['target'], array(), 'cible retirée' );
+IV_Store::save_settings( array( 'alert_pct' => '7.5' ) ); eq( IV_Store::settings()['alert_pct'], 7.5, "seuil d'alerte" ); raises( function () { IV_Store::save_settings( array( 'alert_pct' => '0' ) ); }, 'seuil nul' );
+// alertes : une ligne détenue qui bouge fort, sans aucun montant dans le message
+IV_Store::save_op( array( 'asset_id' => $id, 'account' => $ac, 'type' => 'achat', 'date' => $today, 'qty' => '3', 'price' => '100' ) );
+IV_Store::run( 'UPDATE ' . IV_Store::t( 'assets' ) . ' SET price=110, prev_price=100, price_date=%s WHERE id=%d', array( $today, $id ) );
+$al = array_values( array_filter( IV_Alerts::all(), function ( $x ) use ( $id ) { return 0 === strpos( $x['key'], "cours:$id:" ); } ) ); eq( array( count( $al ), $al[0]['title'] ?? '', $al[0]['hash'] ?? '' ), array( 1, 'Fonds Exemple en forte hausse', "#/support?id=$id" ), 'forte variation signalée' ); eq( (bool) preg_match( '/€|330|300/', $al[0]['body'] ?? '' ), false, 'aucun montant personnel dans une notification' );
+IV_Store::save_settings( array( 'alert_pct' => '15' ) ); eq( count( array_filter( IV_Alerts::all(), function ( $x ) use ( $id ) { return 0 === strpos( $x['key'], "cours:$id:" ); } ) ), 0, 'sous le seuil : silence' );
+// annuler : tout revient exactement comme avant
+$photo = function () { $d = IV_Store::dump(); unset( $d['date'] ); return wp_json_encode( $d ); };
+wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] ); rest_get_server(); do_action( 'rest_api_init' );
+$call = function ( $m, $p, $b = array() ) { $q = new WP_REST_Request( $m, '/' . ( '/undo' === $p ? 'aurea-socle-' . IV_Socle::$c['slug'] . '/v1' : IV_Api::NS ) . $p ); $q->set_header( 'content-type', 'application/json' ); $q->set_body( wp_json_encode( $b ) ); return rest_do_request( $q ); };
+$oid = (int) IV_Store::rows( 'SELECT id FROM ' . IV_Store::t( 'ops' ) . ' WHERE asset_id=%d', array( $id ) )[0]['id'];
+foreach ( array( 'suppression d\'une opération' => array( 'DELETE', "/ops/$oid" ), 'modification' => array( 'PUT', "/ops/$oid", array( 'asset_id' => $id, 'account' => $ac, 'type' => 'achat', 'date' => $today, 'qty' => '9', 'price' => '100' ) ), 'suppression d\'un support et de ses opérations' => array( 'DELETE', "/assets/$id" ) ) as $k => $x ) {
+	$was = $photo(); $res = $call( $x[0], $x[1], $x[2] ?? array() ); $tok = $res->get_headers()[ IV_Undo::HEAD ] ?? ''; eq( array( $res->get_status(), '' !== $tok, $photo() !== $was ), array( 200, true, true ), "$k : jeton d'annulation" );
+	if ( $tok ) { $u = $call( 'POST', '/undo', array( 'tokens' => array( $tok ) ) ); eq( array( $u->get_status(), $photo() === $was ), array( 200, true ), "$k : annulée à l'identique" ); eq( $call( 'POST', '/undo', array( 'tokens' => array( $tok ) ) )->get_status() >= 400, true, "$k : ne s'annule qu'une fois" ); }
+}
 clean();
 echo ( $n - $ko ) . " réussis, $ko échoués\n";
 exit( $ko ? 1 : 0 );

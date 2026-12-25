@@ -14,7 +14,7 @@ const thisMonth = () => new Date().toISOString().slice(0, 7);
 const toCents = (v) => { if (v === "" || v === null || v === undefined) return null; const n = String(v).replace(/\s/g, "").replace(",", "."); if (isNaN(Number(n))) throw new Error("Montant invalide : " + v); return Math.round(Number(n) * 100); };
 const centsToInput = (c) => (c === null || c === undefined) ? "" : (c / 100).toFixed(2).replace(".", ",");
 
-const ICONS = {"home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "bank": "<path d=\"M3 21h18\"/><path d=\"M5 21v-9M9.5 21v-9M14.5 21v-9M19 21v-9\"/><path d=\"M2 9.5 12 3l10 6.5z\"/>", "invoice": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "percent": "<path d=\"M19 5 5 19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "archive": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "sparkles": "<path d=\"M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z\"/><path d=\"M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z\"/>", "moon": "<path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "external": "<path d=\"M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5\"/>", "upload": "<path d=\"M12 16V4M7 9l5-5 5 5\"/><path d=\"M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\"/>", "download": "<path d=\"M12 4v12M7 11l5 5 5-5\"/><path d=\"M4 20h16\"/>", "sync": "<path d=\"M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8\"/><path d=\"M21 3v5h-5M3 21v-5h5\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>", "alert": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-4M12 8h.01\"/>", "wallet": "<path d=\"M20 7H5a2 2 0 0 1 0-4h13v4\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15V7\"/><circle cx=\"16\" cy=\"14\" r=\"1.2\"/>", "up": "<path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/>", "down": "<path d=\"m3 7 6 6 4-4 8 8\"/><path d=\"M14 17h7v-7\"/>", "scale": "<path d=\"M12 3v18M7 21h10M5 7h14\"/><path d=\"M5 7 2 14a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"19\" cy=\"12\" r=\"1.2\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "calendar": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M8 3v3M16 3v3\"/>", "route": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/>", "scooter": "<circle cx=\"5.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"2.5\"/><path d=\"M8 17.5h8l2-6h-4l-2 6M15 5h2l2 6.5M3 13h6\"/>", "file": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "chevron": "<path d=\"m9 5 7 7-7 7\"/>"};
+const ICONS = {"play": "<path d=\"M7 4.5v15l12-7.5z\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "bank": "<path d=\"M3 21h18\"/><path d=\"M5 21v-9M9.5 21v-9M14.5 21v-9M19 21v-9\"/><path d=\"M2 9.5 12 3l10 6.5z\"/>", "invoice": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "percent": "<path d=\"M19 5 5 19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "archive": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "sparkles": "<path d=\"M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z\"/><path d=\"M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z\"/>", "moon": "<path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "external": "<path d=\"M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5\"/>", "upload": "<path d=\"M12 16V4M7 9l5-5 5 5\"/><path d=\"M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\"/>", "download": "<path d=\"M12 4v12M7 11l5 5 5-5\"/><path d=\"M4 20h16\"/>", "sync": "<path d=\"M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8\"/><path d=\"M21 3v5h-5M3 21v-5h5\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>", "alert": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-4M12 8h.01\"/>", "wallet": "<path d=\"M20 7H5a2 2 0 0 1 0-4h13v4\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15V7\"/><circle cx=\"16\" cy=\"14\" r=\"1.2\"/>", "up": "<path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/>", "down": "<path d=\"m3 7 6 6 4-4 8 8\"/><path d=\"M14 17h7v-7\"/>", "scale": "<path d=\"M12 3v18M7 21h10M5 7h14\"/><path d=\"M5 7 2 14a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"19\" cy=\"12\" r=\"1.2\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "calendar": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M8 3v3M16 3v3\"/>", "route": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/>", "scooter": "<circle cx=\"5.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"2.5\"/><path d=\"M8 17.5h8l2-6h-4l-2 6M15 5h2l2 6.5M3 13h6\"/>", "file": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "chevron": "<path d=\"m9 5 7 7-7 7\"/>"};
 // Sprite SVG unique (icônes au trait, style Lucide) : utilisé par le gabarit et par les vues.
 document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("")}</svg>`);
 const ic = (name, label) => `<svg class="icon" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><use href="#i-${name}"/></svg>`;
@@ -35,14 +35,15 @@ document.addEventListener("click", (e) => {
 }, true);
 
 async function api(path, opts = {}) {
+  if (!opts.method && AC.first && path in AC.first) { const v = AC.first[path]; delete AC.first[path]; return v; } // joint à la page : évite un appel à l'ouverture
   path = restUrl(path);
-  const o = { credentials: "same-origin", ...opts, headers: { ...(opts.headers || {}), "X-WP-Nonce": AC.nonce } };
+  const { quiet, ...rest } = opts, o = { credentials: "same-origin", ...rest, headers: { ...(opts.headers || {}) } };
   if (o.body && !(o.body instanceof FormData)) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(o.body); }
-  const r = await fetch(path, o);
+  const r = await Socle.call((n) => fetch(path, { ...o, headers: { ...o.headers, "X-WP-Nonce": n } }), !!o.method && o.method !== "GET" && !quiet);
   if (!r.ok) {
     let msg = r.statusText;
     try { const j = await r.json(); msg = typeof j.detail === "string" ? j.detail : (j.message || JSON.stringify(j.detail)); } catch (e) { /* ignore */ }
-    if (r.status === 401 || r.status === 403) msg = "Session WordPress expirée : rechargez la page (" + msg + ").";
+    if (r.status === 401 || r.status === 403) msg = "Session expirée, reconnexion…";
     throw new Error(msg);
   }
   const ct = r.headers.get("content-type") || "";
@@ -61,7 +62,8 @@ function toast(msg, err = false) {
   setTimeout(() => t.remove(), err ? 7000 : 3500);
 }
 async function run(fn, okMsg) {
-  try { const r = await fn(); if (okMsg) toast(okMsg); return r; } catch (e) { toast(e.message, true); throw e; }
+  Socle.start();
+  try { const r = await fn(); if (okMsg) Socle.done(okMsg, refreshView); return r; } catch (e) { toast(e.message, true); throw e; }
 }
 let lastFocus = null;
 function openDrawer(html) {
@@ -160,12 +162,13 @@ async function route(keepOverlay = false) {
   if (keepOverlay !== true) setActions(""), $("#view").innerHTML = `<div class="skeleton" aria-busy="true" aria-label="Chargement"><div></div><div></div><div></div></div>`;
   try { await (ROUTES[name] || ROUTES[""])(params()); } catch (e) { $("#view").innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
   UI.enter($("#view"), location.hash); UI.draw();
-  refreshCounts();
+  if (ROUTES[name] && name) refreshCounts();
 }
-window.addEventListener("hashchange", () => route());
-async function refreshCounts() {
+window.addEventListener("hashchange", () => { if (Tri.on && !/[?&]tri=1/.test(location.hash)) Tri.close(true); route(); });
+let BADGE = 0;
+async function refreshCounts(known) {
   try {
-    const o = await api("/api/overview");
+    const o = known || await api("/api/overview"); BADGE = o.pastille || 0; Socle.badge(BADGE);
     $("#c-operations").textContent = o.a_verifier.operations || "";
     $("#b-operations").textContent = $("#c-operations").textContent;
     const prov = o.parametres_provisoires;
@@ -194,7 +197,7 @@ function bankHero(days) {
 }
 const eurPlus = (c) => (c > 0 ? "+" : "") + eur(c);
 function bankPeriod(days) { const mois = HOME.chart; UI.reset(); $("#bank-hero").outerHTML = bankHero(days); if (mois) mois(); UI.draw(); }
-ROUTES[""] = async () => {
+ROUTES[""] = async (p = {}) => {
   const [o, t] = await Promise.all([api("/api/overview"), api("/api/overview/trends").catch(() => null)]);
   setActions(`<button onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button><button onclick="location.hash='#/comptabilite?tab=mois'">${ic("check")}Vérifier le mois</button>`);
   const tva = o.tva || {};
@@ -207,8 +210,10 @@ ROUTES[""] = async () => {
   const chart = () => UI.chart("c-mois", { wide: 40, label: "Recettes et dépenses par mois", stack: mois.map((m) => ({ l: monthName(m.month, { month: "short" }), parts: [["--bar", m.recettes_cents], ["--neutral", -m.depenses_cents]],
     tip: `<b>${monthName(m.month)}</b>${UI.tipRow("--bar", "Recettes", eur(m.recettes_cents))}${UI.tipRow("--neutral", "Dépenses", eur(m.depenses_cents))}${UI.tipRow("", "Résultat", eurPlus(m.resultat_cents))}` })) });
   HOME = { o, t, chart: active ? chart : null, days: HOME && HOME.days || 365 };
-  $("#view").innerHTML = `
+  refreshCounts(o);
+  $("#view").innerHTML = `${Socle.invite()}
     ${bankHero(HOME.days)}
+    ${Socle.filmCard(today(), "Chiffre d'affaires, meilleur mois, clients et dépenses")}
     <div class="cards">
       ${kpi("#/recettes", "up", "Recettes de l'exercice (HT)", eur(o.recettes_cents), `Facturé du ${d(o.exercice.start_date)} au ${d(o.exercice.end_date)}`)}
       ${kpi("#/operations?tab=depenses", "down", "Dépenses de l'exercice (HT)", eur(o.depenses_cents), "Charges comptables, amortissements compris")}
@@ -218,7 +223,7 @@ ROUTES[""] = async () => {
       ${kpi("#/operations", "inbox", "Opérations à vérifier", String(totalTodo), totalTodo ? `${todo.operations} opération(s), ${todo.depenses} dépense(s), ${todo.justificatifs_manquants} justificatif(s) manquant(s)` : "Tout est à jour")}
     </div>
     <div class="split"><div class="panel" id="todo"><h2 class="ph">À faire</h2><div class="todo">
-      ${todo.operations ? line("#/operations", "bank", "--g-bourse", "Opérations à catégoriser", "Mouvements bancaires sans catégorie", todo.operations) : ""}
+      ${todo.operations ? line("#/operations?tri=1", "bank", "--g-bourse", "Opérations à catégoriser", "Les trier à la chaîne, une par une", todo.operations) : ""}
       ${todo.depenses ? line("#/operations?tab=depenses&status=a_valider", "card", "--g-immobilier", "Dépenses à valider", "Les écritures sont prêtes", todo.depenses) : ""}
       ${todo.justificatifs_manquants ? line("#/operations?tab=depenses", "file", "--g-banque", "Dépenses sans justificatif", "Ajoutez la facture ou déclarez la perdue", todo.justificatifs_manquants) : ""}
       ${todo.pieces_non_traitees ? line("#/operations?tab=pieces", "upload", "--g-crypto", "Justificatifs à rattacher", "Déposés, pas encore liés à une opération", todo.pieces_non_traitees) : ""}
@@ -231,7 +236,20 @@ ROUTES[""] = async () => {
     ${o.sync.last_error ? `<br><span class="neg">${esc(o.sync.last_error)}</span>` : ""}</p>
     <p class="muted small">Trésorerie et résultat sont différents : le résultat tient compte des factures non encaissées, des dettes et des amortissements ; la trésorerie est l'argent disponible.</p>`;
   loadNextDeadlines();
+  if (p.film) Socle.play();
 };
+/** « Votre année en images ». */
+async function yearFilm(y) {
+  const r = await api(`/api/year/${y}`), sum = (k) => r.mois.reduce((a, m) => a + m[k], 0), ca = sum("recettes_cents"), dep = sum("depenses_cents"), res = sum("resultat_cents"), best = [...r.mois].sort((a, b) => b.recettes_cents - a.recettes_cents)[0], partial = today() < `${y}-12-31`, one = (k) => r.mois.map((m) => [monthName(m.month, { month: "narrow" }).toUpperCase(), m[k]]);
+  if (!ca && !dep) return null; const big = (v) => `<p class="film-big">${UI.big(v)}</p>`, worked = r.mois.filter((m) => m.recettes_cents > 0).length;
+  return [{ over: "Aurea Compta", title: `Votre année ${y} en images`, html: `<p>Quelques pages pour revoir ce que votre société a accompli.${partial ? " Les chiffres sont arrêtés à aujourd'hui." : ""}</p>`, tint: "--gold" },
+    ca ? { over: "Chiffre d'affaires", title: "Vous avez facturé, hors taxes", html: `${big(ca)}${Socle.bars(one("recettes_cents"))}<p>${worked} mois avec des ventes sur 12.</p>`, tint: "--g-bourse" } : null,
+    ca && worked > 1 ? { over: "Votre meilleur mois", title: monthName(best.month, { month: "long" }).replace(/^./, (c) => c.toUpperCase()), html: `${big(best.recettes_cents)}<p>Soit ${Math.round(best.recettes_cents / ca * 100)} % de l'année en un seul mois.</p>`, tint: "--g-epargne" } : null,
+    r.clients.length ? { over: "Vos clients", title: r.clients.length > 1 ? `${r.clients[0].name} arrive en tête` : `${r.clients[0].name} vous a fait confiance`, html: Socle.top(r.clients.map((c) => [c.name, +c.cents, eur0(+c.cents)])), tint: "--g-crypto" } : null,
+    r.categories.length ? { over: "Où est parti l'argent", title: `${eur0(dep)} de dépenses, hors taxes`, html: `${Socle.top(r.categories.map((c) => [c.name, +c.cents, eur0(+c.cents)]))}${r.abonnements ? `<p>Vos abonnements en cours pèsent ${eur0(r.abonnements)} TTC sur une année pleine.</p>` : ""}`, tint: "--g-immobilier" } : null,
+    { over: "Ce qu'il reste", title: res >= 0 ? "Bénéfice avant impôt" : "Perte de l'année", html: `${big(res)}<p>${ca ? `Pour 100 € facturés, ${Math.abs(Math.round(res / ca * 100))} € ${res >= 0 ? "restent à la société" : "de perte"} avant l'impôt.` : "Une année d'investissement avant les premières ventes."}</p>`, tint: res >= 0 ? "--g-epargne" : "--g-proche" },
+    { over: "Et derrière les chiffres", title: `${r.operations} opérations rangées, ${r.factures} facture${r.factures > 1 ? "s" : ""} émise${r.factures > 1 ? "s" : ""}`, html: `<p>Tout est classé et prêt pour la clôture. Belle année ${y + 1} !</p>`, tint: "--g-banque" }].filter(Boolean);
+}
 async function loadNextDeadlines() {
   const box = $("#next-deadlines"); if (!box) return;
   const c = await api("/api/calendar").catch(() => null); if (!c) return;
@@ -297,7 +315,7 @@ const docCell = (t) => t.document_id
   : t.doc_status === "perdu" ? `<span class="badge plain">Perdu</span>` : t.doc_status === "releve" ? `<span class="badge plain" title="Le relevé Qonto suffit">Relevé</span>`
   : (t.attachment_count ? `<span class="badge b-info" title="Justificatif présent dans Qonto, en cours de récupération">Qonto</span>` : (t.needs_document ? attachButton("tx", t.id, true) : ""));
 
-const OPS_TABS = { a_traiter: "À traiter", toutes: "Toutes les opérations", depenses: "Dépenses et notes de frais", pieces: "Justificatifs déposés", km: "Frais kilométriques" };
+const OPS_TABS = { a_traiter: "À traiter", toutes: "Toutes les opérations", depenses: "Dépenses et notes de frais", abonnements: "Abonnements", pieces: "Justificatifs déposés", km: "Frais kilométriques" };
 ROUTES.operations = async (p) => {
   const tab = p.tab || "a_traiter";
   setActions(`<button onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button>
@@ -311,6 +329,8 @@ ROUTES.operations = async (p) => {
   else if (tab === "depenses") await renderExpenses(p);
   else if (tab === "pieces") await renderPieces();
   else if (tab === "km") await renderMileage(p);
+  else if (tab === "abonnements") await renderSubscriptions();
+  if (p.tri) Tri.open();
   if (p.tx) openTx(Number(p.tx));
   if (p.id) openExpense(Number(p.id));
 };
@@ -413,6 +433,7 @@ async function renderTransactions(p, tab) {
   const proposals = rows.filter((r) => r.status === "propose" && r.suggestion && r.suggestion.confidence >= 0.9).length;
   const sel = tab === "a_traiter";
   $("#tab").innerHTML = `
+    ${sel && rows.length ? `<button type="button" class="tri-start" onclick="Tri.open()"><span class="tri-stack" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Trier à la chaîne</b><small>Une opération à la fois, catégorie déjà proposée. Glissez pour valider.</small></span><span class="n">${rows.length}</span></button>` : ""}
     ${groups.length ? `<h2 style="margin-top:4px">Opérations récurrentes</h2><p class="muted small" style="margin-top:-6px">Catégorisez en un clic tous les prélèvements d'un même fournisseur (abonnements, hébergement…). La règle s'appliquera aussi aux prochains.</p>
       <div class="group-grid">${groups.slice(0, 8).map((g, i) => `<div class="group-card"><div><b>${esc(g.name)}</b><div class="small muted">${g.count} opération(s) · ${eurSigned(g.total_cents)}</div></div>
         <button class="sm ${i === 0 ? "primary" : ""}" onclick="bulkForm(${ref(g.ids)}, ${ref(g.name)}, true, ${g.debit})">Tout catégoriser</button></div>`).join("")}</div>` : ""}
@@ -458,7 +479,7 @@ async function bulkForm(ids, name, fromGroup, debit) {
   $("#bulkf").onsubmit = async (e) => {
     e.preventDefault(); const f = formData(e.target);
     const r = await run(() => post("/api/transactions/bulk", { ids, remember: !!f.remember, payload: { type: "depense_nouvelle", category_id: Number(f.category_id), vat_regime: f.vat_regime, vat_rate: f.vat_rate, nature: f.nature, validate: !!f.validate } }));
-    toast(`${r.done} opération(s) catégorisée(s).`);
+    Socle.done(`${r.done} opération(s) catégorisée(s).`, refreshView);
     r.errors.forEach((m) => toast(m, true));
     closeModal(); refreshView();
   };
@@ -482,6 +503,29 @@ async function renderExpenses(p) {
       <td class="w">${expDocCell(x)}</td><td>${badge(x.status)}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td colspan="3" class="m">Total net (remboursements reçus déduits, hors dépenses personnelles)</td><td class="num">${netAmt(total.ht)}</td><td class="num v">${netAmt(total.ttc)}</td><td colspan="2"></td></tr></tfoot></table>
     ${rows.length ? "" : emptyState("Aucune dépense sur cette période.", "card")}</div>`;
+}
+
+// ------------------------------------------------------------------ abonnements
+const RHYTHM = { mois: ["par mois", "Chaque mois"], trimestre: ["par trimestre", "Chaque trimestre"], an: ["par an", "Une fois par an"] };
+const inDays = (n) => n < -1 ? `attendu depuis ${-n} jours` : n <= 0 ? "attendu maintenant" : n === 1 ? "demain" : `dans ${n} jours`;
+async function renderSubscriptions() {
+  const { items, today: now } = await api("/api/subscriptions"), on = items.filter((x) => x.active), off = items.filter((x) => !x.active), year = on.reduce((a, x) => a + x.yearly_cents, 0), up = on.filter((x) => x.rise), day = (a) => Math.round((new Date(a) - new Date(now)) / 864e5);
+  const soon = [...on].sort((a, b) => a.next.localeCompare(b.next))[0];
+  const row = (x) => `<li class="abo" tabindex="0" role="button" data-sub="${items.indexOf(x)}">${UI.mono(x.name, UI.hue(x.name))}<div class="who-t"><b>${esc(x.name)}</b><small>${[x.category ? esc(x.category) : "", RHYTHM[x.rhythm][1].toLowerCase(), x.active ? inDays(day(x.next)) : `arrêté, dernier prélèvement le ${d(x.last)}`].filter(Boolean).join(" · ")}</small></div>${x.active && x.rise ? `<span class="badge b-warn">+${Math.round(x.rise.pct * 100)} %</span>` : ""}${x.history.length > 2 ? `<span class="hide-sm">${UI.spark(x.history.map((h) => h.cents), x.active ? "--curve" : "--neutral")}</span>` : ""}<div class="abo-v"><b class="amt">${eur(x.amount_cents)}</b><small class="amt">${x.active ? `${eur0(x.yearly_cents)} par an` : `${eur0(x.paid_cents)} sur 12 mois`}</small></div></li>`;
+  $("#tab").innerHTML = items.length ? `
+    ${on.length ? `<section class="hero-panel"><div class="hero-label">Vos abonnements coûtent, par an${EYE}</div><div class="hero-value">${UI.big(year)}</div><div class="hero-sub"><span>Soit ${eur(year / 12)} par mois, TTC, pour ${on.length} abonnement${on.length > 1 ? "s" : ""} actif${on.length > 1 ? "s" : ""}</span></div></section>` : `<p class="muted">Aucun abonnement actif repéré ces derniers temps.</p>`}
+    ${up.length ? `<div class="alert warn">${ic("up")}<span><b>${up.length > 1 ? `${up.length} hausses de prix repérées` : "Une hausse de prix repérée"} depuis un an.</b> ${up.map((x) => `${esc(x.name)} : ${eur(x.rise.from)} puis ${eur(x.rise.to)} depuis le ${d(x.rise.date)}`).join(". ")}.</span></div>` : ""}
+    ${soon ? `<p class="muted">Prochain prélèvement : ${esc(soon.name)}, ${eur(soon.amount_cents)}, ${inDays(day(soon.next))}.</p>` : ""}
+    ${on.length ? `<div class="panel"><ul class="abos">${on.map(row).join("")}</ul></div>` : ""}
+    ${off.length ? `<h2>Arrêtés</h2><div class="panel"><ul class="abos">${off.map(row).join("")}</ul></div>` : ""}
+    <p class="hint">Repérés dans vos opérations Qonto : au moins trois prélèvements réguliers du même fournisseur (deux pour un paiement annuel). Un écart de moins de 4 % n'est pas compté comme une hausse, il vient souvent du cours du dollar.</p>` : `<div class="panel">${emptyState("Aucun prélèvement régulier repéré pour l'instant. Il en faut au moins trois du même fournisseur.", "sync")}</div>`;
+  $("#tab").onclick = (e) => { const l = e.target.closest("[data-sub]"); if (l) openSub(items[+l.dataset.sub]); }; $("#tab").onkeydown = (e) => { if (e.key === "Enter" && e.target.dataset.sub) openSub(items[+e.target.dataset.sub]); };
+}
+function openSub(x) {
+  openDrawer(`<h2>${esc(x.name)}</h2><div class="cards" style="grid-template-columns:1fr 1fr"><div class="card"><div class="label">Prix actuel</div><div class="value">${eur(x.amount_cents)}</div><div class="sub">${RHYTHM[x.rhythm][1]}</div></div><div class="card"><div class="label">Coût par an</div><div class="value">${eur(x.yearly_cents)}</div><div class="sub">${eur(x.paid_cents)} payés sur 12 mois</div></div></div>
+    <dl class="kv" style="margin-top:14px"><dt>Suivi depuis</dt><dd>${d(x.since)}</dd><dt>Dernier prélèvement</dt><dd>${d(x.last)}</dd>${x.active ? `<dt>Prochain, estimé</dt><dd>${d(x.next)}</dd>` : ""}${x.category ? `<dt>Catégorie</dt><dd>${esc(x.category)}</dd>` : ""}</dl>
+    ${x.rise ? `<div class="alert warn">${ic("up")}<span>Le prix est passé de ${eur(x.rise.from)} à ${eur(x.rise.to)} le ${d(x.rise.date)}, soit ${eur((x.rise.to - x.rise.from) * (x.rhythm === "mois" ? 12 : x.rhythm === "trimestre" ? 4 : 1))} de plus par an.</span></div>` : ""}
+    <h3>Prélèvements</h3><div class="table-wrap"><table><tbody>${[...x.history].reverse().map((h) => `<tr class="click" tabindex="0" onclick="openTx(${h.id})"><td>${d(h.date)}</td><td class="num"><b>${eur(h.cents)}</b></td></tr>`).join("")}</tbody></table></div>`);
 }
 
 async function renderMileage(p) {
@@ -527,12 +571,12 @@ async function renderMileage(p) {
     e.preventDefault(); const f = formData(e.target);
     if (f.to < f.from) { toast("La date de fin précède la date de début.", true); return; }
     const r = await run(() => post("/api/mileage", { date: f.to, from_place: `Récapitulatif du ${d(f.from)} au ${d(f.to)}`, to_place: "Plusieurs déplacements professionnels", km: f.km, purpose: f.purpose }));
-    toast(`Récapitulatif enregistré : ${eur(r.amount_cents)}.`); refreshView();
+    Socle.done(`Récapitulatif enregistré : ${eur(r.amount_cents)}.`, refreshView); refreshView();
   };
   $("#kmf").onsubmit = async (e) => {
     e.preventDefault(); const f = formData(e.target);
     const r = await run(() => post("/api/mileage", f));
-    toast(`Trajet enregistré : ${eur(r.amount_cents)}.`); refreshView();
+    Socle.done(`Trajet enregistré : ${eur(r.amount_cents)}.`, refreshView); refreshView();
   };
 }
 async function delTrip(id) { if (!confirm("Supprimer ce trajet ?")) return; await run(() => del(`/api/mileage/${id}`), "Trajet supprimé"); refreshView(); }
@@ -556,7 +600,7 @@ async function importCsv(input) {
   const r = await run(() => api("/api/import/csv", { method: "POST", body: f }));
   toast(`${r.imported} opération(s) importée(s), ${r.duplicates} doublon(s) ignoré(s).`); route();
 }
-async function acceptAll() { const r = await run(() => post("/api/transactions/accept-all")); toast(`${r.accepted} opération(s) rapprochée(s).`); route(); }
+async function acceptAll() { const r = await run(() => post("/api/transactions/accept-all")); Socle.done(`${r.accepted} opération(s) rapprochée(s).`, refreshView); route(); }
 function manualTx() {
   openModal(`<h2 style="margin-top:0">Saisir une opération bancaire</h2><form id="mtx">
     <div class="grid2"><div class="field"><label>Date</label><input type="date" name="date" value="${today()}"></div>
@@ -894,7 +938,7 @@ async function calDoneMany(keys) {
   if (!confirm(`Marquer ${keys.length} déclaration(s) de TVA comme déjà déposée(s) ?`)) return;
   await run(() => post("/api/calendar/done", { keys, done: true }), "Échéances mises à jour"); refreshView();
 }
-async function calDone(key, done) { await run(() => post("/api/calendar/done", { key, done }), done ? "Échéance marquée comme faite" : "Échéance de nouveau à faire"); refreshView(); }
+async function calDone(key, done) { await run(() => post("/api/calendar/done", { key, done })); Socle.undoable(done ? "Échéance marquée comme faite" : "Échéance de nouveau à faire", () => post("/api/calendar/done", { key, done: !done }).then(refreshView)); refreshView(); }
 ROUTES.echeances = async (p) => {
   setActions(`<button onclick="calSettings()">${ic("sliders")}Rappels par e-mail</button>`);
   const [c, des, clients] = await Promise.all([api("/api/calendar"), api("/api/des"), api("/api/des-clients")]);
@@ -996,7 +1040,7 @@ async function linkMovement(id, amount, date, cands) {
   openModal(`<h2 style="margin-top:0">Rapprocher d'un virement Qonto</h2>${cands.length ? cands.map((t) => `<div class="toolbar"><span>${d(t.date)} · ${esc(t.counterparty || t.label)} · ${eur(t.amount_cents)}</span><span class="spacer"></span><button class="sm primary" onclick="doLink(${id},${t.id})">Rapprocher</button></div>`).join("") : `<p class="muted">Aucun virement du même montant à rapprocher pour l'instant.</p>`}<button class="ghost" onclick="closeModal();route()">Plus tard</button>`);
 }
 async function doLink(mv, tx) { await run(() => post(`/api/associate/movements/${mv}/link`, { transaction_id: tx }), "Rapproché"); closeModal(); route(); }
-async function delMovement(id) { if (!confirm("Supprimer ce mouvement ?")) return; await run(() => del(`/api/associate/movements/${id}`)); route(); }
+async function delMovement(id) { if (!confirm("Supprimer ce mouvement ?")) return; await run(() => del(`/api/associate/movements/${id}`), "Mouvement supprimé"); route(); }
 
 // ------------------------------------------------------------------ TVA
 ROUTES.tva = async (p) => {
@@ -1344,10 +1388,11 @@ async function restoreArchive(input) {
 ROUTES.parametres = async (p) => {
   const s = await api("/api/settings");
   const tab = p.tab || "societe";
-  const tabs = { societe: "Société", telephone: "Téléphone", fiscal: "Fiscalité", qonto: "Qonto", ia: "IA", facturation: "Facturation", exercices: "Exercices", categories: "Catégories", comptes: "Plan comptable" };
+  const tabs = { societe: "Société", appareils: "Face ID et alertes", telephone: "Téléphone", fiscal: "Fiscalité", qonto: "Qonto", ia: "IA", facturation: "Facturation", exercices: "Exercices", categories: "Catégories", comptes: "Plan comptable" };
   $("#view").innerHTML = `<div class="tabs">${Object.entries(tabs).map(([k, l]) => `<button class="${k === tab ? "active" : ""}" onclick="location.hash='#/parametres?tab=${k}'">${l}</button>`).join("")}</div><div id="tab" style="max-width:760px"></div>`;
   const T = $("#tab"); const c = s.company, t = s.tax, q = s.qonto, ai = s.ai;
-  if (tab === "societe") {
+  if (tab === "appareils") { T.style.maxWidth = "none"; T.innerHTML = Socle.box(); Socle.mount(); }
+  else if (tab === "societe") {
     T.innerHTML = `${s.confirmed.company ? "" : `<div class="alert warn">Valeurs provisoires : vérifiez et enregistrez.</div>`}<form id="sf" class="panel panel-pad">
       <div class="grid2"><div class="field"><label>Dénomination</label><input name="name" value="${esc(c.name)}"></div><div class="field"><label>Forme</label><input name="legal_form" value="${esc(c.legal_form)}"></div></div>
       <div class="grid3"><div class="field"><label>SIREN</label><input name="siren" value="${esc(c.siren)}"></div><div class="field"><label>SIRET</label><input name="siret" value="${esc(c.siret)}"></div><div class="field"><label>N° TVA intracommunautaire</label><input name="vat_number" value="${esc(c.vat_number)}"></div></div>
@@ -1462,6 +1507,7 @@ function openSearch() {
 }
 
 themeIcon();
+Socle.init({ cfg: AC, ic, toast, settings: "#/parametres?tab=appareils", count: () => BADGE, today, film: yearFilm }); Socle.awake(refreshView);
 route();
 // Synchronisation Qonto à l'ouverture si l'intervalle est écoulé (sans bloquer l'affichage).
-post("/api/qonto/auto").then((r) => { if (r && r.result && r.result.imported) { toast(`${r.result.imported} nouvelle(s) opération(s) Qonto.`); refreshView(); } }).catch(() => {});
+api("/api/qonto/auto", { method: "POST", body: {}, quiet: true }).then((r) => { if (r && r.result && r.result.imported) { toast(`${r.result.imported} nouvelle(s) opération(s) Qonto.`); refreshView(); } }).catch(() => {});
