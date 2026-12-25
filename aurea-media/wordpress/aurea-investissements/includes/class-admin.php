@@ -34,7 +34,7 @@ class IV_Admin {
 			$icon = function ( $s ) { return array( 'src' => IV_URL . "assets/icon-$s.png", 'sizes' => "{$s}x$s", 'type' => 'image/png' ); };
 			header( 'Content-Type: application/manifest+json' );
 			echo wp_json_encode( array( 'id' => home_url( '/investissements' ), 'name' => 'Aurea Investissements', 'short_name' => 'Investir', 'start_url' => home_url( '/investissements' ), 'scope' => home_url( '/' ), 'display' => 'standalone',
-				'background_color' => '#0a0a0a', 'theme_color' => '#0a0a0a', 'lang' => 'fr', 'icons' => array( $icon( 192 ), $icon( 512 ) ) ), JSON_UNESCAPED_SLASHES );
+				'background_color' => '#0b0b0e', 'theme_color' => '#0b0b0e', 'lang' => 'fr', 'icons' => array( $icon( 192 ), $icon( 512 ) ) ), JSON_UNESCAPED_SLASHES );
 			exit;
 		}
 	}
@@ -54,7 +54,7 @@ class IV_Admin {
 			'performance' => array( '#/performance', 'trend', 'Performance' ), 'projection' => array( '#/projection', 'compass', 'Projection' ), 'emprunts' => array( '#/emprunts', 'bank', 'Emprunts' ),
 			'journal' => array( '#/journal', 'list', 'Journal' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages et cours' ) );
 		?><!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -66,14 +66,17 @@ class IV_Admin {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Investir">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0b0e">
+<script src="<?php echo $u( 'theme.js' ); ?>"></script>
+<link rel="preload" href="<?php echo esc_url( IV_URL . 'assets/fonts/geist.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?php echo $u( 'app.css' ); ?>">
-<link rel="stylesheet" href="<?php echo $u( 'invest.css' ); ?>">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
     <div class="brand brand-logo"><img class="logo-img logo-for-light" src="<?php echo $u( 'logo-light.png' ); ?>" alt="Aurea Media" width="430" height="142"><img class="logo-img logo-for-dark" src="<?php echo $u( 'logo-dark.png' ); ?>" alt="" width="430" height="142"><small>Mes investissements</small></div>
+    <?php $apps = array_filter( array( 'AC_Admin' => array( '/compta', 'Compta' ), 'RV_Admin' => array( '/revenus', 'Revenus' ), 'IV_Admin' => array( '/investissements', 'Investir' ) ), 'class_exists', ARRAY_FILTER_USE_KEY ); if ( count( $apps ) > 1 ) { ?><div class="apps" role="navigation" aria-label="Mes applications"><?php foreach ( $apps as $c => $l ) { ?><a href="<?php echo esc_url( home_url( $l[0] ) ); ?>" <?php echo __CLASS__ === $c ? 'aria-current="true"' : ''; ?>><?php echo esc_html( $l[1] ); ?></a><?php } ?></div><?php } ?>
     <button class="accent" data-act="add"><i data-i="plus"></i>Ajouter une opération</button>
     <nav id="nav">
       <?php foreach ( $nav as $k => $n ) { ?>
@@ -81,9 +84,9 @@ class IV_Admin {
       <?php } ?>
     </nav>
     <div class="side-foot">
-      <?php foreach ( array( 'AC_Admin' => array( '/compta', 'Compta' ), 'RV_Admin' => array( '/revenus', 'Revenus' ) ) as $c => $l ) { if ( class_exists( $c ) ) { ?><a class="btn ghost sm" href="<?php echo esc_url( home_url( $l[0] ) ); ?>"><?php echo esc_html( $l[1] ); ?></a><?php } } ?><span class="brk"></span>
+      <span class="grow"></span>
       <button class="ghost icon" aria-label="Masquer ou afficher les montants" title="Masquer ou afficher les montants" data-act="hide"><i data-i="eye"></i></button>
-      <button class="ghost icon" aria-label="Thème clair ou sombre" title="Thème clair ou sombre" data-act="theme"><i data-i="moon"></i></button>
+      <button class="ghost icon" aria-label="Thème clair ou sombre" title="Thème clair ou sombre" data-act="theme"><span class="only-dark"><i data-i="sun"></i></span><span class="only-light"><i data-i="moon"></i></span></button>
       <a class="btn ghost icon" aria-label="Retour à WordPress" title="Retour à WordPress" href="<?php echo esc_url( admin_url() ); ?>"><i data-i="external"></i></a>
     </div>
   </aside>
@@ -99,7 +102,7 @@ class IV_Admin {
 <nav class="bottom-nav" aria-label="Navigation rapide">
   <a href="#/" data-route="accueil"><i data-i="home"></i>Accueil</a>
   <a href="#/positions" data-route="positions"><i data-i="layers"></i>Positions</a>
-  <button type="button" data-act="add" class="add"><i data-i="plus"></i>Ajouter</button>
+  <button type="button" data-act="add" class="add"><i data-i="plus"></i><span class="sr-only">Ajouter</span></button>
   <a href="#/versements" data-route="versements"><i data-i="calendar"></i>Investi</a>
   <a href="#/projection" data-route="projection"><i data-i="compass"></i>Projection</a>
 </nav>
@@ -107,6 +110,7 @@ class IV_Admin {
 <div id="tip" class="tip" hidden></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script>window.IV = <?php echo wp_json_encode( $cfg ); ?>;</script>
+<script src="<?php echo $u( 'ui.js' ); ?>"></script>
 <script src="<?php echo $u( 'calc.js' ); ?>"></script>
 <script src="<?php echo $u( 'app.js' ); ?>"></script>
 </body>

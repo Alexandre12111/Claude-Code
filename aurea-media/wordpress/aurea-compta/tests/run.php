@@ -1125,6 +1125,33 @@ test( '1.6 : paiements aux impôts bien reconnus et reclassés', function () {
 	ok( AC_Ledger::check_integrity()['ok'], 'intégrité' );
 } );
 
+test( 'courbes de l\'accueil : mêmes totaux que le compte de résultat, solde qui finit sur le vrai solde', function () {
+	setup();
+	$y = (int) wp_date( 'Y' );
+	$a = AC_DB::q( "SELECT id FROM {categories} WHERE code='loyer'" );
+	ok( ! empty( $a ), 'catégorie' );
+	$t = strtotime( wp_date( 'Y-m-d' ) );
+	foreach ( array( array( 200, -12000 ), array( 40, -6000 ), array( 5, -2400 ), array( 0, 50000 ) ) as $i => list( $ago, $c ) ) {
+		$x = tx( "crb$i", gmdate( 'Y-m-d', $t - $ago * 86400 ), $c, 'MOUVEMENT ' . $i );
+		if ( $c < 0 ) {
+			AC_Services::classify_transaction( $x['id'], array( 'type' => 'depense_nouvelle', 'category_id' => (int) cat( 'loyer' ), 'vat_regime' => 'fr', 'vat_rate' => '20', 'validate' => true ) );
+		}
+	}
+	$r    = AC_Api::r_overview_trends( null );
+	$from = $r['mois'][0]['month'] . '-01';
+	$to   = gmdate( 'Y-m-t', $t );
+	$inc  = AC_Reports::income_statement( $from, $to );
+	eq( count( $r['mois'] ), 12, 'douze mois' );
+	eq( array( array_sum( array_column( $r['mois'], 'recettes_cents' ) ), array_sum( array_column( $r['mois'], 'depenses_cents' ) ), array_sum( array_column( $r['mois'], 'resultat_cents' ) ) ),
+		array( $inc['chiffre_affaires'], $inc['total_charges'] - $inc['impot'], $inc['resultat_avant_impot'] ), 'sommes identiques au compte de résultat' );
+	eq( array_sum( array_column( $r['mois'], 'depenses_cents' ) ), 17000, 'dépenses hors taxes' );
+	$s = array_column( $r['solde'], 'cents', 'date' );
+	$o = AC_Api::r_overview( null );
+	eq( array( count( $s ), end( $s ), $s[ gmdate( 'Y-m-d', $t - 86400 ) ], $s[ gmdate( 'Y-m-d', $t - 6 * 86400 ) ], reset( $s ) ),
+		array( 201, $o['solde_bancaire_cents'], $o['solde_bancaire_cents'] - 50000, $o['solde_bancaire_cents'] - 50000 + 2400, $o['solde_bancaire_cents'] - 50000 + 8400 ), 'solde jour par jour' );
+	eq( $o['solde_bancaire_cents'], 29600, 'solde actuel' );
+} );
+
 // Nettoyage : les tables de test sont supprimées.
 AC_DB::drop_all();
 echo "\n{$GLOBALS['ac_pass']} réussi(s), {$GLOBALS['ac_fail']} échec(s)\n";

@@ -27,6 +27,7 @@ class AC_Api {
 	private static function table(): array {
 		return array(
 			array( 'GET', 'overview', 'overview' ),
+			array( 'GET', 'overview/trends', 'overview_trends' ),
 			array( 'GET', 'settings', 'get_settings' ),
 			array( 'PUT', 'settings/(\w+)', 'put_setting' ),
 			array( 'PUT', 'secrets', 'put_secrets' ),
@@ -211,6 +212,29 @@ class AC_Api {
 			'dernier_export_complet' => get_option( AC_DB::opt( 'last_full_export' ) ) ?: null,
 			'mode_demo' => false,
 		);
+	}
+
+	/** Courbes de l'accueil : solde bancaire jour par jour sur un an, recettes et dépenses des 12 derniers mois. */
+	public static function r_overview_trends( $r ) {
+		$q     = AC_DB::get_setting( 'qonto' );
+		$today = wp_date( 'Y-m-d' );
+		$bal   = isset( $q['balance_cents'] ) && null !== $q['balance_cents'] ? (int) $q['balance_cents'] : AC_Ledger::balance( '512' );
+		$from  = gmdate( 'Y-m-d', strtotime( $today . ' -364 days' ) );
+		$first = AC_DB::val( "SELECT MIN(date) FROM {bank_transactions} WHERE status<>'ignore'" );
+		$day   = array();
+		foreach ( AC_DB::q( "SELECT date, SUM(amount_cents) a FROM {bank_transactions} WHERE status<>'ignore' AND date>=? GROUP BY date", array( $from ) ) as $t ) {
+			$day[ min( $t['date'], $today ) ] = ( $day[ min( $t['date'], $today ) ] ?? 0 ) + (int) $t['a'];
+		}
+		// On part du solde connu aujourd'hui et on remonte le temps : la courbe finit toujours sur le vrai solde.
+		$solde = array();
+		if ( $first ) {
+			for ( $d = $today; $d >= max( $from, $first ); $d = gmdate( 'Y-m-d', strtotime( $d . ' -1 day' ) ) ) {
+				$solde[] = array( 'date' => $d, 'cents' => $bal );
+				$bal    -= $day[ $d ] ?? 0;
+			}
+		}
+		$start = gmdate( 'Y-m-d', strtotime( substr( $today, 0, 7 ) . '-01 -11 months' ) );
+		return array( 'solde' => array_reverse( $solde ), 'mois' => AC_Reports::by_month( $start, gmdate( 'Y-m-t', strtotime( $today ) ) ) );
 	}
 
 	public static function r_get_settings( $r ) {

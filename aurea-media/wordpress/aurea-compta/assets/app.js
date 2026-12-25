@@ -6,14 +6,15 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const eur = (c) => (c === null || c === undefined || c === "") ? "–" : new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(c / 100);
-const eurSigned = (c) => `<span class="num ${c < 0 ? "neg" : c > 0 ? "pos" : ""}">${eur(c)}</span>`;
+/** Entrée d'argent en vert, sortie en couleur neutre : le rouge reste réservé aux problèmes. */
+const eurSigned = (c) => `<span class="amt ${c > 0 ? "pos" : ""}">${c > 0 ? "+" : ""}${eur(c)}</span>`;
 const d = (s) => s ? new Date(s.length === 10 ? s + "T12:00:00" : s).toLocaleDateString("fr-FR") : "";
 const today = () => new Date().toISOString().slice(0, 10);
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const toCents = (v) => { if (v === "" || v === null || v === undefined) return null; const n = String(v).replace(/\s/g, "").replace(",", "."); if (isNaN(Number(n))) throw new Error("Montant invalide : " + v); return Math.round(Number(n) * 100); };
 const centsToInput = (c) => (c === null || c === undefined) ? "" : (c / 100).toFixed(2).replace(".", ",");
 
-const ICONS = {"home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "bank": "<path d=\"M3 21h18\"/><path d=\"M5 21v-9M9.5 21v-9M14.5 21v-9M19 21v-9\"/><path d=\"M2 9.5 12 3l10 6.5z\"/>", "invoice": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "percent": "<path d=\"M19 5 5 19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "archive": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "sparkles": "<path d=\"M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z\"/><path d=\"M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z\"/>", "moon": "<path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "external": "<path d=\"M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5\"/>", "upload": "<path d=\"M12 16V4M7 9l5-5 5 5\"/><path d=\"M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\"/>", "download": "<path d=\"M12 4v12M7 11l5 5 5-5\"/><path d=\"M4 20h16\"/>", "sync": "<path d=\"M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8\"/><path d=\"M21 3v5h-5M3 21v-5h5\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>", "alert": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-4M12 8h.01\"/>", "wallet": "<path d=\"M20 7H5a2 2 0 0 1 0-4h13v4\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15V7\"/><circle cx=\"16\" cy=\"14\" r=\"1.2\"/>", "up": "<path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/>", "down": "<path d=\"m3 7 6 6 4-4 8 8\"/><path d=\"M14 17h7v-7\"/>", "scale": "<path d=\"M12 3v18M7 21h10M5 7h14\"/><path d=\"M5 7 2 14a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"19\" cy=\"12\" r=\"1.2\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "calendar": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M8 3v3M16 3v3\"/>", "route":"<circle cx=\"6\" cy=\"19\" r=\"3\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/>", "scooter":"<circle cx=\"5.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"2.5\"/><path d=\"M8 17.5h8l2-6h-4l-2 6M15 5h2l2 6.5M3 13h6\"/>", "file": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/>"};
+const ICONS = {"home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "bank": "<path d=\"M3 21h18\"/><path d=\"M5 21v-9M9.5 21v-9M14.5 21v-9M19 21v-9\"/><path d=\"M2 9.5 12 3l10 6.5z\"/>", "invoice": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/>", "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "percent": "<path d=\"M19 5 5 19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "archive": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"5\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "sparkles": "<path d=\"M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z\"/><path d=\"M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z\"/>", "moon": "<path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "menu": "<path d=\"M4 6h16M4 12h16M4 18h16\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "external": "<path d=\"M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5\"/>", "upload": "<path d=\"M12 16V4M7 9l5-5 5 5\"/><path d=\"M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3\"/>", "download": "<path d=\"M12 4v12M7 11l5 5 5-5\"/><path d=\"M4 20h16\"/>", "sync": "<path d=\"M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8\"/><path d=\"M21 3v5h-5M3 21v-5h5\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>", "alert": "<path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-4M12 8h.01\"/>", "wallet": "<path d=\"M20 7H5a2 2 0 0 1 0-4h13v4\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15V7\"/><circle cx=\"16\" cy=\"14\" r=\"1.2\"/>", "up": "<path d=\"m3 17 6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/>", "down": "<path d=\"m3 7 6 6 4-4 8 8\"/><path d=\"M14 17h7v-7\"/>", "scale": "<path d=\"M12 3v18M7 21h10M5 7h14\"/><path d=\"M5 7 2 14a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"19\" cy=\"12\" r=\"1.2\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "calendar": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M8 3v3M16 3v3\"/>", "route": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/>", "scooter": "<circle cx=\"5.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"2.5\"/><path d=\"M8 17.5h8l2-6h-4l-2 6M15 5h2l2 6.5M3 13h6\"/>", "file": "<path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6\"/>", "eye": "<path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "chevron": "<path d=\"m9 5 7 7-7 7\"/>"};
 // Sprite SVG unique (icônes au trait, style Lucide) : utilisé par le gabarit et par les vues.
 document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("")}</svg>`);
 const ic = (name, label) => `<svg class="icon" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><use href="#i-${name}"/></svg>`;
@@ -84,7 +85,6 @@ function toggleSidebar(force) {
   if (open && !scrim) { scrim = document.createElement("div"); scrim.className = "scrim"; scrim.onclick = () => toggleSidebar(false); document.body.appendChild(scrim); }
   if (!open && scrim) scrim.remove();
 }
-window.addEventListener("scroll", () => $("#topbar") && $("#topbar").classList.toggle("scrolled", window.scrollY > 4), { passive: true });
 $("#drawer").addEventListener("click", (e) => { if (e.target.id === "drawer") closeDrawer(); });
 function openModal(html) { $("#modal-body").innerHTML = html; $("#modal").classList.add("open"); setTimeout(() => { const f = $("#modal-body input, #modal-body select, #modal-body button"); if (f) f.focus(); }, 30); }
 function closeModal() { $("#modal").classList.remove("open"); }
@@ -100,18 +100,8 @@ function formData(form) {
   return o;
 }
 function setActions(html) { $("#top-actions").innerHTML = html || ""; }
-function toggleTheme() {
-  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("theme", next); } catch (e) { /* stockage indisponible */ }
-  themeIcon();
-}
-function themeIcon() {
-  const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
-  const b = $("#theme-btn"); if (b) b.innerHTML = ic(dark ? "sun" : "moon");
-}
-try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* */ }
+function themeIcon() { const b = $("#theme-btn"); if (b) b.innerHTML = ic(document.documentElement.dataset.theme === "light" ? "moon" : "sun"); }
+UI.sheet($("#modal-body"), closeModal); UI.sheet($("#drawer .drawer-panel"), closeDrawer);
 
 const STATUS = {
   a_traiter: ["À catégoriser", "b-warn"], propose: ["Proposition", "b-info"], rapproche: ["Rapprochée", "b-ok"], ignore: ["Ignorée", ""],
@@ -122,6 +112,7 @@ const STATUS = {
   bloquant: ["Bloquant", "b-bad"], a_verifier: ["À vérifier", "b-warn"], info: ["Info", "b-info"],
 };
 const badge = (s) => { const [l, c] = STATUS[s] || [s, ""]; return `<span class="badge ${c}">${esc(l)}</span>`; };
+const OP_TYPES = { card: "Carte", direct_debit: "Prélèvement", transfer: "Virement émis", income: "Virement reçu", qonto_fee: "Frais Qonto", check: "Chèque", recall: "Rappel de virement", swift_income: "Virement international reçu" };
 const PAYMENT = { qonto: "Compte Qonto", perso: "Payée personnellement", a_payer: "À payer" };
 const REGIMES = { fr: "TVA française", sans_tva: "Sans TVA", autoliquidation_ue: "Autoliquidation (fournisseur UE)", autoliquidation_hors_ue: "Autoliquidation (hors UE)" };
 
@@ -165,9 +156,10 @@ async function route(keepOverlay = false) {
   $$("#nav a, .bottom-nav a").forEach((a) => { if (a.dataset.route === navName) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   $("#page-title").textContent = TITLES[name] || "";
   toggleSidebar(false);
-  setActions("");
-  $("#view").innerHTML = `<div class="skeleton" aria-busy="true" aria-label="Chargement"><div></div><div></div><div></div></div>`;
+  UI.reset();
+  if (keepOverlay !== true) setActions(""), $("#view").innerHTML = `<div class="skeleton" aria-busy="true" aria-label="Chargement"><div></div><div></div><div></div></div>`;
   try { await (ROUTES[name] || ROUTES[""])(params()); } catch (e) { $("#view").innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; }
+  UI.enter($("#view"), location.hash); UI.draw();
   refreshCounts();
 }
 window.addEventListener("hashchange", () => route());
@@ -184,34 +176,58 @@ async function refreshCounts() {
 
 // ------------------------------------------------------------------ vue d'ensemble
 const kpi = (href, icon, label, value, sub, cls = "") => `<div class="card link ${cls}" role="link" tabindex="0" onclick="location.hash='${href}'"><div class="label">${ic(icon)}${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+const EYE = `<button class="ghost icon eye" onclick="UI.discret()" aria-label="Masquer ou afficher les montants" title="Masquer ou afficher les montants">${ic("eye")}</button>`;
+const eur0 = (c) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(c / 100) + "\u00a0€";
+const monthName = (m, o = { month: "long", year: "numeric" }) => { const t = new Date(m + "-15T12:00:00").toLocaleDateString("fr-FR", o).replace(".", ""); return t[0].toUpperCase() + t.slice(1); };
+const PERIODS = [[31, "1 mois"], [92, "3 mois"], [183, "6 mois"], [365, "1 an"]];
+let HOME = null;
+/** Bandeau de l'accueil : solde de la banque et sa courbe sur la période choisie. */
+function bankHero(days) {
+  const { o, t } = HOME, all = t ? t.solde : [], l = all.slice(-days), src = `<span>${esc(o.solde_source)}</span>`, chip = (v, txt) => `${UI.chip(v, eurPlus(v))}<span>${txt}</span>`;
+  const day = (x) => new Date(x.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  HOME.days = days;
+  return `<section class="hero-panel" id="bank-hero"><div class="hero-top"><div><div class="hero-label">Solde bancaire${EYE}</div><div class="hero-value" data-hv>${UI.big(o.solde_bancaire_cents)}</div>
+      <div class="hero-sub" data-hs>${l.length > 1 ? chip(l[l.length - 1].cents - l[0].cents, `sur ${PERIODS.find((x) => x[0] === days)[1]}`) : ""}${src}</div></div></div>
+    ${l.length > 1 ? UI.chart("c-bank", { lead: true, wide: 74, label: "Solde bancaire jour par jour", labels: l.map((x) => new Date(x.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).replace(".", "")), series: [{ color: "--curve", area: true, values: l.map((x) => x.cents) }],
+      hero: l.map((x) => ({ v: UI.big(x.cents), s: `<b>${day(x)}</b>` })), tips: l.map((x, i) => `<b>${day(x)}</b>${UI.tipRow("--curve", "Solde", eur(x.cents))}${i ? UI.tipRow("", "Mouvement du jour", eurPlus(x.cents - l[i - 1].cents)) : ""}`) }) : ""}
+    ${all.length > 31 ? `<div class="hero-foot"><span class="small muted">Calculé depuis vos opérations Qonto</span><div class="seg">${PERIODS.filter(([n], i) => !i || all.length > PERIODS[i - 1][0]).map(([n, txt]) => `<button class="btn sm" ${n === days ? 'aria-current="true"' : ""} onclick="bankPeriod(${n})">${txt}</button>`).join("")}</div></div>` : ""}</section>`;
+}
+const eurPlus = (c) => (c > 0 ? "+" : "") + eur(c);
+function bankPeriod(days) { const mois = HOME.chart; UI.reset(); $("#bank-hero").outerHTML = bankHero(days); if (mois) mois(); UI.draw(); }
 ROUTES[""] = async () => {
-  const o = await api("/api/overview");
-  setActions(`<button onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button><button class="primary" onclick="location.hash='#/comptabilite?tab=mois'">${ic("check")}Vérifier le mois</button>`);
+  const [o, t] = await Promise.all([api("/api/overview"), api("/api/overview/trends").catch(() => null)]);
+  setActions(`<button onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button><button onclick="location.hash='#/comptabilite?tab=mois'">${ic("check")}Vérifier le mois</button>`);
   const tva = o.tva || {};
   const tvaVal = tva.credit_cents ? eur(tva.credit_cents) : eur(tva.a_payer_cents || 0);
   const todo = o.a_verifier;
   const totalTodo = todo.operations + todo.depenses + todo.justificatifs_manquants + todo.pieces_non_traitees;
+  const old = !o.dernier_export_complet || (Date.now() - new Date(o.dernier_export_complet)) > 35 * 864e5;
+  const line = (href, icon, col, title, sub, n) => `<a href="${href}">${UI.av(ic(icon), col)}<span class="t">${title}<small>${sub}</small></span>${n ? `<span class="n">${n}</span>` : ""}<svg class="icon go" aria-hidden="true"><use href="#i-chevron"/></svg></a>`;
+  const mois = t ? t.mois : [], active = mois.some((m) => m.recettes_cents || m.depenses_cents), res = mois.reduce((a, m) => a + m.resultat_cents, 0);
+  const chart = () => UI.chart("c-mois", { wide: 40, label: "Recettes et dépenses par mois", stack: mois.map((m) => ({ l: monthName(m.month, { month: "short" }), parts: [["--bar", m.recettes_cents], ["--neutral", -m.depenses_cents]],
+    tip: `<b>${monthName(m.month)}</b>${UI.tipRow("--bar", "Recettes", eur(m.recettes_cents))}${UI.tipRow("--neutral", "Dépenses", eur(m.depenses_cents))}${UI.tipRow("", "Résultat", eurPlus(m.resultat_cents))}` })) });
+  HOME = { o, t, chart: active ? chart : null, days: HOME && HOME.days || 365 };
   $("#view").innerHTML = `
+    ${bankHero(HOME.days)}
     <div class="cards">
-      ${kpi("#/operations?tab=toutes", "wallet", "Solde bancaire", eur(o.solde_bancaire_cents), esc(o.solde_source), "hero")}
       ${kpi("#/recettes", "up", "Recettes de l'exercice (HT)", eur(o.recettes_cents), `Facturé du ${d(o.exercice.start_date)} au ${d(o.exercice.end_date)}`)}
       ${kpi("#/operations?tab=depenses", "down", "Dépenses de l'exercice (HT)", eur(o.depenses_cents), "Charges comptables, amortissements compris")}
       ${kpi("#/cloture", "scale", "Résultat provisoire", `<span class="${o.resultat_cents < 0 ? "neg" : ""}">${eur(o.resultat_cents)}</span>`, (o.resultat_cents >= 0 ? "Bénéficiaire" : "Déficitaire") + " avant impôt")}
       ${kpi("#/tva", "percent", tva.credit_cents ? "Crédit de TVA estimé" : "TVA estimée à payer", tvaVal, "Période " + esc(tva.periode || ""))}
       ${kpi("#/associe", "user", "Apports non remboursés", eur(o.apports_non_rembourses_cents), "Somme due par la société")}
-      ${kpi("#/operations", "inbox", "Opérations à vérifier", String(totalTodo), `${todo.operations} opération(s), ${todo.depenses} dépense(s), ${todo.justificatifs_manquants} justificatif(s) manquant(s)`)}
+      ${kpi("#/operations", "inbox", "Opérations à vérifier", String(totalTodo), totalTodo ? `${todo.operations} opération(s), ${todo.depenses} dépense(s), ${todo.justificatifs_manquants} justificatif(s) manquant(s)` : "Tout est à jour")}
     </div>
-    <div id="next-deadlines"></div>
-    <h2>À faire</h2>
-    <div class="panel"><ul class="issues">
-      ${todo.operations ? `<li>${badge("a_verifier")}<span style="flex:1">${todo.operations} opération(s) bancaire(s) à catégoriser</span><a href="#/operations">Ouvrir</a></li>` : ""}
-      ${todo.pieces_non_traitees ? `<li>${badge("a_verifier")}<span style="flex:1">${todo.pieces_non_traitees} justificatif(s) déposé(s) non rattaché(s)</span><a href="#/operations?tab=pieces">Ouvrir</a></li>` : ""}
-      ${todo.depenses ? `<li>${badge("a_verifier")}<span style="flex:1">${todo.depenses} dépense(s) à valider</span><a href="#/operations?tab=depenses&status=a_valider">Ouvrir</a></li>` : ""}
-      ${todo.justificatifs_manquants ? `<li>${badge("info")}<span style="flex:1">${todo.justificatifs_manquants} dépense(s) sans justificatif</span><a href="#/operations?tab=depenses">Ouvrir</a></li>` : ""}
-      ${!o.dernier_export_complet || (Date.now() - new Date(o.dernier_export_complet)) > 35 * 864e5 ? `<li>${badge("info")}<span style="flex:1">${o.dernier_export_complet ? `Archive complète téléchargée le ${d(o.dernier_export_complet)} : pensez à en refaire une.` : "Aucune archive complète téléchargée : gardez une copie de vos données et justificatifs hors de l'hébergement."}</span><a href="#/cloture">Ouvrir</a></li>` : ""}
-      ${!totalTodo ? `<li>${badge("valide")}<span>Tout est à jour.</span></li>` : ""}
-    </ul></div>
-    <p class="muted small" style="margin-top:18px">${o.sync.enabled ? `Synchronisation Qonto automatique active. Dernière synchronisation : ${o.sync.last_sync ? new Date(o.sync.last_sync).toLocaleString("fr-FR") : "jamais"}.` : "Synchronisation Qonto non configurée : <a href='#/parametres?tab=qonto'>configurer</a> ou importer un CSV dans Banque."}
+    <div class="split"><div class="panel" id="todo"><h2 class="ph">À faire</h2><div class="todo">
+      ${todo.operations ? line("#/operations", "bank", "--g-bourse", "Opérations à catégoriser", "Mouvements bancaires sans catégorie", todo.operations) : ""}
+      ${todo.depenses ? line("#/operations?tab=depenses&status=a_valider", "card", "--g-immobilier", "Dépenses à valider", "Les écritures sont prêtes", todo.depenses) : ""}
+      ${todo.justificatifs_manquants ? line("#/operations?tab=depenses", "file", "--g-banque", "Dépenses sans justificatif", "Ajoutez la facture ou déclarez la perdue", todo.justificatifs_manquants) : ""}
+      ${todo.pieces_non_traitees ? line("#/operations?tab=pieces", "upload", "--g-crypto", "Justificatifs à rattacher", "Déposés, pas encore liés à une opération", todo.pieces_non_traitees) : ""}
+      ${old ? line("#/cloture", "archive", "--g-proche", "Télécharger une archive complète", o.dernier_export_complet ? `La dernière date du ${d(o.dernier_export_complet)}` : "Aucune copie hors de l'hébergement pour l'instant") : ""}
+      ${!totalTodo ? `<a href="#/comptabilite?tab=mois">${UI.av(ic("check"), "--ok")}<span class="t">Tout est à jour<small>Vous pouvez vérifier le mois</small></span><svg class="icon go" aria-hidden="true"><use href="#i-chevron"/></svg></a>` : ""}
+    </div></div>
+    <div class="panel"><h2 class="ph">Prochaines échéances</h2><div class="todo" id="next-deadlines"><p class="muted small" style="margin:8px 20px 20px">Aucune échéance dans les 45 jours.</p></div></div></div>
+    ${active ? `<div class="chart-panel"><div class="chart-head"><h2>Recettes et dépenses, 12 derniers mois</h2>${UI.chip(res, `Résultat ${eur0(res)}`)}</div>${chart()}${UI.legend([["--bar", "Recettes HT", "sq"], ["--neutral", "Dépenses HT", "sq"]])}</div>` : ""}
+    <p class="muted small" style="margin-top:20px">${o.sync.enabled ? `Synchronisation Qonto automatique active. Dernière synchronisation : ${o.sync.last_sync ? new Date(o.sync.last_sync).toLocaleString("fr-FR") : "jamais"}.` : "Synchronisation Qonto non configurée : <a href='#/parametres?tab=qonto'>configurer</a> ou importer un CSV dans Banque."}
     ${o.sync.last_error ? `<br><span class="neg">${esc(o.sync.last_error)}</span>` : ""}</p>
     <p class="muted small">Trésorerie et résultat sont différents : le résultat tient compte des factures non encaissées, des dettes et des amortissements ; la trésorerie est l'argent disponible.</p>`;
   loadNextDeadlines();
@@ -221,8 +237,8 @@ async function loadNextDeadlines() {
   const c = await api("/api/calendar").catch(() => null); if (!c) return;
   const next = c.items.filter((it) => !it.done && it.days <= 45).slice(0, 4);
   const nav = $("#c-echeances"); if (nav) nav.textContent = c.items.filter((it) => !it.done && it.days <= 15).length || "";
-  if (!next.length) return;
-  box.innerHTML = `<h2>Prochaines échéances</h2><ul class="cal-list">${next.map(calRow).join("")}</ul><p class="small"><a href="#/echeances">Toutes les échéances</a></p>`;
+  if (!next.length || !document.contains(box)) return;
+  box.innerHTML = next.map((it) => { const [n, m] = new Date(it.due + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).split(" "); return `<a href="${it.link && it.link.startsWith("#") ? esc(it.link) : "#/echeances"}"><span class="av day ${it.state}" aria-hidden="true"><b>${n}</b>${m}</span><span class="t">${esc(it.title)}<small>${it.days < 0 ? `En retard de ${-it.days} j` : it.days === 0 ? "Aujourd'hui" : `Dans ${it.days} j`}</small></span><svg class="icon go" aria-hidden="true"><use href="#i-chevron"/></svg></a>`; }).join("") + `<a href="#/echeances"><span class="t small muted">Toutes les échéances</span><svg class="icon go" aria-hidden="true"><use href="#i-chevron"/></svg></a>`;
 }
 async function syncQonto(full = false) {
   toast("Synchronisation en cours…");
@@ -284,9 +300,9 @@ const docCell = (t) => t.document_id
 const OPS_TABS = { a_traiter: "À traiter", toutes: "Toutes les opérations", depenses: "Dépenses et notes de frais", pieces: "Justificatifs déposés", km: "Frais kilométriques" };
 ROUTES.operations = async (p) => {
   const tab = p.tab || "a_traiter";
-  setActions(`<button class="primary" onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button>
+  setActions(`<button onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button>
     <button onclick="$('#up').click()">${ic("upload")}Déposer des justificatifs</button><input type="file" id="up" multiple accept=".pdf,image/*" hidden onchange="uploadDocs(this.files)">
-    <button onclick="addMenu()">${ic("plus")}Ajouter</button>`);
+    <button onclick="addMenu()">${ic("plus")}Importer ou saisir</button>`);
   const counts = await api("/api/overview").catch(() => null);
   const n = counts ? counts.a_verifier : {};
   const badgeN = (k) => { const v = { a_traiter: n.operations, depenses: n.depenses, pieces: n.pieces_non_traitees }[k]; return v ? ` <span class="count">${v}</span>` : ""; };
@@ -302,6 +318,17 @@ ROUTES.operations = async (p) => {
 ROUTES.banque = (p) => ROUTES.operations({ ...p, tab: p.status === "a_verifier" ? "a_traiter" : (p.tx ? "toutes" : (p.tab || "toutes")) });
 ROUTES.depenses = (p) => ROUTES.operations({ ...p, tab: p.tab || "depenses" });
 
+/** Bouton rond du téléphone et bouton « Ajouter » du menu : les gestes de tous les jours. */
+function quickAdd() {
+  toggleSidebar(false);
+  openModal(`<h2 style="margin-top:0">Ajouter</h2><div class="choice-list">
+    <button onclick="$('#up-quick').click()">${ic("upload")}<span><b>Un justificatif</b><small>Photo ou PDF, lu et rattaché à son opération</small></span></button>
+    <button onclick="closeModal();expenseForm()">${ic("card")}<span><b>Une dépense</b><small>Facture à payer, achat payé par la société</small></span></button>
+    <button onclick="closeModal();expenseForm(null,'perso')">${ic("user")}<span><b>Une note de frais</b><small>Payée personnellement, la société vous la doit</small></span></button>
+    <button onclick="closeModal();invoiceForm()">${ic("invoice")}<span><b>Une facture client</b><small>Émise, à rapprocher de son virement</small></span></button>
+    <button onclick="closeModal();location.hash='#/operations?tab=km'">${ic("route")}<span><b>Un trajet professionnel</b><small>Frais kilométriques au barème</small></span></button>
+  </div><input type="file" id="up-quick" multiple accept=".pdf,image/*" hidden onchange="const l=this.files;closeModal();uploadDocs(l)">`);
+}
 function addMenu() {
   openModal(`<h2 style="margin-top:0">Ajouter</h2><div class="choice-list">
     <button onclick="closeModal();expenseForm()">${ic("card")}<span><b>Dépense ou facture fournisseur</b><small>Facture à payer, achat payé par la société</small></span></button>
@@ -397,16 +424,18 @@ async function renderTransactions(p, tab) {
       ${proposals ? `<button class="accent" onclick="acceptAll()">${ic("check")}Accepter ${proposals} proposition(s) sûre(s)</button>` : ""}
     </div>
     <div class="bulk-bar" id="bulk-bar" hidden><span id="bulk-n"></span><span class="spacer"></span><button class="sm" onclick="SELECTED.clear();$$('.row-check').forEach(c=>c.checked=false);updateBulk()">Annuler</button><button class="sm primary" onclick="bulkForm([...SELECTED], null, false, null)">Catégoriser la sélection</button></div>
-    <div class="table-wrap"><table>
-      <thead><tr>${sel ? `<th style="width:36px"><input type="checkbox" aria-label="Tout sélectionner" onchange="$$('.row-check').forEach(c=>{c.checked=this.checked; c.checked?SELECTED.add(+c.value):SELECTED.delete(+c.value)});updateBulk()"></th>` : ""}<th>Date</th><th>Tiers</th><th>Libellé</th><th class="right">Montant</th><th>Pièce</th><th>${sel ? "Proposition" : "Affectation"}</th></tr></thead>
+    <div class="table-wrap"><table class="list">
+      <thead><tr>${sel ? `<th style="width:36px"><input type="checkbox" aria-label="Tout sélectionner" onchange="$$('.row-check').forEach(c=>{c.checked=this.checked; c.checked?SELECTED.add(+c.value):SELECTED.delete(+c.value)});updateBulk()"></th>` : ""}<th>Date</th><th>Opération</th><th class="right">Montant</th><th>Pièce</th><th>${sel ? "Proposition" : "Affectation"}</th></tr></thead>
       <tbody>${rows.map((t) => `<tr class="click" tabindex="0" onclick="openTx(${t.id})">
-        ${sel ? `<td onclick="event.stopPropagation()"><input type="checkbox" class="row-check" value="${t.id}" aria-label="Sélectionner" onchange="this.checked?SELECTED.add(${t.id}):SELECTED.delete(${t.id});updateBulk()"></td>` : ""}
-        <td>${d(t.date)}</td><td>${esc(t.counterparty || "")}</td><td class="muted">${esc(t.label || "")}${t.note ? `<div class="small">${esc(t.note)}</div>` : ""}</td>
-        <td>${eurSigned(t.amount_cents)}</td><td>${docCell(t)}</td>
-        <td class="small">${t.allocations.length ? t.allocations.map((a) => a.target_type === "depense" && a.amount_cents > 0 ? `<span class="pos">Remboursement reçu</span>${a.category ? " · " + esc(a.category) : ""}` : esc(a.category || allocLabel(a))).join(", ") + " " + badge(t.status)
+        ${sel ? `<td class="c" onclick="event.stopPropagation()"><input type="checkbox" class="row-check" value="${t.id}" aria-label="Sélectionner" onchange="this.checked?SELECTED.add(${t.id}):SELECTED.delete(${t.id});updateBulk()"></td>` : ""}
+        <td>${d(t.date)}</td><td class="m">${whoCell(t.counterparty || t.label, t.date, t.counterparty ? t.label : "", t.note)}</td>
+        <td class="num v"><b>${eurSigned(t.amount_cents)}</b></td><td class="w">${docCell(t)}</td>
+        <td class="small x">${t.allocations.length ? t.allocations.map((a) => a.target_type === "depense" && a.amount_cents > 0 ? `<span class="pos">Remboursement reçu</span>${a.category ? " · " + esc(a.category) : ""}` : esc(a.category || allocLabel(a))).join(", ") + " " + badge(t.status)
           : (t.suggestion ? `<span class="muted">${esc(t.suggestion.explanation)}</span>` : badge(t.status))}</td></tr>`).join("")}</tbody>
     </table>${rows.length ? "" : emptyState(tab === "a_traiter" ? "Tout est catégorisé." : "Aucune opération. Synchronisez Qonto ou importez un relevé CSV.", tab === "a_traiter" ? "check" : "bank")}</div>`;
 }
+/** Première colonne des listes : pastille aux initiales, nom, puis date (téléphone) et libellé. */
+const whoCell = (name, date, label, note = "", extra = "") => { if (String(label || "").trim().toLowerCase() === String(name || "").trim().toLowerCase()) label = ""; return `<div class="who">${UI.mono(name || "?", UI.hue(name))}<div><b>${esc(name || "Sans nom")}</b>${extra}<div class="small muted"><span class="show-sm">${d(date)}${label ? " · " : ""}</span>${esc(label || "")}${note ? `<br>${esc(note)}` : ""}</div></div></div>`; };
 function updateBulk() {
   const b = $("#bulk-bar"); if (!b) return;
   b.hidden = SELECTED.size === 0; $("#bulk-n").textContent = `${SELECTED.size} opération(s) sélectionnée(s)`;
@@ -447,11 +476,11 @@ async function renderExpenses(p) {
       <select style="width:auto" aria-label="Statut" onchange="location.hash='#/operations?tab=depenses&month=${month}&status='+this.value"><option value="">Tous statuts</option>${["a_valider", "propose_ia", "valide"].map((s) => `<option value="${s}" ${p.status === s ? "selected" : ""}>${STATUS[s][0]}</option>`).join("")}</select>
       <input type="month" style="width:auto" aria-label="Mois" value="${esc(month)}" onchange="location.hash='#/operations?tab=depenses&month='+this.value">
     </div>
-    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Fournisseur</th><th>Libellé</th><th>Catégorie</th><th class="right">HT</th><th class="right">TVA</th><th class="right">TTC</th><th>Paiement</th><th>Pièce</th><th>Statut</th></tr></thead>
-    <tbody>${rows.map((x) => `<tr class="click" tabindex="0" onclick="openExpense(${x.id})"><td>${d(x.date)}</td><td>${esc(x.supplier_name || "")}</td><td class="muted">${esc(x.label)}${x.ttc_cents < 0 ? ` <span class="badge b-ok" title="Vient en déduction de vos charges">Remboursement reçu</span>` : ""}</td><td>${esc(x.category || "–")}</td>
-      <td class="num">${expAmt(x, x.ht_cents)}</td><td class="num">${expAmt(x, x.vat_cents)}${x.vat_recovery < 100 && x.vat_cents ? ` <span class="badge plain" title="TVA non récupérable">NR</span>` : ""}</td><td class="num">${expAmt(x, x.ttc_cents)}</td>
-      <td class="small">${PAYMENT[x.payment_method]}</td><td>${expDocCell(x)}</td><td>${badge(x.status)}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><td colspan="4">Total net (remboursements reçus déduits, hors dépenses personnelles)</td><td class="num">${netAmt(total.ht)}</td><td></td><td class="num">${netAmt(total.ttc)}</td><td colspan="3"></td></tr></tfoot></table>
+    <div class="table-wrap"><table class="list"><thead><tr><th>Date</th><th>Dépense</th><th>Catégorie</th><th class="right">HT et TVA</th><th class="right">TTC</th><th>Pièce</th><th>Statut</th></tr></thead>
+    <tbody>${rows.map((x) => `<tr class="click" tabindex="0" onclick="openExpense(${x.id})"><td>${d(x.date)}</td><td class="m">${whoCell(x.supplier_name || x.label, x.date, x.supplier_name ? x.label : "", "", x.ttc_cents < 0 ? ` <span class="badge b-ok" title="Vient en déduction de vos charges">Remboursement reçu</span>` : "")}</td><td class="x">${esc(x.category || "–")}<div class="small muted hide-sm">${PAYMENT[x.payment_method]}</div><span class="show-sm"> · ${badge(x.status)}</span></td>
+      <td class="num">${expAmt(x, x.ht_cents)}<div class="small muted">${x.vat_cents ? `TVA ${expAmt(x, x.vat_cents)}` : "Sans TVA"}${x.vat_recovery < 100 && x.vat_cents ? ` <span class="badge plain" title="TVA non récupérable">NR</span>` : ""}</div></td><td class="num v"><b>${expAmt(x, x.ttc_cents)}</b></td>
+      <td class="w">${expDocCell(x)}</td><td>${badge(x.status)}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="3" class="m">Total net (remboursements reçus déduits, hors dépenses personnelles)</td><td class="num">${netAmt(total.ht)}</td><td class="num v">${netAmt(total.ttc)}</td><td colspan="2"></td></tr></tfoot></table>
     ${rows.length ? "" : emptyState("Aucune dépense sur cette période.", "card")}</div>`;
 }
 
@@ -487,11 +516,11 @@ async function renderMileage(p) {
     <div class="toolbar" style="margin-top:22px"><h2 style="margin:0">Trajets ${year}</h2><span class="spacer"></span>
       <select style="width:auto" aria-label="Année" onchange="location.hash='#/operations?tab=km&year='+this.value">${[year - 1, year, year + 1].map((y) => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select>
       <a class="btn" href="/api/mileage/pdf?year=${year}" target="_blank">${ic("download")}État annuel (PDF)</a></div>
-    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Trajet</th><th>Motif</th><th class="right">Km</th><th class="right">Indemnité</th><th></th></tr></thead>
-      <tbody>${m.trips.map((t) => `<tr><td>${d(t.date)}</td><td>${esc(t.from_place)} ${t.round_trip ? "⇄" : "→"} ${esc(t.to_place)}</td><td class="muted">${esc(t.purpose)}</td>
-        <td class="num">${kmf(t.km_x10 * (t.round_trip ? 2 : 1))}</td><td class="num">${eur(t.amount_cents)}</td>
-        <td class="right"><button class="ghost icon sm" aria-label="Supprimer le trajet" onclick="delTrip(${t.id})">${ic("x")}</button></td></tr>`).join("")}</tbody>
-      <tfoot><tr><td colspan="3">Total</td><td class="num">${kmf(m.km_x10)}</td><td class="num">${eur(m.amount_cents)}</td><td></td></tr></tfoot></table>
+    <div class="table-wrap"><table class="list"><thead><tr><th>Date</th><th>Trajet</th><th>Motif</th><th class="right">Km</th><th class="right">Indemnité</th><th></th></tr></thead>
+      <tbody>${m.trips.map((t) => `<tr><td>${d(t.date)}</td><td class="m">${esc(t.from_place)} ${t.round_trip ? "⇄" : "→"} ${esc(t.to_place)}<div class="small muted show-sm">${d(t.date)} · ${esc(t.purpose)}</div></td><td class="muted">${esc(t.purpose)}</td>
+        <td class="num w">${kmf(t.km_x10 * (t.round_trip ? 2 : 1))}<span class="show-sm"> km</span></td><td class="num v">${eur(t.amount_cents)}</td>
+        <td class="right x"><button class="ghost icon sm" aria-label="Supprimer le trajet" onclick="delTrip(${t.id})">${ic("x")}</button></td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="3" class="m">Total</td><td class="num w">${kmf(m.km_x10)}<span class="show-sm"> km</span></td><td class="num v">${eur(m.amount_cents)}</td><td></td></tr></tfoot></table>
       ${m.trips.length ? "" : emptyState("Aucun trajet enregistré cette année.", "route")}</div>
     <div class="panel panel-pad" style="margin-top:16px"><h3 style="margin-top:0">Règles</h3><ul class="small muted" style="margin:0;padding-left:18px">${m.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>`;
   $("#kmr").onsubmit = async (e) => {
@@ -549,7 +578,7 @@ async function openTx(id) {
     <div class="cards" style="grid-template-columns:1fr 1fr 1fr"><div class="card"><div class="label">Montant</div><div class="value">${eurSigned(t.amount_cents)}</div></div>
       <div class="card"><div class="label">Date</div><div class="value" style="font-size:18px">${d(t.date)}</div></div>
       <div class="card"><div class="label">Statut</div><div style="margin-top:8px">${badge(t.status)}</div></div></div>
-    <dl class="kv" style="margin-top:14px"><dt>Libellé</dt><dd>${esc(t.label || "")}</dd><dt>Type d'opération</dt><dd>${esc(t.operation_type || "")}</dd>
+    <dl class="kv" style="margin-top:14px"><dt>Libellé</dt><dd>${esc(t.label || "")}</dd><dt>Type d'opération</dt><dd>${esc(OP_TYPES[t.operation_type] || t.operation_type || "")}</dd>
       <dt>Référence</dt><dd>${esc(t.reference || "")}</dd><dt>Source</dt><dd>${esc(t.source)} · <span class="mono small">${esc(t.external_id)}</span></dd>
       ${t.qonto_vat_cents ? `<dt>TVA indiquée dans Qonto</dt><dd>${eur(t.qonto_vat_cents)} (${esc(t.qonto_vat_rate || "")} %)</dd>` : ""}
       <dt>Justificatif</dt><dd>${t.documents.filter((x) => x.kind !== "alias").length ? t.documents.filter((x) => x.kind !== "alias").map(docLink).join(", ") : (t.amount_cents < 0 ? attachButton("tx", t.id) : `<span class="muted">Non requis pour un encaissement</span>`)}</dd></dl>
@@ -629,11 +658,11 @@ ROUTES.recettes = async (p) => {
   const rows = await api("/api/invoices");
   const tot = rows.filter((r) => r.kind === "facture").reduce((a, r) => a + r.remaining_cents, 0);
   $("#view").innerHTML = `
-    <p class="muted">Une facture émise n'est pas un encaissement : elle devient « payée » lorsqu'un virement Qonto lui est rapproché. Reste à encaisser : <b>${eur(tot)}</b>.</p>
-    <div class="table-wrap"><table><thead><tr><th>Numéro</th><th>Date</th><th>Client</th><th class="right">HT</th><th class="right">TVA</th><th class="right">TTC</th><th class="right">Reste dû</th><th>Statut</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr class="click" tabindex="0" onclick="openInvoice(${r.id})"><td class="mono">${esc(r.number)}${r.kind === "avoir" ? ` <span class="badge b-info">Avoir</span>` : Number(r.is_deposit) ? ` <span class="badge b-info">Acompte</span>` : ""}</td><td>${d(r.issue_date)}</td><td>${esc(r.client)}</td>
-      <td class="num">${eur(r.kind === "avoir" ? -r.ht_cents : r.ht_cents)}</td><td class="num">${eur(r.kind === "avoir" ? -r.vat_cents : r.vat_cents)}</td><td class="num">${eur(r.kind === "avoir" ? -r.ttc_cents : r.ttc_cents)}</td>
-      <td class="num">${r.kind === "facture" ? eur(r.remaining_cents) : ""}</td><td>${badge(r.payment_status)}</td></tr>`).join("")}</tbody></table>
+    <section class="hero-panel"><div class="hero-label">Reste à encaisser${EYE}</div><div class="hero-value">${UI.big(tot)}</div><div class="hero-sub"><span>Une facture émise n'est pas un encaissement : elle devient « payée » lorsqu'un virement Qonto lui est rapproché.</span></div></section>
+    <div class="table-wrap"><table class="list"><thead><tr><th>Client</th><th>Date</th><th class="right">HT</th><th class="right">TVA</th><th class="right">TTC</th><th class="right">Reste dû</th><th>Statut</th></tr></thead>
+    <tbody>${rows.map((r) => `<tr class="click" tabindex="0" onclick="openInvoice(${r.id})"><td class="m">${whoCell(r.client, r.issue_date, r.number, "", r.kind === "avoir" ? ` <span class="badge b-info">Avoir</span>` : Number(r.is_deposit) ? ` <span class="badge b-info">Acompte</span>` : "")}</td><td>${d(r.issue_date)}</td>
+      <td class="num">${eur(r.kind === "avoir" ? -r.ht_cents : r.ht_cents)}</td><td class="num">${eur(r.kind === "avoir" ? -r.vat_cents : r.vat_cents)}</td><td class="num v"><b>${eur(r.kind === "avoir" ? -r.ttc_cents : r.ttc_cents)}</b></td>
+      <td class="num">${r.kind === "facture" ? eur(r.remaining_cents) : ""}</td><td class="w">${badge(r.payment_status)}</td></tr>`).join("")}</tbody></table>
     ${rows.length ? "" : emptyState("Aucune facture. Créez votre première facture ou importez un PDF.", "invoice")}</div>`;
   if (p.id) openInvoice(Number(p.id));
 };
@@ -941,13 +970,13 @@ ROUTES.associe = async () => {
     </div>
     ${a.solde_cents < 0 ? `<div class="alert bad">${esc(a.sens)}</div>` : ""}
     <div class="alert info" style="margin-top:14px">Un apport en compte courant n'est ni un chiffre d'affaires ni une augmentation de capital : c'est une dette de la société envers vous (compte 455), remboursable à tout moment. Une augmentation de capital passe par une décision et des formalités spécifiques.</div>
-    ${a.en_attente_de_virement.length ? `<h2>En attente de rapprochement avec Qonto</h2><div class="table-wrap"><table>${a.en_attente_de_virement.map((m) => `<tr><td>${d(m.date)}</td><td>${esc(m.type)}</td><td class="num">${eur(m.amount_cents)}</td><td>${esc(m.comment || "")}</td><td class="right"><button class="sm" onclick="linkMovement(${m.id}, ${m.type === "remboursement" ? -m.amount_cents : m.amount_cents}, '${m.date}')">Rapprocher</button> <button class="sm ghost" onclick="delMovement(${m.id})">Supprimer</button></td></tr>`).join("")}</table></div>` : ""}
+    ${a.en_attente_de_virement.length ? `<h2>En attente de rapprochement avec Qonto</h2><div class="table-wrap"><table class="list">${a.en_attente_de_virement.map((m) => `<tr><td>${d(m.date)}</td><td class="m">${esc(m.type[0].toUpperCase() + m.type.slice(1))}<div class="small muted show-sm">${d(m.date)}</div></td><td class="num v">${eur(m.amount_cents)}</td><td>${esc(m.comment || "")}</td><td class="right x"><button class="sm" onclick="linkMovement(${m.id}, ${m.type === "remboursement" ? -m.amount_cents : m.amount_cents}, '${m.date}')">Rapprocher</button> <button class="sm ghost" onclick="delMovement(${m.id})">Supprimer</button></td></tr>`).join("")}</table></div>` : ""}
     <h2>Mouvements du compte courant (455)</h2>
-    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Opération</th><th class="right">Apport / avance</th><th class="right">Remboursement</th></tr></thead>
-    <tbody>${a.mouvements.map((m) => `<tr><td>${d(m.date)}</td><td>${esc(m.line_label || m.label)} <span class="muted small">${esc(m.journal)}</span></td><td class="num">${m.credit_cents ? eur(m.credit_cents) : ""}</td><td class="num">${m.debit_cents ? eur(m.debit_cents) : ""}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><td colspan="2">Solde (positif : la société vous doit)</td><td colspan="2" class="num">${eur(a.solde_cents)}</td></tr></tfoot></table>
+    <div class="table-wrap"><table class="list"><thead><tr><th>Date</th><th>Opération</th><th class="right">Apport / avance</th><th class="right">Remboursement</th></tr></thead>
+    <tbody>${a.mouvements.map((m) => `<tr><td>${d(m.date)}</td><td class="m">${esc(m.line_label || m.label)} <span class="muted small">${esc(m.journal)}</span><div class="small muted show-sm">${d(m.date)}</div></td><td class="num v">${m.credit_cents ? eur(m.credit_cents) : ""}</td><td class="num v">${m.debit_cents ? `<span class="show-sm">-</span>${eur(m.debit_cents)}` : ""}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="2" class="m">Solde (positif : la société vous doit)</td><td colspan="2" class="num v">${eur(a.solde_cents)}</td></tr></tfoot></table>
     ${a.mouvements.length ? "" : emptyState("Aucun mouvement.", "user")}</div>
-    ${a.perso_expenses.length ? `<h2>Dépenses payées personnellement</h2><div class="table-wrap"><table>${a.perso_expenses.map((x) => `<tr class="click" tabindex="0" onclick="location.hash='#/depenses?id=${x.id}'"><td>${d(x.date)}</td><td>${esc(x.supplier_name || "")} ${esc(x.label)}</td><td>${esc(x.category || "")}</td><td class="num">${eur(x.ttc_cents)}</td></tr>`).join("")}</table></div>` : ""}`;
+    ${a.perso_expenses.length ? `<h2>Dépenses payées personnellement</h2><div class="table-wrap"><table class="list">${a.perso_expenses.map((x) => `<tr class="click" tabindex="0" onclick="location.hash='#/depenses?id=${x.id}'"><td>${d(x.date)}</td><td class="m">${esc(x.supplier_name || "")} ${esc(x.label)}<div class="small muted show-sm">${d(x.date)} · ${esc(x.category || "")}</div></td><td>${esc(x.category || "")}</td><td class="num v">${eur(x.ttc_cents)}</td></tr>`).join("")}</table></div>` : ""}`;
 };
 function movementForm(type) {
   openModal(`<h2 style="margin-top:0">${type === "apport" ? "Apport personnel" : "Remboursement de compte courant"}</h2><form id="mvf">
@@ -993,10 +1022,10 @@ ROUTES.tva = async (p) => {
     <tr class="total"><td>Total</td><td class="num">${eur(ex.collectee_cents)}</td><td class="num">${eur(ex.deductible_cents)}</td><td class="num">${eurSigned(ex.solde_cents)}</td></tr></tbody></table></div></details>
     ${taxp.length ? `<h2>Paiements aux impôts de l'exercice</h2>
       <p class="small muted" style="margin-top:0">La TVA payée n'est pas une charge : elle compte dans la TVA déjà payée. La CFE est une charge, sans TVA. En cas de doute, la référence du prélèvement indique l'impôt : « TVA » et « 3310CA3 » désignent une déclaration de TVA.</p>
-      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Opération</th><th class="right">Montant</th><th>Classement actuel</th><th></th></tr></thead><tbody>
-      ${taxp.map((t) => `<tr><td>${d(t.date)}</td><td>${esc(t.label)}<div class="small muted">${esc([t.detail, t.reference].filter(Boolean).join(" · "))}</div></td><td class="num">${eurSigned(t.amount_cents)}</td>
-        <td>${(t.is_vat || t.is_tax) && t.is_office ? `<span class="badge b-ok">${esc(t.classement)}</span>` : `<span class="badge b-warn">${esc(t.classement)}</span>`}</td>
-        <td class="right">${t.amount_cents > 0 ? "" : !t.is_office && t.similar ? `<button class="sm primary" onclick="fixTaxPayment(${t.id},'similar')">Reclasser en « ${esc(t.similar.name)} »</button>`
+      <div class="table-wrap"><table class="list"><thead><tr><th>Date</th><th>Opération</th><th class="right">Montant</th><th>Classement actuel</th><th></th></tr></thead><tbody>
+      ${taxp.map((t) => `<tr><td>${d(t.date)}</td><td class="m">${esc(t.label)}<div class="small muted"><span class="show-sm">${d(t.date)} · </span>${esc([t.detail, t.reference].filter(Boolean).join(" · "))}</div></td><td class="num v">${eurSigned(t.amount_cents)}</td>
+        <td class="x">${(t.is_vat || t.is_tax) && t.is_office ? `<span class="badge b-ok">${esc(t.classement)}</span>` : `<span class="badge b-warn">${esc(t.classement)}</span>`}</td>
+        <td class="right x">${t.amount_cents > 0 ? "" : !t.is_office && t.similar ? `<button class="sm primary" onclick="fixTaxPayment(${t.id},'similar')">Reclasser en « ${esc(t.similar.name)} »</button>`
           : `<select class="taxsel" aria-label="Nature du paiement du ${d(t.date)}" onchange="fixTaxPayment(${t.id},this.value,this)"><option value="">${t.is_vat || t.is_tax ? "Modifier…" : "Préciser…"}</option>${t.is_vat ? "" : `<option value="tva">C'est de la TVA</option>`}<option value="cfe">C'est la CFE</option><option value="is">C'est l'impôt sur les sociétés</option><option value="autre">Autre dépense…</option></select>`}</td></tr>`).join("")}
       </tbody></table></div>` : ""}
     <h2>Période de déclaration</h2>` : "";
@@ -1423,11 +1452,12 @@ function openSearch() {
   const input = $("#sq"); input.focus();
   let timer; input.oninput = () => { clearTimeout(timer); timer = setTimeout(async () => {
     if (input.value.length < 2) return; const r = await api(`/api/search?q=${encodeURIComponent(input.value)}`);
-    const sec = (title, items, fn) => items.length ? `<h3>${title}</h3>${items.map(fn).join("")}` : "";
-    $("#sr").innerHTML = sec("Opérations", r.transactions, (t) => `<div><a href="#/banque?tx=${t.id}" onclick="closeModal()">${d(t.date)} · ${esc(t.counterparty || t.label)} · ${eur(t.amount_cents)}</a></div>`) +
-      sec("Dépenses", r.depenses, (x) => `<div><a href="#/depenses?id=${x.id}" onclick="closeModal()">${d(x.date)} · ${esc(x.supplier_name || "")} ${esc(x.label)} · ${eur(x.ttc_cents)}</a></div>`) +
-      sec("Factures", r.factures, (x) => `<div><a href="#/recettes?id=${x.id}" onclick="closeModal()">${esc(x.number)} · ${esc(x.client)} · ${eur(x.ttc_cents)}</a></div>`) +
-      sec("Pièces", r.pieces, (x) => `<div><a href="/api/documents/${x.id}/file" target="_blank">${esc(x.original_name)} ${x.amount_cents ? "· " + eur(x.amount_cents) : ""}</a></div>`) || `<p class="muted">Aucun résultat.</p>`;
+    const sec = (title, items, fn) => items.length ? `<h3>${title}</h3><ul class="rows">${items.map(fn).join("")}</ul>` : "";
+    const row = (href, name, sub, amt, blank) => `<li>${UI.mono(name, UI.hue(name))}<a class="name" href="${href}" ${blank ? 'target="_blank"' : 'onclick="closeModal()"'}>${esc(name)}<small>${esc(sub)}</small></a><span class="num">${amt}</span></li>`;
+    $("#sr").innerHTML = sec("Opérations", r.transactions, (t) => row(`#/banque?tx=${t.id}`, t.counterparty || t.label, d(t.date), eur(t.amount_cents))) +
+      sec("Dépenses", r.depenses, (x) => row(`#/depenses?id=${x.id}`, x.supplier_name || x.label, `${d(x.date)} · ${x.label}`, eur(x.ttc_cents))) +
+      sec("Factures", r.factures, (x) => row(`#/recettes?id=${x.id}`, x.client, x.number, eur(x.ttc_cents))) +
+      sec("Pièces", r.pieces, (x) => row(`/api/documents/${x.id}/file`, x.original_name, "Justificatif", x.amount_cents ? eur(x.amount_cents) : "", true)) || `<p class="muted">Aucun résultat.</p>`;
   }, 200); };
 }
 

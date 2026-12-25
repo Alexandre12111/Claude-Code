@@ -92,8 +92,23 @@ class AC_Reports {
 		array( 'impot', 'Impôt sur les bénéfices', array( '69' ) ),
 	);
 
-	public static function income_statement( ?string $start, ?string $end ): array {
-		$tb       = self::trial_balance( $start, $end )['rows'];
+	/** Recettes, dépenses et résultat de chaque mois, avec les mêmes règles que le compte de résultat (une seule requête). */
+	public static function by_month( string $start, string $end ): array {
+		$tb = array();
+		foreach ( AC_DB::q( 'SELECT LEFT(e.date,7) m, l.account, SUM(l.debit_cents) - SUM(l.credit_cents) solde FROM {entry_lines} l JOIN {entries} e ON e.id=l.entry_id
+			WHERE e.date>=? AND e.date<=? AND (l.account LIKE ? OR l.account LIKE ?) GROUP BY LEFT(e.date,7), l.account', array( $start, $end, '6%', '7%' ) ) as $r ) {
+			$tb[ $r['m'] ][] = array( 'account' => $r['account'], 'label' => '', 'solde' => (int) $r['solde'] );
+		}
+		$out = array();
+		for ( $m = substr( $start, 0, 7 ); $m <= substr( $end, 0, 7 ); $m = gmdate( 'Y-m', strtotime( $m . '-01 +1 month' ) ) ) {
+			$i     = self::income_statement( null, null, $tb[ $m ] ?? array() );
+			$out[] = array( 'month' => $m, 'recettes_cents' => $i['chiffre_affaires'], 'depenses_cents' => $i['total_charges'] - $i['impot'], 'resultat_cents' => $i['resultat_avant_impot'] );
+		}
+		return $out;
+	}
+
+	public static function income_statement( ?string $start, ?string $end, ?array $tb = null ): array {
+		$tb       = $tb ?? self::trial_balance( $start, $end )['rows'];
 		$sections = array();
 		$s        = array();
 		foreach ( self::IS_SECTIONS as list( $key, $label, $prefixes ) ) {
