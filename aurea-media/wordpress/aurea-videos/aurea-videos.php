@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aurea Vidéos
  * Description: Statistiques, commentaires et vidéos à venir sur Instagram, Facebook, TikTok, YouTube et la fiche Google. Adresse : /stats
- * Version: 1.0.1
+ * Version: 1.1.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Aurea Media
@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'AV_VERSION', '1.0.1' );
+define( 'AV_VERSION', '1.1.0' );
 define( 'AV_DIR', __DIR__ );
 define( 'AV_URL', plugin_dir_url( __FILE__ ) );
 // « videos » est déjà redirigé vers la page Motion Design pour les visiteurs du site.

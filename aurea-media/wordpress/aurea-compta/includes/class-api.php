@@ -125,6 +125,12 @@ class AC_Api {
 			array( 'POST', 'month/([\d-]+)/close', 'month_close' ),
 			array( 'GET', 'month/([\d-]+)/export', 'month_export' ),
 			array( 'GET', 'closing/prepare', 'closing_prepare' ),
+			array( 'GET', 'closing/path', 'path' ),
+			array( 'POST', 'closing/(\d+)/step', 'path_step' ),
+			array( 'POST', 'closing/(\d+)/answer', 'path_answer' ),
+			array( 'POST', 'closing/(\d+)/inventory', 'path_add' ),
+			array( 'DELETE', 'closing/(\d+)/inventory/(\d+)', 'path_remove' ),
+			array( 'POST', 'closing/(\d+)/carry', 'path_carry' ),
 			array( 'POST', 'closing/(\d+)/close', 'closing_close' ),
 			array( 'POST', 'closing/(\d+)/allocate', 'closing_allocate' ),
 			array( 'GET', 'closing/(\d+)/export', 'closing_export' ),
@@ -1137,7 +1143,41 @@ class AC_Api {
 	}
 
 	public static function r_closing_close( $r, $id ) {
+		$fy = AC_DB::q1( 'SELECT * FROM {fiscal_years} WHERE id=?', array( (int) $id ) );
+		if ( ! $fy ) {
+			throw new AC_Error( 'Exercice introuvable.' );
+		}
+		if ( $fy['end_date'] >= AC_DB::today() ) {
+			throw new AC_Error( "L'exercice n'est pas terminé : la clôture sera possible après le " . AC_Checks::d( $fy['end_date'] ) . '.' );
+		}
+		AC_Backup::backup( 'avant-cloture' );
 		return AC_Closing::close( (int) $id, (bool) self::q( $r, 'force', false ) );
+	}
+
+	public static function r_path( $r ) {
+		return AC_Parcours::path( self::q( $r, 'fy_id' ), (bool) self::q( $r, 'brief', false ) );
+	}
+
+	public static function r_path_step( $r, $id ) {
+		$d = self::body( $r );
+		return AC_Parcours::confirm( (int) $id, (string) ( $d['etape'] ?? '' ), ! empty( $d['fait'] ), ( $d['date'] ?? '' ) ?: null );
+	}
+
+	public static function r_path_answer( $r, $id ) {
+		$d = self::body( $r );
+		return AC_Parcours::answer( (int) $id, (string) ( $d['question'] ?? '' ), $d['reponse'] ?? null );
+	}
+
+	public static function r_path_add( $r, $id ) {
+		return AC_Parcours::add_entry( (int) $id, self::body( $r ) );
+	}
+
+	public static function r_path_remove( $r, $id, $entry ) {
+		return AC_Parcours::remove_entry( (int) $id, (int) $entry );
+	}
+
+	public static function r_path_carry( $r, $id ) {
+		return AC_Parcours::carry( (int) $id );
 	}
 
 	public static function r_closing_allocate( $r, $id ) {

@@ -143,10 +143,10 @@ class AC_Calendar {
 		return (array) get_option( AC_DB::opt( 'calendar_done' ), array() );
 	}
 
-	public static function set_done( string $key, bool $done ): void {
+	public static function set_done( string $key, bool $done, ?string $date = null ): void {
 		$m = self::done_map();
 		if ( $done ) {
-			$m[ $key ] = AC_DB::today();
+			$m[ $key ] = $date ?: AC_DB::today();
 		} else {
 			unset( $m[ $key ] );
 		}
@@ -213,17 +213,17 @@ class AC_Calendar {
 			$civ  = '12-31' === substr( $end, 5 );
 			$liasse = $civ ? self::business_day_after( ( $ey + 1 ) . '-05-01', 2 ) : self::nth_business_day( self::add_months( $end, 3 ), 1 );
 			$label  = 'exercice clos le ' . date_i18n( 'd/m/Y', strtotime( $end ) );
-			$add( "liasse:{$fy['id']}", $liasse, "Liasse fiscale 2065 et 2033 ($label)", 'Télédéclaration ; 15 jours supplémentaires sont généralement accordés pour un dépôt en ligne. Valeurs à reporter : page Clôture et exports.', '#/cloture', array( 'category' => 'IS' ) );
+			$add( "liasse:{$fy['id']}", $liasse, "Liasse fiscale 2065 et 2033 ($label)", 'Télédéclaration ; 15 jours supplémentaires sont généralement accordés pour un dépôt en ligne. Valeurs à reporter : page Clôture et exports.', '#/cloture?etape=liasse', array( 'category' => 'IS' ) );
 			$solde = $civ ? ( $ey + 1 ) . '-05-15' : self::add_months( $end, 4 ) . '-15'; // exercice civil : 15 mai
-			$add( "is-solde:{$fy['id']}", $solde, "Solde de l'IS (2572-SD) ($label)", "Relevé de solde à déposer et payer, même si aucun impôt n'est dû.", '#/cloture', array( 'category' => 'IS' ) );
+			$add( "is-solde:{$fy['id']}", $solde, "Solde de l'IS (2572-SD) ($label)", "Relevé de solde à déposer et payer, même si aucun impôt n'est dû.", '#/cloture?etape=is', array( 'category' => 'IS' ) );
 			$appr = gmdate( 'Y-m-t', strtotime( self::add_months( $end, 6 ) . '-01' ) );
-			$add( "approbation:{$fy['id']}", $appr, "Approbation des comptes par l'associé unique ($label)", "Dans les 6 mois de la clôture. Associé unique président : le dépôt au greffe des comptes signés vaut approbation.", '#/cloture', array( 'category' => 'Juridique' ) );
+			$add( "approbation:{$fy['id']}", $appr, "Approbation des comptes par l'associé unique ($label)", "Dans les 6 mois de la clôture. Associé unique président : le dépôt au greffe des comptes signés vaut approbation.", '#/cloture?etape=affectation', array( 'category' => 'Juridique' ) );
 			$greffe = gmdate( 'Y-m-t', strtotime( self::add_months( $appr, 2 ) . '-01' ) );
-			$add( "greffe:{$fy['id']}", $greffe, "Dépôt des comptes au greffe ($label)", '2 mois après l\'approbation pour un dépôt en ligne (guichet unique INPI). Déclaration de confidentialité possible (société sous les seuils micro au sens comptable).', 'https://procedures.inpi.fr', array( 'category' => 'Juridique' ) );
+			$add( "greffe:{$fy['id']}", $greffe, "Dépôt des comptes au greffe ($label)", '2 mois après l\'approbation pour un dépôt en ligne (guichet unique INPI). Déclaration de confidentialité possible (société sous les seuils micro au sens comptable).', '#/cloture?etape=greffe', array( 'category' => 'Juridique' ) );
 			if ( (int) $tax['previous_is_cents'] > 300000 ) {
 				foreach ( array( 3, 6, 9, 12 ) as $k => $mo ) {
 					$d = ( $ey + 1 ) . '-' . str_pad( (string) $mo, 2, '0', STR_PAD_LEFT ) . '-15';
-					$add( "is-acompte:{$fy['id']}:$mo", $d, 'Acompte d\'IS n°' . ( $k + 1 ), "L'IS de l'exercice précédent dépasse 3 000 € : acompte trimestriel (2571-SD).", '#/cloture', array( 'category' => 'IS' ) );
+					$add( "is-acompte:{$fy['id']}:$mo", $d, 'Acompte d\'IS n°' . ( $k + 1 ), "L'IS de l'exercice précédent dépasse 3 000 € : acompte trimestriel (2571-SD).", '#/cloture?tab=impot', array( 'category' => 'IS' ) );
 				}
 			}
 		}

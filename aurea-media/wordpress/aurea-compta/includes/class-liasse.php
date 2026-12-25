@@ -56,7 +56,7 @@ class AC_Liasse {
 		$inc     = AC_Reports::income_statement( $fy['start_date'], $fy['end_date'] );
 		$est     = AC_Tax::estimate( $fy );
 		$company = AC_DB::get_setting( 'company' );
-		$taxs    = AC_DB::get_setting( 'tax' );
+		$taxs    = AC_Tax::settings( $fy );
 		$months  = AC_Tax::months( $fy['start_date'], $fy['end_date'] );
 		$S       = function ( $p, $sens = 'debit', $ex = array() ) use ( $tb ) { return self::eur( self::sum( $tb, (array) $p, $sens, $ex ) ); };
 

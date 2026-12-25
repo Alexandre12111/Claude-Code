@@ -10,7 +10,7 @@ const sec = (s) => s >= 3600 ? `${fmt(Math.floor(s / 3600))}${NB}h${NB}${String(
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* stockage plein ou bloqué */ } } };
 
 const P = { home: "M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6", film: "M6 3h12v18H6zM10.5 9v6l4.5-3z", calendar: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4", chat: "M4 5h16v11H9l-5 4z", trend: "M3 17l6-6 4 4 8-9M15 6h6v6", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", refresh: "M20 11a8 8 0 00-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0014.5 3.5L20 15M20 20v-5h-5",
-  sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4", moon: "M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z", menu: "M4 7h16M4 12h16M4 17h16", external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", left: "M15 5l-7 7 7 7", check: "M5 12l5 5 9-10", alert: "M12 3l10 18H2zM12 10v5M12 18v.5", reply: "M10 8V4l-7 7 7 7v-4c5 0 8 1.5 10 5 0-6-3-11-10-11z", face: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9v1.5M15 9v1.5M12 9v4h-1M9 15.5c1.8 1.5 4.2 1.5 6 0", bell: "M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4", edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", copy: "M8 8h12v12H8zM16 8V4H4v12h4" };
+  sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4", moon: "M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z", menu: "M4 7h16M4 12h16M4 17h16", external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", left: "M15 5l-7 7 7 7", check: "M5 12l5 5 9-10", alert: "M12 3l10 18H2zM12 10v5M12 18v.5", reply: "M10 8V4l-7 7 7 7v-4c5 0 8 1.5 10 5 0-6-3-11-10-11z", face: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9v1.5M15 9v1.5M12 9v4h-1M9 15.5c1.8 1.5 4.2 1.5 6 0", bell: "M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4", edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", spark: "M12 3l2.2 6.3L20.5 12l-6.3 2.7L12 21l-2.2-6.3L3.5 12l6.3-2.7z", clock: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2", bulb: "M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z", copy: "M8 8h12v12H8zM16 8V4H4v12h4" };
 const ic = (n) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const NET = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube", google: "Fiche Google" }, NETS = Object.keys(NET), col = (n) => "--n-" + n;
 
@@ -113,6 +113,11 @@ function daily(n) {
 }
 
 // ------------------------------------------------------------ vues
+/** Accueil : la prochaine idée et le prochain jour libre, en une ligne. */
+function homeIdea() {
+  if (X.pub.length < 5) return ""; const M = mread(), f = free(M), k = ideas(M), j = k.keep.find((n) => { const x = MARCHE.find(n)?.key || MARCHE.norm(n); return !k.all.some((v) => MARCHE.job(v)?.key === x); }) || k.list[0]?.name; if (!j) return "";
+  return `<a class="linkcard" href="#/marche?v=idees">${ic("bulb")}<div><b>Prochaine idée : ${esc(j)}</b><span class="small muted">${f.next ? `Jour libre : ${fday(f.next).toLowerCase()}, vers ${f.h} h` : "Voir toutes les idées"}</span></div></a>`;
+}
 const V = {};
 V.accueil = (q) => {
   if (!X.pub.length && !X.next.length) return ["Vue d'ensemble", alerts() + empty("film", "Vos vidéos apparaîtront ici", D.keys.meta || D.keys.buffer ? "La première lecture est en cours. Touchez Actualiser si rien ne vient." : "Connectez Meta et Buffer pour lire vos statistiques.", `<div class="toolbar">${D.keys.meta || D.keys.buffer ? `<button class="primary" data-act="sync">${ic("refresh")}Actualiser</button>` : `<a class="btn primary" href="#/reglages">Connecter mes réseaux</a>`}</div>`)];
@@ -124,6 +129,7 @@ V.accueil = (q) => {
     <div class="cards">${card("Vues par vidéo", n ? fmt(tot / n) : "0", "En moyenne, tous réseaux")}${card("Interactions", fmt(it), tot ? `${fmt(it / tot * 100, 1)}${NB}% des vues` : "J'aime, commentaires, partages, enregistrements")}${card("Commentaires à traiter", fmt(X.todo.length), X.todo.length ? `<a href="#/commentaires">Répondre</a>` : "Tout est traité")}${card("Prochaine vidéo", nx ? `<span style="font-size:.72em">${esc(nx.title)}</span>` : "Aucune", nx ? `${rel(dt(nx.at))}, ${hour(dt(nx.at))}` : "Rien de programmé")}</div>
     ${X.todo.length ? `<div class="when"><h2>À traiter</h2><a class="small" href="#/commentaires">Tous les commentaires</a></div><div class="clist">${X.todo.slice(0, 2).map((c) => comment(c)).join("")}</div>` : ""}
     ${X.next.length ? `<div class="when"><h2>À venir</h2><a class="small" href="#/avenir">${pl(X.next.length, "vidéo prévue", "vidéos prévues")}</a></div><ul class="vlist">${X.next.slice(0, 2).map(nextRow).join("")}</ul>` : ""}
+    ${homeIdea()}
     ${n ? `<div class="split">${panel("D'où viennent les vues", donut(by, { label: "vues", fmt: short }))}${panel("Les plus vues", `<ul class="vlist">${best.map((v) => vrow(v)).join("")}</ul>`, `<a class="small" href="#/videos?tri=views">Toutes</a>`)}</div>` : ""}`,
   seg([["7", "7 j"], ["30", "30 j"], ["tout", "Tout"]], pr, (k) => `#/?p=${k}`)];
 };
@@ -170,11 +176,81 @@ V.commentaires = (q) => {
 };
 V.evolution = (q) => {
   const n = ["7", "90"].includes(q.p) ? +q.p : 30, l = daily(n), tot = l.reduce((a, d) => a + d.parts.reduce((b, p) => b + p[1], 0), 0), sum = (d) => d.parts.reduce((a, p) => a + p[1], 0), best = [...l].sort((a, b) => sum(b) - sum(a))[0], D2 = (s) => new Date(s + "T12:00");
-  const wk = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"].map((w, i) => { const x = X.pub.filter((v) => (dt(v.at).getDay() + 6) % 7 === i); return { w, n: x.length, v: x.length ? x.reduce((a, v) => a + v.views, 0) / x.length : 0 }; }), mx = Math.max(1, ...wk.map((w) => w.v));
   return ["Évolution", `${l.length ? `<section class="hero-panel"><div class="hero-top"><div><div class="hero-label">Vues gagnées sur ${pl(l.length, "jour")}</div><div class="hero-value" data-hv>${big(tot, "vues")}</div><div class="hero-sub" data-hs><span>${fmt(tot / l.length)} par jour en moyenne</span></div></div></div>${chart("e1", { lead: true, axis, wide: 54, label: "Vues gagnées chaque jour", stack: l.map((d) => ({ l: dm(D2(d.day)), parts: d.parts.map((p) => [col(p[0]), p[1]]), tip: `<b>${fday(D2(d.day))}</b>${d.parts.map((p) => tipRow(col(p[0]), NET[p[0]], "+" + fmt(p[1]))).join("")}` })), hero: l.map((d) => ({ v: big(sum(d), "vues"), s: `<b>${fday(D2(d.day))}</b>` })) })}<div class="hero-foot">${legend(X.nets.map((k) => [col(k), NET[k], "sq"]))}</div></section><div class="cards">${card("Meilleure journée", "+" + fmt(sum(best)), fday(D2(best.day)))}${card("Vues par jour", fmt(tot / l.length), "En moyenne")}</div>` : empty("trend", "La courbe démarre demain", "L'application relève vos chiffres chaque jour. Il faut deux relevés pour mesurer une progression.")}
-    ${X.pub.length > 6 ? panel("Vues moyennes selon le jour de publication", `<div class="rank">${wk.map((w) => `<div class="row"><span class="name">${w.w}</span><span class="num"><b>${fmt(w.v)}</b> <span class="muted small">${pl(w.n, "vidéo")}</span></span><div class="track"><div style="width:${w.v / mx * 100}%"></div></div></div>`).join("")}</div>`) : ""}`,
+    ${X.pub.length ? `<a class="linkcard" href="#/marche?v=horaires">${ic("spark")}<div><b>Quel jour et à quelle heure publier ?</b><span class="small muted">Le classement est dans Ce qui marche.</span></div></a>` : ""}`,
   seg([["7", "7 j"], ["30", "30 j"], ["90", "90 j"]], String(n), (k) => `#/evolution?p=${k}`)];
 };
+// ------------------------------------------------------------ ce qui marche
+const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"], wd = (d) => (d.getDay() + 6) % 7;
+const sign = (n) => (n >= .5 ? "+" : "") + fmt(n) + NB + "%", upChip = (n) => chip(Math.abs(n) < 5.5 ? 0 : n, sign(n));
+const mread = (r = "") => (X.m ||= {})[r] ||= MARCHE.read(X.pub, { net: r, now: Date.now(), date: dt });
+/** Heure la plus proche, en heures pleines : 17 h 45 et 18 h 10 vont ensemble. */
+const hr = (d) => Math.round(d.getHours() + d.getMinutes() / 60) % 24;
+const slots = (M) => ({ days: MARCHE.group(M.posts, (x) => wd(dt(x.p.at)), (k) => JOURS[k]), hours: MARCHE.group(M.posts, (x) => hr(dt(x.p.at)), (k) => `Vers ${k} h`) });
+/** Prochains jours sans vidéo prévue, le jour et l'heure qui marchent le mieux d'abord s'ils se détachent. */
+function free(M) {
+  const s = slots(M), vd = MARCHE.verdict(s.days), vh = MARCHE.verdict(s.hours), firm = (v) => ["net", "tendance"].includes(v.level), usual = [...s.hours].sort((a, b) => b.n - a.n)[0], h = (firm(vh) ? vh.best : usual)?.key ?? 18, busy = new Set(X.next.map((v) => day(dt(v.at)))), l = [];
+  X.pub.slice(0, 5).forEach((v) => busy.add(day(dt(v.at))));
+  for (let i = 0; i < 45 && l.length < 14; i++) { const d = new Date(); d.setDate(d.getDate() + i); d.setHours(h, 0, 0, 0); if (d > new Date() && !busy.has(day(d))) l.push(d); }
+  const best = firm(vd) ? l.find((d) => wd(d) === vd.best.key) : null; return { next: l[0], best: best && +best !== +l[0] ? best : null, day: firm(vd) ? vd.best : null, hour: firm(vh) ? vh.best : null, h };
+}
+const rankRow = (g, mx, sub, x = "") => `<div class="row"><span class="name ${x}">${esc(g.label)}</span><span class="num">${upChip(g.up)}</span><span class="small muted sub">${sub}</span><div class="track"><div style="width:${Math.max(2, Math.exp(g.s) / mx * 100)}%"></div></div></div>`;
+const nv = (g) => pl(g.n, "vidéo") + (g.sure ? "" : ", à confirmer");
+const rank = (l, sub = nv, x) => { const mx = Math.max(1, ...l.map((g) => Math.exp(g.s))); return `<div class="rank marche">${l.map((g) => rankRow(g, mx, sub(g), x)).join("")}</div>`; };
+/** Phrase de conclusion, qui dit franchement quand l'écart peut être du hasard. */
+const says = (v, one, what) => v.level === "net" ? `<b>${esc(one(v.best))}</b> se détache nettement : ${sign(v.best.up)} de vues par rapport à d'habitude.` : v.level === "tendance" ? `<b>${esc(one(v.best))}</b> semble devant, ${sign(v.best.up)}, mais l'écart est encore fragile.` : v.level === "proche" ? `Pas de différence nette entre ${what} pour le moment. Inutile de vous forcer.` : `Pas encore assez de vidéos pour comparer ${what}. Il en faut au moins trois de chaque côté.`;
+const verdict = (v, one, what) => `<p class="says ${v.level === "net" ? "sure" : ""}">${ic(v.level === "net" ? "check" : v.level === "tendance" ? "trend" : "clock")}<span>${says(v, one, what)}</span></p>`;
+const HOW = `<p class="hint">Chaque vidéo est comparée à vos autres vidéos du même réseau publiées à la même période. +100${NB}% veut dire deux fois plus de vues que d'habitude. Les vidéos de moins de trois jours attendent d'avoir fait leurs vues.</p>`;
+const MT = [["metiers", "Métiers"], ["accroches", "Accroches"], ["horaires", "Horaires"], ["idees", "Idées"]];
+/** Meilleurs modèles d'accroche à remplir avec un métier : les plus sûrs d'abord, sinon le plus utilisé. */
+const hooks = (M) => { const g = MARCHE.group(M.rows, (r) => r.hook?.open ? r.hook.key : null, (k, l) => [...l].sort((a, b) => b.v.at.localeCompare(a.v.at))[0].hook.text); return g.filter((x) => x.sure && x.s > -.05).concat(g.filter((x) => !x.sure && x.s > 0).sort((a, b) => b.s - a.s)).slice(0, 3); };
+function ideas(M) {
+  const all = Object.values(X.v).filter((v) => v.posts.length), o = { all, comments: D.comments, drop: D.ideas?.drop || [], date: dt }, k = D.ideas?.keep || [];
+  return { list: MARCHE.ideas({ ...o, rows: M.rows, keep: k, month: new Date().getMonth() + 1 }), again: MARCHE.again(M.rows, all, { ...o, drop: [...o.drop, ...k] }), keep: k, all };
+}
+let MORE = 6, ALLMET = false;
+V.marche = (q) => {
+  const t = MT.some((x) => x[0] === q.v) ? q.v : "metiers", nets = X.nets.filter((n) => n !== "google"), r = nets.includes(q.r) ? q.r : "", M = mread(t === "idees" ? "" : r), few = M.rows.length < 5;
+  const bar = `<div class="toolbar">${seg(MT, t, (k) => `#/marche?v=${k}${r ? "&r=" + r : ""}`)}${t !== "idees" && nets.length > 1 ? `<span class="spacer"></span><select id="mnet" data-v="${t}" style="width:auto" aria-label="Réseau"><option value="">Tous les réseaux</option>${nets.map((n) => `<option value="${n}" ${r === n ? "selected" : ""}>${NET[n]}</option>`).join("")}</select>` : ""}</div>`;
+  if (few && t !== "idees") return ["Ce qui marche", bar + empty("spark", "Encore un peu de patience", `Il faut au moins cinq vidéos de plus de trois jours${r ? " sur " + NET[r] : ""} pour comparer. ${M.rows.length || M.young ? `Vous en avez ${fmt(M.rows.length)}${M.young ? `, et ${pl(M.young, "vidéo récente", "vidéos récentes")} en attente` : ""}.` : ""}`)];
+  return ["Ce qui marche", bar + MV[t](M, r)];
+};
+const MV = {
+  metiers: (M) => {
+    const j = M.rows.filter((x) => x.job), fam = MARCHE.group(j, (x) => x.job.fam === "Autres métiers" ? null : x.job.fam), jobs = MARCHE.group(j, (x) => x.job.key, (k, l) => l[0].job.name).sort((a, b) => b.s - a.s), ask = MARCHE.asked(D.comments), n = jobs.length, cut = n > 12 && !ALLMET;
+    if (!j.length) return empty("film", "Aucun métier reconnu", "L'application lit le métier dans « Si j'étais... » ou dans le nom de la vidéo. Vous pouvez renommer une vidéo depuis sa page.");
+    const li = (g) => { const v = [...g.list].sort((a, b) => b.v.at.localeCompare(a.v.at))[0].v, w = g.list.reduce((a, x) => a + x.views, 0), c = ask[g.key]; return `<li><a class="vrow" href="${go(v.id)}">${thumb(v)}<div><b>${esc(g.label)}</b><span class="small muted">${fmt(w)}${NB}vues${g.n > 1 ? `, ${g.n}${NB}vidéos` : ""}${c ? `, cité par ${pl(c, "personne")}` : ""}</span></div><div class="r">${upChip(g.up)}</div></a></li>`; };
+    return `${panel("Les familles de métiers", verdict(MARCHE.verdict(fam), (g) => g.label, "les familles de métiers") + rank(fam))}
+      <div class="when"><h2>Métier par métier</h2><span class="small muted">${pl(n, "métier")}</span></div><ul class="vlist">${(cut ? [...jobs.slice(0, 7), ...jobs.slice(-3)] : jobs).map((g, i) => (cut && i === 7 ? `<li class="gap"><button class="sm ghost" data-act="allmet">Voir les ${n - 10} autres métiers</button></li>` : "") + li(g)).join("")}</ul>${HOW}`;
+  },
+  accroches: (M) => {
+    const g = MARCHE.group(M.rows, (x) => x.hook?.key, (k, l) => [...l].sort((a, b) => b.v.at.localeCompare(a.v.at))[0].hook.text), rep = g.filter((x) => x.n > 1), solo = g.filter((x) => x.n === 1).sort((a, b) => b.s - a.s), tr = MARCHE.traits(M.rows), sub = (x) => [nv(x), x.skip !== null ? `${fmt(x.skip)}${NB}% passent vite` : "", x.avg !== null ? `${sec(x.avg)} regardées` : ""].filter(Boolean).join(", ");
+    const sk = M.rows.filter((x) => x.skip !== null), top = [...sk].sort((a, b) => a.skip - b.skip).slice(0, 3);
+    if (!g.length) return empty("chat", "Aucun texte à comparer", "L'application lit la première phrase du texte de vos vidéos.");
+    return `${panel("Vos phrases d'accroche", `${rep.length ? verdict(MARCHE.verdict(g), () => "Votre première accroche", "vos accroches") : `<p class="says">${ic("clock")}<span>Chaque vidéo a sa propre phrase. Réutilisez une même accroche sur trois métiers pour savoir si elle marche.</span></p>`}${rep.length === 1 && !solo.length ? `<p class="says">${ic("bulb")}<span>Toutes vos vidéos commencent par la même phrase. Essayez en une deuxième sur trois métiers pour comparer.</span></p>` : ""}${rank([...rep, ...solo].slice(0, 8), sub, "wrap")}`)}
+      ${tr.length ? panel("Ce que contient la phrase", `<div class="traits">${tr.map((x) => `<div><b>${x.label}</b><span class="small muted">${pl(x.n, "vidéo")} avec${x.level === "net" ? ", écart net" : x.level === "tendance" ? ", à confirmer" : ", trop proche pour trancher"}</span>${chip(x.level === "proche" ? 0 : x.diff, sign(x.diff))}</div>`).join("")}</div>`) : ""}
+      ${top.length === 3 ? `<div class="when"><h2>Celles qui retiennent le mieux</h2></div><ul class="vlist">${top.map((x) => `<li><a class="vrow" href="${go(x.v.id)}">${thumb(x.v)}<div><b>${esc(x.v.title)}</b><span class="small muted">Dans les premières secondes sur Instagram</span></div><div class="r"><b>${fmt(x.skip)}${NB}%</b><span class="small muted">passent vite</span></div></a></li>`).join("")}</ul>` : ""}
+      <p class="hint">L'application lit la première phrase du texte publié. Elle n'entend pas ce que vous dites à l'image.</p>${HOW}`;
+  },
+  horaires: (M) => {
+    const s = slots(M), days = JOURS.map((w, i) => s.days.find((g) => g.key === i) || { label: w, n: 0 }), mx = Math.max(1, ...s.days.map((g) => Math.exp(g.s))), vh = MARCHE.verdict(s.hours), one = s.hours.length === 1;
+    const row = (g) => g.n ? rankRow(g, mx, nv(g)) : `<div class="row none"><span class="name">${g.label}</span><span class="num small muted">Jamais essayé</span></div>`;
+    return `<div class="split">${panel("Le jour", verdict(MARCHE.verdict(s.days), (g) => g.label, "les jours") + `<div class="rank marche">${days.map(row).join("")}</div>`)}
+      ${panel("L'heure", (one ? `<p class="says">${ic("bulb")}<span>Vous publiez toujours ${esc(s.hours[0].label.toLowerCase())}. Essayez une autre heure sur trois vidéos, par exemple vers ${s.hours[0].key >= 15 ? "12" : "18"} h, pour savoir si elle marche mieux.</span></p>` : verdict(vh, (g) => g.label, "les heures")) + rank([...s.hours].sort((a, b) => a.key - b.key)))}</div>${HOW}`;
+  },
+  idees: (M) => {
+    const I = ideas(M), f = free(M), h = hooks(M), st = (name) => { const k = MARCHE.find(name)?.key || MARCHE.norm(name), v = I.all.find((x) => MARCHE.job(x)?.key === k && x.posts.some((p) => p.status !== "error")); return v ? (v.pub.length ? ["b-ok", "En ligne", v.id] : ["b-info", "Programmée", v.id]) : null; };
+    const why = (l) => l.length ? `<ul class="why">${l.map((w) => `<li>${ic(w[0])}<span>${esc(w[1])}</span></li>`).join("")}</ul>` : "", phrase = (n, i = 0) => h.length ? MARCHE.fill(h[i % h.length].label, n) : `Si j'étais ${n[0].toLowerCase() + n.slice(1)}, voici`;
+    const say = (n, i) => { const x = phrase(n, i); return `<div class="say"><span>${esc(x)}</span><button class="icon-btn" data-act="copy" data-t="${esc(x)}" aria-label="Copier l'accroche pour ${esc(n)}">${ic("copy")}</button></div>`; };
+    return `<section class="hero-panel slot"><div class="hero-label">Prochain jour libre</div><div class="hero-value">${f.next ? fday(f.next) : "Aucun"}</div><div class="hero-sub"><span>${f.next ? `Vers ${f.h} h, ${f.hour ? "votre meilleure heure" : "votre heure habituelle"}.${f.best ? ` Votre meilleur jour libre : ${fday(f.best).toLowerCase()}.` : ""}` : "Tout est programmé pour les prochaines semaines."}</span></div></section>
+      ${I.keep.length ? `<div class="when"><h2>Mes idées gardées</h2><span class="small muted">${pl(I.keep.length, "idée")}</span></div><ul class="ideas">${I.keep.map((n, i) => { const s = st(n); return `<li class="idea kept"><div class="top"><b>${esc(n)}</b>${s ? `<a class="badge ${s[0]}" href="${go(s[2])}">${s[1]}</a>` : ""}</div>${s ? "" : say(n, i)}<div class="bt"><button class="sm ghost" data-act="idea" data-n="${esc(n)}" data-to="">${s ? "Retirer, c'est fait" : "Retirer"}</button></div></li>`; }).join("")}</ul>` : ""}
+      <div class="when"><h2>À tourner ensuite</h2></div><ul class="ideas">${I.list.slice(0, MORE).map((j, i) => `<li class="idea"><div class="top"><b>${esc(j.name)}</b><span class="small muted">${esc(j.fam)}</span></div>${why(j.why)}${say(j.name, i)}<div class="bt"><button class="sm primary" data-act="idea" data-n="${esc(j.name)}" data-to="keep">Garder</button><button class="sm ghost" data-act="idea" data-n="${esc(j.name)}" data-to="drop">Pas pour moi</button></div></li>`).join("")}</ul>${I.list.length > MORE ? `<div class="gap"><button data-act="moreideas">Voir d'autres idées</button></div>` : ""}
+      ${I.again.length ? `<div class="when"><h2>À refaire avec une autre accroche</h2></div><ul class="vlist">${I.again.map((x) => `<li><a class="vrow" href="${go(x.v.id)}">${thumb(x.v)}<div><b>${esc(x.job.name)}</b><span class="small muted">Publiée ${ago(x.v.at)}</span></div><div class="r">${upChip(MARCHE.up(x.s))}</div></a></li>`).join("")}</ul>` : ""}
+      <h2>Ajouter mon idée</h2><form id="if" class="inline"><input name="name" required maxlength="80" placeholder="Un métier ou un sujet" aria-label="Mon idée"><button class="primary">Garder</button></form>
+      <p class="hint">Les idées viennent d'une liste de ${MARCHE.JOBS.length} métiers, classée avec vos propres résultats, vos commentaires et la saison. Une vidéo déjà faite ou programmée n'est plus proposée. Relisez l'accroche avant de la dire : elle vient de vos textes, à adapter au métier.${D.ideas?.drop?.length ? ` <button class="link" data-act="undrop">Revoir les ${pl(D.ideas.drop.length, "idée refusée", "idées refusées")}</button>` : ""}</p>`;
+  },
+};
+const setIdea = (name, to) => ({ path: "idea", body: { name, to }, apply: () => { const i = D.ideas ||= { keep: [], drop: [] }, n = name.toLowerCase(); ["keep", "drop"].forEach((k) => { i[k] = i[k].filter((x) => x.toLowerCase() !== n); }); if (i[to]) i[to].unshift(name); } });
 let R = null; const DRAFT = {}; // réponses annulées ou refusées par le réseau : le texte n'est pas perdu
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const row = (b, s, x) => `<div class="setrow"><div><b>${b}</b><div class="small muted">${s}</div></div>${x}</div>`;
@@ -240,18 +316,24 @@ const A = {
   dropkey: (d) => later("Clé Face ID retirée", { path: "passkey/drop", body: { id: d.id }, apply: () => { if (R) R.passkeys = R.passkeys.filter((k) => k.id !== d.id); }, done: () => { R = null; } }),
   dropdev: (d) => later("Appareil déconnecté", { path: "device/drop", body: { id: d.id }, apply: () => { if (R) R.devices = R.devices.filter((k) => k.id !== d.id); }, done: () => { R = null; } }),
   copycron: async () => { try { await navigator.clipboard.writeText($("#cron").value); toast("Adresse copiée"); } catch (e) { $("#cron").select(); } },
+  idea: (d) => later(d.to === "keep" ? "Idée gardée" : d.to === "drop" ? "Elle ne sera plus proposée" : "Idée retirée", setIdea(d.n, d.to)),
+  copy: async (d) => { try { await navigator.clipboard.writeText(d.t); toast("Accroche copiée"); } catch (e) { openModal(`<h2>Accroche</h2><textarea readonly>${esc(d.t)}</textarea>`); $("#modal-body textarea").select(); } },
+  moreideas: () => { MORE += 6; render(true); }, allmet: () => { ALLMET = true; render(true); },
+  undrop: () => { const l = [...D.ideas.drop]; openModal(`<h2>Idées refusées</h2><div class="nets">${l.map((n) => `<button class="sm" data-act="redo" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><p class="hint">Touchez une idée pour qu'elle soit de nouveau proposée.</p>`); },
+  redo: (d) => { closeModal(); later("Idée de nouveau proposée", setIdea(d.n, "")); },
   logout: () => run(async () => { await Promise.all(QUEUE.filter((q) => !q.gone).map((q) => { q.gone = true; return q.send(true); })); await api("logout", {}); await lock(); }),
 };
 async function run(f) { try { await f(); } catch (e) { if (e instanceof Auth) lock(); else if (e.name === "InvalidStateError") toast("Face ID est déjà activé ici."); else if (e.name !== "NotAllowedError") toast(e.message, true); } }
 document.addEventListener("click", (e) => { if (e.target.id === "modal") return closeModal(); const t = e.target.closest("[data-act]"); if (t) { e.preventDefault(); return A[t.dataset.act](t.dataset); } const g = e.target.closest("[data-go]"); if (g) location.hash = g.dataset.go; });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); if (e.key === "Enter" && e.target.matches(".hit")) location.hash = e.target.dataset.go; });
 document.addEventListener("input", (e) => { if (e.target.id === "find") { SEARCH = e.target.value; const l = $("#vl"); l.innerHTML = vlist(l.dataset.tri, location.hash.includes("tout=1")); } });
-document.addEventListener("change", (e) => { const t = e.target, k = t.dataset.set; if (t.id === "sort") location.hash = "#/videos?tri=" + t.value; if (t.id === "cnet") location.hash = `#/commentaires?v=${t.dataset.v}${t.value ? "&r=" + t.value : ""}`;
+document.addEventListener("change", (e) => { const t = e.target, k = t.dataset.set; if (t.id === "sort") location.hash = "#/videos?tri=" + t.value; if (t.id === "mnet") location.hash = `#/marche?v=${t.dataset.v}${t.value ? "&r=" + t.value : ""}`; if (t.id === "cnet") location.hash = `#/commentaires?v=${t.dataset.v}${t.value ? "&r=" + t.value : ""}`;
   if (k) { const val = t.type === "checkbox" ? t.checked : +t.value; later("Réglage enregistré", { path: "settings", body: { [k]: val }, apply: () => { D.settings[k] = val; } }); } });
 document.addEventListener("submit", (e) => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), id = +f.dataset.id;
   ({ rf: () => { const text = v.text.trim(), c = D.comments.find((x) => x.id === id); if (!text) return; DRAFT[id] = text; closeModal(); later("Réponse envoyée dans un instant", { path: "comments/reply", body: { id, text }, apply: () => { const x = D.comments.find((y) => y.id === id); if (!x) return; x.state = "done"; D.comments = D.comments.filter((y) => y.id !== -id); D.comments.push({ id: -id, post_id: c.post_id, net: c.net, ext: "", parent: c.parent || c.ext, author: "", body: text, url: "", at: new Date().toISOString().slice(0, 19).replace("T", " "), mine: true, state: "done" }); }, done: () => { delete DRAFT[id]; } }); },
     vf: () => { closeModal(); if (v.into) { const into = +v.into; location.hash = go(into); return later("Vidéos réunies", { path: "video/merge", body: { id, into }, apply: () => { D.posts.forEach((p) => { if (p.video_id === id) p.video_id = into; }); } }); } later("Vidéo modifiée", { path: "video", body: { id, title: v.title, hidden: !!v.hidden }, apply: () => { const x = D.videos.find((y) => y.id === id); if (x) { x.title = v.title; x.hidden = !!v.hidden; } } }); },
+    if: () => { const n = v.name.trim(); if (!n) return; f.reset(); document.activeElement?.blur(); later("Idée gardée", setIdea(n[0].toUpperCase() + n.slice(1), "keep")); },
     repf: () => later("Réponse type enregistrée", { path: "settings", body: { reply: v.reply }, apply: () => { D.settings.reply = v.reply; } }),
     kf: async () => { const b = $("button.primary", f); b.disabled = true; try { const r = await api("key", { net: f.dataset.k, value: v.value }); closeModal(); toast(`Connecté : ${r.name}. Lecture en cours.`); await refresh(); sync(true); } catch (x) { if (x instanceof Auth) lock(); else toast(x.message, true); } b.disabled = false; } })[f.id]?.();
 });

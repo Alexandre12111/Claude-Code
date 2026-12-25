@@ -119,18 +119,18 @@ class AC_Closing {
 	}
 
 	const QUESTIONS = array(
-		array( 'id' => 'fnp', 'question' => "Avez-vous reçu après la clôture des factures de fournisseurs concernant l'exercice (prestations déjà réalisées) ?",
-			'aide' => 'Elles doivent être rattachées à l\'exercice : saisissez-les à leur date de facture avec le paiement « À payer ».' ),
-		array( 'id' => 'fae', 'question' => "Avez-vous réalisé des prestations sur l'exercice qui ne sont pas encore facturées ?",
-			'aide' => 'Créez la facture à sa date réelle, ou une écriture « Clients, factures à établir » (418100) en opérations diverses.' ),
-		array( 'id' => 'cca', 'question' => "Avez-vous payé des charges qui concernent en partie l'exercice suivant (abonnement annuel, assurance) ?",
-			'aide' => "Charges constatées d'avance : saisissez une écriture d'inventaire (486000) pour la part de l'exercice suivant." ),
-		array( 'id' => 'pca', 'question' => "Avez-vous facturé des prestations qui seront réalisées sur l'exercice suivant ?",
-			'aide' => "Produits constatés d'avance : écriture d'inventaire (487000)." ),
-		array( 'id' => 'stock', 'question' => 'La société détient-elle des stocks (marchandises) à la clôture ?', 'aide' => 'Pour une activité de services, en principe non.' ),
-		array( 'id' => 'litiges', 'question' => 'Existe-t-il un litige ou un risque probable nécessitant une provision ?', 'aide' => 'Provision pour risques (151).' ),
-		array( 'id' => 'remuneration', 'question' => "Le président a-t-il été rémunéré sur l'exercice (hors remboursements de compte courant) ?",
-			'aide' => "La rémunération du président relève de la paie (DSN) et ne se confond pas avec un remboursement d'apport." ),
+		array( 'id' => 'fnp', 'question' => "Des fournisseurs vous ont ils facturé après la clôture un travail fait pendant l'exercice ?",
+			'aide' => 'Exemple : un graphiste travaille en décembre et envoie sa facture en janvier. La dépense appartient à l\'exercice, même si elle est payée plus tard.' ),
+		array( 'id' => 'fae', 'question' => "Avez vous terminé un travail pendant l'exercice sans l'avoir encore facturé ?",
+			'aide' => 'Exemple : un site livré en décembre et facturé en janvier. La vente appartient à l\'exercice où le travail a été fait.' ),
+		array( 'id' => 'cca', 'question' => "Avez vous payé une dépense qui couvre aussi l'exercice suivant (abonnement annuel, assurance) ?",
+			'aide' => "Exemple : une assurance payée en juillet pour un an. Seule la part jusqu'à la clôture compte dans l'exercice, le reste passe sur le suivant." ),
+		array( 'id' => 'pca', 'question' => "Avez vous facturé un travail que vous ferez pendant l'exercice suivant ?",
+			'aide' => "Exemple : une maintenance d'un an facturée en novembre. La part de l'année suivante est mise de côté." ),
+		array( 'id' => 'stock', 'question' => 'Restait il des marchandises en stock à la clôture ?', 'aide' => 'Pour une activité de services, en principe non. Sinon, comptez les, évaluez les à leur prix d\'achat et saisissez l\'écriture de stock.' ),
+		array( 'id' => 'litiges', 'question' => 'Un litige ou un risque probable peut il coûter de l\'argent à la société ?', 'aide' => 'Provision pour risques, compte 151, pour le montant que vous estimez devoir payer.' ),
+		array( 'id' => 'remuneration', 'question' => "Vous êtes vous versé un salaire de président (hors remboursement de vos apports) ?",
+			'aide' => "Un salaire de président passe par la paie, avec une déclaration sociale chaque mois. Vérifiez que tous les bulletins sont dans les comptes." ),
 	);
 
 	public static function manual_entry( array $d ): int {
@@ -143,6 +143,23 @@ class AC_Closing {
 			AC_DB::audit( 'creation', 'ecriture_manuelle', $id, null, $d );
 			return $id;
 		} );
+	}
+
+	/** Informations de la société indispensables avant de clôturer. */
+	public static function missing(): array {
+		$company = AC_DB::get_setting( 'company' );
+		$conf    = AC_DB::get_setting( 'confirmed' );
+		$missing = array();
+		if ( empty( $company['siren'] ) ) {
+			$missing[] = 'Numéro SIREN (Paramètres) : obligatoire pour le FEC et la liasse.';
+		}
+		if ( empty( $conf['tax'] ) ) {
+			$missing[] = 'Régimes fiscaux à confirmer dans Paramètres (valeurs provisoires utilisées).';
+		}
+		if ( empty( $company['associate_name'] ) ) {
+			$missing[] = "Nom de l'associé unique (Paramètres) : utilisé pour reconnaître les apports.";
+		}
+		return $missing;
 	}
 
 	/** « Préparer mon bilan annuel ». */
@@ -174,17 +191,7 @@ class AC_Closing {
 		$inc     = AC_Reports::income_statement( $fy['start_date'], $fy['end_date'] );
 		$bs      = AC_Reports::balance_sheet( $fy );
 		$company = AC_DB::get_setting( 'company' );
-		$conf    = AC_DB::get_setting( 'confirmed' );
-		$missing = array();
-		if ( empty( $company['siren'] ) ) {
-			$missing[] = 'Numéro SIREN (Paramètres) : obligatoire pour le FEC et la liasse.';
-		}
-		if ( empty( $conf['tax'] ) ) {
-			$missing[] = 'Régimes fiscaux à confirmer dans Paramètres (valeurs provisoires utilisées).';
-		}
-		if ( empty( $company['associate_name'] ) ) {
-			$missing[] = "Nom de l'associé unique (Paramètres) : utilisé pour reconnaître les apports.";
-		}
+		$missing = self::missing();
 		$block   = count( array_filter( $issues, function ( $i ) { return 'bloquant' === $i['niveau']; } ) );
 		$result  = $inc['resultat_net'];
 		$capital = (int) $company['capital_cents'];
@@ -245,8 +252,14 @@ class AC_Closing {
 			AC_Ledger::clear_source( 'a_nouveau', $nxt['id'], 'Recalcul des à nouveaux' );
 			$an = AC_Ledger::create_entry( 'AN', $nxt['start_date'], 'À nouveaux exercice ' . substr( $nxt['start_date'], 0, 4 ), $lines,
 				array( 'piece_ref' => 'AN', 'source_type' => 'a_nouveau', 'source_id' => $nxt['id'], 'status' => 'valide' ) );
+			AC_Parcours::reverse_inventory( $fy, $nxt );
+			// Les réglages fiscaux utilisés sont figés avec l'exercice : préparer le suivant ne change plus sa liasse.
+			$tax = AC_DB::get_setting( 'tax' );
+			$imp = $prep['impot'];
 			AC_DB::exec( "UPDATE {fiscal_years} SET status='closed', closed_at=?, summary=? WHERE id=?", array( AC_DB::now(),
-				wp_json_encode( array( 'resultat_cents' => $result, 'total_bilan_cents' => $prep['bilan']['total_actif'], 'is_cents' => $prep['impot']['is_estime_cents'] ) ), $fy['id'] ) );
+				wp_json_encode( array( 'resultat_cents' => $result, 'total_bilan_cents' => $prep['bilan']['total_actif'], 'is_cents' => $imp['is_estime_cents'],
+					'previous_is_cents' => (int) $tax['previous_is_cents'], 'loss_carryforward_cents' => (int) $tax['loss_carryforward_cents'],
+					'deficit_restant_cents' => (int) $tax['loss_carryforward_cents'] - $imp['deficits_imputes_cents'] + max( 0, -$imp['resultat_fiscal_cents'] ) ) ), $fy['id'] ) );
 			AC_DB::audit( 'cloture_exercice', 'exercice', $fy['id'], null, array( 'resultat' => $result ),
 				$force && ( $prep['bloquant'] || $prep['informations_manquantes'] ) ? 'Clôture forcée' : null );
 			return array( 'ok' => true, 'resultat_cents' => $result, 'a_nouveaux_entry' => $an, 'exercice_suivant' => $nxt );

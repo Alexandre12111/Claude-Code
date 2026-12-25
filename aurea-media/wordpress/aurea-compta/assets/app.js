@@ -58,6 +58,7 @@ function toast(msg, err = false) {
   t.className = "toast" + (err ? " err" : "");
   t.setAttribute("role", err ? "alert" : "status");
   t.innerHTML = ic(err ? "alert" : "check") + `<span>${esc(msg)}</span>`;
+  $$("#toasts > .toast:not(.undo)").forEach((x) => x.remove()); // un seul message à la fois, « Annuler » reste
   $("#toasts").appendChild(t);
   setTimeout(() => t.remove(), err ? 7000 : 3500);
 }
@@ -217,7 +218,7 @@ ROUTES[""] = async (p = {}) => {
     <div class="cards">
       ${kpi("#/recettes", "up", "Recettes de l'exercice (HT)", eur(o.recettes_cents), `Facturé du ${d(o.exercice.start_date)} au ${d(o.exercice.end_date)}`)}
       ${kpi("#/operations?tab=depenses", "down", "Dépenses de l'exercice (HT)", eur(o.depenses_cents), "Charges comptables, amortissements compris")}
-      ${kpi("#/cloture", "scale", "Résultat provisoire", `<span class="${o.resultat_cents < 0 ? "neg" : ""}">${eur(o.resultat_cents)}</span>`, (o.resultat_cents >= 0 ? "Bénéficiaire" : "Déficitaire") + " avant impôt")}
+      ${kpi("#/cloture?tab=impot", "scale", "Résultat provisoire", `<span class="${o.resultat_cents < 0 ? "neg" : ""}">${eur(o.resultat_cents)}</span>`, (o.resultat_cents >= 0 ? "Bénéficiaire" : "Déficitaire") + " avant impôt")}
       ${kpi("#/tva", "percent", tva.credit_cents ? "Crédit de TVA estimé" : "TVA estimée à payer", tvaVal, "Période " + esc(tva.periode || ""))}
       ${kpi("#/associe", "user", "Apports non remboursés", eur(o.apports_non_rembourses_cents), "Somme due par la société")}
       ${kpi("#/operations", "inbox", "Opérations à vérifier", String(totalTodo), totalTodo ? `${todo.operations} opération(s), ${todo.depenses} dépense(s), ${todo.justificatifs_manquants} justificatif(s) manquant(s)` : "Tout est à jour")}
@@ -227,7 +228,7 @@ ROUTES[""] = async (p = {}) => {
       ${todo.depenses ? line("#/operations?tab=depenses&status=a_valider", "card", "--g-immobilier", "Dépenses à valider", "Les écritures sont prêtes", todo.depenses) : ""}
       ${todo.justificatifs_manquants ? line("#/operations?tab=depenses", "file", "--g-banque", "Dépenses sans justificatif", "Ajoutez la facture ou déclarez la perdue", todo.justificatifs_manquants) : ""}
       ${todo.pieces_non_traitees ? line("#/operations?tab=pieces", "upload", "--g-crypto", "Justificatifs à rattacher", "Déposés, pas encore liés à une opération", todo.pieces_non_traitees) : ""}
-      ${old ? line("#/cloture", "archive", "--g-proche", "Télécharger une archive complète", o.dernier_export_complet ? `La dernière date du ${d(o.dernier_export_complet)}` : "Aucune copie hors de l'hébergement pour l'instant") : ""}
+      ${old ? line("#/cloture?tab=sauvegardes", "archive", "--g-proche", "Télécharger une archive complète", o.dernier_export_complet ? `La dernière date du ${d(o.dernier_export_complet)}` : "Aucune copie hors de l'hébergement pour l'instant") : ""}
       ${!totalTodo ? `<a href="#/comptabilite?tab=mois">${UI.av(ic("check"), "--ok")}<span class="t">Tout est à jour<small>Vous pouvez vérifier le mois</small></span><svg class="icon go" aria-hidden="true"><use href="#i-chevron"/></svg></a>` : ""}
     </div></div>
     <div class="panel"><h2 class="ph">Prochaines échéances</h2><div class="todo" id="next-deadlines"><p class="muted small" style="margin:8px 20px 20px">Aucune échéance dans les 45 jours.</p></div></div></div>
@@ -235,7 +236,7 @@ ROUTES[""] = async (p = {}) => {
     <p class="muted small" style="margin-top:20px">${o.sync.enabled ? `Synchronisation Qonto automatique active. Dernière synchronisation : ${o.sync.last_sync ? new Date(o.sync.last_sync).toLocaleString("fr-FR") : "jamais"}.` : "Synchronisation Qonto non configurée : <a href='#/parametres?tab=qonto'>configurer</a> ou importer un CSV dans Banque."}
     ${o.sync.last_error ? `<br><span class="neg">${esc(o.sync.last_error)}</span>` : ""}</p>
     <p class="muted small">Trésorerie et résultat sont différents : le résultat tient compte des factures non encaissées, des dettes et des amortissements ; la trésorerie est l'argent disponible.</p>`;
-  loadNextDeadlines();
+  loadNextDeadlines(); homeClosing();
   if (p.film) Socle.play();
 };
 /** « Votre année en images ». */
@@ -1295,13 +1296,203 @@ function disposeAsset(id) {
   $("#df").onsubmit = async (e) => { e.preventDefault(); const f = formData(e.target); const r = await run(() => post(`/api/assets/${id}/dispose`, { date: f.date, price_cents: toCents(f.price) })); toast(r.note); closeModal(); route(); };
 }
 
-// ------------------------------------------------------------------ clôture
+// ------------------------------------------------------------------ clôture : parcours guidé
+const CLOSE_TABS = { parcours: "Parcours guidé", impot: "Impôt et bilan", sauvegardes: "Exports" };
+const ETAT = { fait: ["check", "Fait"], sans_objet: ["check", "Sans objet"], a_faire: ["", "À faire"], a_verifier: ["alert", "À vérifier"], a_corriger: ["alert", "À corriger"], a_revoir: ["sync", "À revoir"], attente: ["", "Plus tard"] };
+const STEP_DONE = (s) => s.etat === "fait" || s.etat === "sans_objet";
+let PATH = null, PATH_OPEN = null;
 ROUTES.cloture = async (p) => {
-  const fys = await api("/api/fiscal-years");
-  const fy = fys.find((f) => f.id == p.fy) || fys.find((f) => f.start_date <= today() && today() <= f.end_date) || fys[fys.length - 1];
-  setActions(`<select style="width:auto" onchange="location.hash='#/cloture?fy='+this.value">${fys.map((f) => `<option value="${f.id}" ${f.id === fy.id ? "selected" : ""}>Exercice ${f.start_date.slice(0, 4)}${f.status === "closed" ? " (clôturé)" : ""}</option>`).join("")}</select>`);
+  const tab = p.voir ? "impot" : CLOSE_TABS[p.tab] ? p.tab : "parcours";
+  const [fys, path] = await Promise.all([api("/api/fiscal-years"), api(`/api/closing/path${p.fy ? `?fy_id=${p.fy}` : ""}`)]);
+  const fy = fys.find((f) => f.id == path.exercice.id), link = (t, id) => `#/cloture?tab=${t}&fy=${id}`;
+  setActions(fys.length > 1 ? `<select style="width:auto" aria-label="Exercice" onchange="location.hash='#/cloture?tab=${tab}&fy='+this.value">${fys.map((f) => `<option value="${f.id}" ${f.id === fy.id ? "selected" : ""}>Exercice ${f.end_date.slice(0, 4)}${f.status === "closed" ? " (clôturé)" : ""}</option>`).join("")}</select>` : "");
+  const tabs = `<div class="tabs">${Object.entries(CLOSE_TABS).map(([k, l]) => `<button class="${k === tab ? "active" : ""}" onclick="location.hash='${link(k, fy.id)}'">${l}</button>`).join("")}</div>`;
+  $("#view").innerHTML = tabs + `<div id="close-tab"></div>`;
+  if (tab === "sauvegardes") return closeBackups(fy);
+  if (tab === "impot") { await closeTax(fy); if (p.voir === "liasse") await liasseGuide(fy.id); return; }
+  if (!PATH || PATH.exercice.id !== path.exercice.id) PATH_OPEN = null;
+  PATH = path;
+  if (path.etapes.some((s) => s.id === p.etape)) PATH_OPEN = p.etape;
+  else if (!PATH_OPEN) PATH_OPEN = path.suivante ? path.suivante.id : "";
+  drawPath();
+  if (p.etape) stepScroll(p.etape);
+};
+/** Dessine le parcours : l'avancement, l'étape suivante, puis les étapes par phase. */
+function drawPath() {
+  const r = PATH, x = r.exercice, nx = r.suivante, Y = x.annee, days = (n) => n > 1 ? `${n} jours` : "1 jour";
+  const lead = !nx ? (x.cloture ? `Tout est terminé pour ${Y}. Rien d'autre à faire.` : x.termine ? "Tout est prêt." : `Vous êtes à jour. La suite s'ouvrira après le ${d(x.fin)}.`)
+    : `Prochaine étape : <b>${esc(nx.titre)}</b>`;
+  const parts = Object.keys(r.phases).map((k) => { const l = r.etapes.filter((s) => s.phase === k); return `<i style="flex:${l.length}"><b style="width:${l.filter(STEP_DONE).length / l.length * 100}%"></b></i>`; }).join("");
+  $("#close-tab").innerHTML = `
+    <section class="hero-panel path-hero"><div class="hero-label">Clôture de l'exercice ${Y}</div>
+      <div class="path-count">${r.faites}<small> étape${r.faites > 1 ? "s" : ""} sur ${r.total}</small></div>
+      <div class="path-bar" role="img" aria-label="${r.faites} étapes sur ${r.total} terminées">${parts}</div>
+      <p class="path-lead">${lead}</p>
+      ${nx ? `<button class="primary" onclick="openStep('${nx.id}')">Continuer</button>` : ""}
+      ${x.termine || x.cloture ? "" : `<p class="hint">L'exercice se termine dans ${days(x.jours_restants)}. Vous pouvez déjà avancer sur la préparation : la clôture elle même sera possible après le ${d(x.fin)}.</p>`}</section>
+    ${Object.entries(r.phases).map(([k, label]) => { const l = r.etapes.filter((s) => s.phase === k), n = l.filter(STEP_DONE).length;
+      return `<h2 class="path-phase">${esc(label)}<span>${n} sur ${l.length}</span></h2><div class="panel path">${l.map(stepHtml).join("")}</div>`; }).join("")}
+    <p class="muted small" style="margin-top:18px">L'application prépare et contrôle. C'est toujours vous qui clôturez, déclarez et payez : rien ne part tout seul.</p>`;
+  const cur = PATH_OPEN && r.etapes.find((s) => s.id === PATH_OPEN); if (cur) stepLoad(cur);
+}
+function stepHtml(s) {
+  const i = PATH.etapes.indexOf(s) + 1, [icon, label] = ETAT[s.etat], done = STEP_DONE(s), open = PATH_OPEN === s.id;
+  const due = !done && s.echeance ? `<span class="badge plain ${s.etat !== "attente" && s.jours < 0 ? "b-bad" : s.etat !== "attente" && s.jours <= 30 ? "b-warn" : ""}">Avant le ${d(s.echeance)}</span>` : "";
+  return `<details class="step ${s.etat}" id="step-${s.id}" ${open ? "open" : ""} ontoggle="stepToggle('${s.id}', this.open)"><summary>
+      <span class="step-n" aria-hidden="true">${icon ? ic(icon) : i}</span>
+      <span class="t"><b>${esc(s.titre)}</b><small>${done ? "" : `<span class="sr-only">${label}. </span>`}${esc(s.resume)}${s.fait_le ? ` ${esc("Le " + d(s.fait_le) + ".")}` : ""}</small></span>${due}<svg class="icon go" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+    <div class="step-body" id="body-${s.id}">${open ? stepBody(s) : ""}</div></details>`;
+}
+function stepToggle(id, open) {
+  if (!open) { if (PATH_OPEN === id) PATH_OPEN = ""; return; }
+  if (PATH_OPEN === id && $(`#body-${id}`).innerHTML.trim()) return;
+  PATH_OPEN = id; const s = PATH.etapes.find((x) => x.id === id);
+  $$(".step[open]").forEach((x) => { if (x.id !== "step-" + id) x.open = false; });
+  $(`#body-${id}`).innerHTML = stepBody(s); stepLoad(s);
+}
+function openStep(id) { PATH_OPEN = id; drawPath(); stepScroll(id); }
+function stepScroll(id) { const e = $("#step-" + id); if (e) { e.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("summary", e).focus({ preventScroll: true }); } }
+/** Après une action : nouvel état, et passage à l'étape suivante si celle ci est finie. */
+function pathTo(r, id) {
+  const was = PATH.etapes.find((s) => s.id === id), now = r.etapes.find((s) => s.id === id), move = !STEP_DONE(was) && STEP_DONE(now);
+  PATH = r; PATH_OPEN = move ? (r.suivante ? r.suivante.id : "") : id; drawPath();
+  if (move && PATH_OPEN) stepScroll(PATH_OPEN); else if (move) window.scrollTo({ top: 0 });
+}
+const fyId = () => PATH.exercice.id;
+async function stepConfirm(id, fait = true, date = null) { const r = await run(() => post(`/api/closing/${fyId()}/step`, { etape: id, fait, date }), fait ? "Étape terminée" : "Étape rouverte"); pathTo(r, id); }
+const stepOk = (s, label) => PATH.exercice.cloture && ["preparer", "cloturer"].includes(s.phase) ? "" : s.fait_le && STEP_DONE(s) ? `<div class="toolbar step-foot"><button class="ghost" onclick="stepConfirm('${s.id}', false)">Rouvrir cette étape</button></div>`
+  : s.confirmable && !STEP_DONE(s) ? `<div class="toolbar step-foot"><button class="primary" onclick="stepConfirm('${s.id}')">${label}</button></div>` : "";
+/** Démarche faite à l'extérieur : la date est notée ici et dans les échéances. */
+const stepDate = (s, label) => STEP_DONE(s) ? stepOk({ ...s, fait_le: s.fait_le || " " }) : s.confirmable ? `<form class="toolbar step-foot" onsubmit="event.preventDefault();stepConfirm('${s.id}', true, this.date.value)">
+    <label class="step-date">Fait le <input type="date" name="date" value="${today()}" max="${today()}" required></label><button class="primary">${label}</button></form>` : "";
+const facts = (l) => `<dl class="facts">${l.filter(Boolean).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+const howto = (l) => `<ol class="howto">${l.filter(Boolean).map((x) => `<li>${x}</li>`).join("")}</ol>`;
+const docBtn = (name, label) => `<a class="btn sm" target="_blank" href="/api/closing/${fyId()}/statements/${name}">${ic("file")}${label}</a>`;
+const stepPoints = (s) => { const l = s.detail.points, main = l.filter((i) => i.niveau !== "info"), info = l.filter((i) => i.niveau === "info");
+  return `${main.length ? issuesHtml(main) : ""}${info.length ? `<details><summary>${info.length} remarque${info.length > 1 ? "s" : ""} pour information</summary>${issuesHtml(info)}</details>` : ""}`; };
+const VAT_REGIME = { reel_normal: "Réel normal", reel_simplifie: "Réel simplifié", franchise: "Franchise en base" };
+
+const STEP_BODY = {
+  societe: (s) => { const x = s.detail; return `${x.manques.length ? `<div class="alert warn">${ic("alert")}<span>${x.manques.map(esc).join("<br>")}</span></div>` : ""}
+    <p>Ces informations apparaissent sur la liasse et décident du taux d'impôt. Vérifiez qu'elles sont toujours justes.</p>
+    ${facts([["Société", esc(x.nom)], ["SIREN", esc(x.siren || "à renseigner")], ["Capital", `${eur(x.capital_cents)}, ${x.capital_libere ? "entièrement libéré" : "pas entièrement libéré"}`], ["Détenu à 75 % par des personnes physiques", x.personnes_physiques ? "Oui" : "Non"],
+      ["TVA", `${VAT_REGIME[x.regime_tva] || esc(x.regime_tva)}${x.regime_tva === "reel_normal" ? `, ${esc(x.periodicite)}` : ""}`], ["Impôt sur les sociétés", x.regime_is === "reel_simplifie" ? "Réel simplifié" : "Réel normal"], ["Impôt de l'exercice précédent", eur(x.is_precedent_cents)], ["Déficits à reporter", eur(x.deficit_cents)]])}
+    <div class="toolbar"><a class="btn" href="#/parametres">Modifier la société</a><a class="btn" href="#/parametres?tab=fiscal">Modifier la fiscalité</a></div>`; },
+  operations: (s) => { const n = s.detail.points.filter((i) => i.type === "operation_non_rapprochee").length; return `<p>Chaque mouvement du compte doit avoir une catégorie, et chaque dépense doit être validée.</p>
+    ${n ? `<div class="toolbar"><a class="btn primary" href="#/operations?tri=1">${n > 1 ? `Trier les ${n} opérations à la chaîne` : "Ranger l'opération"}</a></div>` : ""}${stepPoints(s)}${stepOk(s, "J'ai vérifié, tout est normal")}`; },
+  justificatifs: (s) => `<p>Sans facture, la TVA n'est pas récupérable et la dépense peut être refusée en cas de contrôle. Ajoutez la pièce, ou déclarez la perdue si elle est introuvable.</p>${stepPoints(s)}${stepOk(s, "J'ai vérifié, continuer")}`,
+  banque: (s) => { const x = s.detail.rapprochement; return `<p>Le solde calculé par la comptabilité doit être exactement celui de votre banque.</p>
+    ${x.solde_banque_cents === null ? facts([["Solde de la comptabilité", eur(x.solde_comptable_cents)]]) + `<p class="hint">Comparez avec le solde de votre relevé Qonto au ${d(PATH.exercice.fin)}.</p>`
+      : facts([["Date du dernier mouvement", d(x.date_reference)], ["Solde de la banque", eur(x.solde_banque_cents)], ["Solde de la comptabilité", eur(x.solde_comptable_cents)], ["Écart", x.ecart_cents ? `<span class="neg">${eur(x.ecart_cents)}</span>` : "Aucun"]])}
+    ${x.ecart_cents ? `<p>Un écart vient presque toujours d'une opération manquante ou importée deux fois. Synchronisez Qonto, puis comparez mois par mois.</p><div class="toolbar"><button onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button></div>` : ""}${stepPoints(s)}${stepOk(s, "Le solde est identique")}`; },
+  tva: (s) => { const x = s.detail; if (!x.suivi) return `<p>${esc(s.resume)}</p>`; const late = x.periodes.filter((m) => !m.fait && m.fini);
+    return `<p>Les montants de TVA de la liasse doivent correspondre à vos déclarations CA3.</p><ul class="months">${x.periodes.map((m) => `<li class="${m.fait ? "ok" : m.fini ? "late" : ""}">${m.fait ? ic("check") : ""}<b>${esc(monthName(m.mois, { month: "short" }))}</b><small>${m.fait ? "Déposée" : m.fini ? "À déposer" : "À venir"}</small></li>`).join("")}</ul>
+    ${late.length ? `<div class="toolbar"><a class="btn primary" href="#/tva">Préparer la TVA</a>${PATH.exercice.cloture ? "" : `<button onclick="vatDone(${ref(late.map((m) => m.cle))})">${late.length > 1 ? `Ces ${late.length} déclarations sont` : "Cette déclaration est"} déjà déposée${late.length > 1 ? "s" : ""}</button>`}</div>` : ""}`; },
+  kilometres: (s) => { const x = s.detail; return `<p>Après la clôture, il ne sera plus possible d'ajouter un trajet ou un ticket sur ${PATH.exercice.annee}.</p>
+    ${facts([["Trajets", `${x.trajets} pour ${x.km} km, soit ${eur(x.km_cents)}`], ["Dernier trajet", x.dernier ? d(x.dernier) : "Aucun"], ["Achats payés personnellement", `${x.achats} pour ${eur(x.achats_cents)}`]])}
+    ${x.mois_vides.length ? `<div class="alert info">${ic("info")}<span>Aucun trajet en ${x.mois_vides.map((m) => monthName(m, { month: "long" }).toLowerCase()).join(", ")}. C'est peut être normal, vérifiez votre agenda.</span></div>` : ""}
+    ${PATH.exercice.cloture ? "" : `<div class="toolbar"><a class="btn" href="#/operations?tab=km">${ic("scooter")}Ajouter un trajet</a><a class="btn" href="#/operations?tab=depenses">${ic("card")}Ajouter un achat</a></div>`}${stepOk(s, "Tout est saisi")}`; },
+  inventaire: (s) => `<p>Sept questions pour rattacher chaque montant à la bonne année. Répondez « Non » si vous n'êtes pas concerné.</p>${s.detail.questions.map((q) => question(q, s)).join("")}${stepOk(s, "Mes réponses sont toujours justes")}`,
+  immobilisations: (s) => { const l = s.detail.biens; return `<p>Le matériel de 500 € hors taxes ou plus n'est pas une dépense de l'année : il est réparti sur sa durée d'utilisation.</p>
+    ${l.length ? `<div class="table-wrap"><table><thead><tr><th>Bien</th><th class="right">Valeur</th><th class="right">Part de ${PATH.exercice.annee}</th></tr></thead><tbody>${l.map((a) => `<tr><td>${esc(a.nom)}<div class="small muted">Depuis le ${d(a.service)}${a.sorti ? `, sorti le ${d(a.sorti)}` : `, reste ${eur(a.vnc_cents)} à répartir`}</div></td><td class="num">${eur(a.cout_cents)}</td><td class="num">${eur(a.dotation_cents)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <p class="hint">Un bien vendu, perdu ou hors service doit être sorti avant la clôture.</p><div class="toolbar"><a class="btn" href="#/comptabilite?tab=immos">Ouvrir les immobilisations</a></div>${stepOk(s, l.length ? "Tout est encore utilisé" : "Aucun matériel concerné")}`; },
+  comptes: (s) => s.etat === "attente" ? `<p>${esc(s.resume)} Vous pourrez relire les comptes définitifs une fois l'année terminée.</p><div class="toolbar"><a class="btn" href="#/cloture?tab=impot&fy=${fyId()}">Voir les chiffres provisoires</a></div>` : `<div id="step-async"><p class="muted">Calcul des comptes…</p></div>`,
+  cloture: (s) => { const x = s.detail, Y = PATH.exercice.annee;
+    if (PATH.exercice.cloture) return `<p>L'exercice ${Y} est clôturé. Ses écritures sont numérotées, ses soldes ouvrent l'exercice suivant.</p>${facts([["Résultat net", eur(x.resultat_cents)], ["Impôt sur les sociétés", eur(x.is_cents)]])}`;
+    return `<p>La clôture valide toutes les écritures de ${Y}, les verrouille et reporte les soldes sur l'année suivante. <b>Elle est définitive.</b> Une sauvegarde est faite juste avant.</p>
+    ${x.restent.length ? `<div class="alert ${x.possible ? "warn" : "info"}">${ic("info")}<span>${x.possible ? "Il reste :" : "Avant de clôturer :"}<br>${x.restent.map((l) => `<a href="#" onclick="event.preventDefault();openStep('${l.id}')">${esc(l.titre)}</a>`).join("<br>")}</span></div>` : ""}
+    ${!x.possible ? `<p class="hint">${esc(s.resume)}</p>` : `<label class="check"><input type="checkbox" id="close-ok" onchange="$('#close-go').disabled=!this.checked"> Je comprends que l'exercice ${Y} ne pourra plus être modifié</label>
+      <div class="toolbar step-foot"><button class="${x.restent.length ? "" : "primary"}" id="close-go" disabled onclick="closeYear(${fyId()}, ${x.restent.length})">${x.restent.length ? "Clôturer malgré tout" : `Clôturer l'exercice ${Y}`}</button></div>`}`; },
+  liasse: (s) => `<p>C'est la déclaration de résultat de la société. Le guide donne chaque montant avec sa case.</p>
+    ${howto([`Ouvrez le guide de liasse à côté de votre espace professionnel.`, `Sur impots.gouv.fr : espace professionnel, puis « Déclarer », puis « Résultat ».`, `Recopiez les montants dans les formulaires 2065 et 2033, puis envoyez.`, `Gardez l'accusé de réception.`])}
+    <div class="toolbar"><a class="btn ${STEP_DONE(s) ? "" : "primary"}" href="#/cloture?voir=liasse&fy=${fyId()}">${ic("book")}Ouvrir le guide de liasse</a>${docBtn("guide-liasse", "Guide en PDF")}<a class="btn" target="_blank" rel="noopener" href="https://www.impots.gouv.fr/professionnel">${ic("external")}impots.gouv.fr</a></div>
+    <p class="hint">Pour un exercice clos le 31 décembre, la limite est le 2e jour ouvré après le 1er mai. L'administration accorde 15 jours de plus pour l'envoi en ligne : mieux vaut ne pas compter dessus.</p>${s.etat === "attente" ? "" : stepDate(s, "Liasse envoyée")}`,
+  is: (s) => s.etat === "attente" ? `<p>${esc(s.resume)}</p>` : `<div id="step-async"><p class="muted">Calcul du solde…</p></div>`,
+  affectation: (s) => s.etat === "attente" ? `<p>${esc(s.resume)} Vous déciderez de ce que devient le résultat : réserve, report ou dividendes.</p>` : `<div id="step-async"><p class="muted">Préparation de la décision…</p></div>`,
+  greffe: (s) => `<p>Les comptes approuvés se déposent en ligne, dans les deux mois qui suivent l'approbation.</p>
+    ${howto([`Téléchargez les documents ci dessous, signez les et enregistrez les en PDF.`, `Sur le guichet unique : « Déposer des comptes annuels », puis indiquez le SIREN et les dates de l'exercice.`, `Ajoutez le bilan, le compte de résultat et la décision de l'associé unique.`, `Cochez la confidentialité si vous ne voulez pas que vos comptes soient publics : elle est ouverte aux petites sociétés sous les seuils micro.`])}
+    <div class="toolbar">${s.etat === "attente" ? "" : docBtn("bilan", "Bilan") + docBtn("compte-de-resultat", "Compte de résultat") + docBtn("projet-decision-associe-unique", "Décision")}<a class="btn" target="_blank" rel="noopener" href="https://procedures.inpi.fr">${ic("external")}Guichet unique</a></div>
+    <p class="hint">Le dépôt est payant, le tarif est affiché avant de valider.</p>${s.etat === "attente" ? "" : stepDate(s, "Comptes déposés")}`,
+  archive: (s) => { if (s.etat === "attente") return `<p>Le dossier annuel complet et les réglages de l'exercice suivant.</p>`; const r = s.detail.reports, Y = +PATH.exercice.annee;
+    return `<p>Les pièces et les livres se conservent dix ans. Téléchargez le dossier et rangez le sur votre ordinateur ou un disque externe.</p>
+    <div class="toolbar"><a class="btn primary" href="/api/closing/${fyId()}/export">${ic("download")}Dossier annuel ${Y}</a><a class="btn" href="/api/backup/export">${ic("download")}Archive complète avec justificatifs</a><a class="btn" href="/api/closing/${fyId()}/fec">${ic("download")}Fichier FEC</a></div>
+    ${r ? `<h3>Réglages pour ${Y + 1}</h3>${facts([["Impôt de l'exercice, base des acomptes", eur(r.is_cents)], ["Déficit restant à reporter", eur(r.deficit_cents)]])}${r.fait ? `<p class="hint">${ic("check")} Ces montants sont déjà dans vos réglages.</p>` : `<div class="toolbar"><button onclick="stepCarry()">Mettre à jour mes réglages</button></div>`}` : `<p class="hint">Pensez à mettre à jour l'impôt de l'exercice précédent et les déficits dans <a href="#/parametres?tab=fiscal">Paramètres, Fiscalité</a>.</p>`}
+    ${stepOk(s, "Dossier archivé")}`; },
+};
+const stepBody = (s) => STEP_BODY[s.id](s);
+
+/** Étapes qui demandent un calcul complet : chargées à l'ouverture seulement. */
+async function stepLoad(s) {
+  const box = $("#step-async"); if (!box || !["comptes", "is", "affectation"].includes(s.id) || s.etat === "attente") return;
+  let r; try { r = await api(`/api/closing/prepare?fy_id=${fyId()}`); } catch (e) { box.innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; return; }
+  if (!document.contains(box)) return;
+  const inc = r.compte_de_resultat, t = r.impot, b = r.bilan, aff = r.affectation_proposee;
+  if (s.id === "comptes") box.innerHTML = `<p>Prenez deux minutes : ces chiffres vous semblent ils cohérents avec votre année ?</p>
+    ${facts([["Chiffre d'affaires", eur(inc.chiffre_affaires)], ["Résultat avant impôt", eur(inc.resultat_avant_impot)], ["Impôt sur les sociétés", eur(t.is_estime_cents)], ["Résultat net", `<b>${eur(inc.resultat_net)}</b>`], ["Total du bilan", eur(b.total_actif)]])}
+    <div class="alert ${b.equilibre ? "ok" : "bad"}">${ic(b.equilibre ? "check" : "alert")}<span>${b.equilibre ? "Le bilan est équilibré : actif et passif sont égaux." : "Le bilan n'est pas équilibré : ne clôturez pas et vérifiez les écritures."}</span></div>
+    ${t.reintegrations.length ? `<p class="hint">Résultat imposable : ${eur(t.resultat_fiscal_cents)}, après ${t.reintegrations.length} dépense${t.reintegrations.length > 1 ? "s" : ""} non déductible${t.reintegrations.length > 1 ? "s" : ""}.</p>` : ""}
+    <div class="toolbar">${docBtn("bilan", "Bilan")}${docBtn("compte-de-resultat", "Compte de résultat")}${docBtn("impot-societes", "Calcul de l'impôt")}<a class="btn sm" href="#/cloture?tab=impot&fy=${fyId()}">Tout le détail</a></div>${b.equilibre ? stepOk(s, "J'ai relu les comptes") : ""}`;
+  else if (s.id === "is") box.innerHTML = `<p>Le relevé 2572 se dépose et se paie dans l'espace professionnel, même quand rien n'est dû.</p>
+    ${facts([["Impôt de l'exercice", eur(t.is_estime_cents)], ["Acomptes déjà versés", eur(t.acomptes_payes_cents)], [t.solde_estime_cents < 0 ? "Trop versé, à vous faire rembourser" : "Solde à payer", `<b>${eur(Math.abs(t.solde_estime_cents))}</b>`]])}
+    <p class="hint">Quand le prélèvement arrivera sur Qonto, classez l'opération en « Impôt sur les sociétés » : elle soldera la dette automatiquement.</p>
+    <div class="toolbar">${docBtn("impot-societes", "Calcul de l'impôt")}<a class="btn" target="_blank" rel="noopener" href="https://www.impots.gouv.fr/professionnel">${ic("external")}impots.gouv.fr</a></div>${stepDate(s, "Relevé déposé")}`;
+  else box.innerHTML = `<p>Comme associé unique, vous approuvez les comptes et décidez de l'usage du résultat, dans les six mois qui suivent la clôture.</p>
+    ${facts([["Résultat à affecter", `<b>${eur(aff.resultat_cents)}</b>`], aff.resultat_cents > 0 ? ["Réserve légale minimum", eur(aff.reserve_legale_cents)] : null])}
+    <div class="toolbar">${docBtn("projet-decision-associe-unique", "Projet de décision à signer")}</div>
+    ${STEP_DONE(s) ? stepOk({ ...s, fait_le: s.fait_le || " " }) : `<form id="aff-form">${aff.resultat_cents > 0 ? `<div class="grid2"><div class="field"><label for="aff-res">Réserve légale</label><input id="aff-res" name="reserve" inputmode="decimal" value="${centsToInput(aff.reserve_legale_cents)}"><div class="hint">5 % du bénéfice, jusqu'à 10 % du capital.</div></div>
+      <div class="field"><label for="aff-date">Date de la décision</label><input id="aff-date" type="date" name="date" value="${today()}" max="${today()}" required></div></div><p class="hint">Le reste va en report à nouveau : il demeure dans la société.</p>` : `<div class="field"><label for="aff-date">Date de la décision</label><input id="aff-date" type="date" name="date" value="${today()}" max="${today()}" required></div><p class="hint">La perte est reportée sur les exercices suivants.</p>`}
+      <div class="toolbar step-foot"><button class="primary">Enregistrer la décision</button></div></form>`}`;
+  const f = $("#aff-form"); if (f) f.onsubmit = async (e) => { e.preventDefault(); const v = formData(f);
+    const r = await run(async () => { await post(`/api/closing/${fyId()}/allocate`, { legal_reserve_cents: v.reserve === undefined ? 0 : toCents(v.reserve) || 0, date: v.date }); return post(`/api/closing/${fyId()}/step`, { etape: "affectation", fait: true, date: v.date }); }, "Décision enregistrée"); pathTo(r, "affectation"); };
+}
+
+/** Une question d'inventaire : Non, ou Oui avec l'aide pour enregistrer l'écriture. */
+const INV_FORM = { fnp: ["Facture reçue ou à recevoir", "Fournisseur", 1, 1], fae: ["Prestation à facturer", "Client", 0, 1], cca: ["Dépense payée d'avance", "Fournisseur", 1, 0], pca: ["Vente facturée d'avance", "Client", 0, 0] };
+function question(q, s) {
+  const v = s.detail.reponses[q.id], mine = s.detail.ecritures.filter((e) => e.type === q.id), leads = (s.detail.pistes[q.id] || []), lock = PATH.exercice.cloture, form = INV_FORM[q.id];
+  const btn = (k, l) => `<button class="btn" ${(k === "non" ? v === "non" : v && v !== "non") ? 'aria-current="true"' : ""} ${lock ? "disabled" : ""} onclick="invAnswer('${q.id}','${k}')">${l}</button>`;
+  const lead = (x) => `<li><span class="t"><b>${esc(x.nom)}</b><small>${d(x.date)}, ${eur(x.total_cents)}${q.id === "cca" ? `. Sur un an, ${eur(x.part_cents)} concernent ${+PATH.exercice.annee + 1}` : ""}</small></span><button class="sm" onclick="invForm('${q.id}', ${ref(x)})">${q.id === "cca" ? "Répartir" : "Rattacher"}</button></li>`;
+  return `<div class="question ${v ? "" : "todo-q"}"><div class="q-top"><p>${esc(q.question)}</p><div class="seg" role="group" aria-label="Réponse">${btn("non", "Non")}${btn("oui", "Oui")}</div></div>
+    ${!v && leads.length ? `<p class="hint">${q.id === "cca" ? `${leads.length > 1 ? `${leads.length} dépenses payées` : "Une dépense payée"} une seule fois cette année ${leads.length > 1 ? "peuvent" : "peut"} être concernée${leads.length > 1 ? "s" : ""} : ${leads.slice(0, 3).map((x) => esc(x.nom)).join(", ")}${leads.length > 3 ? "…" : ""}.` : `${leads.length} ${q.id === "fnp" ? "dépense" : "facture"}${leads.length > 1 ? "s" : ""} dans les 60 jours après la clôture, à regarder.`}</p>` : ""}
+    ${v && v !== "non" ? `<div class="q-more"><p class="hint">${esc(q.aide)}</p>
+      ${mine.length ? `<ul class="q-list">${mine.map((e) => `<li>${ic("check")}<span class="t"><b>${esc(e.label.replace(/^[^:]+ : /, ""))}</b><small>${eur(e.cents)}</small></span>${lock ? "" : `<button class="sm ghost" onclick="invRemove(${e.id})">Retirer</button>`}</li>`).join("")}</ul>` : ""}
+      ${form && !lock ? `${leads.length ? `<h4>À regarder</h4><ul class="q-list">${leads.map(lead).join("")}</ul>` : ""}<div class="toolbar"><button onclick="invForm('${q.id}', {})">${ic("plus")}${form[0]}</button>${v === "oui" ? `<button class="ghost" onclick="invAnswer('${q.id}','fait')">C'est déjà dans les comptes</button>` : ""}</div>`
+      : lock ? "" : `<div class="toolbar"><a class="btn" href="#/comptabilite?tab=saisie">Saisir une écriture</a>${v === "oui" ? `<button onclick="invAnswer('${q.id}','fait')">C'est fait</button>` : `<span class="badge b-ok">Fait</span>`}</div>`}</div>` : ""}</div>`;
+}
+async function invAnswer(question, reponse) { const r = await run(() => post(`/api/closing/${fyId()}/answer`, { question, reponse })); const y = scrollY; pathTo(r, "inventaire"); if (PATH_OPEN === "inventaire") scrollTo(0, y); }
+async function invRemove(id) { if (!confirm("Retirer cette écriture d'inventaire ?")) return; const r = await run(() => del(`/api/closing/${fyId()}/inventory/${id}`), "Écriture retirée"), y = scrollY; pathTo(r, "inventaire"); scrollTo(0, y); }
+async function invForm(type, x) {
+  const [title, who, charge, vat] = INV_FORM[type], cats = charge ? (await categories()).filter((c) => /^6/.test(c.account) && c.rule !== "personnel") : [], end = PATH.exercice.fin, Y = +PATH.exercice.annee;
+  const accounts = [...new Map(cats.map((c) => [c.account, c.name])).entries()], known = accounts.some(([a]) => a === x.compte);
+  openModal(`<h2 style="margin-top:0">${title}</h2><form id="inv-form">
+    <div class="field"><label for="inv-nom">${who}</label><input id="inv-nom" name="nom" value="${esc(x.nom || "")}" required maxlength="120"></div>
+    ${charge ? `<div class="field"><label for="inv-compte">Nature de la dépense</label><select id="inv-compte" name="compte" required><option value="">Choisir</option>${x.compte && !known ? `<option value="${esc(x.compte)}" selected>Compte ${esc(x.compte)}</option>` : ""}${accounts.map(([a, n]) => `<option value="${esc(a)}" ${a === x.compte ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : ""}
+    ${type === "cca" || type === "pca" ? `<div class="field"><label for="inv-total">Montant total hors taxes</label><input id="inv-total" name="total" inputmode="decimal" value="${x.total_cents ? centsToInput(x.total_cents) : ""}" required></div>
+      <div class="grid2"><div class="field"><label for="inv-du">Période du</label><input id="inv-du" type="date" name="du" value="${x.du || ""}" required></div><div class="field"><label for="inv-au">au</label><input id="inv-au" type="date" name="au" value="${x.au || ""}" required></div></div>
+      <div class="alert info" id="inv-part"></div>` : `<div class="grid2"><div class="field"><label for="inv-total">Montant hors taxes pour ${Y}</label><input id="inv-total" name="total" inputmode="decimal" value="${x.total_cents ? centsToInput(x.total_cents) : ""}" required></div><div class="field"><label for="inv-taux">TVA</label><select id="inv-taux" name="taux"><option value="0">Sans TVA</option><option value="20" ${x.taux === "20" ? "selected" : ""}>20 %</option></select></div></div>`}
+    <p class="hint">L'écriture est datée du ${d(end)}. Elle sera inversée automatiquement au début de ${Y + 1}${vat ? ". La TVA déjà déclarée ne change pas" : ""}.</p>
+    <div class="toolbar"><button class="primary">Enregistrer</button><button type="button" class="ghost" onclick="closeModal()">Annuler</button></div></form>`);
+  const f = $("#inv-form"), day = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const part = () => { const v = formData(f); if (!v.du) return toCents(v.total); if (!v.au || v.au < v.du || !v.total) return 0; const t = day(v.du, v.au) + 1; return Math.round(toCents(v.total) * Math.max(0, Math.min(t, day(end, v.au))) / t); };
+  const show = () => { const b = $("#inv-part"); if (!b) return; let c = 0; try { c = part(); } catch (e) { /* saisie en cours */ } b.innerHTML = `${ic("info")}<span>${c > 0 ? `<b>${eur(c)}</b> passent sur ${Y + 1}, au prorata des jours.` : `Indiquez la période couverte : la part après le ${d(end)} sera calculée ici.`}</span>`; };
+  f.oninput = show; show();
+  f.onsubmit = async (e) => { e.preventDefault(); const v = formData(f); let r;
+    try { r = await run(() => { const cents = part(); if (!(cents > 0)) throw new Error(v.du ? `Rien à répartir : cette période se termine avant le ${d(end)}.` : "Indiquez un montant supérieur à zéro."); return post(`/api/closing/${fyId()}/inventory`, { type, nom: v.nom, cents, compte: v.compte, taux: v.taux || "0", expense_id: x.expense_id || 0 }); }, "Écriture enregistrée"); } catch (er) { return; }
+    const y = scrollY; closeModal(); pathTo(r, "inventaire"); if (PATH_OPEN === "inventaire") scrollTo(0, y); };
+}
+async function vatDone(keys) { if (!confirm(`Marquer ${keys.length > 1 ? `ces ${keys.length} déclarations` : "cette déclaration"} de TVA comme déposée${keys.length > 1 ? "s" : ""} ?`)) return; await run(() => post("/api/calendar/done", { keys, done: true }), "TVA mise à jour"); pathTo(await api(`/api/closing/path?fy_id=${fyId()}`), "tva"); }
+async function stepCarry() { pathTo(await run(() => post(`/api/closing/${fyId()}/carry`), "Réglages mis à jour"), "archive"); }
+/** Rappel de l'accueil, seulement quand la fin d'année approche ou qu'une démarche attend. */
+async function homeClosing() {
+  const box = $("#todo .todo"); if (!box) return;
+  const r = await api("/api/closing/path?brief=1").catch(() => null), x = r && r.exercice;
+  if (!r || !r.suivante || !document.contains(box) || !(x.termine || x.cloture || x.jours_restants <= 31)) return;
+  box.insertAdjacentHTML("beforeend", `<a href="#/cloture?etape=${r.suivante.id}">${UI.av(ic("book"), "--gold")}<span class="t">Clôture ${x.annee}, étape ${r.faites} sur ${r.total}<small>${esc(r.suivante.titre)}</small></span><svg class="icon go" aria-hidden="true"><use href="#i-chevron"/></svg></a>`);
+}
+
+async function closeTax(fy) {
   const est = await api(`/api/tax/estimate?fy_id=${fy.id}`);
-  $("#view").innerHTML = `
+  $("#close-tab").innerHTML = `
     <div class="cards"><div class="card"><div class="label">Résultat comptable avant impôt</div><div class="value">${eur(est.resultat_comptable_cents)}</div></div>
       <div class="card"><div class="label">Résultat fiscal estimé</div><div class="value">${eur(est.resultat_fiscal_cents)}</div></div>
       <div class="card"><div class="label">Impôt sur les sociétés estimé</div><div class="value">${eur(est.is_estime_cents)}</div><div class="sub">${est.taux_reduit_eligible ? "Taux réduit de 15 % applicable" : "Taux normal : " + esc(est.taux_reduit_motifs_exclusion.join(", "))}</div></div>
@@ -1316,7 +1507,13 @@ ROUTES.cloture = async (p) => {
       <p class="hint">${est.remarques.map(esc).join("<br>")}<br>Échéance du solde : ${esc(est.echeance_solde)}</p></details>
     <div class="toolbar" style="margin-top:18px"><button class="primary" onclick="prepareYear(${fy.id})">Préparer mon bilan annuel</button>
       <a class="btn" href="/api/closing/${fy.id}/export">${ic("download")}Exporter mon dossier annuel</a><a class="btn" href="/api/closing/${fy.id}/fec">${ic("download")}Télécharger le FEC</a></div>
-    <div id="yearprep"></div>
+    <div id="yearprep"></div>`;
+}
+function closeBackups(fy) {
+  $("#close-tab").innerHTML = `
+    <h2 style="margin-top:0">Dossier annuel</h2>
+    <div class="panel panel-pad"><p class="muted small" style="margin-top:0">États financiers, livres, TVA, FEC et justificatifs de l'exercice ${fy.end_date.slice(0, 4)}, dans un seul fichier.</p>
+      <div class="toolbar"><a class="btn" href="/api/closing/${fy.id}/export">${ic("download")}Exporter mon dossier annuel</a><a class="btn" href="/api/closing/${fy.id}/fec">${ic("download")}Télécharger le FEC</a></div></div>
     <h2>Sauvegarde des données</h2>
     <div class="panel panel-pad"><p class="muted small" style="margin-top:0">Sauvegarde automatique quotidienne (30 dernières conservées, dans un dossier privé de votre hébergement). L'export complet contient toutes les données et tous les justificatifs ; les clés API n'y figurent jamais. Pensez aussi aux sauvegardes Ionos ou à UpdraftPlus.</p>
       <div class="toolbar"><a class="btn" href="/api/backup/export">Exporter toutes les données</a><button onclick="backupNow()">Sauvegarder maintenant</button>
@@ -1325,7 +1522,7 @@ ROUTES.cloture = async (p) => {
     <div class="panel panel-pad"><p class="muted small" style="margin-top:0">Chargez le fichier de reprise (.json) préparé depuis Dougs : chaque opération Qonto reçoit la catégorie et la TVA de l'ancien outil, les trajets deviennent des frais kilométriques. Un contrôle à blanc est affiché avant toute écriture, et les opérations déjà traitées ne sont jamais modifiées.</p>
       <div class="toolbar"><button onclick="$('#reprise-input2').click()">${ic("upload")}Charger un fichier de reprise</button><input type="file" id="reprise-input2" accept=".json,application/json" hidden onchange="repriseFile(this)"></div></div>`;
   api("/api/backups").then((b) => { $("#bklist").innerHTML = b.slice(0, 5).map((x) => `<a href="/api/backups/file?name=${encodeURIComponent(x.name)}">${esc(x.name)}</a> · ${Math.round(x.size / 1024)} ko`).join("<br>"); });
-};
+}
 async function prepareYear(id) {
   toast("Préparation du bilan…");
   const r = await run(() => api(`/api/closing/prepare?fy_id=${id}`));
@@ -1345,7 +1542,7 @@ async function prepareYear(id) {
     <h3>Affectation du résultat proposée</h3><p>Résultat ${eur(r.affectation_proposee.resultat_cents)} : réserve légale ${eur(r.affectation_proposee.reserve_legale_cents)}, report à nouveau ${eur(r.affectation_proposee.report_a_nouveau_cents)}. <span class="hint">${esc(r.affectation_proposee.note)}</span></p>
     <div class="toolbar">${r.exercice.status === "closed"
       ? `<button onclick="allocate(${id}, ${r.affectation_proposee.reserve_legale_cents})">Enregistrer l'affectation décidée</button>`
-      : `<button class="accent" onclick="closeYear(${id}, ${!r.definitif})">Clôturer définitivement l'exercice</button>`}</div>`;
+      : `<a class="btn" href="#/cloture?etape=cloture&fy=${id}">Clôturer depuis le parcours guidé</a>`}</div>`;
 }
 
 // ------------------------------------------------------------------ guide de liasse
@@ -1359,7 +1556,7 @@ async function liasseGuide(id) {
   $("#yearprep").innerHTML = `
     <div class="toolbar"><h2 style="margin:0">Guide de liasse, case par case</h2><span class="spacer"></span>
       <a class="btn sm" target="_blank" href="/api/closing/${id}/statements/guide-liasse">${ic("download")}Version PDF</a>
-      <button class="sm ghost" onclick="prepareYear(${id})">Retour à la préparation</button></div>
+      <a class="btn sm ghost" href="#/cloture?etape=liasse&fy=${id}">Retour au parcours</a></div>
     <p class="small muted">${esc(g.avertissement)} Sur impots.gouv : espace professionnel, Déclarer, Déclarer le résultat. Recopiez chaque montant dans la case indiquée ; les cases non listées restent vides.</p>
     <h3>Contrôles avant saisie</h3><div class="panel"><ul class="issues">${g.controles.map((c) => `<li>${badge(c.ok ? "valide" : "bloquant")}<span style="flex:1">${esc(c.label)} <span class="small muted">${esc(c.detail)}</span></span></li>`).join("")}</ul></div>
     ${g.forms.map((f) => `<details class="liasse-form" ${done[f.id] ? "" : "open"}><summary><label class="check" onclick="event.stopPropagation()"><input type="checkbox" ${done[f.id] ? "checked" : ""} onchange="liasseToggle(${id}, '${f.id}', this.checked)"></label><b>${esc(f.title)}</b>${done[f.id] ? ` <span class="badge b-ok">Saisi</span>` : ""}</summary>
@@ -1370,11 +1567,12 @@ async function liasseGuide(id) {
       </tbody></table></div>` : ""}</details>`).join("")}`;
   $("#yearprep").scrollIntoView();
 }
-async function closeYear(id, provisional) {
-  let force = false;
-  if (provisional) { if (!confirm("Des contrôles ou informations restent à compléter. Clôturer quand même ? (clôture tracée comme forcée)")) return; force = true; }
-  else if (!confirm("La clôture valide toutes les écritures de l'exercice et crée les à nouveaux. Elle est définitive. Continuer ?")) return;
-  await run(() => post(`/api/closing/${id}/close${force ? "?force=true" : ""}`), "Exercice clôturé"); route();
+async function closeYear(id, left) {
+  if (!confirm(left ? `${left > 1 ? `${left} étapes restent` : "Une étape reste"} à terminer. Clôturer définitivement quand même ? Ce choix sera noté dans l'historique.` : "Clôturer définitivement cet exercice ?")) return;
+  const btn = $("#close-go"); if (btn) btn.disabled = true;
+  try { await run(() => post(`/api/closing/${id}/close${left ? "?force=true" : ""}`), "Exercice clôturé"); } catch (e) { if (btn) btn.disabled = false; return; }
+  const o = $(`#top-actions option[value="${id}"]`); if (o) o.textContent += " (clôturé)";
+  pathTo(await api(`/api/closing/path?fy_id=${id}`), "cloture");
 }
 async function allocate(id, reserve) { await run(() => post(`/api/closing/${id}/allocate`, { legal_reserve_cents: reserve }), "Affectation enregistrée"); }
 async function backupNow() { const r = await run(() => post("/api/backups")); toast("Sauvegarde " + r.file); route(); }

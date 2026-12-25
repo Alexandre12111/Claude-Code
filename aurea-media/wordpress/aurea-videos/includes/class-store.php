@@ -143,6 +143,30 @@ KEY post (post_id)
 		update_option( self::opt( 'settings' ), $s, false );
 	}
 
+	/** Idées de vidéos gardées et refusées : seulement des noms, choisis dans l'application. */
+	public static function ideas(): array {
+		$i = (array) get_option( self::opt( 'ideas' ), array() );
+		return array( 'keep' => array_values( (array) ( $i['keep'] ?? array() ) ), 'drop' => array_values( (array) ( $i['drop'] ?? array() ) ) );
+	}
+
+	/** Range une idée : « keep » la garde, « drop » ne la propose plus, vide l'oublie. */
+	public static function save_idea( string $name, string $to ): array {
+		$name = mb_substr( trim( sanitize_text_field( $name ) ), 0, 80 );
+		if ( '' === $name ) {
+			throw new AV_Error( 'Donnez un nom à cette idée.' );
+		}
+		$i = self::ideas();
+		foreach ( $i as $k => $l ) {
+			$i[ $k ] = array_values( array_filter( $l, function ( $n ) use ( $name ) { return mb_strtolower( $n ) !== mb_strtolower( $name ); } ) );
+		}
+		if ( isset( $i[ $to ] ) ) {
+			array_unshift( $i[ $to ], $name );
+			$i[ $to ] = array_slice( $i[ $to ], 0, 'keep' === $to ? 100 : 300 );
+		}
+		update_option( self::opt( 'ideas' ), $i, false );
+		return $i;
+	}
+
 	private static function cle(): string {
 		return hash( 'sha256', 'aurea-videos|' . wp_salt( 'auth' ), true );
 	}
@@ -312,6 +336,7 @@ KEY post (post_id)
 			'gains'    => self::gains(),
 			'comments' => array_map( function ( $c ) { $c['id'] = (int) $c['id']; $c['post_id'] = (int) $c['post_id']; $c['mine'] = (bool) (int) $c['mine']; return $c; },
 				self::rows( 'SELECT id,post_id,net,ext,parent,author,body,url,at,mine,state FROM ' . self::t( 'comments' ) . ' ORDER BY at DESC LIMIT 1500' ) ),
+			'ideas'    => self::ideas(),
 			'settings' => self::settings(),
 			'keys'     => array( 'meta' => '' !== self::secret( 'meta' ), 'buffer' => '' !== self::secret( 'buffer' ) ),
 			'state'    => (object) get_option( self::opt( 'state' ), array() ),

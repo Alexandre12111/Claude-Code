@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 class AV_Api {
 
 	const OPEN  = array( 'session', 'login/options', 'login' );
-	const POSTS = array( 'login', 'login/options', 'comments/state', 'comments/reply', 'video', 'video/merge', 'post/split', 'settings', 'key', 'sync', 'push/subscribe', 'push/unsubscribe', 'push/test', 'passkey/options', 'passkey', 'passkey/drop', 'device/drop', 'logout' );
+	const POSTS = array( 'login', 'login/options', 'comments/state', 'comments/reply', 'video', 'video/merge', 'post/split', 'settings', 'idea', 'key', 'sync', 'push/subscribe', 'push/unsubscribe', 'push/test', 'passkey/options', 'passkey', 'passkey/drop', 'device/drop', 'logout' );
 	const GETS  = array( 'session', 'data', 'history', 'reglages' );
 
 	public static function serve( string $route ): void {
@@ -170,6 +170,10 @@ class AV_Api {
 		AV_Store::run( 'INSERT INTO ' . AV_Store::t( 'videos' ) . " (skey,title,renamed) VALUES ('',%s,1)", array( mb_substr( $p['title'], 0, 180 ) . ' (2)' ) );
 		AV_Store::run( 'UPDATE ' . AV_Store::t( 'posts' ) . ' SET video_id=%d WHERE id=%d', array( $wpdb->insert_id, $p['id'] ) );
 		return array( 'ok' => true );
+	}
+
+	private static function idea( array $d ): array {
+		return array( 'ideas' => AV_Store::save_idea( (string) ( $d['name'] ?? '' ), (string) ( $d['to'] ?? '' ) ) );
 	}
 
 	private static function settings( array $d ): array {

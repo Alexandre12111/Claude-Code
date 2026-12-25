@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 class AV_App {
 
-	const FILES = array( 'theme.js', 'app.css', 'videos.css', 'ui.js', 'app.js', 'logo-light.png', 'logo-dark.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'badge-96.png' );
+	const FILES = array( 'theme.js', 'app.css', 'videos.css', 'ui.js', 'marche.js', 'app.js', 'logo-light.png', 'logo-dark.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'badge-96.png' );
 	const FONTS = array( 'geist.woff2', 'geist-mono-400.woff2', 'bricolage-grotesque.woff2' );
 
 	public static function init(): void {
@@ -97,7 +97,7 @@ class AV_App {
 	/** Page fixe, sans aucune donnée : elle peut être gardée dans le téléphone et s'ouvrir sans attendre le site. */
 	private static function page(): void {
 		$u    = function ( $f ) { return esc_url( self::u( $f ) ); };
-		$nav  = array( 'accueil' => array( '#/', 'home', "Vue d'ensemble" ), 'videos' => array( '#/videos', 'film', 'Mes vidéos' ), 'avenir' => array( '#/avenir', 'calendar', 'À venir' ), 'commentaires' => array( '#/commentaires', 'chat', 'Commentaires' ), 'evolution' => array( '#/evolution', 'trend', 'Évolution' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages' ) );
+		$nav  = array( 'accueil' => array( '#/', 'home', "Vue d'ensemble" ), 'videos' => array( '#/videos', 'film', 'Mes vidéos' ), 'avenir' => array( '#/avenir', 'calendar', 'À venir' ), 'commentaires' => array( '#/commentaires', 'chat', 'Commentaires' ), 'evolution' => array( '#/evolution', 'trend', 'Évolution' ), 'marche' => array( '#/marche', 'spark', 'Ce qui marche' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages' ) );
 		$base = rtrim( home_url( '/' . AV_SLUG . '/' ), '/' );
 		nocache_headers();
 		header( 'X-Frame-Options: DENY' );
@@ -160,6 +160,7 @@ class AV_App {
 <div id="tip" class="tip" hidden></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script src="<?php echo $u( 'ui.js' ); ?>"></script>
+<script src="<?php echo $u( 'marche.js' ); ?>"></script>
 <script src="<?php echo $u( 'app.js' ); ?>"></script>
 </body>
 </html>

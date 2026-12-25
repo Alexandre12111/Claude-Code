@@ -12,11 +12,17 @@ class AC_Tax {
 		return ( (int) substr( $end, 0, 4 ) - (int) substr( $start, 0, 4 ) ) * 12 + (int) substr( $end, 5, 2 ) - (int) substr( $start, 5, 2 ) + 1;
 	}
 
+	/** Réglages fiscaux de l'exercice : ceux figés à la clôture s'il est clôturé, sinon les réglages actuels. */
+	public static function settings( array $fy ): array {
+		$sum = 'closed' === ( $fy['status'] ?? '' ) ? ( json_decode( (string) ( $fy['summary'] ?? '' ), true ) ?: array() ) : array();
+		return array_merge( AC_DB::get_setting( 'tax' ), array_intersect_key( $sum, array( 'previous_is_cents' => 1, 'loss_carryforward_cents' => 1 ) ) );
+	}
+
 	public static function estimate( array $fy ): array {
 		$inc     = AC_Reports::income_statement( $fy['start_date'], $fy['end_date'] );
 		$rc      = $inc['resultat_avant_impot'];
 		$company = AC_DB::get_setting( 'company' );
-		$taxs    = AC_DB::get_setting( 'tax' );
+		$taxs    = self::settings( $fy );
 		$reint   = array();
 		foreach ( AC_DB::q( "SELECT x.*, c.name cat FROM {expenses} x LEFT JOIN {categories} c ON c.id=x.category_id
 			WHERE x.date BETWEEN ? AND ? AND x.deductible<100 AND IFNULL(c.rule,'')<>'personnel' AND x.fixed_asset_id IS NULL", array( $fy['start_date'], $fy['end_date'] ) ) as $x ) {

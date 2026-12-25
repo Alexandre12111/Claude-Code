@@ -41,7 +41,7 @@ function raises( callable $fn, $msg ) {
 }
 function setup() {
 	AC_DB::drop_all();
-	foreach ( array( 's_company', 's_tax', 's_confirmed', 's_bank_statement', 's_invoicing', 's_ai', 's_qonto', 's_vehicle', 's_reminders', 'secrets', 'schema', 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers' ) as $o ) {
+	foreach ( array( 's_company', 's_tax', 's_confirmed', 's_bank_statement', 's_invoicing', 's_ai', 's_qonto', 's_vehicle', 's_reminders', 'secrets', 'schema', 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers', 'closing_path' ) as $o ) {
 		delete_option( AC_DB::opt( $o ) );
 	}
 	AC_DB::install();
@@ -1208,6 +1208,132 @@ test( 'Annuler : retour exact, sauf une écriture validée', function () {
 	ok( $call( 'POST', $undo, array( 'tokens' => array( $k ) ) )->get_status() >= 400, 'une seule fois' );
 	$r = $call( 'POST', $url, $p + array( 'validate' => true ) );
 	eq( array( $r->get_status(), $r->get_headers()[ AC_Undo::HEAD ] ?? null ), array( 200, null ), 'dépense validée : jamais annulée automatiquement' );
+} );
+
+test( '1.9 : parcours de clôture, du premier contrôle au dépôt des comptes', function () {
+	AC_DB::exec( 'DELETE FROM {fiscal_years}' );
+	AC_DB::insert( 'fiscal_years', array( 'start_date' => '2025-01-01', 'end_date' => '2025-12-31' ) );
+	AC_DB::insert( 'fiscal_years', array( 'start_date' => '2026-01-01', 'end_date' => '2026-12-31' ) );
+	update_option( AC_DB::opt( 's_tax' ), array_merge( AC_DB::get_setting( 'tax' ), array( 'loss_carryforward_cents' => 50000 ) ), false );
+	$e = function ( $p, $k ) { return array_column( $p['etapes'], null, 'id' )[ $k ]; };
+	$c = tx( 'p0', '2025-01-02', 100000, 'Dépôt de capital', 'transfer' );
+	$p = AC_Parcours::path();
+	eq( array( $p['exercice']['annee'], $p['exercice']['termine'], $p['total'], $p['suivante']['id'] ), array( '2025', true, 15, 'operations' ), 'exercice terminé proposé en premier, opération à ranger' );
+	raises( function () use ( $p ) { AC_Parcours::confirm( $p['exercice']['id'], 'operations', true ); }, 'point bloquant : impossible de confirmer' );
+	AC_Services::classify_transaction( $c['id'], array( 'type' => 'capital' ) );
+	AC_Services::save_sales_invoice( array( 'client_name' => 'Client Alpha', 'issue_date' => '2025-03-10', 'lines' => array( array( 'description' => 'Site', 'unit_price_cents' => 300000, 'vat_rate' => '20' ) ), 'document_id' => doc( 'F1.pdf' ) ) );
+	$x = tx( 'p1', '2025-07-01', -36500, 'Assureur Exemple' );
+	AC_Services::classify_transaction( $x['id'], array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'assurances' ), 'vat_regime' => 'sans_tva', 'document_id' => doc( 'a.pdf' ), 'validate' => true ) );
+	$p  = AC_Parcours::path();
+	$id = (int) $p['exercice']['id'];
+	eq( $e( $p, 'operations' )['etat'], 'fait', 'opérations rangées : ' . $e( $p, 'operations' )['resume'] . wp_json_encode( array_column( $e( $p, 'operations' )['detail']['points'], 'message' ), JSON_UNESCAPED_UNICODE ) );
+	eq( $e( $p, 'tva' )['etat'], 'a_faire', 'TVA à déclarer' );
+	eq( count( $e( $p, 'tva' )['detail']['periodes'] ), 12, 'douze mois' );
+	foreach ( $e( $p, 'tva' )['detail']['periodes'] as $m ) {
+		AC_Calendar::set_done( $m['cle'], true );
+	}
+	$p = AC_Parcours::path();
+	eq( $e( $p, 'tva' )['etat'], 'fait', 'TVA déclarée, cochée depuis le calendrier' );
+
+	// Questions d'inventaire
+	$lead = $e( $p, 'inventaire' )['detail']['pistes']['cca'];
+	eq( count( $lead ), 1, 'assurance annuelle repérée' );
+	eq( array( $lead[0]['total_cents'], $lead[0]['compte'], $lead[0]['au'], $lead[0]['part_cents'] ), array( 36500, '616000', '2026-06-30', 18100 ), '181 jours sur 365 à reporter' );
+	eq( AC_Parcours::share( 36500, '2025-01-01', '2025-12-31', '2025-12-31' ), 0, 'période finie : rien à reporter' );
+	eq( AC_Parcours::share( 36500, '2026-01-01', '2026-12-31', '2025-12-31' ), 36500, 'tout concerne l\'année suivante' );
+	foreach ( array( 'fae', 'pca', 'stock', 'litiges', 'remuneration' ) as $q ) {
+		AC_Parcours::answer( $id, $q, 'non' );
+	}
+	AC_Parcours::answer( $id, 'cca', 'oui' );
+	$vat = AC_Vat::compute( '2025-12-01', '2025-12-31' );
+	AC_Parcours::add_entry( $id, array( 'type' => 'cca', 'nom' => 'Assureur Exemple', 'cents' => 18100, 'compte' => '616000', 'expense_id' => $lead[0]['expense_id'] ) );
+	$p = AC_Parcours::add_entry( $id, array( 'type' => 'fnp', 'nom' => 'Prestataire', 'cents' => 10000, 'compte' => '611000', 'taux' => '20' ) );
+	eq( $e( $p, 'inventaire' )['etat'], 'a_faire', 'encore une confirmation' );
+	eq( $e( $p, 'inventaire' )['detail']['pistes']['cca'], array(), 'dépense déjà traitée : plus proposée' );
+	eq( wp_json_encode( AC_Vat::compute( '2025-12-01', '2025-12-31' )['lignes'] ), wp_json_encode( $vat['lignes'] ), 'la TVA déclarée ne change pas' );
+	eq( array( bal( '486', '2025-12-31' ), bal( '616', '2025-12-31' ), bal( '408', '2025-12-31' ), bal( '44586', '2025-12-31' ) ), array( 18100, 18400, -12000, 2000 ), 'écritures d\'inventaire' );
+	raises( function () use ( $id ) { AC_Parcours::answer( $id, 'cca', 'non' ); }, 'non refusé tant que l\'écriture existe' );
+	$fnp = array_column( $e( $p, 'inventaire' )['detail']['ecritures'], null, 'type' )['fnp'];
+	$p   = AC_Parcours::remove_entry( $id, $fnp['id'] );
+	eq( array( bal( '408', '2025-12-31' ), $e( $p, 'inventaire' )['detail']['reponses']['fnp'] ?? null ), array( 0, null ), 'écriture retirée, question rouverte' );
+	raises( function () use ( $id ) { AC_Parcours::add_entry( $id, array( 'type' => 'cca', 'nom' => 'X', 'cents' => 100, 'compte' => '512000' ) ); }, 'compte de charge obligatoire' );
+	raises( function () use ( $id ) { AC_Parcours::add_entry( $id, array( 'type' => 'fae', 'nom' => 'X', 'cents' => -5 ) ); }, 'montant positif' );
+	$p = AC_Parcours::answer( $id, 'fnp', 'non' );
+	eq( $e( $p, 'inventaire' )['etat'], 'fait', 'questions terminées' );
+
+	// Avant la clôture, les démarches restent fermées
+	raises( function () use ( $id ) { AC_Parcours::confirm( $id, 'liasse', true, '2026-05-04' ); }, 'liasse avant clôture' );
+	foreach ( array( 'operations', 'justificatifs', 'banque', 'kilometres', 'immobilisations', 'comptes' ) as $k ) {
+		if ( 'fait' !== $e( AC_Parcours::path( $id ), $k )['etat'] ) {
+			AC_Parcours::confirm( $id, $k, true );
+		}
+	}
+	$p = AC_Parcours::path();
+	eq( array( $p['suivante']['id'], $e( $p, 'cloture' )['etat'], $e( $p, 'cloture' )['detail']['restent'] ), array( 'cloture', 'a_faire', array() ), 'prêt à clôturer' );
+	AC_DB::update( 'fiscal_years', array( 'end_date' => '2026-12-31' ), $id );
+	$s = AC_Parcours::path( $id );
+	ok( ! $e( $s, 'cloture' )['detail']['possible'], 'exercice pas fini : clôture fermée' );
+	eq( $e( $s, 'comptes' )['etat'], AC_DB::today() > '2026-12-31' ? 'fait' : 'attente', 'chiffres provisoires' );
+	AC_DB::update( 'fiscal_years', array( 'end_date' => '2025-12-31' ), $id );
+
+	$avant = AC_Closing::prepare( $id );
+	eq( $avant['bilan']['equilibre'], true, 'bilan équilibré' );
+	$res = 300000 - 18400;
+	eq( $avant['compte_de_resultat']['resultat_avant_impot'], $res, 'résultat' );
+	AC_Closing::close( $id );
+	eq( array( bal( '486' ), bal( '616', '2026-12-31', '2026-01-01' ) ), array( 0, 18100 ), 'extourne au 1er janvier : la charge passe sur 2026' );
+	$p = AC_Parcours::path();
+	eq( array( $p['exercice']['annee'], $p['suivante']['id'], $e( $p, 'cloture' )['etat'] ), array( '2025', 'liasse', 'fait' ), 'la suite reste sur l\'exercice clôturé' );
+	raises( function () use ( $id ) { AC_Parcours::add_entry( $id, array( 'type' => 'pca', 'nom' => 'X', 'cents' => 100 ) ); }, 'exercice clôturé : plus d\'écriture' );
+	$g = AC_Liasse::guide( AC_Closing::fiscal_year( $id ) );
+
+	// Report des réglages : le déficit est consommé, l'impôt devient la base des acomptes, la liasse 2025 ne bouge pas
+	$r = $e( $p, 'archive' )['detail']['reports'];
+	eq( array( $r['deficit_cents'], $r['is_cents'], $r['fait'] ), array( 0, $avant['impot']['is_estime_cents'], false ), 'à reporter' );
+	$p = AC_Parcours::carry( $id );
+	eq( array( AC_DB::get_setting( 'tax' )['loss_carryforward_cents'], $e( $p, 'archive' )['detail']['reports']['fait'] ), array( 0, true ), 'réglages prêts pour 2026' );
+	eq( wp_json_encode( AC_Liasse::guide( AC_Closing::fiscal_year( $id ) ) ), wp_json_encode( $g ), 'liasse 2025 inchangée' );
+
+	// Démarches
+	raises( function () use ( $id ) { AC_Parcours::confirm( $id, 'liasse', true, '2025-12-01' ); }, 'date avant la fin de l\'exercice' );
+	raises( function () use ( $id ) { AC_Parcours::confirm( $id, 'liasse', true, gmdate( 'Y-m-d', time() + 3 * 86400 ) ); }, 'date future' );
+	$p = AC_Parcours::confirm( $id, 'liasse', true, '2026-05-04' );
+	eq( array( $e( $p, 'liasse' )['etat'], $e( $p, 'liasse' )['fait_le'], $e( $p, 'liasse' )['echeance'] ), array( 'fait', '2026-05-04', '2026-05-05' ), 'liasse faite' );
+	$cal = array_column( AC_Calendar::items( '2026-01-01', '2026-12-31' ), null, 'key' );
+	ok( $cal[ "liasse:$id" ]['done'], 'cochée aussi dans le calendrier' );
+	AC_Parcours::confirm( $id, 'is', true, '2026-05-10' );
+	$p = AC_Parcours::path();
+	eq( array( $p['suivante']['id'], $e( $p, 'affectation' )['confirmable'] ), array( 'affectation', false ), 'affectation à enregistrer d\'abord' );
+	AC_Closing::allocate_result( $id, 5000, 0, '2026-06-15' );
+	AC_Parcours::confirm( $id, 'affectation', true, '2026-06-15' );
+	AC_Parcours::confirm( $id, 'greffe', true, '2026-07-01' );
+	$p = AC_Parcours::path( $id );
+	eq( $p['suivante']['id'], 'archive', 'dernière étape' );
+	$p = AC_Parcours::confirm( $id, 'archive', true );
+	eq( array( $p['faites'], $p['suivante'] ), array( 15, null ), 'parcours terminé' );
+	eq( AC_Parcours::path()['exercice']['annee'], '2026', 'puis l\'exercice en cours' );
+	$p = AC_Parcours::confirm( $id, 'liasse', false );
+	eq( $e( $p, 'liasse' )['etat'], 'a_faire', 'case décochée' );
+} );
+
+test( '1.9 : exercice en cours, rien à clôturer trop tôt et confirmation à refaire après la fin', function () {
+	$end = gmdate( 'Y-m-d', strtotime( AC_DB::today() . ' +6 days' ) );
+	AC_DB::exec( 'DELETE FROM {fiscal_years}' );
+	$id = AC_DB::insert( 'fiscal_years', array( 'start_date' => gmdate( 'Y-m-d', strtotime( "$end -1 year +1 day" ) ), 'end_date' => $end ) );
+	$p  = AC_Parcours::path();
+	$e  = function ( $p, $k ) { return array_column( $p['etapes'], null, 'id' )[ $k ]; };
+	eq( array( $p['exercice']['termine'], $p['exercice']['jours_restants'], $e( $p, 'cloture' )['etat'], $e( $p, 'liasse' )['etat'] ), array( false, 7, 'attente', 'attente' ), 'trop tôt pour clôturer' );
+	$q = new WP_REST_Request( 'POST', "/x/closing/$id/close" );
+	raises( function () use ( $q, $id ) { AC_Api::r_closing_close( $q, $id ); }, 'clôture refusée avant la fin' );
+	$p = AC_Parcours::confirm( $id, 'kilometres', true );
+	eq( $e( $p, 'kilometres' )['etat'], 'fait', 'on peut avancer' );
+	AC_DB::update( 'fiscal_years', array( 'end_date' => gmdate( 'Y-m-d', strtotime( AC_DB::today() . ' -1 day' ) ) ), $id );
+	eq( $e( AC_Parcours::path( $id ), 'kilometres' )['etat'], 'fait', 'confirmé après la fin : valable' );
+	$o = get_option( AC_DB::opt( 'closing_path' ) );
+	$o[ $id ]['ok']['kilometres']['date'] = gmdate( 'Y-m-d', strtotime( AC_DB::today() . ' -5 days' ) );
+	update_option( AC_DB::opt( 'closing_path' ), $o );
+	eq( $e( AC_Parcours::path( $id ), 'kilometres' )['etat'], 'a_revoir', 'confirmé trop tôt : à revoir' );
+	ok( isset( AC_Parcours::path( null, true )['suivante'] ) && ! isset( AC_Parcours::path( null, true )['etapes'] ), 'version courte pour l\'accueil' );
 } );
 
 // Nettoyage : les tables de test sont supprimées.
