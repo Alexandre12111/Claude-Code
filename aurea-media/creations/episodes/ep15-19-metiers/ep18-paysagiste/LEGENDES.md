@@ -1,6 +1,6 @@
 # Épisode 18 « Si j'étais paysagiste » : légendes
 
-Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publication Instagram programmée : samedi 26/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12.
+Statut : texte de la voix validé par Alexandre le 22/12. Vidéo, miniature et légende validées le 23/12. Publication Instagram programmée : samedi 26/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12. Publiée le 26/12 : Instagram https://www.instagram.com/reel/DhaiVTlBXUb/, Facebook https://www.facebook.com/reel/1232272019132146/, YouTube https://www.youtube.com/shorts/QTQ6BRmr3CI, TikTok https://www.tiktok.com/@aurea.media_paris/video/7723670309420764449, fiche Google.
 
 Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1232272019132146/
 
