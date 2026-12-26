@@ -11,7 +11,7 @@ class AC_Backup {
 	const SETTINGS = array( 'company', 'tax', 'invoicing', 'qonto', 'ai', 'bank_statement', 'confirmed', 'vehicle', 'reminders' );
 	const KEEP = 30;
 	/** Choix de l'utilisateur stockés hors des réglages. */
-	const STATE = array( 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers', 'closing_path' );
+	const STATE = array( 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers', 'closing_path', 'recurring' );
 
 	private static function dump(): string {
 		$data = array( 'app' => 'aurea-compta', 'version' => AC_VERSION, 'schema' => AC_DB::SCHEMA_VERSION, 'date' => current_time( 'c' ), 'tables' => array(), 'settings' => array() );

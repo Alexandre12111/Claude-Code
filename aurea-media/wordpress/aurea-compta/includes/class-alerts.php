@@ -39,7 +39,7 @@ class AC_Alerts {
 		$t = AC_DB::today();
 		foreach ( AC_Subscriptions::all() as $s ) {
 			if ( $s['active'] && $s['rise'] && $s['rise']['date'] >= gmdate( 'Y-m-d', strtotime( "$t -20 days" ) ) ) {
-				$out[] = array( 'key' => "abonnement:{$s['key']}:{$s['rise']['date']}", 'type' => 'abonnement', 'title' => "{$s['name']} a augmenté", 'body' => 'Dernier prélèvement : ' . number_format( $s['rise']['pct'] * 100, 0, ',', ' ' ) . ' % de plus que le précédent.', 'hash' => '#/operations?tab=abonnements' );
+				$out[] = array( 'key' => "abonnement:{$s['key']}:{$s['rise']['date']}", 'type' => 'abonnement', 'title' => "{$s['name']} a augmenté", 'body' => 'Dernier prélèvement : ' . number_format( $s['rise']['pct'] * 100, 0, ',', ' ' ) . ' % de plus que le précédent.', 'hash' => '#/couts' );
 			}
 		}
 		return $out;

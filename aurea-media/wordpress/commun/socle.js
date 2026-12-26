@@ -44,7 +44,7 @@ const Socle = (() => {
   const badge = (n) => { if (!navigator.setAppBadge || !("Notification" in window) || Notification.permission !== "granted") return; (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); };
 
   // ------------------------------------------------------------ réglages : même bloc dans les trois applications
-  const box = () => `<div class="split" id="socle"><div class="panel panel-pad" id="socle-key"><h3>Connexion avec ${esc(FACE)}</h3><p class="muted">Chargement…</p></div><div class="panel panel-pad" id="socle-push"><h3>Notifications</h3><p class="muted">Chargement…</p></div></div>`;
+  const box = () => `<div class="split" id="socle"><div class="panel panel-pad" id="socle-key"><h3>Connexion avec ${esc(FACE)}</h3><p class="muted">Chargement…</p></div><div class="panel panel-pad" id="socle-push"><h3>Notifications</h3><p class="muted">Chargement…</p></div></div><div class="panel panel-pad" id="socle-logos">${Logos.panel()}</div>`;
   const day = (d) => d.split("-").reverse().join("/");
   function keyHtml() {
     const l = ST.passkeys;
@@ -124,7 +124,7 @@ const Socle = (() => {
 
   /** o : {cfg, ic, toast, settings, count, today, film}. cfg vient de la page (jeton et réglages du socle). */
   function init(o) {
-    C = { ...o.cfg.socle, ...o };
+    C = { ...o.cfg.socle, ...o }; Logos.toast = o.toast; Logos.init(C.logos, api).then(Logos.paint);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register(C.home + "/service", { scope: C.scope, updateViaCache: "none" }).then((r) => { reg = r; if (Notification?.permission === "granted") sync(); }).catch(() => { /* hors connexion ou navigation privée */ });
       navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && /^#\//.test(e.data.hash || "")) location.hash = e.data.hash; });

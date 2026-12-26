@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aurea Investissements
  * Description: Suivi privé de votre patrimoine : actions, ETF, cryptos, épargne, immobilier, emprunts, performance et projection. Adresse : /investissements
- * Version: 1.4.1
+ * Version: 1.5.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Aurea Media
@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'IV_VERSION', '1.4.1' );
+define( 'IV_VERSION', '1.5.0' );
 define( 'IV_DIR', __DIR__ );
 define( 'IV_URL', plugin_dir_url( __FILE__ ) );
 define( 'IV_CAP', 'manage_options' );

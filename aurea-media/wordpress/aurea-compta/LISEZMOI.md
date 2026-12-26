@@ -47,6 +47,11 @@ Ouvrez **aurea-media.fr/compta**, connectez vous, puis ajoutez la page à l'écr
 
 Automatique toutes les heures (tâche planifiée WordPress) et à chaque ouverture de l'application, plus le bouton « Synchroniser Qonto ». Sur un site peu visité, les tâches planifiées de WordPress ne se déclenchent qu'à la visite suivante : ce n'est pas gênant, l'ouverture de l'application synchronise aussi.
 
+## Coûts récurrents et logos
+
+- **Coûts récurrents** : les prélèvements réguliers sont repérés dans les opérations, puis pointés par vous comme coût nécessaire ou comme abonnement. Le pointage ne modifie ni les opérations ni les écritures, et il est compris dans la sauvegarde.
+- **Logos** : une centaine d'icônes est fournie (Simple Icons, `commun/marques.py`). Pour les autres marques connues, le site demande une seule fois l'icône au service d'icônes de Google, puis la garde. Les marques et logos appartiennent à leurs propriétaires.
+
 ## Tests (développement)
 
 Sur un WordPress de test : `WP_LOAD=/chemin/wp-load.php php tests/run.php`. Les tests utilisent des tables séparées (préfixe `actest_`), supprimées à la fin : ils ne touchent jamais les données réelles. Avec `AC_MOCK=1` et `php -S 127.0.0.1:8099 tests/mock-server.php`, les intégrations Qonto et IA sont testées contre des serveurs simulés.

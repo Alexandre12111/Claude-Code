@@ -158,7 +158,7 @@ function copyForm(m) {
 }
 function sourceForm(id) {
   const s = D.src[id], l = D.entries.filter((e) => e.source_id === id).sort((a, b) => b.month.localeCompare(a.month));
-  openModal(`<h2>${esc(s.name)}</h2><form id="sf" data-id="${id}"><div class="grid2"><div class="field"><label for="s-n">Nom</label><input id="s-n" name="name" required maxlength="150" value="${esc(s.name)}"></div><div class="field"><label for="s-c">Catégorie</label><select id="s-c" name="category">${catSelect(s.category)}</select></div></div>
+  openModal(`<div class="head-logo"><button type="button" class="logo-btn" data-act="logo" data-id="${id}" aria-label="Changer le logo">${avS(id)}</button><h2>${esc(s.name)}</h2></div><form id="sf" data-id="${id}"><div class="grid2"><div class="field"><label for="s-n">Nom</label><input id="s-n" name="name" required maxlength="150" value="${esc(s.name)}"></div><div class="field"><label for="s-c">Catégorie</label><select id="s-c" name="category">${catSelect(s.category)}</select></div></div>
     <div class="field"><label for="s-k">Comment l'encaissez vous ?</label><select id="s-k" name="kind">${Prevoir.opts(Prevoir.ofSource(id), !Prevoir.ofSource(id))}</select><div class="hint">Vaut pour ses revenus de ${D.today.slice(0, 4)} et les suivants</div></div>
     <label class="check" style="margin-bottom:12px"><input type="checkbox" name="recurring" ${s.recurring_since ? "checked" : ""}> Me proposer ce revenu chaque mois, à confirmer</label>
     <div class="field"><label for="s-m">Fusionner avec une autre source</label><select id="s-m" name="merge"><option value="">Ne pas fusionner</option>${D.sources.filter((x) => x.id !== id).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>
@@ -179,7 +179,7 @@ const go = (h) => { if (location.hash === h) render(); else location.hash = h; }
 const A = {
   taxform: Prevoir.form, whook: Prevoir.confirmAll,
   add: (d) => entryForm(null, d.m || (location.hash.startsWith("#/mois") ? (location.hash.match(/m=(\d{4}-\d\d)/) || [])[1] : "")),
-  edit: (d) => entryForm(D.entries.find((e) => e.id === +d.id)), close: closeModal, copy: (d) => copyForm(d.m), source: (d) => sourceForm(+d.id),
+  edit: (d) => entryForm(D.entries.find((e) => e.id === +d.id)), close: closeModal, copy: (d) => copyForm(d.m), source: (d) => sourceForm(+d.id), logo: (d) => Logos.edit(D.src[+d.id].name, "", () => { render(); sourceForm(+d.id); }),
   del: (d) => { if (confirm("Supprimer ce revenu ?")) act(() => api("/entries/" + d.id, { method: "DELETE" }), "Revenu supprimé"); },
   confirm: (d) => { const p = pend(d); if (p) act(() => api("/entries", { method: "POST", body: { source: D.src[p.source_id].name, month: p.month, net_cents: p.net_cents, hours_c: p.hours_c, sessions: p.sessions, tax_kind: p.tax_kind } }), "Revenu confirmé"); },
   fix: (d) => entryForm({ ...pend(d), id: 0, note: "" }),

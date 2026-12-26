@@ -37,6 +37,8 @@ class AC_Api {
 			array( 'GET', 'vat/exercise', 'vat_exercise' ),
 			array( 'GET', 'calendar', 'calendar' ),
 			array( 'GET', 'subscriptions', 'subscriptions' ),
+			array( 'POST', 'subscriptions', 'subscriptions_save' ),
+			array( 'GET', 'subscriptions/candidates', 'subscriptions_candidates' ),
 			array( 'GET', 'triage', 'triage' ),
 			array( 'GET', 'year/(\d{4})', 'year' ),
 			array( 'POST', 'checks/not-duplicate', 'not_duplicate' ),
@@ -654,7 +656,17 @@ class AC_Api {
 	}
 
 	public static function r_subscriptions( $r ) {
-		return array( 'items' => AC_Subscriptions::all(), 'today' => AC_DB::today() );
+		return AC_Subscriptions::board();
+	}
+
+	public static function r_subscriptions_candidates( $r ) {
+		return array( 'items' => AC_Subscriptions::candidates() );
+	}
+
+	/** Pointage d'un ou plusieurs coûts récurrents : la page revient à jour. */
+	public static function r_subscriptions_save( $r ) {
+		$ids = AC_Subscriptions::save( array_slice( array_filter( (array) ( self::body( $r )['items'] ?? array() ), 'is_array' ), 0, 100 ) );
+		return array( 'ids' => $ids ) + AC_Subscriptions::board();
 	}
 
 	/** Chiffres d'une année civile pour le film de l'année. */

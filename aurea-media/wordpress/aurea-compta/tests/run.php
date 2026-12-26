@@ -41,7 +41,7 @@ function raises( callable $fn, $msg ) {
 }
 function setup() {
 	AC_DB::drop_all();
-	foreach ( array( 's_company', 's_tax', 's_confirmed', 's_bank_statement', 's_invoicing', 's_ai', 's_qonto', 's_vehicle', 's_reminders', 'secrets', 'schema', 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers', 'closing_path' ) as $o ) {
+	foreach ( array( 's_company', 's_tax', 's_confirmed', 's_bank_statement', 's_invoicing', 's_ai', 's_qonto', 's_vehicle', 's_reminders', 'secrets', 'schema', 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers', 'closing_path', 'recurring' ) as $o ) {
 		delete_option( AC_DB::opt( $o ) );
 	}
 	AC_DB::install();
@@ -70,6 +70,14 @@ function tx( $ext, $d, $amount, $who, $op = 'card' ) {
 }
 function doc( $name ) {
 	return AC_Services::store_document( $name, "%PDF-1.4 justificatif de test $name" );
+}
+function throws( callable $f, $has, $msg ) {
+	try {
+		$f();
+	} catch ( AC_Error $e ) {
+		return ok( false !== strpos( $e->getMessage(), $has ), $msg );
+	}
+	ok( false, $msg );
 }
 function cat( $code ) {
 	return AC_DB::q1( 'SELECT id FROM {categories} WHERE code=?', array( $code ) )['id'];
@@ -1175,6 +1183,98 @@ test( 'Abonnements : rythme, coût annuel, hausse de prix', function () {
 	$t = function ( array $c ) { return array_map( function ( $x, $i ) { return array( 'id' => $i, 'date' => gmdate( 'Y-m-d', strtotime( '2026-01-05 +' . $i . ' month' ) ), 'cents' => $x ); }, $c, array_keys( $c ) ); };
 	eq( count( AC_Subscriptions::series( $t( array( 1000, 1010, 995, 1005 ) ) ) ), 1, 'petites variations de change : une seule série' );
 	eq( count( AC_Subscriptions::series( $t( array( 1000, 9000 ) ) ) ), 0, 'deux montants sans rapport' );
+} );
+
+test( '1.10 : coûts récurrents pointés, nécessaires ou abonnements', function () {
+	AC_DB::insert( 'fiscal_years', array( 'start_date' => '2025-01-01', 'end_date' => '2025-12-31' ) );
+	$now = '2026-11-20';
+	foreach ( range( 1, 11 ) as $m ) {
+		$b[ $m ] = tx( "b$m", sprintf( '2026-%02d-05', $m ), -1200, 'Banque Exemple' );
+		$l[ $m ] = tx( "l$m", sprintf( '2026-%02d-12', $m ), $m < 9 ? -2400 : -2700, 'Logiciel Exemple' );
+		if ( $m > 7 ) {
+			$t[ $m ] = tx( "t$m", sprintf( '2026-%02d-18', $m ), array( 8 => -3000, 9 => -12000, 10 => -5000, 11 => -18000 )[ $m ], 'Telephone Exemple' ); // montant trop variable pour être repéré
+		}
+	}
+	$x = tx( 'x1', '2026-11-02', -6000, 'Domiciliation Exemple' ); // un seul paiement
+	AC_Services::classify_transaction( $x['id'], array( 'type' => 'depense_nouvelle', 'category_id' => (int) cat( 'loyer' ), 'vat_regime' => 'fr', 'vat_rate' => '20' ) );
+	$by = function ( $k = 'items' ) use ( $now ) { return array_column( AC_Subscriptions::board( $now )['items'], null, 'name' ); };
+	$i  = $by();
+	eq( array_keys( $i ), array( 'Logiciel Exemple', 'Banque Exemple' ), 'deux séries repérées' );
+	eq( array( $i['Banque Exemple']['type'], AC_Subscriptions::board( $now )['totals']['necessaire']['year_cents'], AC_Subscriptions::board( $now )['todo']['count'] ), array( null, 0, 2 ), 'rien n\'est compté avant votre pointage' );
+	$c = array_column( AC_Subscriptions::candidates( $now ), null, 'name' );
+	eq( array( isset( $c['Telephone Exemple'], $c['Domiciliation Exemple'] ), isset( $c['Banque Exemple'] ), $c['Domiciliation Exemple']['suggest'] ), array( true, false, 'necessaire' ), 'fournisseurs à ajouter à la main' );
+	$ids = AC_Subscriptions::save( array(
+		array( 'tx' => $i['Banque Exemple']['tx'], 'type' => 'necessaire' ),
+		array( 'tx' => $i['Logiciel Exemple']['tx'], 'type' => 'abonnement', 'name' => 'Mon logiciel' ),
+		array( 'tx' => $c['Telephone Exemple']['tx'], 'type' => 'necessaire', 'rhythm' => 'mois', 'variable' => true ),
+		array( 'tx' => $x['id'], 'type' => 'necessaire', 'rhythm' => 'trimestre' ),
+		array( 'free' => true, 'type' => 'abonnement', 'name' => 'Musique Exemple', 'cents' => 1200, 'vat' => 200, 'rhythm' => 'mois', 'start' => '2026-08-31' ),
+	) );
+	$B = AC_Subscriptions::board( $now );
+	$i = $by();
+	eq( array( $i['Telephone Exemple']['amount_cents'], $i['Telephone Exemple']['variable'], $i['Telephone Exemple']['count'] ), array( 9500, true, 4 ), 'montant variable : la moyenne' );
+	eq( array( $i['Domiciliation Exemple']['cost_cents'], $i['Domiciliation Exemple']['yearly_cents'], $i['Domiciliation Exemple']['next'] ), array( 5000, 24000, '2027-02-02' ), 'coût réel sans la TVA récupérée, par trimestre' );
+	eq( array( $i['Musique Exemple']['count'], $i['Musique Exemple']['last'], $i['Musique Exemple']['next'], $i['Musique Exemple']['cost_cents'] ), array( 3, '2026-10-31', '2026-11-30', 1000 ), 'coût saisi à la main, fin de mois respectée' );
+	eq( array( $B['totals']['necessaire']['year_cents'], $B['totals']['abonnement']['year_cents'], $B['todo']['count'] ), array( 1200 * 12 + 9500 * 12 + 24000, 2700 * 12 + 1200 * 12, 0 ), 'totaux par type' );
+	eq( $B['totals']['necessaire']['cost_cents'], 1200 * 12 + 9500 * 12 + 20000, 'coût réel du nécessaire' );
+	$m = array_column( $B['months'], null, 'month' );
+	eq( array( count( $m ), $m['2026-11']['necessaire'], $m['2026-11']['abonnement'], $m['2026-10']['abonnement'] ), array( 12, 1200 + 18000 + 6000, 2700, 2700 + 1200 ), 'douze derniers mois réellement payés' );
+	eq( AC_DB::ival( "SELECT COUNT(*) FROM {bank_transactions} WHERE status='a_traiter'" ), AC_DB::ival( 'SELECT COUNT(*) FROM {bank_transactions}' ) - 1, 'les opérations ne sont pas touchées' );
+	// changer, écarter, retirer
+	AC_Subscriptions::save( array( array( 'pid' => $ids[1], 'type' => 'necessaire' ), array( 'pid' => $ids[0], 'type' => 'ignore' ) ) );
+	$i = $by();
+	eq( array( $i['Mon logiciel']['type'], $i['Banque Exemple']['type'], isset( array_column( AC_Subscriptions::all( $now ), null, 'name' )['Banque Exemple'] ) ), array( 'necessaire', 'ignore', false ), 'type changé, coût écarté des alertes' );
+	AC_Subscriptions::save( array( array( 'pid' => $ids[0], 'remove' => 1 ), array( 'pid' => $ids[4], 'end' => '2026-10-31' ) ) );
+	$i = $by();
+	eq( array( $i['Banque Exemple']['type'], $i['Musique Exemple']['active'], $i['Musique Exemple']['count'] ), array( null, false, 3 ), 'pointage retiré, abonnement terminé' );
+	// un nouveau paiement, puis une opération importée à nouveau : le pointage suit
+	tx( 'l12', '2026-12-12', -2700, 'Logiciel Exemple' );
+	eq( array_column( AC_Subscriptions::board( '2026-12-15' )['items'], null, 'name' )['Mon logiciel']['count'], 12, 'le nouveau prélèvement rejoint le coût pointé' );
+	AC_DB::exec( 'DELETE FROM {bank_transactions} WHERE id=?', array( $l[11]['id'] ) );
+	eq( isset( $by()['Mon logiciel'] ), true, 'paiement repère disparu : retrouvé par le fournisseur et le montant' );
+	throws( function () { AC_Subscriptions::save( array( array( 'free' => true, 'type' => 'abonnement', 'name' => 'X', 'cents' => 100, 'vat' => 100 ) ) ); }, 'TVA', 'TVA impossible refusée' );
+	throws( function () { AC_Subscriptions::save( array( array( 'tx' => 999999, 'type' => 'abonnement' ) ) ); }, 'introuvable', 'opération inconnue refusée' );
+	throws( function () { AC_Subscriptions::save( array( array( 'pid' => 4242, 'type' => 'abonnement' ) ) ); }, 'plus', 'pointage inconnu refusé' );
+	ok( in_array( 'recurring', AC_Backup::STATE, true ), 'pointages compris dans la sauvegarde' );
+} );
+
+test( '1.10 : deux abonnements au même fournisseur, pointés séparément', function () {
+	foreach ( range( 6, 11 ) as $m ) {
+		$a = tx( "g$m", sprintf( '2026-%02d-04', $m ), -1099, 'Plateforme Exemple' );
+		$b = tx( "h$m", sprintf( '2026-%02d-09', $m ), -5999, 'Plateforme Exemple' );
+	}
+	AC_Subscriptions::save( array( array( 'tx' => $a['id'], 'type' => 'abonnement', 'name' => 'Musique' ), array( 'tx' => $b['id'], 'type' => 'necessaire', 'name' => 'Stockage' ) ) );
+	$i = array_column( AC_Subscriptions::board( '2026-11-20' )['items'], null, 'name' );
+	eq( array( count( $i ), $i['Musique']['amount_cents'], $i['Stockage']['amount_cents'], $i['Stockage']['type'] ), array( 2, 1099, 5999, 'necessaire' ), 'chacun son nom et son type' );
+} );
+
+test( '1.10 : logos, image choisie, initiales et refus', function () {
+	delete_option( 'aurea_logos' );
+	$g = imagecreatetruecolor( 200, 200 );
+	imagefill( $g, 0, 0, imagecolorallocate( $g, 10, 90, 200 ) );
+	ob_start();
+	imagepng( $g );
+	$png = 'data:image/png;base64,' . base64_encode( ob_get_clean() );
+	$r = AC_Logos::save( array( 'key' => 'fournisseur exemple', 'image' => $png ) );
+	$n = ( (array) $r['names'] )['fournisseur exemple'];
+	$z = getimagesizefromstring( base64_decode( substr( $n['i'], 22 ) ) );
+	eq( array( $z[0], $z['mime'], $n['f'] ), array( 128, 'image/png', 1 ), 'image ramenée à 128 points, pleine pastille' );
+	$v = $r['v'];
+	$r = AC_Logos::save( array( 'key' => 'fournisseur exemple', 'none' => 1 ) );
+	eq( array( ( (array) $r['names'] )['fournisseur exemple'], $r['v'] > $v ), array( array( 'n' => 1 ), true ), 'initiales demandées' );
+	eq( (array) AC_Logos::save( array( 'key' => 'fournisseur exemple', 'reset' => 1 ) )['names'], array(), 'retour au logo automatique' );
+	foreach ( array( array( 'key' => 'x', 'image' => 'data:image/svg+xml;base64,PHN2Zz4=' ), array( 'key' => 'x', 'image' => 'data:image/png;base64,' . base64_encode( '<?php echo 1;' ) ), array( 'key' => 'x', 'dom' => '127.0.0.1' ), array( 'key' => 'x', 'dom' => 'localhost' ), array( 'key' => '', 'none' => 1 ), array( 'key' => 'x' ) ) as $bad ) {
+		try { AC_Logos::save( $bad ); ok( false, 'refus attendu' ); } catch ( AC_Socle_Error $e ) { ok( true, 'refusé' ); }
+	}
+	$seen = array();
+	$web  = function ( $p, $a, $u ) use ( &$seen, $g ) { $seen[] = $u; if ( strpos( $u, 'inconnu' ) ) { return array( 'response' => array( 'code' => 404 ), 'body' => '', 'headers' => array() ); } ob_start(); imagepng( $g ); return array( 'response' => array( 'code' => 200 ), 'body' => ob_get_clean(), 'headers' => array() ); };
+	add_filter( 'pre_http_request', $web, 10, 3 );
+	$r = (array) AC_Logos::auto( array( 'exemple.fr', 'inconnu.fr', '10.0.0.1', array( 'x' ) ) )['doms'];
+	eq( array( isset( $r['exemple.fr']['i'] ), isset( $r['inconnu.fr']['i'] ), count( $r ), count( $seen ) ), array( true, false, 2, 3 ), 'icône gardée, absence mémorisée, adresses internes ignorées' );
+	AC_Logos::auto( array( 'exemple.fr', 'inconnu.fr' ) );
+	eq( count( $seen ), 3, 'jamais redemandé inutilement' );
+	remove_filter( 'pre_http_request', $web );
+	delete_option( 'aurea_logos' );
 } );
 
 test( 'Tri à la chaîne : une idée, jamais appliquée seule', function () {

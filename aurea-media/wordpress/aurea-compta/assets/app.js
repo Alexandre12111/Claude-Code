@@ -145,7 +145,7 @@ function docLink(doc) { return doc ? `<a class="doc-link" href="/api/documents/$
 
 // ------------------------------------------------------------------ routeur
 const ROUTES = {};
-const TITLES = { "": "Vue d'ensemble", operations: "Opérations", banque: "Opérations", recettes: "Recettes et factures clients", depenses: "Opérations",
+const TITLES = { "": "Vue d'ensemble", operations: "Opérations", banque: "Opérations", recettes: "Recettes et factures clients", couts: "Coûts récurrents", depenses: "Opérations",
   associe: "Apports personnels et compte courant", tva: "TVA", echeances: "Échéances et obligations", comptabilite: "Comptabilité et écritures", cloture: "Clôture annuelle et exports", parametres: "Paramètres" };
 // Paramètres de l'adresse : réduits aux caractères attendus (un lien piégé ne peut pas injecter de code). « q » est du texte libre, toujours échappé.
 function params() { const q = location.hash.split("?")[1] || ""; return Object.fromEntries([...new URLSearchParams(q)].map(([k, v]) => [k, k === "q" ? v : v.replace(/[^\w.:-]/g, "")])); }
@@ -223,6 +223,7 @@ ROUTES[""] = async (p = {}) => {
       ${kpi("#/associe", "user", "Apports non remboursés", eur(o.apports_non_rembourses_cents), "Somme due par la société")}
       ${kpi("#/operations", "inbox", "Opérations à vérifier", String(totalTodo), totalTodo ? `${todo.operations} opération(s), ${todo.depenses} dépense(s), ${todo.justificatifs_manquants} justificatif(s) manquant(s)` : "Tout est à jour")}
     </div>
+    <div id="home-cost"></div>
     <div class="split"><div class="panel" id="todo"><h2 class="ph">À faire</h2><div class="todo">
       ${todo.operations ? line("#/operations?tri=1", "bank", "--g-bourse", "Opérations à catégoriser", "Les trier à la chaîne, une par une", todo.operations) : ""}
       ${todo.depenses ? line("#/operations?tab=depenses&status=a_valider", "card", "--g-immobilier", "Dépenses à valider", "Les écritures sont prêtes", todo.depenses) : ""}
@@ -236,7 +237,7 @@ ROUTES[""] = async (p = {}) => {
     <p class="muted small" style="margin-top:20px">${o.sync.enabled ? `Synchronisation Qonto automatique active. Dernière synchronisation : ${o.sync.last_sync ? new Date(o.sync.last_sync).toLocaleString("fr-FR") : "jamais"}.` : "Synchronisation Qonto non configurée : <a href='#/parametres?tab=qonto'>configurer</a> ou importer un CSV dans Banque."}
     ${o.sync.last_error ? `<br><span class="neg">${esc(o.sync.last_error)}</span>` : ""}</p>
     <p class="muted small">Trésorerie et résultat sont différents : le résultat tient compte des factures non encaissées, des dettes et des amortissements ; la trésorerie est l'argent disponible.</p>`;
-  loadNextDeadlines(); homeClosing();
+  loadNextDeadlines(); homeClosing(); Couts.home();
   if (p.film) Socle.play();
 };
 /** « Votre année en images ». */
@@ -316,8 +317,10 @@ const docCell = (t) => t.document_id
   : t.doc_status === "perdu" ? `<span class="badge plain">Perdu</span>` : t.doc_status === "releve" ? `<span class="badge plain" title="Le relevé Qonto suffit">Relevé</span>`
   : (t.attachment_count ? `<span class="badge b-info" title="Justificatif présent dans Qonto, en cours de récupération">Qonto</span>` : (t.needs_document ? attachButton("tx", t.id, true) : ""));
 
-const OPS_TABS = { a_traiter: "À traiter", toutes: "Toutes les opérations", depenses: "Dépenses et notes de frais", abonnements: "Abonnements", pieces: "Justificatifs déposés", km: "Frais kilométriques" };
+const OPS_TABS = { a_traiter: "À traiter", toutes: "Toutes les opérations", depenses: "Dépenses et notes de frais", pieces: "Justificatifs déposés", km: "Frais kilométriques" };
+ROUTES.couts = () => Couts.route();
 ROUTES.operations = async (p) => {
+  if (p.tab === "abonnements") return location.replace("#/couts"); // ancienne adresse
   const tab = p.tab || "a_traiter";
   setActions(`<button onclick="syncQonto()">${ic("sync")}Synchroniser Qonto</button>
     <button onclick="$('#up').click()">${ic("upload")}Déposer des justificatifs</button><input type="file" id="up" multiple accept=".pdf,image/*" hidden onchange="uploadDocs(this.files)">
@@ -330,7 +333,6 @@ ROUTES.operations = async (p) => {
   else if (tab === "depenses") await renderExpenses(p);
   else if (tab === "pieces") await renderPieces();
   else if (tab === "km") await renderMileage(p);
-  else if (tab === "abonnements") await renderSubscriptions();
   if (p.tri) Tri.open();
   if (p.tx) openTx(Number(p.tx));
   if (p.id) openExpense(Number(p.id));
@@ -506,29 +508,7 @@ async function renderExpenses(p) {
     ${rows.length ? "" : emptyState("Aucune dépense sur cette période.", "card")}</div>`;
 }
 
-// ------------------------------------------------------------------ abonnements
-const RHYTHM = { mois: ["par mois", "Chaque mois"], trimestre: ["par trimestre", "Chaque trimestre"], an: ["par an", "Une fois par an"] };
-const inDays = (n) => n < -1 ? `attendu depuis ${-n} jours` : n <= 0 ? "attendu maintenant" : n === 1 ? "demain" : `dans ${n} jours`;
-async function renderSubscriptions() {
-  const { items, today: now } = await api("/api/subscriptions"), on = items.filter((x) => x.active), off = items.filter((x) => !x.active), year = on.reduce((a, x) => a + x.yearly_cents, 0), up = on.filter((x) => x.rise), day = (a) => Math.round((new Date(a) - new Date(now)) / 864e5);
-  const soon = [...on].sort((a, b) => a.next.localeCompare(b.next))[0];
-  const row = (x) => `<li class="abo" tabindex="0" role="button" data-sub="${items.indexOf(x)}">${UI.mono(x.name, UI.hue(x.name))}<div class="who-t"><b>${esc(x.name)}</b><small>${[x.category ? esc(x.category) : "", RHYTHM[x.rhythm][1].toLowerCase(), x.active ? inDays(day(x.next)) : `arrêté, dernier prélèvement le ${d(x.last)}`].filter(Boolean).join(" · ")}</small></div>${x.active && x.rise ? `<span class="badge b-warn">+${Math.round(x.rise.pct * 100)} %</span>` : ""}${x.history.length > 2 ? `<span class="hide-sm">${UI.spark(x.history.map((h) => h.cents), x.active ? "--curve" : "--neutral")}</span>` : ""}<div class="abo-v"><b class="amt">${eur(x.amount_cents)}</b><small class="amt">${x.active ? `${eur0(x.yearly_cents)} par an` : `${eur0(x.paid_cents)} sur 12 mois`}</small></div></li>`;
-  $("#tab").innerHTML = items.length ? `
-    ${on.length ? `<section class="hero-panel"><div class="hero-label">Vos abonnements coûtent, par an${EYE}</div><div class="hero-value">${UI.big(year)}</div><div class="hero-sub"><span>Soit ${eur(year / 12)} par mois, TTC, pour ${on.length} abonnement${on.length > 1 ? "s" : ""} actif${on.length > 1 ? "s" : ""}</span></div></section>` : `<p class="muted">Aucun abonnement actif repéré ces derniers temps.</p>`}
-    ${up.length ? `<div class="alert warn">${ic("up")}<span><b>${up.length > 1 ? `${up.length} hausses de prix repérées` : "Une hausse de prix repérée"} depuis un an.</b> ${up.map((x) => `${esc(x.name)} : ${eur(x.rise.from)} puis ${eur(x.rise.to)} depuis le ${d(x.rise.date)}`).join(". ")}.</span></div>` : ""}
-    ${soon ? `<p class="muted">Prochain prélèvement : ${esc(soon.name)}, ${eur(soon.amount_cents)}, ${inDays(day(soon.next))}.</p>` : ""}
-    ${on.length ? `<div class="panel"><ul class="abos">${on.map(row).join("")}</ul></div>` : ""}
-    ${off.length ? `<h2>Arrêtés</h2><div class="panel"><ul class="abos">${off.map(row).join("")}</ul></div>` : ""}
-    <p class="hint">Repérés dans vos opérations Qonto : au moins trois prélèvements réguliers du même fournisseur (deux pour un paiement annuel). Un écart de moins de 4 % n'est pas compté comme une hausse, il vient souvent du cours du dollar.</p>` : `<div class="panel">${emptyState("Aucun prélèvement régulier repéré pour l'instant. Il en faut au moins trois du même fournisseur.", "sync")}</div>`;
-  $("#tab").onclick = (e) => { const l = e.target.closest("[data-sub]"); if (l) openSub(items[+l.dataset.sub]); }; $("#tab").onkeydown = (e) => { if (e.key === "Enter" && e.target.dataset.sub) openSub(items[+e.target.dataset.sub]); };
-}
-function openSub(x) {
-  openDrawer(`<h2>${esc(x.name)}</h2><div class="cards" style="grid-template-columns:1fr 1fr"><div class="card"><div class="label">Prix actuel</div><div class="value">${eur(x.amount_cents)}</div><div class="sub">${RHYTHM[x.rhythm][1]}</div></div><div class="card"><div class="label">Coût par an</div><div class="value">${eur(x.yearly_cents)}</div><div class="sub">${eur(x.paid_cents)} payés sur 12 mois</div></div></div>
-    <dl class="kv" style="margin-top:14px"><dt>Suivi depuis</dt><dd>${d(x.since)}</dd><dt>Dernier prélèvement</dt><dd>${d(x.last)}</dd>${x.active ? `<dt>Prochain, estimé</dt><dd>${d(x.next)}</dd>` : ""}${x.category ? `<dt>Catégorie</dt><dd>${esc(x.category)}</dd>` : ""}</dl>
-    ${x.rise ? `<div class="alert warn">${ic("up")}<span>Le prix est passé de ${eur(x.rise.from)} à ${eur(x.rise.to)} le ${d(x.rise.date)}, soit ${eur((x.rise.to - x.rise.from) * (x.rhythm === "mois" ? 12 : x.rhythm === "trimestre" ? 4 : 1))} de plus par an.</span></div>` : ""}
-    <h3>Prélèvements</h3><div class="table-wrap"><table><tbody>${[...x.history].reverse().map((h) => `<tr class="click" tabindex="0" onclick="openTx(${h.id})"><td>${d(h.date)}</td><td class="num"><b>${eur(h.cents)}</b></td></tr>`).join("")}</tbody></table></div>`);
-}
-
+// ------------------------------------------------------------------ frais kilométriques
 async function renderMileage(p) {
   const year = Number(p.year || new Date().getFullYear());
   const m = await api(`/api/mileage?year=${year}`);
@@ -619,7 +599,7 @@ async function openTx(id) {
   const s = t.suggestion;
   const credit = t.amount_cents > 0;
   openDrawer(`
-    <h2>${esc(t.counterparty || t.label || "Opération")}</h2>
+    <div class="head-logo"><button type="button" class="logo-btn" data-logo-edit="${esc(t.counterparty || t.label || "Opération")}" aria-label="Changer le logo">${UI.mono(t.counterparty || t.label || "Opération", UI.hue(t.counterparty || t.label))}</button><h2>${esc(t.counterparty || t.label || "Opération")}</h2></div>
     <div class="cards" style="grid-template-columns:1fr 1fr 1fr"><div class="card"><div class="label">Montant</div><div class="value">${eurSigned(t.amount_cents)}</div></div>
       <div class="card"><div class="label">Date</div><div class="value" style="font-size:18px">${d(t.date)}</div></div>
       <div class="card"><div class="label">Statut</div><div style="margin-top:8px">${badge(t.status)}</div></div></div>

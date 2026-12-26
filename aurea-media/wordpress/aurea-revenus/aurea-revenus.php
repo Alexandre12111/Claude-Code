@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aurea Revenus
  * Description: Suivi privé de vos revenus personnels : par mois, par source et par heure travaillée. Adresse : /revenus
- * Version: 1.5.1
+ * Version: 1.6.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Aurea Media
@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'RV_VERSION', '1.5.1' );
+define( 'RV_VERSION', '1.6.0' );
 define( 'RV_DIR', __DIR__ );
 define( 'RV_URL', plugin_dir_url( __FILE__ ) );
 define( 'RV_CAP', 'manage_options' );

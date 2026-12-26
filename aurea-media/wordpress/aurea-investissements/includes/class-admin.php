@@ -98,6 +98,8 @@ class IV_Admin {
 <div id="toasts" role="status" aria-live="polite"></div>
 <script>window.IV = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG ); ?>; window.IV.data = <?php echo wp_json_encode( IV_Api::first(), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) ?: 'null'; ?>;</script>
 <script src="<?php echo $u( 'ui.js' ); ?>"></script>
+<script src="<?php echo $u( 'marques.js' ); ?>"></script>
+<script src="<?php echo $u( 'logos.js' ); ?>"></script>
 <script src="<?php echo $u( 'socle.js' ); ?>"></script>
 <script src="<?php echo $u( 'calc.js' ); ?>"></script>
 <script src="<?php echo $u( 'analyse.js' ); ?>"></script>

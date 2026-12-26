@@ -146,6 +146,9 @@ JS;
 			array( 'DELETE', '/passkeys/(?P<id>[\w-]+)', $own, function ( $q ) { return AC_Passkey::remove( (string) $q['id'] ); } ),
 			array( 'GET', '/challenge', $all, function () { return AC_Passkey::login_options(); } ),
 			array( 'POST', '/login', $all, function ( $q ) { return AC_Passkey::login( (array) $q->get_json_params() ); } ),
+			array( 'GET', '/logos', $own, array( 'AC_Logos', 'all' ) ),
+			array( 'POST', '/logos', $own, function ( $q ) { return AC_Logos::save( (array) $q->get_json_params() ); } ),
+			array( 'POST', '/logos/auto', $own, function ( $q ) { return AC_Logos::auto( (array) ( $q->get_json_params()['doms'] ?? array() ) ); } ),
 			array( 'POST', '/undo', $own, function ( $q ) { return AC_Undo::undo( (array) ( $q->get_json_params()['tokens'] ?? array() ) ); } ),
 			array( 'POST', '/push', $own, function ( $q ) { return AC_Push::subscribe( (array) $q->get_json_params() ); } ),
 			array( 'POST', '/push/stop', $own, function ( $q ) { return AC_Push::unsubscribe( (string) ( $q->get_json_params()['endpoint'] ?? '' ) ); } ),
@@ -170,7 +173,7 @@ JS;
 	/** Réglages du socle transmis à la page. */
 	public static function config(): array {
 		return array( 'slug' => self::$c['slug'], 'name' => self::$c['name'], 'home' => self::url(), 'api' => esc_url_raw( rest_url( 'aurea-socle-' . self::$c['slug'] . '/v1' ) ), 'scope' => (string) wp_parse_url( self::url(), PHP_URL_PATH ),
-			'key' => AC_Push::public_key(), 'icon' => self::$c['url'] . 'assets/icon-192.png' );
+			'key' => AC_Push::public_key(), 'icon' => self::$c['url'] . 'assets/icon-192.png', 'logos' => AC_Logos::version() );
 	}
 
 	public static function b64( string $s ): string {
@@ -820,5 +823,141 @@ class AC_Undo {
 			delete_transient( "aurea_annuler_$t" );
 		}
 		return array( 'ok' => true );
+	}
+}
+
+/**
+ * Logos des fournisseurs, clients et placements : images choisies par l'utilisateur et icônes officielles des sites, gardées en petit format.
+ * Une seule réserve pour les trois applications (option « aurea_logos »), sans aucune donnée comptable.
+ */
+class AC_Logos {
+
+	const OPT  = 'aurea_logos';
+	const WAIT = 2592000; // une icône introuvable est redemandée après trente jours
+
+	public static function all(): array {
+		$o = get_option( self::OPT );
+		$o = is_array( $o ) ? $o : array();
+		return array( 'v' => (int) ( $o['v'] ?? 0 ), 'names' => (object) (array) ( $o['names'] ?? array() ), 'doms' => (object) (array) ( $o['doms'] ?? array() ) );
+	}
+
+	public static function version(): int {
+		return self::all()['v'];
+	}
+
+	/** Relit l'option avant d'écrire : une autre application peut l'avoir changée. */
+	private static function write( callable $f ): array {
+		$o = self::all();
+		$d = array( 'names' => (array) $o['names'], 'doms' => (array) $o['doms'] );
+		$f( $d );
+		$d['doms'] = array_slice( $d['doms'], -400, null, true );
+		$d['v']    = max( $o['v'] + 1, time() );
+		update_option( self::OPT, $d, false );
+		return self::all();
+	}
+
+	private static function domain( $s ): string {
+		$s = strtolower( trim( (string) $s ) );
+		return preg_match( '/^(?=.{4,80}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/', $s ) ? $s : '';
+	}
+
+	public static function save( array $d ): array {
+		$key = trim( (string) ( $d['key'] ?? '' ) );
+		if ( ! preg_match( '/^[a-z0-9 ]{1,80}$/', $key ) ) {
+			throw new AC_Socle_Error( 'Donnez un nom à ce logo.' );
+		}
+		$new = $i = $dom = null;
+		if ( ! empty( $d['none'] ) ) {
+			$new = array( 'n' => 1 );
+		} elseif ( ! empty( $d['image'] ) ) {
+			if ( ! preg_match( '#^data:image/(?:png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$#', (string) $d['image'], $m ) || strlen( $m[1] ) > 400000 ) {
+				throw new AC_Socle_Error( 'Cette image est illisible. Essayez un fichier PNG ou JPG.' );
+			}
+			$i = self::picture( (string) base64_decode( $m[1] ) );
+			if ( ! $i ) {
+				throw new AC_Socle_Error( 'Cette image est illisible. Essayez un fichier PNG ou JPG.' );
+			}
+			$new = array( 'i' => $i['i'], 'f' => $i['f'] );
+		} elseif ( ! empty( $d['dom'] ) ) {
+			$dom = self::domain( $d['dom'] );
+			if ( ! $dom ) {
+				throw new AC_Socle_Error( 'Tapez une adresse comme exemple.fr.' );
+			}
+			$i = self::fetch( $dom );
+			if ( ! $i ) {
+				throw new AC_Socle_Error( 'Aucune icône trouvée à cette adresse. Choisissez plutôt une image.' );
+			}
+			$new = array( 'd' => $dom );
+		} elseif ( empty( $d['reset'] ) ) {
+			throw new AC_Socle_Error( 'Choisissez une image ou une adresse.' );
+		}
+		return self::write( function ( &$o ) use ( $key, $new, $dom, $i ) {
+			unset( $o['names'][ $key ] );
+			if ( $new ) {
+				$o['names'][ $key ] = $new;
+			}
+			if ( ! empty( $dom ) ) {
+				$o['doms'][ $dom ] = $i;
+			}
+			if ( count( $o['names'] ) > 400 ) {
+				throw new AC_Socle_Error( 'Vous avez atteint 400 logos personnels. Retirez en un d\'abord.' );
+			}
+		} );
+	}
+
+	/** Icônes des marques connues : quatre par demande, une seule fois par adresse. */
+	public static function auto( array $doms ): array {
+		$have = (array) self::all()['doms'];
+		$new  = array();
+		foreach ( array_slice( array_unique( array_filter( array_map( array( __CLASS__, 'domain' ), array_filter( $doms, 'is_string' ) ) ) ), 0, 4 ) as $d ) {
+			if ( ! isset( $have[ $d ] ) || ( empty( $have[ $d ]['i'] ) && (int) ( $have[ $d ]['t'] ?? 0 ) < time() - self::WAIT ) ) {
+				$new[ $d ] = self::fetch( $d ) ?: array( 't' => time() );
+			}
+		}
+		return $new ? self::write( function ( &$o ) use ( $new ) { $o['doms'] = array_merge( $o['doms'], $new ); } ) : self::all();
+	}
+
+	/** Icône d'un site : service d'icônes de Google, sinon celle que le site prévoit pour les téléphones. */
+	private static function fetch( string $dom ): ?array {
+		$small = null;
+		foreach ( array( 'https://www.google.com/s2/favicons?sz=128&domain=' . $dom, "https://$dom/apple-touch-icon.png" ) as $u ) {
+			$r = wp_safe_remote_get( $u, array( 'timeout' => 5, 'redirection' => 3, 'limit_response_size' => 600000, 'user-agent' => 'Mozilla/5.0 (icones)' ) );
+			$i = is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ? null : self::picture( (string) wp_remote_retrieve_body( $r ) );
+			if ( $i && $i['w'] >= 64 ) {
+				return array( 'i' => $i['i'], 'f' => $i['f'], 't' => time() );
+			}
+			$small = $small ?: ( $i && $i['w'] >= 32 ? array( 'i' => $i['i'], 'f' => $i['f'], 't' => time() ) : null );
+		}
+		return $small;
+	}
+
+	/** Image vérifiée puis redessinée en 128 points au plus : rien de ce qui a été reçu n'est gardé tel quel. f : elle remplit la pastille. */
+	private static function picture( string $raw ): ?array {
+		$s = '' === $raw ? false : @getimagesizefromstring( $raw ); // phpcs:ignore
+		if ( ! $s || $s[0] < 1 || $s[1] < 1 || $s[0] > 2048 || $s[1] > 2048 || ! in_array( $s['mime'], array( 'image/png', 'image/jpeg', 'image/webp', 'image/gif' ), true ) ) {
+			return null;
+		}
+		if ( ! function_exists( 'imagecreatefromstring' ) ) {
+			return strlen( $raw ) <= 40000 ? array( 'i' => 'data:' . $s['mime'] . ';base64,' . base64_encode( $raw ), 'f' => 0, 'w' => $s[0] ) : null;
+		}
+		$a = @imagecreatefromstring( $raw ); // phpcs:ignore
+		if ( ! $a ) {
+			return null;
+		}
+		$k = min( 1, 128 / max( $s[0], $s[1] ) );
+		$w = max( 1, (int) round( $s[0] * $k ) );
+		$h = max( 1, (int) round( $s[1] * $k ) );
+		$b = imagecreatetruecolor( $w, $h );
+		imagealphablending( $b, false );
+		imagesavealpha( $b, true );
+		imagefill( $b, 0, 0, imagecolorallocatealpha( $b, 255, 255, 255, 127 ) );
+		imagecopyresampled( $b, $a, 0, 0, 0, 0, $w, $h, $s[0], $s[1] );
+		$full = abs( $w - $h ) <= 2;
+		foreach ( array( array( 0, 0 ), array( $w - 1, 0 ), array( 0, $h - 1 ), array( $w - 1, $h - 1 ) ) as $p ) {
+			$full = $full && ( imagecolorat( $b, $p[0], $p[1] ) >> 24 & 127 ) < 10;
+		}
+		ob_start();
+		imagepng( $b, null, 9 );
+		return array( 'i' => 'data:image/png;base64,' . base64_encode( (string) ob_get_clean() ), 'f' => $full ? 1 : 0, 'w' => $s[0] );
 	}
 }

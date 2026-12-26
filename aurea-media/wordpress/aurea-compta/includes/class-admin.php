@@ -40,6 +40,10 @@ class AC_Admin {
 			error_log( 'Aurea Compta, sauvegarde : ' . $e->getMessage() );
 		}
 		AC_Qonto::maybe_sync();
+		if ( get_option( AC_DB::opt( 'recurring_day' ) ) !== AC_DB::today() ) {
+			update_option( AC_DB::opt( 'recurring_day' ), AC_DB::today(), false );
+			AC_Subscriptions::refresh();
+		}
 		try {
 			AC_Calendar::send_reminders();
 		} catch ( Throwable $e ) {
@@ -103,6 +107,7 @@ class AC_Admin {
       <a href="#/" data-route=""><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span class="label">Vue d'ensemble</span></a>
       <a href="#/operations" data-route="operations"><svg class="icon" aria-hidden="true"><use href="#i-bank"/></svg><span class="label">Opérations</span><span class="count" id="c-operations"></span></a>
       <a href="#/recettes" data-route="recettes"><svg class="icon" aria-hidden="true"><use href="#i-invoice"/></svg><span class="label">Recettes et factures</span></a>
+      <a href="#/couts" data-route="couts"><svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg><span class="label">Coûts récurrents</span></a>
       <a href="#/associe" data-route="associe"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="label">Apports personnels</span></a>
       <a href="#/tva" data-route="tva"><svg class="icon" aria-hidden="true"><use href="#i-percent"/></svg><span class="label">TVA</span></a>
       <a href="#/echeances" data-route="echeances"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="label">Échéances</span><span class="count" id="c-echeances"></span></a>
@@ -140,8 +145,11 @@ class AC_Admin {
 <div id="toasts" role="status" aria-live="polite"></div>
 <script>window.AC = <?php echo wp_json_encode( $config, JSON_HEX_TAG ); ?>; window.AC.first = <?php echo wp_json_encode( (object) AC_Api::first(), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) ?: '{}'; ?>;</script>
 <script src="<?php echo $u( 'ui.js' ); ?>"></script>
+<script src="<?php echo $u( 'marques.js' ); ?>"></script>
+<script src="<?php echo $u( 'logos.js' ); ?>"></script>
 <script src="<?php echo $u( 'socle.js' ); ?>"></script>
 <script src="<?php echo $u( 'tri.js' ); ?>"></script>
+<script src="<?php echo $u( 'couts.js' ); ?>"></script>
 <script src="<?php echo $u( 'app.js' ); ?>"></script>
 </body>
 </html>
