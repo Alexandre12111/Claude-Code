@@ -6,13 +6,13 @@ class RV_Error extends Exception {}
 
 class RV_Store {
 
-	const SCHEMA     = 4;
+	const SCHEMA     = 5;
 	const CATEGORIES = array( 'salaire' => 'Salaire', 'prime' => 'Primes et avantages', 'freelance' => 'Sites et freelance', 'job' => 'Petits boulots', 'vente' => 'Ventes', 'autre' => 'Autre' );
-	/** Impôt : ce qui dépend du foyer. kinds : proposition par catégorie tant que vous n'avez pas choisi, rates : taux modifiables dans les réglages, en % (pay : à payer sur le montant encaissé, cut : abattement avant l'impôt sur le revenu, 100 : hors impôt), vl : l'impôt est compris dans le taux de la micro entreprise, plus : écart entre net imposable et net versé d'un salaire, rate : taux de prélèvement à la source en % (null : inconnu), ok : vérifié par vous. */
-	const TAX        = array( 'kinds' => array( 'salaire' => 'salaire', 'prime' => 'salaire', 'freelance' => 'societe', 'job' => 'salaire', 'vente' => 'non', 'autre' => 'non' ), 'parts' => 1.0, 'couple' => false, 'rate' => null, 'after' => true, 'extra_cents' => 0, 'rates' => self::RATES, 'vl' => true, 'plus' => 3.7, 'ok' => false );
-	const RATES      = array( 'salaire' => array( 'pay' => 0.0, 'cut' => 10.0 ), 'micro' => array( 'pay' => 23.0, 'cut' => 50.0 ), 'societe' => array( 'pay' => 0.0, 'cut' => 100.0 ), 'direct' => array( 'pay' => 0.0, 'cut' => 34.0 ), 'non' => array( 'pay' => 0.0, 'cut' => 100.0 ) );
+	/** Impôt : ce qui dépend du foyer. kinds : proposition par catégorie tant que vous n'avez pas choisi, rates : taux modifiables dans les réglages, en % (pay : à payer sur le montant encaissé, cut : abattement avant l'impôt sur le revenu, 100 : hors impôt), vl : l'impôt est compris dans le taux de la micro entreprise, eff : compter aussi la règle du taux effectif, plus : écart entre net imposable et net versé d'un salaire, rate : taux de prélèvement à la source en % (null : inconnu), ok : vérifié par vous. */
+	const TAX        = array( 'kinds' => array( 'salaire' => 'salaire', 'prime' => 'salaire', 'freelance' => 'societe', 'job' => 'salaire', 'vente' => 'non', 'autre' => 'non' ), 'parts' => 1.0, 'couple' => false, 'rate' => null, 'after' => true, 'extra_cents' => 0, 'rates' => self::RATES, 'vl' => true, 'eff' => false, 'plus' => 3.7, 'ok' => false );
+	const RATES      = array( 'salaire' => array( 'pay' => 0.0, 'cut' => 10.0 ), 'micro' => array( 'pay' => 23.0, 'cut' => 50.0 ), 'societe' => array( 'pay' => 0.0, 'cut' => 100.0 ), 'non' => array( 'pay' => 0.0, 'cut' => 100.0 ) );
 	/** Qui encaisse un revenu : choisi pour la source, avec des exceptions revenu par revenu. */
-	const KINDS      = array( 'salaire' => 'Salaire', 'micro' => 'Micro entreprise', 'societe' => 'Ma SASU', 'direct' => 'En direct', 'non' => 'Non imposable' );
+	const KINDS      = array( 'salaire' => 'Salaire', 'micro' => 'Micro entreprise', 'societe' => 'Ma SASU', 'non' => 'Non imposable' );
 	/** Jusqu'à la 1.4, l'activité de la micro entreprise se choisissait par catégorie : l'abattement correspondant. */
 	const OLD        = array( 'bnc' => 34.0, 'bic' => 50.0, 'vente' => 71.0 );
 	const DEFAULTS   = array( 'brut_pct' => 125, 'objectif_cents' => 0, 'tax' => self::TAX );
@@ -59,7 +59,22 @@ class RV_Store {
 		if ( ! self::rows( 'SHOW COLUMNS FROM ' . self::t( 'sources' ) . " LIKE 'tax_kind'" ) ) {
 			self::run( 'ALTER TABLE ' . self::t( 'sources' ) . ' ADD COLUMN tax_kind VARCHAR(12) NULL' );
 		}
+		$old = (int) get_option( self::opt( 'schema' ) );
+		if ( $old && $old < 5 ) {
+			self::leave_direct();
+		}
 		update_option( self::opt( 'schema' ), self::SCHEMA, false );
+	}
+
+	/** Mise à jour vers la 1.7 : « En direct » n'existe plus, ces revenus redeviennent à classer. La micro entreprise est au versement libératoire. */
+	private static function leave_direct(): void {
+		self::run( 'UPDATE ' . self::t( 'entries' ) . " SET tax_kind=NULL WHERE tax_kind='direct'" );
+		self::run( 'UPDATE ' . self::t( 'sources' ) . " SET tax_kind=NULL WHERE tax_kind='direct'" );
+		$s = get_option( self::opt( 'settings' ) );
+		if ( is_array( $s ) && is_array( $s['tax'] ?? null ) ) {
+			$s['tax'] = self::tax( array( 'vl' => true ) + $s['tax'] );
+			update_option( self::opt( 'settings' ), $s, false );
+		}
 	}
 
 	/** « C'est correct » : ces heures ne sont plus signalées, sauf si elles changent. */
@@ -430,6 +445,7 @@ class RV_Store {
 		}
 		$t['plus']        = self::percent( $d['plus'] ?? $t['plus'] );
 		$t['vl']          = ! isset( $d['vl'] ) || ! empty( $d['vl'] );
+		$t['eff']         = ! empty( $d['eff'] );
 		$t['ok']          = ! empty( $d['ok'] );
 		return $t;
 	}

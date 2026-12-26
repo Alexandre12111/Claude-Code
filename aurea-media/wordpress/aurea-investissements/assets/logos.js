@@ -18,7 +18,10 @@ boursorama,boursobank,bourso bank:boursobank.com|fortuneo:fortuneo.fr|bnp pariba
 corum:corum.fr|iroko:iroko.eu|remake:remake.fr|sofidy:sofidy.com|primonial:primonial.com|bricks:bricks.co|la premiere brique:lapremierebrique.fr|homunity:homunity.com|anaxago:anaxago.com
 amundi,$AMUN:amundi.com|ishares:ishares.com|blackrock,$BLK:blackrock.com|vanguard:vanguard.com|lyxor:amundi.com|bnp paribas easy:bnpparibas-am.com|vaneck:vaneck.eu|invesco:invesco.com|spdr:ssga.com|carmignac:carmignac.com
 lvmh,louis vuitton,$MC:lvmh.com|l oreal,loreal,$OR:loreal-paris.fr|hermes,$RMS:hermes.com|kering,$KER:kering.com|danone,$BN:danone.com|sanofi,$SAN:sanofi.com|air liquide,$AI:airliquide.com|schneider electric,$SU:se.com|safran,$SAF:safran.com|thales,$HO:thalesgroup.com|dassault systemes,$DSY:3ds.com|dassault aviation,$AM:dassault-aviation.com|essilorluxottica,$EL:essilorluxottica.com|vinci,$DG:vinci.com|veolia,$VIE:veolia.com|michelin,$ML:michelin.fr|pernod ricard,$RI:pernod-ricard.com|publicis,$PUB:publicisgroupe.com|capgemini,$CAP:capgemini.com|stellantis,$STLAP:stellantis.com|stmicroelectronics,$STMPA:st.com|edenred,$EDEN:edenred.com|eurofins,$ERF:eurofins.com|accor,$AC:accor.com|teleperformance,$TEP:tp.com|arcelormittal,$MT:arcelormittal.com|asml,$ASML:asml.com|rubis,$RUI:rubis.fr|=fdj,fdj united,$FDJU:fdjunited.com|eiffage,$FGR:eiffage.com|orpea,emeis:emeis.com|alstom,$ALO:alstom.com
-alphabet,$GOOGL,$GOOG:google|coca cola,$KO:coca-colacompany.com|pepsico,$PEP:pepsico.com|johnson johnson,$JNJ:jnj.com|disney,$DIS:thewaltdisneycompany.com|palantir,$PLTR:palantir.com|broadcom,$AVGO:broadcom.com|novo nordisk:novonordisk.com|nestle:nestle.com|lidl:lidl.fr|aldi:aldi.fr|auchan:auchan.fr|leclerc,e leclerc:e.leclerc|monoprix:courses.monoprix.fr|franprix:franprix.fr|decathlon:decathlon.fr|darty:darty.com|boulanger com:boulanger.com|ldlc:ldlc.com|leroy merlin:leroymerlin.fr|castorama:castorama.fr|action:action.com|ratp,navigo,ile de france mobilites:iledefrance-mobilites.fr|blablacar:blablacar.fr|bolt:bolt.eu|=lime,lime ride:li.me|shell:shell.com|esso:esso.fr|starbucks:starbucks.fr|burger king:burgerking.fr|deliveroo:deliveroo.fr|basic fit:basic-fit.com|fitness park:fitnesspark.fr|canal,canal plus:canalplus.com|disney plus:disneyplus.com|prime video:primevideo.com|navan:navan.com`;
+alphabet,$GOOGL,$GOOG:google|coca cola,$KO:coca-colacompany.com|pepsico,$PEP:pepsico.com|johnson johnson,$JNJ:jnj.com|disney,$DIS:thewaltdisneycompany.com|palantir,$PLTR:palantir.com|broadcom,$AVGO:broadcom.com|novo nordisk:novonordisk.com|nestle:nestle.com|lidl:lidl.fr|aldi:aldi.fr|auchan:auchan.fr|leclerc,e leclerc:e.leclerc|monoprix:courses.monoprix.fr|franprix:franprix.fr|decathlon:decathlon.fr|darty:darty.com|boulanger com:boulanger.com|ldlc:ldlc.com|leroy merlin:leroymerlin.fr|castorama:castorama.fr|action:action.com|ratp,navigo,ile de france mobilites:iledefrance-mobilites.fr|blablacar:blablacar.fr|bolt:bolt.eu|=lime,lime ride:li.me|shell:shell.com|esso:esso.fr|starbucks:starbucks.fr|burger king:burgerking.fr|deliveroo:deliveroo.fr|basic fit:basic-fit.com|fitness park:fitnesspark.fr|canal,canal plus:canalplus.com|disney plus:disneyplus.com|prime video:primevideo.com|navan:navan.com
+leyton:leyton.com|vinted:vinted.fr|profil plus:profilplus.fr|profil:profil.fr|gl events:gl-events.com|staffme:staffme.fr|brigad:brigad.co|qapa:qapa.fr|adecco:adecco.fr|manpower:manpower.fr|randstad:randstad.fr|crit interim,=crit:crit-job.com|indeed:indeed.com|france travail,pole emploi:francetravail.fr|=ameli,cpam,assurance maladie:ameli.fr
+etsy:etsy.com|rakuten:rakuten.com|cdiscount:cdiscount.com|back market,backmarket:backmarket.fr|momox:momox.fr|easy cash,easycash:easycash.fr|cash converters:cashconverters.fr|depop:depop.com|igraal:igraal.com|poulpeo:poulpeo.com|getaround:getaround.com|allovoisins:allovoisins.com|jobbing com:jobbing.com|stootie:stootie.com|=stuart:stuart.com
+superprof:superprof.fr|acadomia:acadomia.fr|completude:completude.com|wecasa:wecasa.fr|yoopies:yoopies.fr|comeup:comeup.com|codeur com,=codeur:codeur.com|upwork:upwork.com|freelancer com:freelancer.com|kicklox:kicklox.com|mooncard:mooncard.co|sodexo:sodexo.fr|accenture:accenture.com|deloitte:deloitte.com|=ey,ernst young:ey.com|pwc:pwc.fr`;
   const DROP = /\b(sas|sasu|sarl|eurl|sa|se|ltd|limited|inc|llc|pbc|gmbh|bv|srl|ireland|france|europe)\b/g;
   const flat = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
   const norm = (s) => { const a = flat(s); return a.replace(DROP, " ").replace(/\s+/g, " ").trim() || a; };
@@ -33,11 +36,13 @@ alphabet,$GOOGL,$GOOG:google|coca cola,$KO:coca-colacompany.com|pepsico,$PEP:pep
 
   let DB = { v: -1, names: {}, doms: {} }, API = null, ready = false, timer = 0; const ASK = new Set(), FALL = {};
   const own = (name) => { const n = norm(name); if (!n) return null; if (DB.names[n]) return DB.names[n]; const k = Object.keys(DB.names).filter((x) => x.length > 3 && words(n, x)).sort((a, b) => b.length - a.length)[0]; return k ? DB.names[k] : null; };
+  const SELF = "@mon-site"; let selfUrl = "";
   const light = (h) => { const n = parseInt(h, 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255) > 215; };
   const img = (x) => ({ cls: x.f ? "logo full" : "logo", html: `<img src="${esc(x.i)}" alt="" decoding="async">` });
   function site(d) { const x = DB.doms[d]; if (x) return x.i ? img(x) : null; if (ready && API) { ASK.add(d); clearTimeout(timer); timer = setTimeout(flush, 250); } return null; }
   function find(name, code) {
     const o = own(name); if (o) { if (o.n) return null; if (o.i) return img(o); if (o.d) return site(o.d); }
+    if (code === SELF) return img({ i: selfUrl, f: 1 }); // vos propres sites : le logo de votre agence
     const b = brand(name, code); if (!b) return null; if (b.includes(".")) return site(b); const m = typeof MARQUES === "undefined" ? null : MARQUES[b]; if (!m) return null;
     return { cls: light(m[0]) ? "logo night" : "logo", html: `<svg viewBox="0 0 24 24" fill="#${m[0]}"><path d="${m[1]}"/></svg>` };
   }
@@ -97,6 +102,6 @@ alphabet,$GOOGL,$GOOG:google|coca cola,$KO:coca-colacompany.com|pepsico,$PEP:pep
   }
   const $btn = (f) => f.querySelector("button");
   if (typeof UI !== "undefined") { const m = UI.mono; UI.mono = (name, color, code) => av(name, m(name, color, code), code || ""); }
-  return { init, find, av, brand, norm, domain, edit, panel, paint, update, set toast(f) { TOAST = f; } };
+  return { SELF, set self(u) { selfUrl = u; }, init, find, av, brand, norm, domain, edit, panel, paint, update, set toast(f) { TOAST = f; } };
 })();
 if (typeof module !== "undefined") module.exports = Logos;

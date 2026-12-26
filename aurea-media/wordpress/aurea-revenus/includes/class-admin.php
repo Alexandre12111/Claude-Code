@@ -36,7 +36,7 @@ class RV_Admin {
 		nocache_headers();
 		header( 'X-Frame-Options: SAMEORIGIN' );
 		$u   = function ( $f ) { return esc_url( RV_Socle::asset( $f ) ); };
-		$cfg = array( 'root' => esc_url_raw( rest_url( RV_Api::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'version' => RV_VERSION, 'socle' => RV_Socle::config() );
+		$cfg = array( 'root' => esc_url_raw( rest_url( RV_Api::NS ) ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'version' => RV_VERSION, 'site' => RV_Socle::$c['url'] . 'assets/logo-site.png', 'socle' => RV_Socle::config() );
 		$nav = array( 'accueil' => array( '#/', 'home', "Vue d'ensemble" ), 'mois' => array( '#/mois', 'calendar', 'Mois par mois' ), 'sources' => array( '#/sources', 'layers', 'Sources' ),
 			'evolution' => array( '#/evolution', 'trend', 'Évolution' ), 'previsions' => array( '#/previsions', 'compass', 'Prévisions' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages et import' ) );
 		?><!doctype html>

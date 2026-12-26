@@ -54,9 +54,9 @@ const Calc = {
   /* Impôt sur le revenu, règles votées pour les revenus de 2026 (loi de finances pour 2027). Montants du barème en euros. */
   TAX: { year: 2026, steps: [[11855, 0], [30230, .11], [86438, .3], [185919, .41], [Infinity, .45]], decote: [915, 1513], slope: .4525, cap: 1847, work: { min: 509, max: 14555 }, floor: 61 },
   /* Qui encaisse un revenu, et ce que cela change pour l'impôt. */
-  KINDS: { salaire: "Salaire", micro: "Micro entreprise", societe: "Ma SASU", direct: "En direct", non: "Non imposable" },
+  KINDS: { salaire: "Salaire", micro: "Micro entreprise", societe: "Ma SASU", non: "Non imposable" },
   /* Taux de départ, en %, modifiables dans les réglages. pay : à payer sur le montant encaissé. cut : abattement avant l'impôt sur le revenu (100 : hors impôt). */
-  RATES: { salaire: { pay: 0, cut: 10 }, micro: { pay: 23, cut: 50 }, societe: { pay: 0, cut: 100 }, direct: { pay: 0, cut: 34 }, non: { pay: 0, cut: 100 } },
+  RATES: { salaire: { pay: 0, cut: 10 }, micro: { pay: 23, cut: 50 }, societe: { pay: 0, cut: 100 }, non: { pay: 0, cut: 100 } },
   /* Le choix fait sur le revenu, sinon celui de sa source, sinon la proposition de la catégorie (même règle que RV_Store::kind_of). */
   kindOf: (e, s, tax) => (e && e.tax_kind) || s.tax_kind || ((tax || {}).kinds || {})[s.category] || "non",
   /* Sources de l'année dont personne n'a encore dit qui encaisse. Salaires et primes : pas de doute. */
@@ -76,11 +76,12 @@ const Calc = {
     if (net.salaire) { const before = t.after && rate ? net.salaire / (1 - UP * rate) : net.salaire; pay = Math.max(0, before * UP); withheld = before * UP * rate; }
     const wages = pay + (t.extra_cents || 0), work = wages && R.salaire.cut ? Math.min(wages, Math.max(T.work.min * 100, Math.min(T.work.max * 100, wages * R.salaire.cut / 100))) : 0, less = (k) => { const v = Math.max(0, net[k] || 0), c = R[k].cut; return c >= 100 ? 0 : c ? Math.max(0, v - Math.max(30500, v * c / 100)) : v; };
     const taxed = { salaire: wages ? pay - work * pay / wages : 0 }; for (const k in net) if (k !== "salaire") taxed[k] = less(k);
-    /* Impôt compris dans le taux de la micro entreprise (versement libératoire) : elle compte seulement pour fixer le taux des autres revenus. */
-    const micro = taxed.micro || 0, base = wages - work + Object.entries(taxed).reduce((a, [k, v]) => a + (k === "salaire" ? 0 : v), 0), r = Calc.incomeTax(base / 100, t.parts || 1, !!t.couple), tax = Math.round(r.tax * (1 - (t.vl && base ? micro / base : 0))) * 100;
+    /* Versement libératoire : l'impôt est déjà dans le taux de la micro entreprise, elle n'entre pas dans l'impôt sur le revenu. effect : ce que la règle officielle du taux effectif ajouterait à l'impôt des autres revenus, compté seulement si t.eff. */
+    const sum = wages - work + Object.entries(taxed).reduce((a, [k, v]) => a + (k === "salaire" ? 0 : v), 0), free = t.vl ? taxed.micro || 0 : 0, base = sum - free, own1 = Calc.incomeTax(base / 100, t.parts || 1, !!t.couple), whole = free ? Calc.incomeTax(sum / 100, t.parts || 1, !!t.couple) : own1;
+    const effect = free && sum ? Math.max(0, Math.round(whole.tax * base / sum) - own1.tax) * 100 : 0, r = t.eff && effect ? whole : own1, tax = own1.tax * 100 + (t.eff ? effect : 0); if (t.vl) taxed.micro = 0;
     const due = Object.keys(net).filter((k) => R[k].pay && net[k] > 0).map((k) => ({ kind: k, net: Math.round(net[k]), rate: R[k].pay, amount: Math.round(net[k] * R[k].pay / 100) })), total = tax + due.reduce((a, d) => a + d.amount, 0);
     const lines = Object.entries(net).map(([k, v]) => ({ kind: k, net: Math.round(v), cut: R[k].cut, taxable: Math.round(taxed[k] || 0), free: k === "micro" && !!t.vl })).sort((a, b) => b.net - a.net), own = lines.filter((l) => l.taxable > 0 || due.some((d) => d.kind === l.kind)).reduce((a, l) => a + l.net, 0);
-    return { ...r, tax, due, total, lines, base: Math.round(base), work: Math.round(work), withheld: Math.round(withheld), left: Math.round(tax - withheld), share: own ? total / own : 0 };
+    return { ...r, tax, effect, due, total, lines, base: Math.round(base), work: Math.round(work), withheld: Math.round(withheld), left: Math.round(tax - withheld), share: own ? total / own : 0 };
   },
   /* Part du revenu net investie, mois par mois. inv : montants investis par mois (Aurea Investissements). */
   invested(data, y, today) {

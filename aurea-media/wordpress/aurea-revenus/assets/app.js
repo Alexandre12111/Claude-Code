@@ -39,7 +39,7 @@ const EYE = `<button class="ghost icon eye" data-act="hide" aria-label="Masquer 
 /** Bandeau principal : o.label, o.value (centimes), o.sub, o.side, o.chart, o.foot. */
 const hero = (o) => `<section class="hero-panel"><div class="hero-top"><div><div class="hero-label">${o.label}${EYE}</div><div class="hero-value" data-hv>${big(o.value)}</div><div class="hero-sub" data-hs>${o.sub}</div></div>${o.side || ""}</div>${o.chart || ""}${o.foot ? `<div class="hero-foot">${o.foot}</div>` : ""}</section>`;
 /** Couleur fixe par catégorie de revenu, pastille aux initiales de la source. */
-const COL = (k) => UI.HUES[Math.max(0, Object.keys(D.categories).indexOf(k)) % 6], avS = (id, cls) => UI.mono(D.src[id].name, COL(D.src[id].category));
+const COL = (k) => UI.HUES[Math.max(0, Object.keys(D.categories).indexOf(k)) % 6], mySite = (s) => s.category === "freelance" ? Logos.SELF : "", avS = (id, cls) => UI.mono(D.src[id].name, COL(D.src[id].category), mySite(D.src[id]));
 const seg = (l, cur, href) => `<div class="seg">${l.map(([k, t]) => `<a class="btn sm" href="${href(k)}" ${String(k) === String(cur) ? 'aria-current="true"' : ""}>${esc(t)}</a>`).join("")}</div>`;
 const pct = (d) => `${d > 0 ? "▲ +" : d < 0 ? "▼ " : ""}${nf(1).format(d * 100)}\u00a0%`;
 const card = (label, value, sub = "", hero) => `<div class="card ${hero ? "hero" : ""}"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
@@ -177,9 +177,9 @@ async function preview(file) {
 // ------------------------------------------------------------ événements
 const go = (h) => { if (location.hash === h) render(); else location.hash = h; };
 const A = {
-  taxform: Prevoir.form, whook: Prevoir.confirmAll,
+  taxform: Prevoir.form, effectif: Prevoir.toggleEffect, whook: Prevoir.confirmAll,
   add: (d) => entryForm(null, d.m || (location.hash.startsWith("#/mois") ? (location.hash.match(/m=(\d{4}-\d\d)/) || [])[1] : "")),
-  edit: (d) => entryForm(D.entries.find((e) => e.id === +d.id)), close: closeModal, copy: (d) => copyForm(d.m), source: (d) => sourceForm(+d.id), logo: (d) => Logos.edit(D.src[+d.id].name, "", () => { render(); sourceForm(+d.id); }),
+  edit: (d) => entryForm(D.entries.find((e) => e.id === +d.id)), close: closeModal, copy: (d) => copyForm(d.m), source: (d) => sourceForm(+d.id), logo: (d) => Logos.edit(D.src[+d.id].name, mySite(D.src[+d.id]), () => { render(); sourceForm(+d.id); }),
   del: (d) => { if (confirm("Supprimer ce revenu ?")) act(() => api("/entries/" + d.id, { method: "DELETE" }), "Revenu supprimé"); },
   confirm: (d) => { const p = pend(d); if (p) act(() => api("/entries", { method: "POST", body: { source: D.src[p.source_id].name, month: p.month, net_cents: p.net_cents, hours_c: p.hours_c, sessions: p.sessions, tax_kind: p.tax_kind } }), "Revenu confirmé"); },
   fix: (d) => entryForm({ ...pend(d), id: 0, note: "" }),
@@ -201,7 +201,7 @@ document.addEventListener("change", (e) => { const t = e.target; if (t.dataset.w
   if (t.id === "json" && t.files[0]) { const f = new FormData(); f.append("file", t.files[0]); t.value = ""; if (confirm("Remplacer toutes les données par celles de cette sauvegarde ?")) act(() => api("/restore", { method: "POST", form: f }), "Sauvegarde restaurée"); } });
 document.addEventListener("submit", (e) => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), btn = $("button.primary", f); btn.disabled = true;
-  const send = { taxf: () => Prevoir.save(f, v),
+  const send = { taxf: () => Prevoir.save(f, v), mtaux: () => Prevoir.saveRate(v),
     ef: () => { const day = v.day && v.day.startsWith(v.month) ? v.day : ""; return act(() => api("/entries" + (f.dataset.id ? "/" + f.dataset.id : ""), { method: f.dataset.id ? "PUT" : "POST", body: { source: v.source, month: v.month, day, net_cents: num(v.net), hours_c: num(v.hours), sessions: +v.sessions || 0, note: v.note, tax_kind: v.kind || null } }), "Revenu enregistré"); },
     cf: () => { const ids = new FormData(f).getAll("ligne").map(Number); return ids.length ? act(() => api("/entries/bulk", { method: "POST", body: { entries: ids.map((id) => { const x = D.entries.find((y) => y.id === id); return { source: D.src[x.source_id].name, month: f.dataset.m, net_cents: x.net_cents, hours_c: x.hours_c, sessions: x.sessions, tax_kind: x.tax_kind }; }) } }), ids.length + " revenu(s) recopié(s)") : toast("Cochez au moins un revenu.", true); },
     sf: () => { const name = v.merge ? D.src[v.merge].name : v.name; const other = D.sources.find((s) => s.id === +v.merge); if (other && !confirm(`Fusionner « ${D.src[f.dataset.id].name} » dans « ${other.name} » ?`)) return null; return act(() => api("/sources/" + f.dataset.id, { method: "PUT", body: { name, category: v.category, ...(other ? {} : { recurring: !!v.recurring }), ...(!other && v.kind && (v.kind !== Prevoir.ofSource(+f.dataset.id) || !D.src[f.dataset.id].tax_kind) ? { tax_kind: v.kind, year: D.today.slice(0, 4) } : {}) } }), other ? "Sources fusionnées" : "Source enregistrée"); },
@@ -221,6 +221,6 @@ function render() {
 /** Pastille de l'icône : revenus à confirmer, le mois en cours à partir du 25 seulement. */
 const waiting = () => Calc.pending(D, D.today).filter((p) => p.month < D.today.slice(0, 7) || +D.today.slice(8) >= 25).length;
 UI.sheet($("#modal-body"), closeModal);
-Socle.init({ cfg: RV, ic, toast, settings: "#/reglages", count: waiting, today: () => D.today, film: Prevoir.film }); Socle.awake(again);
+Logos.self = RV.site; Socle.init({ cfg: RV, ic, toast, settings: "#/reglages", count: waiting, today: () => D.today, film: Prevoir.film }); Socle.awake(again);
 icons();
 load().then(render).then(wantsFilm).catch((e) => { $("#view").innerHTML = `<div class="alert bad">${ic("alert")}<span>${esc(e.message)}</span></div>`; });
