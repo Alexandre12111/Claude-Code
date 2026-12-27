@@ -41,7 +41,7 @@ function raises( callable $fn, $msg ) {
 }
 function setup() {
 	AC_DB::drop_all();
-	foreach ( array( 's_company', 's_tax', 's_confirmed', 's_bank_statement', 's_invoicing', 's_ai', 's_qonto', 's_vehicle', 's_reminders', 'secrets', 'schema', 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers', 'closing_path', 'recurring' ) as $o ) {
+	foreach ( array( 's_company', 's_tax', 's_confirmed', 's_bank_statement', 's_invoicing', 's_ai', 's_qonto', 's_vehicle', 's_reminders', 'secrets', 'schema', 'calendar_done', 'calendar_reminded', 'not_duplicates', 'duplicate_ok_suppliers', 'closing_path', 'recurring', 'demarches' ) as $o ) {
 		delete_option( AC_DB::opt( $o ) );
 	}
 	AC_DB::install();
@@ -540,7 +540,7 @@ test( 'Échéances, rappels par e-mail et déclaration européenne de services',
 	$req->set_body( wp_json_encode( array( 'country' => 'BG' ) ) );
 	AC_Api::r_update_party( $req, $cid );
 	$m = AC_Calendar::des_month( '2026-06' );
-	eq( array( count( $m['lines'] ), $m['lines'][0]['montant_euros'], $m['due'] ), array( 1, 150, '2026-07-15' ), 'ligne DES arrondie à l\'euro, échéance au 10e jour ouvré' );
+	eq( array( count( $m['lines'] ), $m['lines'][0]['montant_euros'], $m['due'] ), array( 1, 150, '2026-07-11' ), 'ligne DES arrondie à l\'euro, échéance au 10e jour ouvrable' );
 	ok( false !== strpos( implode( ' ', $m['issues'] ), 'numéro de TVA' ), 'numéro de TVA manquant signalé' );
 	AC_DB::exec( "UPDATE {parties} SET vat_number='BG123456789' WHERE id=?", array( $cid ) );
 	ok( false !== strpos( AC_Calendar::des_csv( '2026-06' ), 'BG123456789;BG;Creation Company;150' ), 'export CSV' );
@@ -550,7 +550,7 @@ test( 'Échéances, rappels par e-mail et déclaration européenne de services',
 	$items = AC_Calendar::items( '2026-06-01', '2027-08-31' );
 	$keys  = array_column( $items, 'due', 'key' );
 	eq( $keys['tva:2026-10'] ?? null, '2026-11-15', 'TVA d\'octobre' );
-	eq( $keys['des:2026-06'] ?? null, '2026-07-15', 'DES de juin ' . implode( ',', array_keys( $keys ) ) );
+	eq( $keys['des:2026-06'] ?? null, '2026-07-11', 'DES de juin ' . implode( ',', array_keys( $keys ) ) );
 	eq( $keys['cfe:2026'] ?? null, '2026-12-15', 'CFE 2026' );
 	$fy = AC_DB::val( 'SELECT id FROM {fiscal_years}' );
 	eq( array( $keys[ "liasse:$fy" ] ?? null, $keys[ "is-solde:$fy" ] ?? null, $keys[ "approbation:$fy" ] ?? null, $keys[ "greffe:$fy" ] ?? null ),
@@ -1434,6 +1434,83 @@ test( '1.9 : exercice en cours, rien à clôturer trop tôt et confirmation à r
 	update_option( AC_DB::opt( 'closing_path' ), $o );
 	eq( $e( AC_Parcours::path( $id ), 'kilometres' )['etat'], 'a_revoir', 'confirmé trop tôt : à revoir' );
 	ok( isset( AC_Parcours::path( null, true )['suivante'] ) && ! isset( AC_Parcours::path( null, true )['etapes'] ), 'version courte pour l\'accueil' );
+} );
+
+test( '1.11 : DES, date limite conforme au calendrier officiel des douanes', function () {
+	$official = array( '2026-12' => '2027-01-13', '2027-01' => '2027-02-11', '2027-02' => '2027-03-11', '2027-03' => '2027-04-12', '2027-04' => '2027-05-15', '2027-05' => '2027-06-11', '2027-06' => '2027-07-12',
+		'2027-07' => '2027-08-12', '2027-08' => '2027-09-11', '2027-09' => '2027-10-12', '2027-10' => '2027-11-13', '2027-11' => '2027-12-11', '2027-12' => '2028-01-13' );
+	foreach ( $official as $m => $due ) {
+		eq( AC_Calendar::des_month( $m )['due'], $due, "DES de $m" );
+	}
+} );
+
+test( '1.11 : démarches, avancement, justificatif et calendrier', function () {
+	$ym  = gmdate( 'Y-m', strtotime( substr( AC_DB::today(), 0, 7 ) . '-01 -1 month' ) );
+	$now = substr( AC_DB::today(), 0, 7 );
+	$key = "tva:$ym";
+	$o   = AC_Demarches::overview();
+	$by  = array_column( $o['maintenant'], null, 'key' );
+	eq( $by[ $key ]['cible'], "#/demarches?faire=$key", 'TVA du mois passé à faire, avec son guide' );
+	ok( ! isset( $by[ "tva:$now" ] ), 'mois en cours : pas encore' );
+	ok( AC_Demarches::detail( "tva:$now" )['trop_tot'], 'mois en cours : trop tôt' );
+	raises( function () { AC_Demarches::detail( 'inconnue:1' ); }, 'démarche inconnue' );
+	raises( function () { AC_Demarches::detail( 'tva:1999-01' ); }, 'hors calendrier' );
+	raises( function () use ( $key ) { AC_Demarches::step( $key, '<b>' ); }, 'étape inconnue' );
+	AC_Demarches::step( $key, 'saisir' );
+	eq( AC_Demarches::detail( $key )['etape'], 'saisir', 'avancement gardé' );
+	$d = AC_Demarches::detail( $key );
+	raises( function () use ( $key ) { AC_Demarches::finish( $key, AC_DB::today() ); }, 'TVA pas validée' );
+	$r = AC_Vat::prepare( $d['start'], $d['end'] );
+	raises( function () use ( $key ) { AC_Demarches::finish( $key, AC_DB::today() ); }, 'TVA préparée seulement' );
+	AC_Vat::validate( (int) $r['return']['id'], true );
+	raises( function () use ( $key ) { AC_Demarches::finish( $key, gmdate( 'Y-m-d', strtotime( AC_DB::today() . ' +2 days' ) ) ); }, 'date future' );
+	raises( function () use ( $key, $ym ) { AC_Demarches::finish( $key, "$ym-10" ); }, 'avant la fin du mois' );
+	raises( function () use ( $key ) { AC_Demarches::finish( $key, AC_DB::today(), 99999 ); }, 'pièce inconnue' );
+	$doc = AC_Services::store_document( 'accuse.pdf', '%PDF-1.4 accuse', 'accuse' );
+	AC_Demarches::finish( $key, AC_DB::today(), $doc );
+	$d = AC_Demarches::detail( $key );
+	eq( array( $d['done'], $d['statut'], $d['etape'], $d['document_id'] ), array( true, 'deposee', null, $doc ), 'terminée partout' );
+	raises( function () use ( $doc ) { AC_Api::r_delete_doc( new WP_REST_Request( 'DELETE', '/x' ), $doc ); }, 'accusé protégé' );
+	// À la demande
+	AC_Demarches::step( 'kbis', 'preuve' );
+	AC_Demarches::finish( 'kbis', AC_DB::today() );
+	eq( AC_Demarches::overview()['demande']['kbis']['fait_le'], AC_DB::today(), 'à la demande : date gardée' );
+	list( , $gz ) = AC_Backup::read( AC_Backup::backup( 'test' ) );
+	delete_option( AC_DB::opt( 'demarches' ) );
+	AC_Backup::restore( $gz );
+	eq( AC_Demarches::detail( 'kbis' )['fait_le'], AC_DB::today(), 'dans la sauvegarde' );
+	eq( AC_Demarches::link( array( 'key' => 'liasse:3', 'link' => '#/cloture?etape=liasse' ) ), '#/cloture?etape=liasse', 'clôture : parcours existant' );
+	eq( AC_Demarches::link( array( 'key' => 'cfe:2026', 'link' => 'https://exemple.fr' ) ), '#/demarches?faire=cfe:2026', 'CFE guidée' );
+} );
+
+test( '1.11 : remboursement du crédit de TVA, ligne 26', function () {
+	$buy = function ( $ext, $date, $ttc ) {
+		$t = tx( $ext, $date, -$ttc, 'Fournisseur' );
+		AC_Services::classify_transaction( $t['id'], array( 'type' => 'depense_nouvelle', 'category_id' => cat( 'logiciels' ), 'vat_regime' => 'fr', 'vat_rate' => '20', 'validate' => true ) );
+	};
+	$buy( 'nov', '2026-11-10', 120000 ); // 200 € de TVA : trop peu en novembre
+	$n = AC_Vat::prepare( '2026-11-01', '2026-11-30' );
+	eq( array( $n['remboursement']['possible'], $n['data']['credit_cents'] ), array( false, 20000 ), 'novembre : 760 € au moins' );
+	raises( function () use ( $n ) { AC_Vat::set_refund( (int) $n['return']['id'], true ); }, 'refus en novembre' );
+	AC_Vat::validate( (int) $n['return']['id'], true );
+	$buy( 'dec', '2026-12-10', 6030 ); // 10,05 € de TVA
+	$r = AC_Vat::prepare( '2026-12-01', '2026-12-31' );
+	$o = $r['remboursement'];
+	eq( array( $o['possible'], $o['annuel'], $o['maximum_cents'], $o['demande_cents'] ), array( true, true, 21000, 0 ), 'décembre : demande annuelle' );
+	$id = (int) $r['return']['id'];
+	AC_Vat::set_refund( $id, true );
+	$L = AC_Vat::prepare( '2026-12-01', '2026-12-31' )['data']['lignes'];
+	eq( array( $L['25']['taxe_cents'], $L['26']['taxe_cents'], $L['27']['taxe_cents'] ), array( 21005, 21000, 5 ), 'ligne 27 : le reste' );
+	AC_Vat::set_refund( $id, false );
+	eq( AC_Vat::prepare( '2026-12-01', '2026-12-31' )['data']['lignes']['27']['taxe_cents'], 21005, 'demande retirée' );
+	AC_Vat::set_refund( $id, true );
+	AC_Vat::validate( $id, true );
+	raises( function () use ( $id ) { AC_Vat::set_refund( $id, false ); }, 'déclaration validée : figée' );
+	AC_DB::insert( 'fiscal_years', array( 'start_date' => '2027-01-01', 'end_date' => '2027-12-31' ) );
+	eq( AC_Vat::compute( '2027-01-01', '2027-01-31' )['lignes']['22']['taxe_cents'], 5, 'janvier : seul le reste est reporté' );
+	$t = tx( 'remb', '2027-02-15', 21000, 'DGFIP' );
+	AC_Services::classify_transaction( $t['id'], array( 'type' => 'tva' ) );
+	eq( bal( '44567' ), 5, 'crédit soldé à la réception' );
 } );
 
 // Nettoyage : les tables de test sont supprimées.

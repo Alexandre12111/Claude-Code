@@ -29,7 +29,7 @@ class AC_Alerts {
 		foreach ( self::due() as $i ) {
 			$soon  = $i['days'] > 0;
 			$when  = $i['days'] < 0 ? 'En retard, à faire dès que possible.' : ( $soon ? ( 1 === (int) $i['days'] ? 'À faire demain au plus tard.' : 'À faire avant le ' . wp_date( 'j F', strtotime( $i['due'] ) ) . '.' ) : "C'est aujourd'hui." );
-			$out[] = array( 'key' => 'echeance:' . $i['key'] . ( $soon ? ':avant' : ':jour' ), 'type' => 'echeance', 'title' => $i['title'], 'body' => $when, 'hash' => $i['link'] && 0 === strpos( $i['link'], '#' ) ? $i['link'] : '#/echeances' );
+			$out[] = array( 'key' => 'echeance:' . $i['key'] . ( $soon ? ':avant' : ':jour' ), 'type' => 'echeance', 'title' => $i['title'], 'body' => $when, 'hash' => AC_Demarches::link( $i ) );
 		}
 		$n = self::waiting();
 		if ( $n ) {

@@ -94,6 +94,7 @@ class AC_Admin {
 <script src="<?php echo $u( 'theme.js' ); ?>"></script>
 <link rel="preload" href="<?php echo esc_url( AC_URL . 'assets/fonts/geist.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?php echo $u( 'app.css' ); ?>">
+<link rel="stylesheet" href="<?php echo $u( 'demarches.css' ); ?>">
 </head>
 <body>
 <a class="sr-only" href="#view">Aller au contenu</a>
@@ -110,6 +111,7 @@ class AC_Admin {
       <a href="#/couts" data-route="couts"><svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg><span class="label">Coûts récurrents</span></a>
       <a href="#/associe" data-route="associe"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="label">Apports personnels</span></a>
       <a href="#/tva" data-route="tva"><svg class="icon" aria-hidden="true"><use href="#i-percent"/></svg><span class="label">TVA</span></a>
+      <a href="#/demarches" data-route="demarches"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="label">Démarches</span><span class="count" id="c-demarches"></span></a>
       <a href="#/echeances" data-route="echeances"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="label">Échéances</span><span class="count" id="c-echeances"></span></a>
       <a href="#/comptabilite" data-route="comptabilite"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="label">Comptabilité</span></a>
       <a href="#/cloture" data-route="cloture"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg><span class="label">Clôture et exports</span></a>
@@ -150,6 +152,7 @@ class AC_Admin {
 <script src="<?php echo $u( 'socle.js' ); ?>"></script>
 <script src="<?php echo $u( 'tri.js' ); ?>"></script>
 <script src="<?php echo $u( 'couts.js' ); ?>"></script>
+<script src="<?php echo $u( 'demarches.js' ); ?>"></script>
 <script src="<?php echo $u( 'app.js' ); ?>"></script>
 </body>
 </html>

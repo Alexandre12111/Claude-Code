@@ -507,10 +507,60 @@ class AV_Sync {
 			AV_Store::run( "UPDATE $p SET alerted=1 WHERE id=%d", array( $r['id'] ) );
 			self::notify( 'n_problem', 'Publication en retard', self::title( (int) $r['id'] ) . ' devait sortir sur ' . self::NOMS[ $r['net'] ] . '.', "#/video?p={$r['id']}", "late{$r['id']}" );
 		}
+		self::hot();
 		foreach ( array( 'instagram', 'facebook', 'buffer' ) as $k ) {
 			if ( 3 === (int) ( self::$st[ $k ]['fail'] ?? 0 ) ) {
 				self::notify( 'n_problem', 'Connexion ' . ( 'buffer' === $k ? 'Buffer' : self::NOMS[ $k ] ) . ' interrompue', self::$st[ $k ]['error'], '#/reglages', "net$k" );
 			}
+		}
+	}
+
+	/**
+	 * Une vidéo de moins de trois jours qui fait au moins deux fois et demie les vues des autres au même âge : un message, une seule fois par vidéo.
+	 * La comparaison se fait réseau par réseau, avec la médiane des seize publications d'avant.
+	 */
+	private static function hot(): void {
+		if ( ! AV_Store::settings()['n_hot'] ) {
+			return;
+		}
+		$tz    = wp_timezone();
+		$local = function ( $s ) use ( $tz ) { return strtotime( ( new DateTimeImmutable( $s, new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz )->format( 'Y-m-d' ) . ' UTC' ); };
+		$ps    = AV_Store::rows( 'SELECT p.id,p.video_id,p.net,p.at,p.views FROM ' . AV_Store::t( 'posts' ) . ' p JOIN ' . AV_Store::t( 'videos' ) . " v ON v.id=p.video_id WHERE p.status='published' AND p.net<>'google' AND v.hidden=0 AND p.updated>'2000-01-02' ORDER BY p.at DESC LIMIT 600" );
+		$new   = array_filter( $ps, function ( $p ) { $a = time() - strtotime( $p['at'] . ' UTC' ); return $a >= 2 * HOUR_IN_SECONDS && $a < 3 * DAY_IN_SECONDS; } );
+		if ( ! $new ) {
+			return;
+		}
+		$told  = array_map( 'intval', (array) get_option( AV_Store::opt( 'hot' ), array() ) );
+		$first = AV_Store::first();
+		$by    = array();
+		foreach ( $new as $p ) {
+			if ( in_array( (int) $p['video_id'], $told, true ) ) {
+				continue;
+			}
+			$k   = (int) round( ( $local( gmdate( 'Y-m-d H:i:s' ) ) - $local( $p['at'] ) ) / DAY_IN_SECONDS );
+			$ref = array();
+			foreach ( $ps as $o ) {
+				if ( $o['net'] === $p['net'] && $o['at'] < $p['at'] && ! empty( $first[ (int) $o['id'] ][ $k ] ) && count( $ref ) < 16 ) {
+					$ref[] = $first[ (int) $o['id'] ][ $k ];
+				}
+			}
+			$n = count( $ref );
+			if ( $n < 5 ) {
+				continue;
+			}
+			sort( $ref );
+			$m = $n % 2 ? $ref[ intdiv( $n, 2 ) ] : ( $ref[ $n / 2 - 1 ] + $ref[ $n / 2 ] ) / 2;
+			$by[ (int) $p['video_id'] ][] = array( log( ( $p['views'] + 5 ) / ( $m + 5 ) ), (int) $p['views'], $p['net'], (int) $p['id'] );
+		}
+		foreach ( $by as $id => $l ) {
+			$x = exp( array_sum( array_column( $l, 0 ) ) / count( $l ) );
+			if ( $x < 2.5 || array_sum( array_column( $l, 1 ) ) < 200 ) {
+				continue;
+			}
+			rsort( $l );
+			$told[] = $id;
+			self::notify( 'n_hot', self::title( $l[0][3] ) . ' décolle', number_format( $x, 1, ',', '' ) . ' fois plus de vues que vos autres vidéos au même âge, surtout sur ' . self::NOMS[ $l[0][2] ] . '. Répondez aux commentaires pendant que ça monte.', "#/video?id=$id", "hot$id" );
+			update_option( AV_Store::opt( 'hot' ), array_slice( $told, -200 ), false );
 		}
 	}
 }

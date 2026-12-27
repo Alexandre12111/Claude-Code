@@ -24,15 +24,16 @@ class AC_Calendar {
 	}
 
 	public static function is_business_day( string $date ): bool {
-		$t = strtotime( "$date 12:00:00 UTC" );
-		if ( (int) gmdate( 'N', $t ) >= 6 ) {
-			return false;
-		}
+		return (int) gmdate( 'N', strtotime( "$date 12:00:00 UTC" ) ) < 6 && ! self::is_holiday( $date );
+	}
+
+	public static function is_holiday( string $date ): bool {
+		$t   = strtotime( "$date 12:00:00 UTC" );
 		$y   = (int) gmdate( 'Y', $t );
 		$e   = self::easter( $y );
 		$off = array( "$y-01-01", "$y-05-01", "$y-05-08", "$y-07-14", "$y-08-15", "$y-11-01", "$y-11-11", "$y-12-25",
 			gmdate( 'Y-m-d', $e + 86400 ), gmdate( 'Y-m-d', $e + 39 * 86400 ), gmdate( 'Y-m-d', $e + 50 * 86400 ) );
-		return ! in_array( $date, $off, true );
+		return in_array( $date, $off, true );
 	}
 
 	/** n-ième jour ouvré du mois (n=1 : premier jour ouvré). */
@@ -41,6 +42,18 @@ class AC_Calendar {
 		$c = 0;
 		while ( true ) {
 			if ( self::is_business_day( $d ) && ++$c === $n ) {
+				return $d;
+			}
+			$d = gmdate( 'Y-m-d', strtotime( "$d +1 day" ) );
+		}
+	}
+
+	/** n-ième jour ouvrable du mois : tous les jours sauf les dimanches et les jours fériés (règle des douanes pour la DES). */
+	public static function nth_working_day( string $ym, int $n ): string {
+		$d = "$ym-01";
+		$c = 0;
+		while ( true ) {
+			if ( '7' !== gmdate( 'N', strtotime( "$d 12:00:00 UTC" ) ) && ! self::is_holiday( $d ) && ++$c === $n ) {
 				return $d;
 			}
 			$d = gmdate( 'Y-m-d', strtotime( "$d +1 day" ) );
@@ -101,7 +114,7 @@ class AC_Calendar {
 		}
 		unset( $l );
 		return array( 'month' => $ym, 'lines' => $lines, 'issues' => array_values( array_unique( $issues ) ),
-			'due' => self::nth_business_day( self::add_months( "$ym-01", 1 ), 10 ), 'total_euros' => array_sum( array_column( $lines, 'montant_euros' ) ) );
+			'due' => self::nth_working_day( self::add_months( "$ym-01", 1 ), 10 ), 'total_euros' => array_sum( array_column( $lines, 'montant_euros' ) ) );
 	}
 
 	/** Mois de l'exercice (et du précédent) comportant des prestations à déclarer en DES. */
@@ -191,7 +204,7 @@ class AC_Calendar {
 			$des = self::des_month( $m );
 			if ( $des['lines'] ) {
 				$add( "des:$m", $des['due'], 'Déclaration européenne de services (DES) de ' . date_i18n( 'F Y', strtotime( "$m-15" ) ),
-					count( $des['lines'] ) . ' client(s) UE, ' . $des['total_euros'] . ' € HT. À déposer en ligne sur douane.gouv.fr avant le 10e jour ouvré du mois suivant.', '#/echeances?des=' . $m,
+					count( $des['lines'] ) . ' client(s) UE, ' . $des['total_euros'] . ' € HT. À déposer en ligne sur douane.gouv.fr au plus tard le 10e jour ouvrable du mois suivant (samedi compris).', '#/echeances?des=' . $m,
 					array( 'category' => 'DES' ) );
 			}
 		}
@@ -271,7 +284,7 @@ class AC_Calendar {
 		$body = $due ? "Bonjour,\n\nÉchéances comptables et fiscales d'Aurea Media :\n\n" : "Bonjour,\n\nCeci est un e-mail de test : aucune échéance dans les prochains jours.\n";
 		foreach ( $due as $it ) {
 			$when  = $it['days'] < 0 ? 'EN RETARD de ' . abs( $it['days'] ) . ' jour(s)' : ( 0 === $it['days'] ? "AUJOURD'HUI" : 'dans ' . $it['days'] . ' jour(s)' );
-			$body .= '• ' . date_i18n( 'd/m/Y', strtotime( $it['due'] ) ) . " ($when) : {$it['title']}\n  {$it['note']}\n\n";
+			$body .= '• ' . date_i18n( 'd/m/Y', strtotime( $it['due'] ) ) . " ($when) : {$it['title']}\n  {$it['note']}\n  Pas à pas : " . AC_Admin::url() . AC_Demarches::link( $it ) . "\n\n";
 		}
 		$body .= "\nOuvrir le calendrier : $url\n\nAurea Compta";
 		$ok = wp_mail( $to, ( $due ? '[Aurea Compta] ' . count( $due ) . ' échéance(s) à traiter' : '[Aurea Compta] Test des rappels' ), $body );

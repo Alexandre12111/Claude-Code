@@ -9,7 +9,7 @@ class AV_Store {
 	const SCHEMA = 1;
 	const NETS   = array( 'instagram', 'facebook', 'tiktok', 'youtube', 'google' );
 	const COUNTS = array( 'views', 'reach', 'likes', 'comments', 'shares', 'saves' );
-	const DEFAUT = array( 'n_comment' => true, 'n_published' => true, 'n_problem' => true, 'n_milestone' => true, 'days' => 30, 'reply' => "C'est noté ! Je t'envoie un message privé 👌" );
+	const DEFAUT = array( 'n_comment' => true, 'n_published' => true, 'n_problem' => true, 'n_milestone' => true, 'n_hot' => true, 'days' => 30, 'reply' => "C'est noté ! Je t'envoie un message privé 👌" );
 
 	public static function t( string $n ): string {
 		global $wpdb;
@@ -129,7 +129,7 @@ KEY post (post_id)
 
 	public static function save_settings( array $d ): void {
 		$s = self::settings();
-		foreach ( array( 'n_comment', 'n_published', 'n_problem', 'n_milestone' ) as $k ) {
+		foreach ( array( 'n_comment', 'n_published', 'n_problem', 'n_milestone', 'n_hot' ) as $k ) {
 			if ( array_key_exists( $k, $d ) ) {
 				$s[ $k ] = (bool) $d[ $k ];
 			}
@@ -317,15 +317,41 @@ KEY post (post_id)
 		return array_map( function ( $r ) { $r['views'] = (int) $r['views']; return $r; }, self::rows( "SELECT x.day,x.net,SUM(GREATEST(0,x.views-COALESCE(x.prev,IF(x.at>=DATE_SUB(x.day,INTERVAL 1 DAY),0,x.views)))) views FROM (SELECT d.day,p.net,p.at,d.views,(SELECT e.views FROM $d e WHERE e.post_id=d.post_id AND e.day<d.day ORDER BY e.day DESC LIMIT 1) prev FROM $d d JOIN " . self::t( 'posts' ) . " p ON p.id=d.post_id WHERE d.day>=%s AND d.day>(SELECT MIN(day) FROM $d)) x GROUP BY x.day,x.net ORDER BY x.day", array( gmdate( 'Y-m-d', time() - 100 * DAY_IN_SECONDS ) ) ) );
 	}
 
+	/**
+	 * Vues de chaque publication à la fin de ses quatre premiers jours, pour comparer une vidéo récente aux autres au même âge.
+	 * Seulement les publications suivies dès leur sortie : le relevé du jour J ou du lendemain doit exister.
+	 */
+	public static function first(): array {
+		$out = array();
+		$tz  = wp_timezone();
+		$ps  = array();
+		foreach ( self::rows( 'SELECT d.post_id,d.day,d.views,p.at FROM ' . self::t( 'days' ) . ' d JOIN ' . self::t( 'posts' ) . " p ON p.id=d.post_id WHERE p.status='published' AND d.day<=DATE_ADD(DATE(p.at),INTERVAL 5 DAY) ORDER BY d.post_id,d.day" ) as $r ) {
+			$ps[ $r['post_id'] ] = $ps[ $r['post_id'] ] ?? ( new DateTimeImmutable( $r['at'], new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz )->format( 'Y-m-d' );
+			$k = (int) round( ( strtotime( $r['day'] . ' UTC' ) - strtotime( $ps[ $r['post_id'] ] . ' UTC' ) ) / DAY_IN_SECONDS );
+			if ( $k >= 0 && $k <= 3 ) {
+				$out[ (int) $r['post_id'] ][ $k ] = (int) $r['views'];
+			}
+		}
+		$list = array();
+		foreach ( $out as $id => $d ) {
+			if ( isset( $d[0] ) || isset( $d[1] ) ) {
+				$list[ $id ] = array( $d[0] ?? null, $d[1] ?? null, $d[2] ?? null, $d[3] ?? null );
+			}
+		}
+		return $list;
+	}
+
 	/** Tout ce que l'application affiche, sans aucune clé. */
 	public static function all(): array {
 		$num   = array_merge( array( 'id', 'video_id' ), self::COUNTS );
-		$posts = array_map( function ( $p ) use ( $num ) {
+		$first = self::first();
+		$posts = array_map( function ( $p ) use ( $num, $first ) {
 			foreach ( $num as $k ) {
 				$p[ $k ] = (int) $p[ $k ];
 			}
 			$p['extra'] = (object) json_decode( $p['extra'], true );
 			$p['fresh'] = $p['updated'] > '2000-01-02';
+			$p['first'] = $first[ $p['id'] ] ?? null;
 			return $p;
 		}, self::rows( 'SELECT id,video_id,net,url,thumb,caption,at,status,error,extra,updated,' . implode( ',', self::COUNTS ) . ' FROM ' . self::t( 'posts' ) . ' ORDER BY at DESC LIMIT 2500' ) );
 		$days  = self::rows( 'SELECT d.day, p.net, SUM(d.views) views FROM ' . self::t( 'days' ) . ' d JOIN ' . self::t( 'posts' ) . ' p ON p.id=d.post_id WHERE d.day>=%s GROUP BY d.day,p.net ORDER BY d.day', array( gmdate( 'Y-m-d', time() - 100 * DAY_IN_SECONDS ) ) );

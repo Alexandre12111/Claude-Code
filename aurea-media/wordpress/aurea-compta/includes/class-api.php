@@ -43,6 +43,10 @@ class AC_Api {
 			array( 'GET', 'year/(\d{4})', 'year' ),
 			array( 'POST', 'checks/not-duplicate', 'not_duplicate' ),
 			array( 'POST', 'calendar/done', 'calendar_done' ),
+			array( 'GET', 'demarches', 'demarches' ),
+			array( 'GET', 'demarche', 'demarche' ),
+			array( 'POST', 'demarche/etape', 'demarche_step' ),
+			array( 'POST', 'demarche/fin', 'demarche_finish' ),
 			array( 'POST', 'calendar/test-email', 'calendar_test' ),
 			array( 'GET', 'des', 'des_months' ),
 			array( 'GET', 'des/(\d{4}-\d{2})', 'des_month' ),
@@ -112,6 +116,7 @@ class AC_Api {
 			array( 'POST', 'vat/returns/(\d+)/validate', 'vat_validate' ),
 			array( 'POST', 'vat/returns/(\d+)/filed', 'vat_filed' ),
 			array( 'POST', 'vat/returns/(\d+)/adjust', 'vat_adjust' ),
+			array( 'POST', 'vat/returns/(\d+)/refund', 'vat_refund' ),
 			array( 'GET', 'vat/export', 'vat_export' ),
 			array( 'POST', 'vat/external', 'vat_external' ),
 			array( 'POST', 'vat/already-declared', 'vat_already_declared' ),
@@ -373,8 +378,26 @@ class AC_Api {
 	// ------------------------------------------------------------ échéances et DES
 	public static function r_calendar( $r ) {
 		$t = AC_DB::today();
-		return array( 'items' => AC_Calendar::items( self::q( $r, 'from', gmdate( 'Y-m-d', strtotime( "$t -12 months" ) ) ), self::q( $r, 'to', gmdate( 'Y-m-d', strtotime( "$t +14 months" ) ) ) ),
+		return array( 'items' => array_map( function ( $i ) { return $i + array( 'cible' => AC_Demarches::link( $i ), 'guide' => false !== strpos( AC_Demarches::link( $i ), 'demarches' ) ); }, AC_Calendar::items( self::q( $r, 'from', gmdate( 'Y-m-d', strtotime( "$t -12 months" ) ) ), self::q( $r, 'to', gmdate( 'Y-m-d', strtotime( "$t +14 months" ) ) ) ) ),
 			'reminders' => AC_DB::get_setting( 'reminders' ), 'admin_email' => get_option( 'admin_email' ) );
+	}
+
+	public static function r_demarches( $r ) {
+		return AC_Demarches::overview();
+	}
+
+	public static function r_demarche( $r ) {
+		return AC_Demarches::detail( (string) self::q( $r, 'key', '' ) );
+	}
+
+	public static function r_demarche_step( $r ) {
+		$b = self::body( $r );
+		return AC_Demarches::step( (string) ( $b['key'] ?? '' ), (string) ( $b['etape'] ?? '' ) );
+	}
+
+	public static function r_demarche_finish( $r ) {
+		$b = self::body( $r );
+		return AC_Demarches::finish( (string) ( $b['key'] ?? '' ), (string) ( $b['date'] ?? '' ), (int) ( $b['document_id'] ?? 0 ) );
 	}
 
 	public static function r_calendar_done( $r ) {
@@ -828,7 +851,7 @@ class AC_Api {
 	public static function r_delete_doc( $r, $id ) {
 		$d    = AC_DB::q1( 'SELECT * FROM {documents} WHERE id=?', array( (int) $id ) );
 		$used = AC_DB::val( 'SELECT id FROM {expenses} WHERE document_id=? UNION SELECT id FROM {sales_invoices} WHERE document_id=? UNION SELECT id FROM {entries} WHERE document_id=?', array( (int) $id, (int) $id, (int) $id ) );
-		if ( $d['locked'] || $used ) {
+		if ( $d['locked'] || $used || AC_Demarches::uses_document( (int) $id ) ) {
 			throw new AC_Error( 'Pièce rattachée à la comptabilité : suppression interdite.' );
 		}
 		AC_DB::exec( 'DELETE FROM {documents} WHERE id=?', array( (int) $id ) );
@@ -1059,6 +1082,11 @@ class AC_Api {
 
 	public static function r_vat_filed( $r, $id ) {
 		AC_Vat::mark_filed( (int) $id );
+		return array( 'ok' => true );
+	}
+
+	public static function r_vat_refund( $r, $id ) {
+		AC_Vat::set_refund( (int) $id, ! empty( self::body( $r )['demande'] ) );
 		return array( 'ok' => true );
 	}
 

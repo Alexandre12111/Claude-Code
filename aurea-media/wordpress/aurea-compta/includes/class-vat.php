@@ -286,6 +286,7 @@ class AC_Vat {
 		$put( '21', $late_d > 0 ? 'Autre TVA à déduire : factures de périodes déjà déclarées' : 'Autre TVA à déduire (régularisations)', null, $t21, $late_d > 0 ? self::detail( $late_ded, -1 ) : array() );
 		$prev = self::previous_return( $start );
 		$t22  = $prev ? (int) ( json_decode( $prev['data'], true )['lignes']['27']['taxe_cents'] ?? 0 ) : 0;
+		$t26 = $adj ? max( 0, (int) ( json_decode( $adj['data'], true )['ajustements']['26'] ?? 0 ) ) : 0;
 		$put( '22', 'Report du crédit apparaissant ligne 27 de la précédente déclaration', null, $t22 );
 		$t23 = $t19 + $t20 + $t21 + $t22;
 		$put( '23', 'Total TVA déductible', null, $t23 );
@@ -298,8 +299,9 @@ class AC_Vat {
 		} else {
 			$put( '25', 'Crédit de TVA (ligne 23 - ligne 16)', null, $t23 - $brute );
 			$put( 'TD', 'TVA due (ligne 16 - ligne 23)', null, 0 );
-			$put( '26', 'Remboursement de crédit demandé', null, 0 );
-			$put( '27', 'Crédit de TVA à reporter (ligne 25 - ligne 26) : à reporter ligne 22 de la prochaine déclaration', null, $t23 - $brute );
+			$t26 = min( $t26, $t23 - $brute );
+			$put( '26', 'Remboursement de crédit demandé', null, $t26 );
+			$put( '27', 'Crédit de TVA à reporter (ligne 25 - ligne 26) : à reporter ligne 22 de la prochaine déclaration', null, $t23 - $brute - $t26 );
 			$put( '28', 'TVA nette due (ligne TD - ligne X5)', null, 0 );
 		}
 		$put( '32', 'Total à payer', null, $L['28']['taxe_cents'] );
@@ -411,7 +413,7 @@ class AC_Vat {
 		}
 		$existing = AC_DB::q1( 'SELECT * FROM {vat_returns} WHERE period_start=? AND period_end=?', array( $start, $end ) );
 		if ( $existing && 'preparee' !== $existing['status'] ) {
-			return array( 'return' => $existing, 'data' => $data, 'issues' => $issues, 'form' => $form, 'locked' => true );
+			return array( 'return' => $existing, 'data' => $data, 'issues' => $issues, 'form' => $form, 'locked' => true, 'remboursement' => self::refund_option( $data ) );
 		}
 		if ( $existing ) {
 			$payload['ajustements'] = json_decode( $existing['data'], true )['ajustements'] ?? array();
@@ -421,7 +423,7 @@ class AC_Vat {
 			$rid = AC_DB::insert( 'vat_returns', array( 'period_start' => $start, 'period_end' => $end, 'form' => $form,
 				'data' => wp_json_encode( $payload, JSON_UNESCAPED_UNICODE ), 'created_at' => AC_DB::now() ) );
 		}
-		return array( 'return' => AC_DB::q1( 'SELECT * FROM {vat_returns} WHERE id=?', array( $rid ) ), 'data' => $data, 'issues' => $issues, 'form' => $form,
+		return array( 'return' => AC_DB::q1( 'SELECT * FROM {vat_returns} WHERE id=?', array( $rid ) ), 'data' => $data, 'issues' => $issues, 'form' => $form, 'remboursement' => self::refund_option( $data ),
 			'statut' => $payload['definitive'] ? 'définitive' : 'provisoire (contrôles à terminer)' );
 	}
 
@@ -477,9 +479,36 @@ class AC_Vat {
 		} );
 	}
 
-	public static function mark_filed( int $id ): void {
-		AC_DB::exec( "UPDATE {vat_returns} SET status='deposee', filed_at=? WHERE id=? AND status='validee'", array( AC_DB::now(), $id ) );
-		AC_DB::audit( 'depot', 'declaration_tva', $id, null, array( 'deposee_le' => AC_DB::now() ) );
+	/**
+	 * Remboursement possible du crédit : 150 € au moins sur la déclaration de décembre (demande annuelle), 760 € au moins les autres mois.
+	 * Le montant demandé est en euros entiers, sans dépasser le crédit.
+	 */
+	public static function refund_option( array $data ): array {
+		$tax = AC_DB::get_setting( 'tax' );
+		$dec = '12' === substr( $data['end'], 5, 2 );
+		$min = $dec ? 15000 : 76000;
+		$max = intdiv( max( 0, (int) $data['credit_cents'] ), 100 ) * 100;
+		return array( 'possible' => 'reel_normal' === $tax['vat_regime'] && $max >= $min, 'annuel' => $dec, 'minimum_cents' => $min, 'maximum_cents' => $max,
+			'demande_cents' => (int) $data['lignes']['26']['taxe_cents'] );
+	}
+
+	/** Demande (ou retire) le remboursement du crédit sur une déclaration pas encore validée : ligne 26. */
+	public static function set_refund( int $id, bool $ask ): void {
+		$r = AC_DB::q1( 'SELECT * FROM {vat_returns} WHERE id=?', array( $id ) );
+		if ( ! $r ) {
+			throw new AC_Error( 'Déclaration introuvable.' );
+		}
+		$o = self::refund_option( self::compute( $r['period_start'], $r['period_end'] ) );
+		if ( $ask && ! $o['possible'] ) {
+			throw new AC_Error( 'Remboursement possible à partir de ' . AC_Money::fmt( $o['minimum_cents'] ) . ' de crédit pour cette déclaration.' );
+		}
+		self::set_adjustment( $id, '26', $ask ? $o['maximum_cents'] : 0 );
+	}
+
+	public static function mark_filed( int $id, ?string $date = null ): void {
+		$at = $date ? "$date 12:00:00" : AC_DB::now();
+		AC_DB::exec( "UPDATE {vat_returns} SET status='deposee', filed_at=? WHERE id=? AND status='validee'", array( $at, $id ) );
+		AC_DB::audit( 'depot', 'declaration_tva', $id, null, array( 'deposee_le' => $at ) );
 	}
 
 	public static function set_adjustment( int $id, string $line, int $cents ): void {
