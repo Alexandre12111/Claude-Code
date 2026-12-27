@@ -1,10 +1,10 @@
-# Épisodes 15 à 40 « Si j'étais … »
+# Épisodes 15 à 47 « Si j'étais … »
 
-Même trame que l'épisode 14 (accroche, une situation, trois points, la solution, « Commente MÉTIER »), un univers par métier : couvreur, garagiste, peintre, paysagiste, menuisier (ép. 15 à 19), puis maçon, coiffeur, restaurateur, carreleur, coach sportif, déménageur et photographe (ép. 20 à 26), puis vitrier, esthéticienne, boulanger, agent immobilier, traiteur, toiletteur et cuisiniste (ép. 27 à 33), puis ramoneur, élagueur, dératiseur, storiste, informaticien, chauffeur de taxi et dépanneur électroménager (ép. 34 à 40). Le dossier garde son premier nom, `ep15-19-metiers`, car les scripts de publication s'en servent.
+Même trame que l'épisode 14 (accroche, une situation, trois points, la solution, « Commente MÉTIER »), un univers par métier : couvreur, garagiste, peintre, paysagiste, menuisier (ép. 15 à 19), puis maçon, coiffeur, restaurateur, carreleur, coach sportif, déménageur et photographe (ép. 20 à 26), puis vitrier, esthéticienne, boulanger, agent immobilier, traiteur, toiletteur et cuisiniste (ép. 27 à 33), puis ramoneur, élagueur, dératiseur, storiste, informaticien, chauffeur de taxi et dépanneur électroménager (ép. 34 à 40), puis façadier, fleuriste, plaquiste, tatoueur, moniteur d’auto-école, pisciniste et couturier (ép. 41 à 47). Le dossier garde son premier nom, `ep15-19-metiers`, car les scripts de publication s'en servent.
 
 | Dossier | Contenu |
 |---|---|
-| `moteur/` | code commun : `fiches.js` (mots repères et découpage par épisode), `tl.js` (temps), `scenes.js` (scènes par métier), `bg_metiers.js` (décors), `couverture.js` (miniatures), `son/` |
+| `moteur/` | code commun : `fiches.js` (mots repères et découpage par épisode), `tl.js` (temps), `scenes.js` (scènes par métier), `ouvertures.js` et `ouvertures2.js` (première scène propre au métier), `bg_metiers.js` (décors), `couverture.js` (miniatures), `son/` |
 | `sites/` | pages Google, ChatGPT, téléphone et sites des douze entreprises fictives ; `node capturer.js [métier,métier]` |
 | `epXX-métier/` | `script.json` (texte validé), `timing.js`, `LEGENDES.md`, miniature |
 
