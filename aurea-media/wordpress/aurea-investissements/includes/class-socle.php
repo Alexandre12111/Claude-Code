@@ -206,7 +206,7 @@ JS;
 
 /**
  * Connexion par clé d'accès (WebAuthn) : Face ID, Touch ID ou Windows Hello. Le site ne garde qu'une clé publique,
- * inutilisable pour se connecter ; le visage et la clé secrète ne quittent jamais l'appareil. Une clé vaut pour les trois applications.
+ * inutilisable pour se connecter ; le visage et la clé secrète ne quittent jamais l'appareil. Une clé vaut pour toutes les applications.
  */
 class IV_Passkey {
 
@@ -828,7 +828,7 @@ class IV_Undo {
 
 /**
  * Logos des fournisseurs, clients et placements : images choisies par l'utilisateur et icônes officielles des sites, gardées en petit format.
- * Une seule réserve pour les trois applications (option « aurea_logos »), sans aucune donnée comptable.
+ * Une seule réserve pour toutes les applications (option « aurea_logos »), sans aucune donnée comptable.
  */
 class IV_Logos {
 

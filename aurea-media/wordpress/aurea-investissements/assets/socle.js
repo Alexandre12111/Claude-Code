@@ -43,12 +43,12 @@ const Socle = (() => {
   }
   const badge = (n) => { if (!navigator.setAppBadge || !("Notification" in window) || Notification.permission !== "granted") return; (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); };
 
-  // ------------------------------------------------------------ réglages : même bloc dans les trois applications
+  // ------------------------------------------------------------ réglages : même bloc dans toutes les applications
   const box = () => `<div class="split" id="socle"><div class="panel panel-pad" id="socle-key"><h3>Connexion avec ${esc(FACE)}</h3><p class="muted">Chargement…</p></div><div class="panel panel-pad" id="socle-push"><h3>Notifications</h3><p class="muted">Chargement…</p></div></div><div class="panel panel-pad" id="socle-logos">${Logos.panel()}</div>`;
   const day = (d) => d.split("-").reverse().join("/");
   function keyHtml() {
     const l = ST.passkeys;
-    return `<h3>Connexion avec ${esc(FACE)}</h3><p class="muted">Plus de mot de passe à taper. Votre visage et votre clé restent sur l'appareil : le site ne reçoit qu'une signature. Une seule activation vaut pour les trois applications.</p>
+    return `<h3>Connexion avec ${esc(FACE)}</h3><p class="muted">Plus de mot de passe à taper. Votre visage et votre clé restent sur l'appareil : le site ne reçoit qu'une signature. Une seule activation vaut pour toutes vos applications.</p>
       ${l.length ? `<ul class="devices">${l.map((k) => `<li>${C.ic("check")}<div><b>${esc(k.name)}</b><div class="small muted">Activé le ${day(k.created)}${k.used ? `, utilisé le ${day(k.used)}` : ""}</div></div><button class="ghost sm" data-sc="unkey" data-id="${esc(k.id)}">Retirer</button></li>`).join("")}</ul>` : ""}
       ${canKey() ? `<div class="toolbar"><button class="${l.length ? "" : "primary"}" data-sc="key">${l.length ? "Ajouter un autre appareil" : `Activer ${esc(FACE)}`}</button></div>` : `<p class="hint">Ce navigateur ne gère pas la connexion rapide.</p>`}`;
   }

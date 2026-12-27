@@ -99,7 +99,7 @@ class AV_Api {
 
 	private static function data(): array {
 		$apps = array();
-		foreach ( array( 'AC_Admin' => array( '/compta', 'Compta' ), 'RV_Admin' => array( '/revenus', 'Revenus' ), 'IV_Admin' => array( '/investissements', 'Investir' ) ) as $c => $l ) {
+		foreach ( array( 'AC_Admin' => array( '/compta', 'Compta' ), 'RV_Admin' => array( '/revenus', 'Revenus' ), 'IV_Admin' => array( '/investissements', 'Investir' ), 'PX_Admin' => array( '/prospection', 'Prospection' ) ) as $c => $l ) {
 			if ( class_exists( $c ) ) {
 				$apps[] = array( home_url( $l[0] ), $l[1] );
 			}

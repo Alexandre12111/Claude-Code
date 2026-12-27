@@ -208,7 +208,9 @@ document.addEventListener("submit", (e) => {
     setf: () => act(() => api("/settings", { method: "PUT", body: { objectif_cents: num(v.obj), brut_pct: num(v.brut) } }), "Réglages enregistrés") }[f.getAttribute("id")];
   Promise.resolve().then(send).catch((x) => toast(x.message, true)).finally(() => { btn.disabled = false; });
 });
-const wantsFilm = () => { if (/[?&]film=1/.test(location.hash)) Socle.play(); };
+const wantsFilm = () => { if (/[?&]film=1/.test(location.hash)) Socle.play(); wantsEntry(); };
+/** Lien venu de Prospection (#/ajouter?nom=…&montant=…) : le formulaire s'ouvre rempli, rien n'est enregistré sans validation. */
+const wantsEntry = () => { if (!location.hash.startsWith("#/ajouter")) return; const q = new URLSearchParams(location.hash.split("?")[1] || ""), c = Math.round(+q.get("montant")) || 0; history.replaceState(null, "", "#/"); render(); entryForm(null); $("#f-s").value = (q.get("nom") || "").slice(0, 150); if (c > 0) $("#f-n").value = dec(c); $("#f-s").dispatchEvent(new Event("input", { bubbles: true })); };
 addEventListener("hashchange", () => { closeModal(); render(); scrollTo(0, 0); wantsFilm(); });
 function render() {
   const [path, qs] = location.hash.replace(/^#\/?/, "").split("?"), r = V[path] ? path : "accueil"; UI.reset();
