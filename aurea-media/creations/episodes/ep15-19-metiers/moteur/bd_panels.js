@@ -99,6 +99,7 @@ function compteur(g, x, y, lab, n, col, t, tl) {
   g.fillStyle = '#fff'; g.font = `800 46px ${BDK.TITLE}`; g.textAlign = 'left'; g.fillText(lab, -160, 3); g.font = '104px Bangers'; g.textAlign = 'right'; g.fillText(String(n), 160, 5); g.restore();
 }
 async function renderA(g, t) {
+  if (OUVERTURES[FI.m]) return OUVERTURES[FI.m](g, t);   // une scène par métier (ouvertures.js) ; sinon l'ancienne accroche à compteurs
   // fond coupé en deux : bleu froid chez toi, or chez moi
   g.drawImage(A.fA1, 0, 0); g.save(); g.beginPath(); g.moveTo(600, 0); g.lineTo(1080, 0); g.lineTo(1080, 1920); g.lineTo(480, 1920); g.closePath(); g.clip(); g.drawImage(A.fA2, 0, 0); g.restore();
   g.save(); g.lineWidth = 16; g.strokeStyle = INKC; g.beginPath(); g.moveTo(600, -10); g.lineTo(480, 1930); g.stroke(); g.restore();

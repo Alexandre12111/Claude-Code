@@ -435,13 +435,35 @@ def points():
         q = b3 if 'menuisier' in EP else ac
         place(tap(), q, -18, 0.2); place(sonnerie(0.8), q + 0.25, -24, -0.2)
 
+def ouverture():
+    """bruitages de la scène d'ouverture propre au métier (moteur/ouvertures.js) ; False : ancienne accroche à compteurs"""
+    m, v, p, c = EP.split('-', 1)[1], TL['voici'], TL['prendrais'], TL['clients']
+    pas = lambda t0, t1, dt, db, x0, x1: [place(pb(tap(), 2600), t, db, x0 + (x1 - x0) * (t - t0) / (t1 - t0)) for t in np.arange(t0, t1, dt)]
+    if m == 'menuisier':
+        for t, g in [(0.10, -21), (0.95, -23), (v + 0.25, -24), (p + 0.45, -22)]: place(cloche((1975.5, 2637), 0.7, 0.07), t, g, 0.4)   # la clochette de ma porte
+        pas(0.05, p, 0.13, -31, -0.5, 0.3); pas(p, c + 0.2, 0.06, -27, -0.6, 0.3); place_balade(whoosh(0.55, 300, 3000, 0.6), p - 0.1, -20, -0.5, 0.4)
+        place(tampon(), p + 0.58, -17, -0.5); return True   # ton enseigne tombe
+    if m == 'macon':
+        for t in (0.24, 1.14, v + 0.12): place(coup_sourd(120, 55, 0.35, 0.6), t, -17, 0.4); place(pop(520, 0.1), t + 0.05, -22, 0.4)
+        place(bp(bruit_rose(1.0), 180, 900) * env(1.0, 0.1, 0.9, 1.0), 0.62, -29, -0.1); place(tic(1500, 1.0), 1.42, -17, -0.4)   # le treuil, puis le crochet
+        place_balade(montee(0.75, 220, 1500), p - 0.12, -23, -0.5, 0.4); place(scintille(6, 0.5, 2400, 5000, 8), p + 0.1, -26, -0.3); place(tampon(), TL['clientsF'] + 0.05, -15, 0.4); return True
+    if m == 'coiffeur':
+        for t0, n in [(0.05, 4), (0.78, 4), (v + 0.15, 4)]:
+            for k in range(n): place(ph(tic(4200 + 500 * (k % 2), 1.0), 2500), t0 + 0.1 * k, -21, 0.1)
+        for t in (0.55, 1.2, p + 0.02): place(gros_pop(), t, -18, 0.0); place(scintille(7, 0.5, 2800, 6000, int(t * 10)), t + 0.05, -25, 0.2)
+        place(boing(260, 620, 0.35), v, -22, 0.2); place_balade(whoosh(0.5, 300, 3400, 0.6), p + 0.05, -20, -0.7, 0.1)
+        for k in range(4): place(pop(520 + 70 * k, 0.1), p + 0.34 + 0.17 * k, -23, -0.3)
+        return True
+    return False
+
 def bruitages():
     # bruitages rares et doux ; ils soulignent les idées sans presser le débit
     place(coup_sourd(90, 40, 0.4, 0.3), 0.03, -18)
-    for k in range(9):
-        s = 0.10 + k * (TL['clients'] + 0.15) / 8.6
-        place(pop(480 + 45 * k, 0.1), s, -25, -0.4); place(pop(760 + 60 * k, 0.09), s + 0.62, -23, 0.4)
-    place(tampon(), TL['tr0'] - 0.12, -21, 0.2)   # après le mot « clients », jamais dessus
+    if not ouverture():
+        for k in range(9):
+            s = 0.10 + k * (TL['clients'] + 0.15) / 8.6
+            place(pop(480 + 45 * k, 0.1), s, -25, -0.4); place(pop(760 + 60 * k, 0.09), s + 0.62, -23, 0.4)
+        place(tampon(), TL['tr0'] - 0.12, -21, 0.2)   # après le mot « clients », jamais dessus
     place_balade(whoosh(0.6, 240, 3200, 0.55), TL['tr0'] - 0.10, -20, -0.5, 0.5)
     situation()
     # --- Google
