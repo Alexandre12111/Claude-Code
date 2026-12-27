@@ -15,8 +15,8 @@ if [ -n "$I" ]; then
   sed -i "/^$ep\t/d" $S/pub15/fb.tsv
 fi
 for k in 1 2 3; do bash $D/programmer_fb.sh $ep $jour; grep -q "^$ep	" $S/pub15/fb.tsv && break; sleep 10; done
-# Buffer : TikTok et YouTube
-python3 - $jour <<'PY'
+# Buffer : TikTok et YouTube, seulement si l'épisode y était déjà (les lots suivants prendront le nouveau fichier)
+B=$(python3 - $jour <<'PY'
 import json,subprocess,sys
 from datetime import datetime,timezone
 from zoneinfo import ZoneInfo
@@ -27,4 +27,5 @@ for e in q('query($o:OrganizationId!,$c:[ChannelId!]){posts(input:{organizationI
     n=e['node']
     if n['dueAt'][:16]==iso: print(n['channelService'],'ancien supprimé',q('mutation($i:DeletePostInput!){deletePost(input:$i){__typename ... on VoidMutationError{message}}}',{'i':{'id':n['id']}})['deletePost'])
 PY
-python3 $D/programmer_buffer.py $ep $jour /inutile.jpg
+); echo "$B"
+if [ -n "$B" ]; then python3 $D/programmer_buffer.py $ep $jour /inutile.jpg; else echo "$ep pas encore chez Buffer"; fi

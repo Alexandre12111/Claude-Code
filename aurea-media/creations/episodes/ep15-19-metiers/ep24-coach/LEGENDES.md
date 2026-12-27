@@ -2,7 +2,7 @@
 
 Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : vendredi 01/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12.
 
-Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1468273745287389/
+Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1037472782213537/
 
 ## Instagram et Facebook (Reels)
 
