@@ -1,6 +1,8 @@
 # Épisode 41 « Si j'étais façadier » : légendes
 
-Statut : texte de la voix validé par Alexandre le 27/12. Vidéo, miniature et légendes à valider. Date prévue : lundi 18/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 27/12. Vidéo, miniature et légendes validées le 27/12. Publication programmée : lundi 18/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+
+Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1816126140069462/
 
 ## Instagram et Facebook (Reels)
 

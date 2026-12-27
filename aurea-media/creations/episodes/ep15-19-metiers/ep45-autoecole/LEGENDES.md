@@ -1,6 +1,8 @@
 # Épisode 45 « Si j'étais moniteur d'auto-école » : légendes
 
-Statut : texte de la voix validé par Alexandre le 27/12. Vidéo, miniature et légendes à valider. Date prévue : vendredi 22/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+Statut : texte de la voix validé par Alexandre le 27/12. Vidéo, miniature et légendes validées le 27/12. Publication programmée : vendredi 22/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`.
+
+Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1706390587744149/
 
 ## Instagram et Facebook (Reels)
 

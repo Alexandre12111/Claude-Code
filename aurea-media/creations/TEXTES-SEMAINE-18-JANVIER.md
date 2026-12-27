@@ -1,6 +1,6 @@
 # Textes de la semaine du 18 au 24 janvier 2027
 
-Statut : textes validés par Alexandre le 27/12, vidéos prêtes, à valider (épisodes 41 à 47). Même structure que les épisodes 34 à 40.
+Statut : textes validés par Alexandre le 27/12, vidéos validées et programmées le 27/12 (épisodes 41 à 47). Même structure que les épisodes 34 à 40.
 
 Première phrase de chaque vidéo : « Si j'étais [métier], voici pourquoi je te prendrais beaucoup de clients ! »
 Raison 1, commune : « Il (elle) me trouve en premier, sur Google et sur ChatGPT. »
