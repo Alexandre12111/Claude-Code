@@ -69,6 +69,9 @@ Remise en place (environ 30 minutes, dans le dossier scratchpad de la session, j
 4 bis. **Souffles** : `<venv-voix>/bin/python <kit>/scripts/controle_souffles.py <dossier épisode> --corriger` (copie du script dans `voix-kit/scripts`), à zéro avant `son.py`.
 7. Contrôle qualité de `creations/CONSIGNES-VIDEOS.md` (Whisper réplique par réplique dans la vidéo finale, souffles, niveau), puis livrer la vidéo et les légendes (`LEGENDES.md`).
 
+**Ouvertures (Alexandre, le 27/12)** : l'accroche « TOI / MOI » à compteurs est abandonnée, elle faisait fuir (57 à 61 % des gens zappaient couvreur et paysagiste, contre 33 à 41 % pour les meilleures vidéos).
+Chaque vidéo ouvre sur une petite scène propre au métier, jamais deux fois la même mise en scène : `episodes/ep15-19-metiers/moteur/ouvertures.js`, bruitages dans `son/mix.py` (`ouverture()`).
+
 ## 4. Réseaux sociaux
 
 Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy ; ne jamais les afficher ni les demander dans la conversation).
