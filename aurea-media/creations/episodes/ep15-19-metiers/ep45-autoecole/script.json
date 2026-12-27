@@ -1,0 +1,81 @@
+{
+ "titre": "ep45-autoecole : si j'étais moniteur d'auto-école",
+ "fin": {
+  "texte_ecran": "Commente AUTO ÉCOLE",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais moniteur d'auto-école, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *moniteur d'auto-école,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep45f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Yanis veut son permis avant l'été. Il tape auto-école sur Google.",
+   "sous_titre": "Yanis veut son *permis* avant *l'été.* Il tape *auto-école* sur *Google.*",
+   "source": [
+    "sortie_ep45f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep45f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il compare mes formules, sans attendre l'ouverture.",
+   "sous_titre": "*2.* Il compare mes *formules,* *sans attendre* *l'ouverture.*",
+   "source": [
+    "sortie_ep45f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il s'inscrit en ligne, un dimanche soir.",
+   "sous_titre": "*3.* Il *s'inscrit en ligne,* un *dimanche soir.*",
+   "source": [
+    "sortie_ep45f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc il apprend à conduire avec moi, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc il *apprend* à *conduire* avec *moi,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep45f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep45f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente AUTO ÉCOLE, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *AUTO ÉCOLE,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep45f",
+    7
+   ]
+  }
+ ]
+}

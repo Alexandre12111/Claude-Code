@@ -1,0 +1,81 @@
+{
+ "titre": "ep46-pisciniste : si j'étais pisciniste",
+ "fin": {
+  "texte_ecran": "Commente PISCINISTE",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais pisciniste, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *pisciniste,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep46f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Nadia rêve d'une piscine pour cet été. Elle tape pisciniste sur Google.",
+   "sous_titre": "Nadia *rêve* d'une *piscine* pour cet *été.* Elle tape *pisciniste* sur *Google.*",
+   "source": [
+    "sortie_ep46f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Elle me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Elle me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep46f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Elle voit mes piscines, et la durée des travaux.",
+   "sous_titre": "*2.* Elle voit mes *piscines,* et la *durée* des *travaux.*",
+   "source": [
+    "sortie_ep46f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Elle choisit la taille et la forme, et elle demande son devis.",
+   "sous_titre": "*3.* Elle choisit la *taille* et la *forme,* et elle demande son *devis.*",
+   "source": [
+    "sortie_ep46f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc je creuse sa piscine, et toi, tu n'as jamais su qu'elle te cherchait.",
+   "sous_titre": "Donc je *creuse* sa *piscine,* et *toi,* tu n'as *jamais su* qu'elle te *cherchait.*",
+   "source": [
+    "sortie_ep46f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep46f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente PISCINISTE, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *PISCINISTE,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep46f",
+    7
+   ]
+  }
+ ]
+}

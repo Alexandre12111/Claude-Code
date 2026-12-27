@@ -1,0 +1,81 @@
+{
+ "titre": "ep42-fleuriste : si j'étais fleuriste",
+ "fin": {
+  "texte_ecran": "Commente FLEURISTE",
+  "duree": 2.2
+ },
+ "phrases": [
+  {
+   "id": "l00",
+   "texte": "Si j'étais fleuriste, voici pourquoi je te prendrais beaucoup de clients !",
+   "sous_titre": "Si j'étais *fleuriste,* voici pourquoi je te prendrais *beaucoup de clients !*",
+   "source": [
+    "sortie_ep42f",
+    0
+   ]
+  },
+  {
+   "id": "l01",
+   "texte": "Paul a oublié son anniversaire de mariage. Il tape fleuriste sur Google.",
+   "sous_titre": "Paul a *oublié* son *anniversaire* de *mariage.* Il tape *fleuriste* sur *Google.*",
+   "source": [
+    "sortie_ep42f",
+    1
+   ]
+  },
+  {
+   "id": "l02",
+   "texte": "1. Il me trouve en premier, sur Google et sur ChatGPT.",
+   "sous_titre": "*1.* Il me trouve *en premier,* sur *Google* et sur *ChatGPT.*",
+   "source": [
+    "sortie_ep42f",
+    2
+   ]
+  },
+  {
+   "id": "l03",
+   "texte": "2. Il voit mes bouquets, avec leurs prix.",
+   "sous_titre": "*2.* Il voit mes *bouquets,* avec leurs *prix.*",
+   "source": [
+    "sortie_ep42f",
+    3
+   ]
+  },
+  {
+   "id": "l04",
+   "texte": "3. Il commande en ligne, et je livre dans l'après-midi.",
+   "sous_titre": "*3.* Il *commande en ligne,* et je *livre* dans *l'après-midi.*",
+   "source": [
+    "sortie_ep42f",
+    4
+   ]
+  },
+  {
+   "id": "l05",
+   "texte": "Donc je sauve sa soirée, et toi, tu n'as jamais su qu'il te cherchait.",
+   "sous_titre": "Donc je *sauve* sa *soirée,* et *toi,* tu n'as *jamais su* qu'il te *cherchait.*",
+   "source": [
+    "sortie_ep42f",
+    5
+   ]
+  },
+  {
+   "id": "l06",
+   "texte": "Ma solution ? Un site ultra performant, pensé pour être bien référencé sur Google, comme sur ChatGPT ou Claude, et qui donne envie de te contacter.",
+   "sous_titre": "Ma *solution ?* Un site *ultra performant,* pensé pour être *bien référencé* sur *Google,* comme sur *ChatGPT* ou *Claude,* et qui *donne envie* de te *contacter.*",
+   "source": [
+    "sortie_ep42f",
+    6
+   ]
+  },
+  {
+   "id": "l07",
+   "texte": "Tu veux un site similaire ? Commente FLEURISTE, et je te fais ta maquette gratuitement.",
+   "sous_titre": "Tu veux un *site similaire ?* Commente *FLEURISTE,* et je te fais ta *maquette gratuitement.*",
+   "source": [
+    "sortie_ep42f",
+    7
+   ]
+  }
+ ]
+}

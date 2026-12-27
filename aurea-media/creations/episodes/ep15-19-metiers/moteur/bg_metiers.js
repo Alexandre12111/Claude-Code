@@ -252,5 +252,48 @@
     s += `<path d="M 850 820 h 170 l -16 58 h -138 z" fill="#F6E4C4" ${st(6)}/><path d="M 862 820 q 20 -50 60 -24 q 30 -40 64 -6 q 24 4 22 30 z" fill="#fff" ${st(6)}/>`;
     return s + `<rect x="-20" y="1630" width="1120" height="62" fill="#fff" ${st(6)}/>` + sol('#A9B8BC', '#8E9EA4');
   };
+  B.facadier = () => {   // la maison d'Inès vue de la rue (la crasse est dessinée dans scenes.js)
+    let s = `<defs>${lg('f1', '#A9C8DE', '#E6EEF0')}</defs><rect width="1080" height="1920" fill="url(#f1)"/>` + nuage(230, 760, .9) + nuage(420, 640, .6) + arbreR(110, 1180, 130, '#7FB08A');
+    s += `<rect x="455" y="880" width="700" height="760" fill="#D9CDB4" ${st(8)}/><path d="M 380 890 L 790 650 L 1200 890 Z" fill="#8E4A34" ${st(9)}/><path d="M 400 880 H 1100 V 912 H 400 Z" fill="#6E3626" ${st(6)}/>`;
+    for (const [x, y] of [[520, 990], [850, 990]]) s += `<rect x="${x}" y="${y}" width="150" height="190" fill="#9CC4DA" ${st(7)}/><path d="M ${x + 75} ${y} v 190 M ${x} ${y + 90} h 150" stroke="#F1E9DA" stroke-width="12"/><rect x="${x - 14}" y="${y + 190}" width="178" height="22" fill="#F1E9DA" ${st(5)}/>`;
+    s += `<rect x="860" y="1330" width="150" height="306" rx="8" fill="#2E5E72" ${st(8)}/><circle cx="985" cy="1490" r="11" fill="#F4CF57" ${st(4)}/><rect x="520" y="1330" width="200" height="180" fill="#9CC4DA" ${st(7)}/><path d="M 620 1330 v 180" stroke="#F1E9DA" stroke-width="12"/>`;
+    return s + `<rect x="-20" y="1636" width="1120" height="320" fill="#B9B4AC"/><path d="M -20 1636 H 1100" ${st(7)}/><path d="M -20 1760 H 1100 M 200 1640 L 130 1920 M 560 1640 L 540 1920 M 900 1640 L 960 1920" stroke="#98928A" stroke-width="6"/>`;
+  };
+  B.fleuriste = () => {   // la salle à manger de Paul : un vase, une fleur fanée
+    let s = `<defs>${lg('r1', '#F0D6C4', '#DDB49C')}</defs><rect width="1080" height="1920" fill="url(#r1)"/>`; for (let x = 0; x < 1080; x += 120) s += `<rect x="${x}" y="560" width="52" height="1080" fill="#E6C2AC" opacity=".7"/>`;
+    s += `<rect x="60" y="760" width="230" height="270" fill="#FFFDF6" ${st(8)}/><rect x="84" y="784" width="182" height="222" fill="#BFD8E6" ${st(4)}/><circle cx="142" cy="880" r="32" fill="#EDB892" ${st(5)}/><circle cx="208" cy="874" r="32" fill="#D9A07A" ${st(5)}/><path d="M 98 1004 q 44 -92 88 0 q 28 -92 74 0" fill="#fff" ${st(5)}/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#fff" ${st(6)}/>` + sol('#9A6A48', '#7A5034');
+    return s + `<path d="M 520 1560 V 1830 M 980 1560 V 1830" stroke="${L}" stroke-width="40"/><path d="M 520 1560 V 1830 M 980 1560 V 1830" stroke="#8A5A36" stroke-width="26"/><rect x="450" y="1520" width="600" height="52" rx="14" fill="#B9794A" ${st(8)}/><path d="M 745 1430 C 750 1370 730 1340 690 1356" fill="none" stroke="${L}" stroke-width="16"/><path d="M 745 1430 C 750 1370 730 1340 690 1356" fill="none" stroke="#7C8A4A" stroke-width="7"/><path d="M 690 1356 m -30 4 q -10 34 14 40 q 22 6 34 -14 q 14 -24 -8 -34 q -26 -10 -40 8 z" fill="#B98A6E" ${st(6)}/><path d="M 712 1420 H 778 Q 772 1452 790 1480 Q 800 1520 768 1522 H 722 Q 690 1520 700 1480 Q 718 1452 712 1420 Z" fill="#9ED0E4" ${st(8)}/>`;
+  };
+  B.plaquiste = () => {   // les combles de Camille : charpente nue, cartons, poussière
+    let s = `<defs>${lg('p1', '#C49A6C', '#8E6844')}</defs><rect width="1080" height="1920" fill="url(#p1)"/>`;
+    for (let i = 0; i < 9; i++) s += `<path d="M 540 420 L ${-460 + i * 250} 1640" stroke="#A67C50" stroke-width="7"/>`;
+    s += `<path d="M 540 460 L -120 1420 M 540 460 L 1200 1420" stroke="${L}" stroke-width="66"/><path d="M 540 460 L -120 1420 M 540 460 L 1200 1420" stroke="#7A5230" stroke-width="50"/><path d="M -20 1300 H 1100" stroke="${L}" stroke-width="54"/><path d="M -20 1300 H 1100" stroke="#8A6038" stroke-width="40"/><path d="M 540 470 V 640" stroke="${L}" stroke-width="7"/><circle cx="540" cy="664" r="28" fill="#FFF0B0" ${st(6)}/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="330" fill="#A9805A"/><path d="M -20 1630 H 1100" ${st(7)}/>`; for (let k = 0; k < 4; k++) s += `<path d="M -20 ${1690 + k * 66} H 1100" stroke="#86603E" stroke-width="6"/>`;
+    return s + `<rect x="800" y="1500" width="230" height="190" fill="#C99A5E" ${st(8)}/><path d="M 800 1500 l 40 -34 h 230 l -40 34 M 1030 1690 l 40 -34 V 1466" fill="#B08048" ${st(7)}/><rect x="520" y="1560" width="210" height="140" fill="#D2A66C" ${st(8)}/><path d="M 620 1560 v 140" stroke="#E8D2A4" stroke-width="26"/>`;
+  };
+  B.tatoueur = () => {   // la chambre de Lucas, ses affiches et sa guitare
+    let s = `<defs>${lg('t1', '#7C86B4', '#A9AFD2')}</defs><rect width="1080" height="1920" fill="url(#t1)"/>`; for (let i = 0; i < 40; i++) s += `<circle cx="${(i * 211) % 1080}" cy="${600 + (i * 149) % 1020}" r="9" fill="#8E98C6"/>`;
+    s += `<rect x="70" y="720" width="220" height="280" fill="#22222E" ${st(7)}/><path d="M 180 760 l 22 60 64 2 -50 40 18 62 -54 -36 -54 36 18 -62 -50 -40 64 -2 z" fill="#F4CF57" ${st(5)}/><rect x="110" y="950" width="140" height="20" fill="#E9657F"/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#E9ECF6" ${st(6)}/>` + sol('#8A5E48', '#6A4634');
+    return s + `<g transform="translate(985 1500) rotate(9)"><rect x="-15" y="-330" width="30" height="280" fill="#6A4026" ${st(6)}/><rect x="-26" y="-390" width="52" height="66" rx="8" fill="#3A2418" ${st(6)}/><path d="M 0 -80 C 60 -84 66 -24 50 0 C 96 40 90 150 0 152 C -90 150 -96 40 -50 0 C -66 -24 -60 -84 0 -80 Z" fill="#D98A3A" ${st(8)}/><circle cy="40" r="30" fill="#3A2418" ${st(5)}/></g><ellipse cx="640" cy="1790" rx="420" ry="70" fill="#5B6FC0" ${st(7)}/><ellipse cx="640" cy="1790" rx="350" ry="50" fill="none" stroke="#8C9CE0" stroke-width="8"/>`;
+  };
+  B.autoecole = () => {   // l'arrêt de bus de Yanis, sous la pluie (le bus est dessiné dans scenes.js)
+    let s = `<defs>${lg('q1', '#6C7C98', '#B4C0D0')}</defs><rect width="1080" height="1920" fill="url(#q1)"/>`; for (let i = 0; i < 7; i++) { const h = 480 + (i * 137) % 260; s += `<rect x="${i * 170 - 40}" y="${1500 - h}" width="164" height="${h}" fill="${['#8494B0', '#76869F', '#93A2BC'][i % 3]}" ${st(6)}/>`; for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) s += `<rect x="${i * 170 - 14 + k * 64}" y="${1536 - h + r * 96}" width="42" height="56" fill="${(i + r + k) % 3 ? '#5E6E88' : '#FFE29A'}"/>`; }
+    s += `<rect x="-20" y="1500" width="1120" height="130" fill="#A9A9B0" ${st(7)}/><rect x="-20" y="1630" width="1120" height="330" fill="#4E5464" ${st(7)}/><path d="M 40 1800 h 180 M 400 1800 h 180 M 760 1800 h 180" stroke="#F6F0E0" stroke-width="20"/><ellipse cx="560" cy="1740" rx="240" ry="34" fill="#8FB4CC" ${st(5)}/>`;
+    return s + `<path d="M 60 1000 V 1640" stroke="${L}" stroke-width="30"/><path d="M 60 1000 V 1640" stroke="#C9CFDA" stroke-width="16"/><rect x="-10" y="860" width="140" height="150" rx="16" fill="#1766B0" ${st(8)}/><text x="60" y="958" font-family="sans-serif" font-weight="800" font-size="50" fill="#fff" text-anchor="middle">BUS</text>`;
+  };
+  B.pisciniste = () => {   // le jardin de Nadia, en plein soleil
+    let s = `<defs>${lg('n1', '#8FD0F2', '#E4F4F6')}</defs><rect width="1080" height="1920" fill="url(#n1)"/><circle cx="170" cy="740" r="96" fill="#FFE27A" ${st(7)}/>`; for (let i = 0; i < 12; i++) s += `<path d="M ${170 + Math.cos(i * .5236) * 124} ${740 + Math.sin(i * .5236) * 124} L ${170 + Math.cos(i * .5236) * 168} ${740 + Math.sin(i * .5236) * 168}" stroke="#FFE27A" stroke-width="16" stroke-linecap="round"/>`;
+    s += arbreR(1010, 1210, 120, '#6FAE6A') + arbreR(80, 1250, 100, '#7FBE74'); for (let x = -10; x < 1090; x += 74) s += `<path d="M ${x} 1640 V 1400 l 34 -34 l 34 34 V 1640 Z" fill="#F3E3C4" ${st(6)}/>`;
+    s += `<path d="M -20 1460 H 1100 M -20 1580 H 1100" stroke="#D8C29A" stroke-width="16"/><rect x="-20" y="1630" width="1120" height="330" fill="#8CC772" ${st(7)}/>`; for (let i = 0; i < 26; i++) s += `<path d="M ${(i * 157) % 1080} ${1690 + (i * 61) % 210} l 8 -26 l 8 26 l 10 -20" fill="none" stroke="#6CA855" stroke-width="6"/>`;
+    return s;
+  };
+  B.couturier = () => {   // la chambre de Julie (le mannequin et sa robe sont dessinés dans scenes.js)
+    let s = `<defs>${lg('j1', '#D6C4E8', '#F0DCEA')}</defs><rect width="1080" height="1920" fill="url(#j1)"/>`; for (let i = 0; i < 30; i++) s += `<path d="M ${(i * 193) % 1080} ${600 + (i * 167) % 1000} q 12 -20 24 0 q -4 18 -24 26 q -20 -8 -24 -26 q 12 -20 24 0" fill="#C4ACDC" opacity=".6"/>`;
+    s += `<ellipse cx="150" cy="960" rx="120" ry="210" fill="#D8EEF6" ${st(9)}/><ellipse cx="150" cy="960" rx="120" ry="210" fill="none" stroke="#F4CF57" stroke-width="12"/><path d="M 90 1040 L 190 860 M 130 1080 L 220 920" stroke="#fff" stroke-width="12" opacity=".8"/>`;
+    s += `<rect x="-20" y="1630" width="1120" height="62" fill="#fff" ${st(6)}/>` + sol('#B48464', '#946A4C');
+    return s + `<ellipse cx="745" cy="1790" rx="330" ry="80" fill="#F6D8E4" ${st(7)}/><ellipse cx="745" cy="1790" rx="270" ry="58" fill="none" stroke="#E0A8C0" stroke-width="8"/>`;
+  };
   window.BG_METIERS = B;
 })();

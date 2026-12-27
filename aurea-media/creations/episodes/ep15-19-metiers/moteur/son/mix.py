@@ -454,7 +454,7 @@ def ouverture():
         place(boing(260, 620, 0.35), v, -22, 0.2); place_balade(whoosh(0.5, 300, 3400, 0.6), p + 0.05, -20, -0.7, 0.1)
         for k in range(4): place(pop(520 + 70 * k, 0.1), p + 0.34 + 0.17 * k, -23, -0.3)
         return True
-    # ép. 22 à 40 : (son, instant, niveau, panoramique) ; rien de fort sur le mot « clients »
+    # ép. 22 à 47 : (son, instant, niveau, panoramique) ; rien de fort sur le mot « clients »
     W = lambda f0=300, f1=3200, d=0.5: whoosh(d, f0, f1, 0.6)
     J = {
         'restaurateur': [(cloche((1975.5, 2637), .6, .05), .15, -24, .4), (tic(3600), .6, -23, .3), (tic(3900), .72, -24, .3), (tic(3600), v + .2, -23, .3), (gros_pop(), p - .1, -18, -.4), (W(), p + .02, -21, -.3), (tic(3300), p + .3, -23, -.1), (tic(3700), p + .45, -23, 0)],
@@ -476,6 +476,13 @@ def ouverture():
         'informaticien': [(tic(3400), t, -19, -.3) for t in (.12, .95, p - .22)] + [(pop(760, .09), t, -21, .3) for t in (.62, 1.45, p + .32)] + [(W(500, 2800, .35), t, -25, 0) for t in (.2, 1.0, p - .15)] + [(bwomp(), p + .36, -23, -.5)],
         'taxi': [(coup_sourd(170, 90, .16, .8), t, -20, .2) for t in (.5, 1.1, 1.7, p + .1, p + .3)] + [(boing(200, 380, .25), t + .05, -23, .2) for t in (.5, 1.1, p + .1)] + [(cloche((466, 587), .22, 0), .06, -22, .4), (cloche((466, 587), .3, 0), p + .4, -21, .4)],
         'depanneur': [(pb(bruit_rose(c + .4), 1300), 0, -30, 0)] + [(pb(pfff(.6), 2200), t, -23, .1) for t in (.1, .9, v + .1, p + .1)] + [(boing(240, 460, .3), t, -23, .3) for t in (.85, 1.55, p + .5)],
+        'facadier': [(pb(ph(bruit_rose(.42) * env(.42, .06, .3, 1.5), 500), 3400), t, -25, .2) for t in np.arange(.02, c, .48)] + [(pop(620, .09), t, -22, .3) for t in (.5, v + .5)] + [(boing(150, 90, .4), p - .05, -21, -.5), (tampon(), p + .42, -16, -.5)],
+        'fleuriste': [(pb(ph(bruit_rose(c + .4), 1400), 6500), 0, -31, .2)] + [(boing(220, 640, .32), t, -21, .3) for t in (.15, v, p)] + [(W(400, 2600, .5), p, -22, 0), (scintille(6, .5, 2400, 5000, 4), p + .5, -27, .3)],
+        'plaquiste': [(x, t + dt, db, q) for t, q in ((.25, -.2), (.85, 0), (v + .05, -.3), (p, 0)) for x, dt, db in ((coup_sourd(120, 55, .3, .7), 0, -16), (pb(ph(bruit(.2) * env(.2, .002, .18, 4), 900), 5000), .01, -24))] + [(W(), p + .05, -23, .2), (pop(520, .1), p + .45, -23, -.4)],
+        'tatoueur': [(pb(ph(bruit_rose(.16), 1500), 5200), t, -24, .3) for t in np.arange(.04, v - .1, .2)] + [(scintille(9, .6, 2400, 5600, 11), v, -23, .4), (W(200, 1600, .4), v, -22, .4)] + [(pop(560 + 50 * i, .1), t, -23, .2) for i, t in enumerate((.3, v + .2, p, p + .15, p + .3))],
+        'autoecole': [(coup_sourd(105, 70, .12, .5), t, -23, -.4) for t in np.arange(.06, p, .242)] + [(bwomp(), p, -22, -.5), (boing(260, 620, .4), p + .05, -21, 0)] + [(cloche((466, 587), .2, 0), t, -23, .3) for t in (.1, .28, v + .1, p + .5)],
+        'pisciniste': [(W(260, 2600, .6), t, -23, .2) for t in (.02, .5, v + .1, p)] + [(pb(pfff(.5), 2600), t, -22, .2) for t in (.62, 1.12, v + .5, p + .55)] + [(boing(420, 120, .5), p - .1, -22, -.5)],
+        'couturier': [(boing(300 + 40 * i, 560 + 60 * i, .28), t, -22, .3) for i, t in enumerate((.3, .9, v, p - .05, p + .22))] + [(W(500, 2600, .35), t, -26, .1) for t in (.3, .9, v, p, p + .24)] + [(pop(700, .09), t, -23, .2) for t in (.5, 1.1, v + .25, p + .5)],
     }
     if m not in J: return False
     for x, t, db, q in J[m]: place(x, float(t), db, q)
