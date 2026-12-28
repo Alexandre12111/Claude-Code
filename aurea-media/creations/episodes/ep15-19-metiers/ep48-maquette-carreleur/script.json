@@ -1,0 +1,7 @@
+{"titre": "ep48-maquette-carreleur : le carreleur que personne ne trouve", "fin": {"texte_ecran": "Commente MAQUETTE", "duree": 2.2}, "phrases": [
+ {"id": "l00", "texte": "Tu poses au millimètre. Google n'en sait rien.", "sous_titre": "Tu poses au millimètre. Google n'en sait rien.", "source": ["sortie_ep48f", 0]},
+ {"id": "l01", "texte": "Dans ta ville, Inès cherche un carreleur. Elle ne te voit pas. Elle appelle quelqu'un d'autre.", "sous_titre": "Dans ta ville, Inès cherche un carreleur. Elle ne te voit pas. Elle appelle quelqu'un d'autre.", "source": ["sortie_ep48f", 1]},
+ {"id": "l02", "texte": "Un : tes chantiers en photo, dès l'ouverture de ton site.", "sous_titre": "Un : tes chantiers en photo, dès l'ouverture de ton site.", "source": ["sortie_ep48f", 2]},
+ {"id": "l03", "texte": "Deux : ta ville et ton métier, écrits clairement. Google comprend enfin où tu travailles.", "sous_titre": "Deux : ta ville et ton métier, écrits clairement. Google comprend enfin où tu travailles.", "source": ["sortie_ep48f", 3]},
+ {"id": "l04", "texte": "Trois : un seul bouton. Et cette fois, c'est ton téléphone qui sonne.", "sous_titre": "Trois : un seul bouton. Et cette fois, c'est ton téléphone qui sonne.", "source": ["sortie_ep48f", 4]},
+ {"id": "l05", "texte": "Commente MAQUETTE. Je te dessine ta page d'accueil, gratuitement.", "sous_titre": "Commente MAQUETTE. Je te dessine ta page d'accueil, gratuitement.", "source": ["sortie_ep48f", 5]}]}

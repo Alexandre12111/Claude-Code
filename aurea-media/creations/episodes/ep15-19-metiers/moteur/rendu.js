@@ -12,10 +12,11 @@ const fs = require('fs');
 
 const ICI = __dirname;
 const EPD = path.join(ICI, '..', process.env.EP);
-const PAGE = 'file://' + path.join(ICI, 'bd.html') + '?ep=' + process.env.EP;
+const PROPRE = fs.existsSync(path.join(EPD, 'page.html'));   // épisode avec sa propre page (ep48) : page.html et tl.json dans son dossier
+const PAGE = PROPRE ? 'file://' + path.join(EPD, 'page.html') : 'file://' + path.join(ICI, 'bd.html') + '?ep=' + process.env.EP;
 const FPS = 30;
 // durée du film : fin du final (TL.END, calculée dans bd_panels.js à partir de timing.js)
-const DUREE = (() => { require('child_process').execFileSync('node', [path.join(__dirname, 'dump_tl.js')]); return +JSON.parse(fs.readFileSync(path.join(EPD, 'tl.json'), 'utf8')).END.toFixed(3); })();   // = TL.END (tl.js)
+const DUREE = (() => { if (!PROPRE) require('child_process').execFileSync('node', [path.join(__dirname, 'dump_tl.js')]); return +JSON.parse(fs.readFileSync(path.join(EPD, 'tl.json'), 'utf8')).END.toFixed(3); })();   // = TL.END (tl.js)
 
 function args() {
   const a = process.argv.slice(2), o = { pos: [] };

@@ -1,0 +1,3 @@
+// node vignette.js <sortie.jpg>
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+(async () => { const b = await chromium.launch({ args: ['--disable-web-security', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', (e) => console.error(e.message)); await p.goto('file://' + path.join(__dirname, 'page.html')); await p.evaluate('window.ready'); const d = await p.evaluate('window.vignette()'); fs.writeFileSync(process.argv[2], Buffer.from(d.split(',')[1], 'base64')); await b.close(); })();
