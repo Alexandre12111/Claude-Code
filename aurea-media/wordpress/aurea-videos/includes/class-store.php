@@ -6,7 +6,7 @@ class AV_Error extends Exception {}
 
 class AV_Store {
 
-	const SCHEMA = 2;
+	const SCHEMA = 3;
 	const NETS   = array( 'instagram', 'facebook', 'tiktok', 'youtube', 'google' );
 	const COUNTS = array( 'views', 'reach', 'likes', 'comments', 'shares', 'saves' );
 	const DEFAUT = array( 'n_comment' => true, 'n_published' => true, 'n_problem' => true, 'n_milestone' => true, 'n_hot' => true, 'youtube' => '', 'days' => 30, 'reply' => "C'est noté ! Je t'envoie un message privé 👌" );
@@ -116,6 +116,16 @@ data longtext NOT NULL,
 cost double NOT NULL DEFAULT 0,
 at datetime NOT NULL,
 PRIMARY KEY  (ext)
+) $c;" );
+		dbDelta( 'CREATE TABLE ' . self::t( 'images' ) . " (
+ext varchar(100) NOT NULL,
+n tinyint(3) unsigned NOT NULL DEFAULT 1,
+data mediumtext NOT NULL,
+full tinyint(1) NOT NULL DEFAULT 0,
+dur double NOT NULL DEFAULT 0,
+say text NOT NULL,
+at datetime NOT NULL,
+PRIMARY KEY  (ext,n)
 ) $c;" );
 		update_option( self::opt( 'schema' ), self::SCHEMA, false );
 		if ( ! wp_next_scheduled( 'aurea_videos_sync' ) ) {
@@ -331,6 +341,7 @@ PRIMARY KEY  (ext)
 	}
 
 	public static function clean(): void {
+		self::run( 'DELETE FROM ' . self::t( 'images' ) . ' WHERE at<%s', array( gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) ) );
 		self::run( 'DELETE v FROM ' . self::t( 'videos' ) . ' v LEFT JOIN ' . self::t( 'posts' ) . ' p ON p.video_id=v.id WHERE p.id IS NULL' );
 	}
 

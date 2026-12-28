@@ -43,31 +43,33 @@ const INSPIRE = (() => {
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const on = (el, ok, ms) => new Promise((yes, no) => { const t = setTimeout(() => end(no, new Error("délai")), ms), good = () => end(yes), bad = () => end(no, new Error("lecture")); function end(f, x) { clearTimeout(t); el.removeEventListener(ok, good); el.removeEventListener("error", bad); f(x); } el.addEventListener(ok, good); el.addEventListener("error", bad); });
   const jpeg = (c, q = .8) => { const s = c.toDataURL("image/jpeg", q); if (!s.startsWith("data:image/jpeg")) throw new Error("image"); return s.slice(s.indexOf(",") + 1); };
+  /** La même image, allégée jusqu'à tenir dans la limite d'une réponse de connecteur. */
+  const light = (c, max, q = .8) => { let s = jpeg(c, q); while (max && s.length > max && q > .2) s = jpeg(c, q -= .1); if (max && s.length > max) throw new Error("image trop lourde"); return s; };
   /** Planches de douze images, prêtes à être envoyées. La vidéo ne quitte pas l'appareil : seules ces images partent. */
-  async function sheets(blob, step = () => {}) {
+  async function sheets(blob, step = () => {}, { width = 320, max = 0 } = {}) {
     const url = URL.createObjectURL(blob), v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.className = "ghostvid"; document.body.append(v);
     try {
       const ready = on(v, "loadeddata", 30000); v.src = url; v.load(); await ready;
       if (!isFinite(v.duration)) { const s = on(v, "seeked", 15000); v.currentTime = 1e7; await s; }
       try { await Promise.race([v.play(), wait(1500)]); } catch (e) { /* lecture automatique refusée : le déplacement suffit souvent */ } v.pause();
-      const dur = v.duration, T = times(dur), W = 320, H = Math.round(Math.min(569, Math.max(180, W * (v.videoHeight || 16) / (v.videoWidth || 9)))), out = []; if (!T.length || !v.videoWidth) throw new Error("durée"); let light = 0;
+      const dur = v.duration, T = times(dur), W = width, H = Math.round(Math.min(569, Math.max(180, W * (v.videoHeight || 16) / (v.videoWidth || 9)))), out = []; if (!T.length || !v.videoWidth) throw new Error("durée"); let lum = 0;
       for (let i = 0; i < T.length; i += 12) {
         const part = T.slice(i, i + 12), c = document.createElement("canvas"), rows = Math.ceil(part.length / 4); c.width = W * 4; c.height = H * rows; const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
         for (let k = 0; k < part.length; k++) {
           const s = on(v, "seeked", 12000); v.currentTime = Math.min(part[k], Math.max(0, dur - .05)); await s; if (v.requestVideoFrameCallback) await Promise.race([new Promise((ok) => v.requestVideoFrameCallback(ok)), wait(120)]);
           const x = k % 4 * W, y = Math.floor(k / 4) * H, r = Math.min(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r; g.drawImage(v, x + (W - w) / 2, y + (H - h) / 2, w, h);
-          const px = g.getImageData(x + W / 2 - 40, y + H / 2 - 40, 80, 80).data; for (let p = 0; p < px.length; p += 64) light = Math.max(light, px[p], px[p + 1], px[p + 2]);
+          const px = g.getImageData(x + W / 2 - 40, y + H / 2 - 40, 80, 80).data; for (let p = 0; p < px.length; p += 64) lum = Math.max(lum, px[p], px[p + 1], px[p + 2]);
           const t = part[k].toFixed(1).replace(".", ",") + " s"; g.font = "600 17px sans-serif"; g.fillStyle = "rgba(0,0,0,.78)"; g.fillRect(x + 4, y + 4, g.measureText(t).width + 12, 24); g.fillStyle = "#fff"; g.fillText(t, x + 10, y + 22); step((i + k + 1) / T.length);
         }
-        out.push(jpeg(c));
+        out.push(light(c, max));
       }
-      if (light < 12) throw new Error("noir"); // l'appareil n'a pas décodé la vidéo
+      if (lum < 12) throw new Error("noir"); // l'appareil n'a pas décodé la vidéo
       return { sheets: out, dur: Math.round(dur * 10) / 10 };
     } finally { v.removeAttribute("src"); v.load(); v.remove(); URL.revokeObjectURL(url); }
   }
   /** Image de couverture seule, quand Instagram ne donne pas la vidéo. */
-  async function cover(src) {
-    const i = new Image(); const ok = on(i, "load", 20000); i.src = src; await ok; const c = document.createElement("canvas"), r = Math.min(1, 720 / i.naturalWidth); c.width = Math.round(i.naturalWidth * r); c.height = Math.round(i.naturalHeight * r); const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); return jpeg(c, .85);
+  async function cover(src, max = 0) {
+    const i = new Image(); const ok = on(i, "load", 20000); i.src = src; await ok; const c = document.createElement("canvas"), r = Math.min(1, 720 / i.naturalWidth); c.width = Math.round(i.naturalWidth * r); c.height = Math.round(i.naturalHeight * r); const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); return light(c, max, .85);
   }
   return { median, weight, stats, rank, choose, cta, ctas, times, sheets, cover, films };
 })();

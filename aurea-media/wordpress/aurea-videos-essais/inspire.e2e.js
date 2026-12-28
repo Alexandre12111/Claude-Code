@@ -12,14 +12,14 @@ const claude = (x) => fs.writeFileSync(J + '/claude.json', JSON.stringify({ lent
   // ajout
   await p.click('[data-act=menu]'); await p.click('#nav [data-route=inspiration]'); await p.fill('#cn', 'compte.perso'); await p.click('#cf .primary'); await toast('professionnels'); ok('compte personnel : expliqué, le nom reste dans le champ', await p.inputValue('#cn') === 'compte.perso');
   await p.fill('#cn', 'https://www.instagram.com/tiny.shops/'); await p.press('#cn', 'Enter'); await p.waitForSelector('.chead'); ok('compte ajouté depuis son adresse', (await p.innerText('#title')) === '@tiny.shops');
-  // clé
-  await p.click('.offer [data-act=key]'); await p.fill('#kv', 'sk-ant-mauvaise-cle-0000'); await p.click('#kf .primary'); await toast('refusée'); ok('mauvaise clé : rien n\'est enregistré', !(await p.evaluate(async () => (await api('data')).keys.claude)));
+  // clé payée à l'usage, facultative
+  await p.click('.etapes [data-act=lien]'); await p.click('#modal-body summary'); await p.click('#modal-body [data-act=key]'); await p.fill('#kv', 'sk-ant-mauvaise-cle-0000'); await p.click('#kf .primary'); await toast('refusée'); ok('mauvaise clé : rien n\'est enregistré', !(await p.evaluate(async () => (await api('data')).keys.claude)));
   if (await p.locator('[data-act=cleia]').count()) { await p.click('[data-act=cleia]'); ok('clé reprise depuis Compta', true); } else { await p.fill('#kv', 'sk-ant-demonstration-0001'); await p.click('#kf .primary'); }
   await p.waitForSelector('[data-act=study]');
   // crédit épuisé, puis arrêt, puis reprise
   claude({ credit: 1 }); await p.click('[data-act=study]'); await p.click('[data-act=studygo]'); await toast('crédit'); await p.waitForSelector('.offer'); ok('crédit épuisé : arrêt immédiat', appels() <= 2 && await fiches() === 0, appels());
   claude({ pirate: 1 }); await p.click('[data-act=study]'); await p.click('[data-act=studygo]'); await p.waitForFunction(() => /Vidéo [3-9]/.test(document.querySelector('.run-h b')?.textContent || '')); await p.click('[data-act=runstop]'); await toast('Analyse arrêtée'); const n1 = await fiches(), a1 = appels();
-  ok('arrêt : ce qui est fait est gardé', n1 >= 2 && n1 < 12 && (await p.innerText('.offer h2')) === 'Reprendre l\'analyse', n1);
+  ok('arrêt : ce qui est fait est gardé', n1 >= 2 && n1 < 12 && new RegExp(`${12 - n1}\\svidéos à préparer`).test(await p.innerText('.etapes')), n1);
   let cut = 0; await p.route('**/api/fiche', async (r) => { if (cut++ === 1) { await r.fetch(); return r.abort(); } r.continue(); }); await p.reload(); await p.waitForSelector('[data-act=study]'); await p.click('[data-act=study]'); await p.click('[data-act=studygo]'); await p.waitForSelector('.prios', { timeout: 60000 });
   ok('reprise après rechargement et coupure : aucune vidéo payée deux fois', appels() - a1 === 12 - n1 + 1 && await fiches() === 12, [appels() - a1, n1]); await p.unroute('**/api/fiche');
   const x = await compte(); ok('adresse de vidéo expirée : relue toute seule', JSON.parse(fs.readFileSync(F + 'faux.json')).perime >= 3); ok('coût réel enregistré', x.cost > .3 && x.cost < 1.5, x.cost);
@@ -28,8 +28,10 @@ const claude = (x) => fs.writeFileSync(J + '/claude.json', JSON.stringify({ lent
   for (const v of ['conseils', 'tourner', 'compte', 'videos']) { await p.click(`.ctabs a[href$="v=${v}"]`); await p.waitForTimeout(150); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) ok('largeur ' + v, false); }
   await p.locator('.vrow[data-act=film]').first().click(); await p.waitForSelector('.fd'); ok('textes piégés affichés comme du texte', !(await p.evaluate(() => window.PIRATE)) && (await p.innerText('#modal-body')).includes('<img src=x'));
   // vidéo depuis l'appareil
-  const sans = Object.entries(f).find(([, y]) => !y.full && !y.mine)[0]; await p.click('#modal-body .actions [data-act=close] >> nth=-1'); await p.click(`[data-act=film][data-e="${sans}"]`); await p.click('#modal-body summary'); await p.setInputFiles('#fv', F + 'video.webm'); await p.fill('#fs', 'Bonjour, voici ma boutique'); await p.click('#ff .primary'); await toast('Vidéo analysée');
-  ok('fichier de l\'appareil : la vidéo entière est analysée', (await p.evaluate(async () => (await api('comptes')).fiches))[sans].full && fs.readFileSync(J + '/claude.jsonl', 'utf8').trim().split('\n').pop().includes('voici ma boutique'));
+  const sans = Object.entries(f).find(([, y]) => !y.full && !y.mine)[0]; await p.click('#modal-body .actions [data-act=close] >> nth=-1'); await p.click(`[data-act=film][data-e="${sans}"]`); await p.click('#modal-body summary'); await p.setInputFiles('#fv', F + 'video.webm'); await p.fill('#fs', 'Bonjour, voici ma boutique'); await p.click('#ff .primary'); await toast('Images prêtes');
+  ok('fichier de l\'appareil : images prêtes', (await p.evaluate(async () => (await api('comptes')).images))[sans].full);
+  await p.click('.ctabs a[href$="v=conseils"]'); await p.click('.view > details.more summary, #view > details.more summary'); await p.click('.offer [data-act=study]'); await p.click('[data-act=studygo]'); await toast('Comparaison prête'); ok('refaire avec la clé : la vidéo revue en entier', (await p.evaluate(async () => (await api('comptes')).fiches))[sans].full);
+  ok('paroles transmises', fs.readFileSync(J + '/claude.jsonl', 'utf8').includes('voici ma boutique'));
   // copier, garder une idée
   await p.click('.ctabs a[href$="v=tourner"]'); await p.click('.scr .primary'); ok('tout copier', (await p.evaluate(() => navigator.clipboard.readText())).includes('Phrase') || (await p.evaluate(() => navigator.clipboard.readText())).includes('Accroche :'));
   await p.click('.scr [data-act=idea]'); ok('idée gardée', await p.evaluate(() => D.ideas.keep.includes('Le fleuriste que personne ne trouve'))); await p.click('.toast .undo');

@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 class AV_Api {
 
 	const OPEN  = array( 'session', 'login/options', 'login' );
-	const POSTS = array( 'login', 'login/options', 'comments/state', 'comments/reply', 'video', 'video/merge', 'post/split', 'settings', 'idea', 'key', 'sync', 'compte', 'compte/drop', 'fiche', 'comparaison', 'push/subscribe', 'push/unsubscribe', 'push/test', 'passkey/options', 'passkey', 'passkey/drop', 'device/drop', 'logout' );
+	const POSTS = array( 'login', 'login/options', 'comments/state', 'comments/reply', 'video', 'video/merge', 'post/split', 'settings', 'idea', 'key', 'sync', 'compte', 'compte/drop', 'fiche', 'comparaison', 'images', 'lien', 'lien/drop', 'push/subscribe', 'push/unsubscribe', 'push/test', 'passkey/options', 'passkey', 'passkey/drop', 'device/drop', 'logout' );
 	const GETS  = array( 'session', 'data', 'history', 'reglages', 'comptes', 'fichier' );
 	/** Analyses par Claude : la réponse peut prendre plus d'une minute. */
 	const LONGS = array( 'fiche', 'comparaison' );
@@ -30,7 +30,7 @@ class AV_Api {
 				$code = 401;
 				throw new AV_Error( 'Connexion nécessaire.' );
 			}
-			$raw = $post ? (string) file_get_contents( 'php://input', false, null, 0, 'fiche' === $route ? 12 * 1048576 : 65536 ) : '';
+			$raw = $post ? (string) file_get_contents( 'php://input', false, null, 0, in_array( $route, array( 'fiche', 'images' ), true ) ? 12 * 1048576 : 65536 ) : '';
 			$d   = $raw ? json_decode( $raw, true ) : array();
 			if ( in_array( $route, self::LONGS, true ) ) {
 				self::longue( $route, is_array( $d ) ? $d : array() );
@@ -213,7 +213,20 @@ class AV_Api {
 	// ------------------------------------------------------------ comptes qui inspirent
 
 	private static function comptes(): array {
-		return AV_Inspire::tout();
+		return AV_Inspire::page();
+	}
+
+	private static function images( array $d ): array {
+		return AV_Inspire::preparer( $d );
+	}
+
+	private static function lien(): array {
+		return AV_Lien::creer();
+	}
+
+	private static function lien_drop(): array {
+		AV_Lien::couper();
+		return array( 'ok' => true );
 	}
 
 	private static function compte( array $d ): array {

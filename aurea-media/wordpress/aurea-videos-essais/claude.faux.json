@@ -1,0 +1,227 @@
+{
+    "fiche": {
+        "sujet": "Un personnage de lapin présente un métier dans un décor miniature.",
+        "accroche": {
+            "texte": "POV: your florist opens at midnight (vous découvrez que votre fleuriste ouvre à minuit)",
+            "visuel": "Gros plan sur le visage du personnage, qui se retourne vers la caméra pendant que la boutique s'allume.",
+            "type": "mise en situation",
+            "effet": "Le mouvement vers la caméra et la phrase incomplète donnent envie de connaître la suite."
+        },
+        "trame": [
+            {
+                "temps": "0 à 2 s",
+                "role": "Accroche",
+                "image": "Le personnage se retourne en gros plan",
+                "texte": "POV: your florist opens at midnight"
+            },
+            {
+                "temps": "2 à 9 s",
+                "role": "Mise en place",
+                "image": "Plan large de la boutique, bouquets qui s'ouvrent",
+                "texte": ""
+            },
+            {
+                "temps": "9 à 17 s",
+                "role": "Retournement",
+                "image": "Une cliente inattendue entre",
+                "texte": "She only wanted one rose"
+            },
+            {
+                "temps": "17 à 21 s",
+                "role": "Appel",
+                "image": "Le personnage tend une carte à la caméra",
+                "texte": "Comment ROSE"
+            }
+        ],
+        "visuel": {
+            "style": "3D proche d'un film d'animation",
+            "decor": "Boutique miniature, rue de nuit",
+            "personnages": "Le même lapin en tablier dans chaque plan",
+            "cadrage": "Gros plans et lents travellings avant",
+            "lumiere": "Lumière chaude, fond bleu nuit",
+            "texte_ecran": "Une phrase courte à la fois, au centre, en blanc avec un contour",
+            "rythme": "Huit plans en 21 secondes"
+        },
+        "ia": "Images générées, personnage stable d'un plan à l'autre.",
+        "ton": "Tendre et un peu mystérieux",
+        "fin": {
+            "texte": "Comment ROSE and I'll send you the full recipe",
+            "type": "commentaire avec un mot clé",
+            "offre": "La recette complète envoyée en message privé"
+        },
+        "forces": [
+            "Le mouvement commence dès la première image",
+            "Un seul mot à écrire pour recevoir quelque chose"
+        ],
+        "limite": "Vidéo non vue"
+    },
+    "conseils": {
+        "resume": "Ce compte raconte une petite histoire dès la première seconde, avec un personnage que l'on reconnaît. Vos vidéos partent d'une bonne idée, le métier, mais annoncent un conseil au lieu de lancer une scène. Votre plus grand écart est la phrase de fin.",
+        "ligne": {
+            "eux": "Un seul univers : des métiers miniatures tenus par le même lapin, la nuit. On suit le personnage autant que le métier.",
+            "moi": "Une série claire, « Si j'étais », un métier par vidéo, avec un conseil pour trouver des clients.",
+            "faire": "Gardez la série et donnez lui un personnage récurrent et un décor reconnaissable."
+        },
+        "recette": [
+            {
+                "etape": "Une image qui bouge déjà",
+                "detail": "Le premier plan montre un geste en cours, jamais un plan fixe."
+            },
+            {
+                "etape": "Une phrase incomplète",
+                "detail": "Le texte ouvre une question sans donner la réponse."
+            },
+            {
+                "etape": "Un retournement vers 9 secondes",
+                "detail": "Un détail inattendu relance l'attention."
+            },
+            {
+                "etape": "Un mot à commenter",
+                "detail": "La fin demande un seul mot contre un vrai contenu."
+            }
+        ],
+        "axes": [
+            {
+                "axe": "Phrase de fin",
+                "eux": "Un mot précis à commenter, avec une contrepartie claire.",
+                "moi": "Vous demandez de commenter le métier, sans dire ce que la personne reçoit.",
+                "preuve": "Vu dans 5 de ses 6 vidéos, et dans 2 des 6 vôtres.",
+                "ecart": "fort",
+                "faire": "Annoncez ce que la personne reçoit avant de demander le mot.",
+                "exemple": "Je vous envoie les trois premières phrases de votre page d'accueil. Écrivez PAGE."
+            },
+            {
+                "axe": "Accroche",
+                "eux": "Une scène en cours et une phrase incomplète.",
+                "moi": "La même phrase ouvre presque toutes vos vidéos.",
+                "preuve": "Vu dans 6 de ses 6 vidéos.",
+                "ecart": "fort",
+                "faire": "Commencez par le moment gênant du métier, puis dites « Si j'étais ».",
+                "exemple": "Il est 19 h, votre vitrine est belle et personne n'entre."
+            },
+            {
+                "axe": "Visuel",
+                "eux": "Le même personnage dans chaque plan.",
+                "moi": "Un personnage différent à chaque vidéo.",
+                "preuve": "Vu dans 6 de ses 6 vidéos.",
+                "ecart": "moyen",
+                "faire": "Créez une fiche personnage et réutilisez la dans chaque génération.",
+                "exemple": "Un artisan de 40 ans, tablier vert, lumière chaude de fin de journée."
+            },
+            {
+                "axe": "Rythme",
+                "eux": "Huit plans en 21 secondes.",
+                "moi": "Cinq plans en 38 secondes.",
+                "preuve": "Moyenne sur les vidéos vues.",
+                "ecart": "moyen",
+                "faire": "Visez un changement de plan toutes les trois secondes.",
+                "exemple": "Sept plans pour 22 secondes."
+            },
+            {
+                "axe": "Trame",
+                "eux": "Un retournement au milieu.",
+                "moi": "Trois conseils à la suite.",
+                "preuve": "Vu dans 4 de ses 6 vidéos.",
+                "ecart": "moyen",
+                "faire": "Gardez un seul conseil et ajoutez une surprise.",
+                "exemple": "Le client entre, regarde son téléphone et repart : votre fiche dit fermé."
+            },
+            {
+                "axe": "Texte",
+                "eux": "Une phrase courte à la fois.",
+                "moi": "Des sous titres complets.",
+                "preuve": "Vu dans 6 de ses 6 vidéos.",
+                "ecart": "faible",
+                "faire": "Réduisez le texte à cinq mots par plan.",
+                "exemple": "Votre fiche dit FERMÉ."
+            },
+            {
+                "axe": "Légende",
+                "eux": "Une ligne, puis le mot à commenter.",
+                "moi": "Une légende complète et utile.",
+                "preuve": "Lecture des 40 dernières légendes.",
+                "ecart": "en avance",
+                "faire": "Gardez votre légende actuelle.",
+                "exemple": "Le détail est en légende, gardez la vidéo pour plus tard."
+            }
+        ],
+        "accroches": [
+            {
+                "texte": "Votre fiche dit fermé alors que vous êtes ouvert.",
+                "pourquoi": "Un problème précis que l'artisan peut vérifier tout de suite."
+            },
+            {
+                "texte": "Ce client allait entrer. Il a regardé son téléphone.",
+                "pourquoi": "La scène crée une attente."
+            },
+            {
+                "texte": "Trois personnes vous ont cherché hier. Elles ont trouvé votre voisin.",
+                "pourquoi": "La perte est concrète."
+            }
+        ],
+        "fins": [
+            {
+                "texte": "Écrivez VITRINE, je vous dis ce que voit un client qui vous cherche.",
+                "pourquoi": "Un mot, une contrepartie."
+            },
+            {
+                "texte": "Votre métier en commentaire, je vous écris votre première phrase.",
+                "pourquoi": "Proche de ce que vous faites déjà."
+            }
+        ],
+        "forces": [
+            "Votre série est facile à reconnaître.",
+            "Vos légendes sont plus utiles que les siennes."
+        ],
+        "priorites": [
+            {
+                "titre": "Donner une contrepartie à la fin",
+                "pourquoi": "C'est le plus grand écart et le plus simple à corriger.",
+                "comment": "Préparez un court message type à envoyer à chaque commentaire."
+            },
+            {
+                "titre": "Commencer par une scène",
+                "pourquoi": "Votre accroche actuelle annonce un conseil.",
+                "comment": "Montrez le problème du métier dans le premier plan."
+            },
+            {
+                "titre": "Garder un personnage",
+                "pourquoi": "Il rend la série reconnaissable.",
+                "comment": "Réutilisez la même description à chaque génération."
+            }
+        ],
+        "video": {
+            "titre": "Le fleuriste que personne ne trouve",
+            "accroche": "Il est 19 h, la vitrine est belle et personne n'entre.",
+            "plans": [
+                {
+                    "temps": "0 à 3 s",
+                    "image": "Fleuriste de 40 ans, tablier vert, qui regarde la rue vide à travers sa vitrine, lumière chaude",
+                    "voix": "Il est 19 h, la vitrine est belle et personne n'entre.",
+                    "ecran": "Personne n'entre"
+                },
+                {
+                    "temps": "3 à 9 s",
+                    "image": "Une passante s'arrête, sort son téléphone, puis repart",
+                    "voix": "Elle vous a cherché. Votre fiche dit fermé.",
+                    "ecran": "Fiche : FERMÉ"
+                },
+                {
+                    "temps": "9 à 17 s",
+                    "image": "Le fleuriste corrige ses horaires sur son téléphone, la porte s'ouvre",
+                    "voix": "Si j'étais fleuriste, je corrigerais ça ce soir.",
+                    "ecran": "Deux minutes suffisent"
+                },
+                {
+                    "temps": "17 à 22 s",
+                    "image": "Il tend un bouquet vers la caméra",
+                    "voix": "Écrivez VITRINE et je regarde la vôtre.",
+                    "ecran": "VITRINE"
+                }
+            ],
+            "fin": "Écrivez VITRINE, je vous dis ce que voit un client qui vous cherche.",
+            "legende": "Votre vitrine est belle, mais on vous trouve d'abord sur un téléphone.\n\nVérifiez ce soir vos horaires, votre photo et votre adresse.\n\nÉcrivez VITRINE en commentaire, je regarde la vôtre."
+        },
+        "prudence": "Six vidéos de chaque côté donnent une tendance, pas une certitude."
+    }
+}
