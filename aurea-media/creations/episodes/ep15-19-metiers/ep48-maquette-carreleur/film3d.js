@@ -34,6 +34,10 @@ PLANS[4][1] = async (g, t) => {
     g.save(); autour(g, SM(t, [[T.coupe, 1.10], [T.coupe + 0.5, 1.0], [T.s6, 1.07]]), 540, 1150, ...secousse(t, ts, 22, 0.4)); fond(g, im);
     if (on) { g.save(); g.globalCompositeOperation = 'screen'; const l = g.createRadialGradient(cx, cy, 260, cx, cy, 900); l.addColorStop(0, `rgba(110,255,180,${0.10 + 0.12 * salve})`); l.addColorStop(1, 'rgba(110,255,180,0)'); g.fillStyle = l; g.fillRect(-100, -100, 1300, 2200); g.restore();
       g.save(); g.translate(cx, cy); g.rotate(0.085); [-1, 1].forEach((c) => { for (let k = 0; k < 3; k++) { const a = clamp(salve * 1.4 - k * 0.25); if (a <= 0) continue; g.globalAlpha = a; [[28, INK], [14, GOLD]].forEach(([l, q]) => { g.lineWidth = l; g.lineCap = 'round'; g.strokeStyle = q; g.beginPath(); const R = 330 + 58 * k; g.arc(c * -30, 0, R, c > 0 ? -0.34 : Math.PI - 0.34, c > 0 ? 0.34 : Math.PI + 0.34); g.stroke(); }); } g.globalAlpha = 1; }); g.restore(); }
+    if (on && v < 1.1) for (let i = 0; i < 150; i++) {   // la poussière saute de l'écran, monte vers nous et retombe
+      const a = H(i * 3.1) * 6.283, d = 0.5 + 0.6 * H(i + 40), u = v / d; if (u <= 0 || u >= 1) continue; const px = 200 * (2 * H(i * 1.9) - 1), py = 400 * (2 * H(i * 2.7) - 1), q = (240 + 420 * H(i + 7)) * u, h = Math.sin(u * Math.PI);
+      g.globalAlpha = 0.95 * (1 - u * u); g.fillStyle = i % 3 ? '#EADFC6' : '#C9BB9C'; g.strokeStyle = INK; g.lineWidth = 2; const r = (3 + 8 * H(i * 5.3) ** 2) * (1 + 0.9 * h); g.beginPath(); for (let k = 0; k < 6; k++) { const b = k * 1.047 + i + v * 4, m = r * (0.75 + 0.4 * H(i * 7 + k)); g.lineTo(cx + px + Math.cos(a) * q + Math.cos(b) * m, cy + py + Math.sin(a) * q - 90 * h + Math.sin(b) * m); } g.closePath(); g.fill(); if (r > 6) g.stroke();
+    } g.globalAlpha = 1;
     impact(g, cx, cy, 420, 800, t, ts, 0.45, 22); g.restore();
     if (on) { BDK.sfx(g, 'BZZZ', 205, 860, t, ts + 0.15, { damp: 10, fs: 150, rot: -0.22 }); BDK.sfx(g, 'BZZZ', 880, 1655, t, ts + 0.42, { damp: 10, fs: 140, rot: 0.14 }); }
   }
@@ -48,4 +52,13 @@ PLANS[5][1] = async (g, t) => {
   g.restore(); voile(g, 0.5);
   titre(g, [['Commente'], ['MAQUETTE', 1]], t, T.commente - 0.1, T.dessine - 0.12, { fs: 172 });
   titre(g, [["Ta page d'accueil"], ['GRATUITE', 1]], t, T.dessine - 0.08, 1e9, { fs: 172 });
+};
+
+// ---------------- vignette 3D : castor dépité, téléphone sous la poussière ----------------
+window.vignette = async function () {
+  const g = X, im = (f) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(f)); i.src = f; }), f = await im('plans3d/vf.jpg'), c = await im('plans3d/castor.png'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  g.save(); g.translate(540, 960); g.rotate(-0.05); g.scale(1.28, 1.28); g.translate(-618, -1010); g.drawImage(f, 0, 0); g.restore();
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 50; g.shadowOffsetX = -26; g.shadowOffsetY = 34; const k = 1.2; g.drawImage(c, 800 - 560 * k, 1810 - 1420 * k, 1080 * k, 1920 * k); g.restore(); voile(g, 0.5);
+  titre(g, [['LE CARRELEUR'], ['QUE PERSONNE', 1], ['NE TROUVE']], 10, 0, 1e9, { fs: 150, y: 480 }); E.drawGrain(g, A.grain, 1, 0.05);
+  return out.toDataURL('image/jpeg', 0.94);
 };

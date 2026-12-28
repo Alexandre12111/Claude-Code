@@ -7,13 +7,21 @@ def etal(a):
 MUET={'p2':(5,82),'p3':(),'p5':(11,14),'p6':(20,23,95,99),'p4':()}; EPA={'p2':1.1,'p3':1.9,'p4':1.0,'p5':1.25,'p6':1.1}
 def retire(m,q,ids):   # efface les traits des objets « muets » (grains, mur flou) et de leurs bords
     k=np.isin(q,ids).astype(np.float32); k=np.asarray(Image.fromarray(k).resize((W,H),Image.BILINEAR)); return m*(1-np.clip(k*1.6,0,1))
+def contours3(q):   # grand téléphone, un peu flou sur ses bords : silhouette lissée en pleine taille, trait d'épaisseur constante
+    tel=G(np.asarray(Image.fromarray((q!=9).astype(np.float32)).resize((W,H),Image.BICUBIC)),9.); return ligne(tel,3.4),q
+def ligne(m,l): gy,gx=np.gradient(m); n=np.hypot(gx,gy); return (np.clip(l-np.abs((m-.5)/np.maximum(1e-4,n))+.5,0,1)*(n>.004)).astype(np.float32)
+RAY=float(os.environ.get('RAY','10'))
+@lru_cache(2)
+def dalle():   # écran exact : rectangle arrondi de 67,7 x 145,8 mm, moins la pastille de l'appareil photo
+    from PIL import ImageDraw; k=2; w,h=946*k,2050*k; mx,my=w/67.7,h/145.8; m=Image.new('L',(w,h),0); d=ImageDraw.Draw(m); d.rounded_rectangle([0,0,w-1,h-1],radius=RAY*mx,fill=255); d.rounded_rectangle([w/2-6.3*mx,(72.9-68.55)*my,w/2+6.3*mx,(72.9-64.85)*my],radius=1.85*my,fill=0); return m.resize((946,2050),Image.LANCZOS)
 @lru_cache(12)
 def couche(p,i):
-    a=gr(lire(F+f'{p}_{i:04d}.png')); idp,nor=lire(F+f'{p}id_{i:04d}.png'),lire(F+f'{p}nor_{i:04d}.png')
+    f=p; p={'vf':'p2','vt':'p6'}.get(p,p)
+    a=gr(lire(F+f'{f}_{i:04d}.png')); idp,nor=lire(F+f'{f}id_{i:04d}.png'),lire(F+f'{f}nor_{i:04d}.png')
     if p=='p2':   # les grains gardent leur couleur : on les bouche avant de chercher les contours
         q=np.round(idp[...,0]*255).astype(int); g=np.isin(q,(5,)); from scipy.ndimage import distance_transform_edt as DT, median_filter as MF; ix=DT(g,return_distances=False,return_indices=True); idp=idp[ix[0],ix[1]]; nor=nor[ix[0],ix[1]]; nor=MF(nor,(3,3,1))
     if p=='p3':   # téléphone légèrement flou au bord : contours lissés, pas de trait sur le mur ni dans les biseaux
-        from scipy.ndimage import median_filter as MF; q=np.round(idp[...,0]*255).astype(int); q=np.where(np.isin(q,(60,66)),q,9); fl=G((q!=9).astype(np.float32),3.)>.5; ec=G((q==66).astype(np.float32),2.2)>.5; q=np.where(ec,66,np.where(fl,60,9)); idp=np.repeat((q/255.)[...,None],3,2).astype(np.float32); nor=np.zeros_like(nor)+np.array([.5,.5,1],np.float32)
+        from scipy.ndimage import median_filter as MF; q=np.round(idp[...,0]*255).astype(int); q=np.where(np.isin(q,(60,66)),q,9); return a,*contours3(q)
     if p=='p6':   # fourrure : les brins isolés prennent le numéro de leur voisinage
         from scipy.ndimage import median_filter as MF; q=np.round(idp[...,0]*255).astype(int); m=MF(q,5); h=np.isin(q,(20,23))|np.isin(m,(20,23)); idp=np.where(h[...,None],m[...,None]/255.,idp).astype(np.float32)
     e,q=encre(idp,nor,W,H,min(EPA[p],1.3),MUET[p])
@@ -64,7 +72,7 @@ def plan3(i):
                 u=out_((t-OU-.045*(x+y))/.24)
                 if u>0: d.rectangle([x*cw+cw/2*(1-u),y*ch+ch/2*(1-u),x*cw+cw/2*(1+u),y*ch+ch/2*(1+u)],fill=255)
         pg=Image.composite(pg,Image.new('RGB',(w,h),(9,10,12)),m)
-    co=homog([(0,0),(w,0),(w,h),(0,h)],C_); sc=pg.transform((W,H),Image.PERSPECTIVE,co,Image.BICUBIC); m=np.asarray(Image.fromarray((q==66).astype(np.float32)).resize((W,H),Image.BICUBIC)); m=np.clip((G(np.clip(m,0,1),.7)-.35)/.3,0,1); s=np.asarray(sc).astype(np.float32)/255; refl=np.clip(a-.13,0,1); s=np.clip(s*.97+refl*.55,0,1); return a,e,(s,m)
+    co=homog([(0,0),(w,0),(w,h),(0,h)],C_); sc=pg.transform((W,H),Image.PERSPECTIVE,co,Image.BICUBIC); m=np.asarray(dalle().transform((W,H),Image.PERSPECTIVE,co,Image.BICUBIC)).astype(np.float32)/255; e=np.maximum(e,ligne(G(m,1.2),2.2)); s=np.asarray(sc).astype(np.float32)/255; refl=np.clip(a-.13,0,1); s=np.clip(s*.97+refl*.55,0,1); return a,e,(s,m)
 def plan4(i):
     if i<=549: return couche('p4',max(474,i))[:2]
     if i<572: return couche('p4',549)[:2]
@@ -82,9 +90,13 @@ def plan6(i):
 PL={'p2':(plan2,0,range(113,307)),'p3':(plan3,0,range(293,487)),'p4':(plan4,1,range(473,667)),'p5':(plan5,1,range(653,725)),'p7':(plan7,0,range(724,847)),'p6':(plan6,0,range(833,1020))}
 CLE={'p5':lambda i:654 if i<671 or i>720 else i,'p7':boucle,'p6':im6,'p4':lambda i:max(474,i) if i<=549 else 549 if i<572 else min(591,i)}   # images identiques : calculées une seule fois
 def une(a):
-    p,i,O=a; r=PL[p][0](i); fini(r[0],r[1],PL[p][1],f'{O}/{p}_{i:04d}.jpg',r[2] if len(r)>2 else None); return i
+    p,i,O=a; r=PL[p][0](i); fini(r[0],r[1],PL[p][1],f'{O}/{p}_{i:04d}.jpg',r[2] if p=='p3' else None); return i
+def vignette(O,fi=300):   # fond (téléphone poussiéreux) et castor détouré pour la vignette
+    a,e,q=couche('vf' if os.path.exists(F+'vf_0300.png') else 'p2',fi); fini(a,e,0,O+'/vf.jpg'); a,e,q=couche('vt',999); al=np.asarray(Image.open(F+'vt_0999.png').convert('RGBA').resize((W,H),Image.LANCZOS)).astype(np.float32)[...,3]/255; p=np.asarray(Image.open(F+'vt_0999.png').convert('RGBA')).astype(np.float32)/255; c=gr(p[...,:3]*1.); c=etal(c); r=G(al,2.2); bord=np.clip((r-.10)/.12,0,1); e=np.maximum(e*(al>.5),ligne(G(al,1.6),4.2)); A=np.maximum(al,bord); rgb=c*(1-e[...,None]*.95)+np.array([.055,.05,.043],np.float32)*e[...,None]*.95; rgb=np.where(al[...,None]<.5,np.array([.055,.05,.043],np.float32),rgb); Image.fromarray((np.clip(np.dstack([rgb,A]),0,1)*255+.5).astype('uint8'),'RGBA').save(O+'/castor.png'); print('vignette ok')
 if __name__=='__main__':
     p,O=sys.argv[1],sys.argv[2]; os.makedirs(O,exist_ok=True)
+    if p in('vignette','tous'): vignette(O,*([int(sys.argv[3])] if len(sys.argv)>3 else []))
+    if p=='vignette': sys.exit()
     for p in (PL if p=='tous' else [p]):
         L=[int(v) for v in sys.argv[3].split(',')] if len(sys.argv)>3 else list(PL[p][2]); vu={}; faire=[]; lien=[]
         for i in L:
