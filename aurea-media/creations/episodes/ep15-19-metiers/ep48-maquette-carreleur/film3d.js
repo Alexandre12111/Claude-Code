@@ -12,7 +12,7 @@ PLANS[1][1] = async (g, t) => {
   const v = t - T.s2, im = await rendu3d('p2', t, 113, 306), nb = [T.c1, T.c2, T.c3].filter((x) => t >= x + 0.05).length, tn = [0, T.c1, T.c2, T.c3][nb] + 0.05, [sx, sy] = nb ? secousse(t, tn, 14, 0.26) : [0, 0];
   g.save(); autour(g, lerp(1.0, 1.09, ease.sine(clamp(v / 6))), 540, 500, sx, sy); fond(g, im);
   for (let i = 0; i < 46; i++) { const vit = 40 + 70 * H(i + 3), y = 420 + ((H(i * 1.7) * 1500 + vit * v) % 1500), x = 160 + 820 * H(i * 4.3) - (y - 420) * 0.12 + 26 * Math.sin(v * 1.1 + i); g.globalAlpha = 0.18 + 0.42 * H(i + 8); g.fillStyle = '#FFE9BE'; g.beginPath(); g.arc(x, y, 1.4 + 2.8 * H(i * 6.1), 0, 7); g.fill(); } g.globalAlpha = 1;
-  if (nb) impact(g, 540, 600, 230, 400, t, tn, 0.3, 14, GOLD); g.restore(); voile(g, 0.5);
+  if (nb) impact(g, 540, 600, 230, 400, t, tn, 0.3, 14, GOLD); g.restore(); voile(g, 0.28);
   titre(g, [['CLIENTS PERDUS :']], t, T.s2 + 0.12, 1e9, { fs: 124, y: 286 });
 };
 PLANS[2][1] = async (g, t) => {
@@ -39,12 +39,12 @@ PLANS[4][1] = async (g, t) => {
   }
   voile(g, 0.5); titre(g, [['3. UN BOUTON :'], ['APPELER', 2]], t, T.s5 + 0.1, 1e9, { fs: 160 });
 };
-const P6 = { x0: 150, x1: 936, y0: 730, y1: 986 };   // le carreau MAQUETTE dans l'image
+const P6 = { x0: 150, x1: 936, y0: 700, y1: 956 };   // le carreau MAQUETTE dans l'image
 PLANS[5][1] = async (g, t) => {
   const tp = T.maquette + 0.02, im = await rendu3d('p6', t, 833, 1019), [sx, sy] = secousse(t, tp, 20), w = P6.x1 - P6.x0, h = P6.y1 - P6.y0;
   g.save(); autour(g, SM(t, [[T.s6, 1.08], [tp, 1.02], [T.END, 1.0]]), 540, 1100, sx, sy); fond(g, im);
   [prog(t, tp + 0.5, tp + 1.1) || 0, prog(t, T.gratuit, T.gratuit + 0.6)].forEach((q) => { if (q <= 0 || q >= 1) return; g.save(); RR(g, P6.x0, P6.y0, w, h, 14); g.clip(); g.globalAlpha = 0.5; g.fillStyle = '#fff'; const a = 540 + lerp(-700, 700, q), y = (P6.y0 + P6.y1) / 2; g.beginPath(); g.moveTo(a, y - h); g.lineTo(a + 90, y - h); g.lineTo(a - 60, y + h); g.lineTo(a - 150, y + h); g.fill(); g.restore(); });
-  impact(g, 540, (P6.y0 + P6.y1) / 2, 430, 740, t, tp, 0.42, 24, '#fff'); [[130, 770, 0.2], [950, 1020, 0.35], [915, 735, 0.55], [160, 1040, 0.75]].forEach(([a, b, d], i) => eclat(g, a, b, 110, t, tp + d + (i > 1 ? 0.4 : 0)));
+  impact(g, 540, (P6.y0 + P6.y1) / 2, 430, 740, t, tp, 0.42, 24, '#fff'); [[130, 740, 0.2], [950, 990, 0.35], [915, 705, 0.55], [160, 1010, 0.75]].forEach(([a, b, d], i) => eclat(g, a, b, 110, t, tp + d + (i > 1 ? 0.4 : 0)));
   g.restore(); voile(g, 0.5);
   titre(g, [['Commente'], ['MAQUETTE', 1]], t, T.commente - 0.1, T.dessine - 0.12, { fs: 172 });
   titre(g, [["Ta page d'accueil"], ['GRATUITE', 1]], t, T.dessine - 0.08, 1e9, { fs: 172 });

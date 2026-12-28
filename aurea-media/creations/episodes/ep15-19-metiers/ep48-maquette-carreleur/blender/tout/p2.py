@@ -49,7 +49,7 @@ for l in list(bpy.data.objects):
     if l.type=='LIGHT': l.data.energy*={'cle':.11,'appoint':.55,'reflet':.22}[l.name]
 mm.inputs[2].default_value=.085; mm.inputs[1].default_value=-.045
 sp=bpy.data.lights.new('ray','SPOT'); sp.energy=26; sp.spot_size=math.radians(24); sp.spot_blend=.35; sp.color=(1,.80,.50); sp.shadow_soft_size=.012; so=lier(bpy.data.objects.new('ray',sp)); so.location=(.62,.55,.85); so.rotation_euler=(Vector((-.01,-.045,0))-so.location).to_track_quat('-Z','Y').to_euler()
-vit=aire('vitre',(-.03,-.045,.80),(-.03,-.0451,0),.30,.035,.42); vit.rotation_euler.rotate_axis('Z',.55)
+vit=aire('vitre',(-.03,-.045,.80),(-.03,-.0451,0),.15,.075,.46); vit.rotation_euler.rotate_axis('Z',.55)
 vert=bpy.data.lights.new('vert','AREA'); vert.shape='RECTANGLE'; vert.size=LX_*1.3; vert.size_y=LY_*1.1; vert.energy=0; vert.color=(.35,1,.62); vo=lier(bpy.data.objects.new('vert',vert)); vo.visible_glossy=False; vo.visible_camera=False
 c1,c2,c3=5.52,7.42,8.24   # remplacés par les repères de la voix
 exec(open(S+'/tout/reperes.py').read())

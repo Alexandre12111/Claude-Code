@@ -1,5 +1,5 @@
 # Plan 6 : le castor saute, cale le dernier carreau du mur, MAQUETTE
-import os; S=os.environ['S']; os.environ.setdefault('SEC','1'); os.environ.setdefault('QUOI',''); os.environ.update(MIR='1',LARG='.64',CY='-.070',TILT='-7'); src=open(S+'/tout/noyau.py').read(); k_=src.index("sc.render.engine='CYCLES'"); exec(src[:k_]); exec(open(S+'/tout/outils3d.py').read())
+import os; S=os.environ['S']; os.environ.setdefault('SEC','1'); os.environ.setdefault('QUOI',''); os.environ.update(MIR='1',LARG='.64',CY='-.088',TILT='-7'); src=open(S+'/tout/noyau.py').read(); k_=src.index("sc.render.engine='CYCLES'"); exec(src[:k_]); exec(open(S+'/tout/outils3d.py').read())
 YF=-.500; ECHC=.0585; LX=3*C+2*Jt; vider('c-10','c00','c10','c*-3'); trou(-LX/2-.0004,LX/2+.0004,Y0-C/2-.0004,Y0+C/2+.0004)
 JAUNE=m_email('jaune',((.62,.25,.004),(.86,.42,.010),(.98,.62,.06))); BLANC=mat('blanc',(.90,.88,.83),.22,coat=1,sss=.1); NOIR=mat('noir',(.010,.009,.008),.3,coat=.6)
 tm=lier(bpy.data.objects.new('tm',None)); car=boite('maq',LX,C,.0105,.0016,JAUNE,coin=.004); car.parent=tm; car.location.z=-.0052
@@ -20,7 +20,7 @@ TRISTE=os.environ.get('TRISTE')=='1'
 BASE=Y0; HC=6.05*ECHC   # sommet du casque
 def etat(t):
     if TRISTE:   # castor seul, fond transparent, pour la vignette
-        cadrer(t); G.pose(999); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.type in('MESH','FONT') and o.parent is not G.racine]; G.racine.location=(0,-.27,.135); return
+        cadrer(t); sc.render.film_transparent=True; sc.render.image_settings.color_mode='RGBA'; G.pose(999); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.type in('MESH','FONT') and o.parent is not G.racine]; G.racine.location=(0,-.27,.135); return
     cadrer(t); pate.hide_render=True; i=int(round(t*30)); i=min(981,max(840,i))
     if t>32.7: i=936+(i-936)%45
     G.pose(i); A=G.lire(i); o,k,n,_=[q for q,m in zip(G.O,G.meta) if m['nom']=='casque_arete'][0]; som=A[k:k+n,1].max()*ECHC+YF   # haut du casque
