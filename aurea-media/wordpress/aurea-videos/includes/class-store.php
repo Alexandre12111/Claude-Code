@@ -6,7 +6,7 @@ class AV_Error extends Exception {}
 
 class AV_Store {
 
-	const SCHEMA = 1;
+	const SCHEMA = 2;
 	const NETS   = array( 'instagram', 'facebook', 'tiktok', 'youtube', 'google' );
 	const COUNTS = array( 'views', 'reach', 'likes', 'comments', 'shares', 'saves' );
 	const DEFAUT = array( 'n_comment' => true, 'n_published' => true, 'n_problem' => true, 'n_milestone' => true, 'n_hot' => true, 'youtube' => '', 'days' => 30, 'reply' => "C'est noté ! Je t'envoie un message privé 👌" );
@@ -93,6 +93,30 @@ PRIMARY KEY  (id),
 UNIQUE KEY ext (net,ext),
 KEY post (post_id)
 ) $c;" );
+		dbDelta( 'CREATE TABLE ' . self::t( 'comptes' ) . " (
+id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+username varchar(40) NOT NULL,
+name varchar(150) NOT NULL DEFAULT '',
+followers bigint(20) NOT NULL DEFAULT 0,
+posts bigint(20) NOT NULL DEFAULT 0,
+img varchar(80) NOT NULL DEFAULT '',
+medias longtext NOT NULL,
+result longtext NOT NULL,
+cost double NOT NULL DEFAULT 0,
+at datetime NOT NULL,
+done datetime NOT NULL DEFAULT '2000-01-01 00:00:00',
+PRIMARY KEY  (id),
+UNIQUE KEY username (username)
+) $c;" );
+		dbDelta( 'CREATE TABLE ' . self::t( 'fiches' ) . " (
+ext varchar(100) NOT NULL,
+mine tinyint(1) NOT NULL DEFAULT 0,
+full tinyint(1) NOT NULL DEFAULT 0,
+data longtext NOT NULL,
+cost double NOT NULL DEFAULT 0,
+at datetime NOT NULL,
+PRIMARY KEY  (ext)
+) $c;" );
 		update_option( self::opt( 'schema' ), self::SCHEMA, false );
 		if ( ! wp_next_scheduled( 'aurea_videos_sync' ) ) {
 			wp_schedule_event( time() + 60, 'aurea_videos_15', 'aurea_videos_sync' );
@@ -178,7 +202,7 @@ KEY post (post_id)
 		return hash( 'sha256', 'aurea-videos|' . wp_salt( 'auth' ), true );
 	}
 
-	/** Les clés peuvent aussi être placées dans wp-config.php : AV_META_TOKEN et AV_BUFFER_TOKEN. */
+	/** Les clés peuvent aussi être placées dans wp-config.php : AV_META_TOKEN, AV_BUFFER_TOKEN et AV_CLAUDE_TOKEN. */
 	public static function secret( string $k ): string {
 		$c = 'AV_' . strtoupper( $k ) . '_TOKEN';
 		if ( defined( $c ) ) {
@@ -374,7 +398,7 @@ KEY post (post_id)
 			$p['fresh'] = $p['updated'] > '2000-01-02';
 			$p['first'] = $first[ $p['id'] ] ?? null;
 			return $p;
-		}, self::rows( 'SELECT id,video_id,net,url,thumb,caption,at,status,error,extra,updated,' . implode( ',', self::COUNTS ) . ' FROM ' . self::t( 'posts' ) . " a WHERE NOT (status='error' AND EXISTS (SELECT 1 FROM " . self::t( 'posts' ) . " b WHERE b.video_id=a.video_id AND b.net=a.net AND b.status<>'error')) ORDER BY at DESC LIMIT 2500" ) );
+		}, self::rows( 'SELECT id,video_id,net,ext,url,thumb,caption,at,status,error,extra,updated,' . implode( ',', self::COUNTS ) . ' FROM ' . self::t( 'posts' ) . " a WHERE NOT (status='error' AND EXISTS (SELECT 1 FROM " . self::t( 'posts' ) . " b WHERE b.video_id=a.video_id AND b.net=a.net AND b.status<>'error')) ORDER BY at DESC LIMIT 2500" ) );
 		$days  = self::rows( 'SELECT d.day, p.net, SUM(d.views) views FROM ' . self::t( 'days' ) . ' d JOIN ' . self::t( 'posts' ) . ' p ON p.id=d.post_id WHERE d.day>=%s GROUP BY d.day,p.net ORDER BY d.day', array( gmdate( 'Y-m-d', time() - 100 * DAY_IN_SECONDS ) ) );
 		return array(
 			'videos'   => array_map( function ( $v ) { return array( 'id' => (int) $v['id'], 'title' => $v['title'], 'hidden' => (bool) (int) $v['hidden'] ); }, self::rows( 'SELECT id,title,hidden FROM ' . self::t( 'videos' ) ) ),
@@ -385,7 +409,8 @@ KEY post (post_id)
 				self::rows( 'SELECT id,post_id,net,ext,parent,author,body,url,at,mine,state FROM ' . self::t( 'comments' ) . ' ORDER BY at DESC LIMIT 1500' ) ),
 			'ideas'    => self::ideas(),
 			'settings' => self::settings(),
-			'keys'     => array( 'meta' => '' !== self::secret( 'meta' ), 'buffer' => '' !== self::secret( 'buffer' ) ),
+			'keys'     => array( 'meta' => '' !== self::secret( 'meta' ), 'buffer' => '' !== self::secret( 'buffer' ), 'claude' => '' !== self::secret( 'claude' ) ),
+			'ia'       => AV_Inspire::etat(),
 			'state'    => (object) get_option( self::opt( 'state' ), array() ),
 			'thumbs'   => (object) self::thumbs(),
 			'today'    => current_time( 'Y-m-d' ),

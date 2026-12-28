@@ -136,15 +136,15 @@ class AV_Sync {
 		return self::$st;
 	}
 
-	/** Une seule lecture à la fois, même si la tâche planifiée et l'application démarrent ensemble. Un verrou de plus de trois minutes est abandonné. */
-	private static function lock( string $k ): bool {
+	/** Une seule lecture à la fois, même si la tâche planifiée et l'application démarrent ensemble. Un verrou trop vieux est abandonné. */
+	public static function lock( string $k, int $age = 180 ): bool {
 		global $wpdb;
 		$o = $wpdb->options;
 		if ( $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $o (option_name,option_value,autoload) VALUES (%s,%d,'no')", $k, time() ) ) ) { // phpcs:ignore
 			return true;
 		}
 		$t = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $o WHERE option_name=%s", $k ) ); // phpcs:ignore
-		return time() - $t >= 180 && (bool) $wpdb->query( $wpdb->prepare( "UPDATE $o SET option_value=%d WHERE option_name=%s AND option_value=%d", time(), $k, $t ) ); // phpcs:ignore
+		return time() - $t >= $age && (bool) $wpdb->query( $wpdb->prepare( "UPDATE $o SET option_value=%d WHERE option_name=%s AND option_value=%d", time(), $k, $t ) ); // phpcs:ignore
 	}
 
 	private static function step( string $k, callable $f ): void {
@@ -213,40 +213,47 @@ class AV_Sync {
 		return $o;
 	}
 
-	/** Copie sur le site une petite miniature par vidéo. Seuls les serveurs d'images des réseaux sont acceptés. */
+	/** Copie sur le site une petite miniature par vidéo. */
 	private static function thumbs(): void {
-		if ( ! function_exists( 'wp_tempnam' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
 		$l = AV_Store::rows( 'SELECT v.id,p.thumb FROM ' . AV_Store::t( 'videos' ) . ' v JOIN ' . AV_Store::t( 'posts' ) . " p ON p.video_id=v.id WHERE v.img='' AND p.thumb<>'' ORDER BY v.id DESC, FIELD(p.net,'instagram','facebook','tiktok','youtube','google')" );
 		$done = array();
-		$dir  = AV_Store::thumb_dir()[0];
 		foreach ( $l as $r ) {
 			if ( self::late() || count( $done ) >= 40 ) {
 				break;
 			}
-			$h = (string) wp_parse_url( $r['thumb'], PHP_URL_HOST );
-			if ( isset( $done[ $r['id'] ] ) || 0 !== strpos( $r['thumb'], 'https://' ) || ! preg_match( '/(^|\.)(cdninstagram\.com|fbcdn\.net|ytimg\.com|buffer\.com|buffer-media-uploads\.s3\.amazonaws\.com)$/', $h ) ) {
-				continue;
+			$n = isset( $done[ $r['id'] ] ) ? '' : self::image( $r['thumb'], 'v' . $r['id'], 270 );
+			if ( $n ) {
+				AV_Store::run( 'UPDATE ' . AV_Store::t( 'videos' ) . ' SET img=%s WHERE id=%d', array( $n, $r['id'] ) );
+				$done[ $r['id'] ] = 1;
 			}
-			$x = wp_safe_remote_get( $r['thumb'], array( 'timeout' => 10, 'redirection' => 2, 'limit_response_size' => 8 * MB_IN_BYTES ) );
-			if ( is_wp_error( $x ) || 200 !== (int) wp_remote_retrieve_response_code( $x ) || ! wp_mkdir_p( $dir ) ) {
-				continue;
-			}
-			$tmp = wp_tempnam( 'aurea' );
-			file_put_contents( $tmp, wp_remote_retrieve_body( $x ) ); // phpcs:ignore
-			$e = @getimagesize( $tmp ) ? wp_get_image_editor( $tmp ) : null; // phpcs:ignore
-			if ( $e && ! is_wp_error( $e ) ) {
-				$n = 'v' . $r['id'] . '-' . bin2hex( random_bytes( 6 ) ) . '.jpg';
-				$e->resize( 270, null );
-				$e->set_quality( 80 );
-				if ( ! is_wp_error( $e->save( "$dir/$n", 'image/jpeg' ) ) ) {
-					AV_Store::run( 'UPDATE ' . AV_Store::t( 'videos' ) . ' SET img=%s WHERE id=%d', array( $n, $r['id'] ) );
-					$done[ $r['id'] ] = 1;
-				}
-			}
-			unlink( $tmp ); // phpcs:ignore
 		}
+	}
+
+	/** Copie une image réduite et renvoie le nom du fichier, vide en cas d'échec. Seuls les serveurs d'images des réseaux sont acceptés. */
+	public static function image( string $url, string $nom, int $large ): string {
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		$dir = AV_Store::thumb_dir()[0];
+		if ( 0 !== strpos( $url, 'https://' ) || ! preg_match( '/(^|\.)(cdninstagram\.com|fbcdn\.net|ytimg\.com|buffer\.com|buffer-media-uploads\.s3\.amazonaws\.com)$/', (string) wp_parse_url( $url, PHP_URL_HOST ) ) ) {
+			return '';
+		}
+		$x = wp_safe_remote_get( $url, array( 'timeout' => 10, 'redirection' => 2, 'limit_response_size' => 8 * MB_IN_BYTES ) );
+		if ( is_wp_error( $x ) || 200 !== (int) wp_remote_retrieve_response_code( $x ) || ! wp_mkdir_p( $dir ) ) {
+			return '';
+		}
+		$tmp = wp_tempnam( 'aurea' );
+		file_put_contents( $tmp, wp_remote_retrieve_body( $x ) ); // phpcs:ignore
+		$e = @getimagesize( $tmp ) ? wp_get_image_editor( $tmp ) : null; // phpcs:ignore
+		$n = '';
+		if ( $e && ! is_wp_error( $e ) ) {
+			$n = $nom . '-' . bin2hex( random_bytes( 6 ) ) . '.jpg';
+			$e->resize( $large, null );
+			$e->set_quality( 80 );
+			$n = is_wp_error( $e->save( "$dir/$n", 'image/jpeg' ) ) ? '' : $n;
+		}
+		unlink( $tmp ); // phpcs:ignore
+		return $n;
 	}
 
 	// ------------------------------------------------------------ Instagram
