@@ -155,8 +155,7 @@ class AV_Api {
 		if ( $a === $b || ! AV_Store::row( 'SELECT id FROM ' . AV_Store::t( 'videos' ) . ' WHERE id=%d', array( $b ) ) ) {
 			throw new AV_Error( 'Choisissez une autre vidéo.' );
 		}
-		AV_Store::run( 'UPDATE ' . AV_Store::t( 'posts' ) . ' SET video_id=%d WHERE video_id=%d', array( $b, $a ) );
-		AV_Store::clean();
+		AV_Groupe::reunir( $a, $b );
 		return array( 'ok' => true );
 	}
 
@@ -190,6 +189,7 @@ class AV_Api {
 		$old = AV_Store::secret( $k );
 		AV_Store::save_secret( $k, (string) ( $d['value'] ?? '' ) );
 		self::forget( $k );
+		delete_option( AV_Store::opt( 'chaines' ) );
 		if ( '' === trim( (string) ( $d['value'] ?? '' ) ) ) {
 			return array( 'name' => '' );
 		}
@@ -205,7 +205,7 @@ class AV_Api {
 	/** La clé change : l'ancien message d'erreur de ce réseau n'a plus lieu d'être. */
 	private static function forget( string $k ): void {
 		$s = (array) get_option( AV_Store::opt( 'state' ), array() );
-		foreach ( 'meta' === $k ? array( 'instagram', 'facebook' ) : array( 'buffer' ) as $n ) {
+		foreach ( 'meta' === $k ? array( 'instagram', 'facebook' ) : array( 'buffer', 'youtube' ) as $n ) {
 			if ( isset( $s[ $n ] ) ) {
 				$s[ $n ] = array_merge( $s[ $n ], array( 'error' => '', 'fail' => 0 ) );
 			}

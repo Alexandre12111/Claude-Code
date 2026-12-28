@@ -9,7 +9,7 @@ class AV_Store {
 	const SCHEMA = 1;
 	const NETS   = array( 'instagram', 'facebook', 'tiktok', 'youtube', 'google' );
 	const COUNTS = array( 'views', 'reach', 'likes', 'comments', 'shares', 'saves' );
-	const DEFAUT = array( 'n_comment' => true, 'n_published' => true, 'n_problem' => true, 'n_milestone' => true, 'n_hot' => true, 'days' => 30, 'reply' => "C'est noté ! Je t'envoie un message privé 👌" );
+	const DEFAUT = array( 'n_comment' => true, 'n_published' => true, 'n_problem' => true, 'n_milestone' => true, 'n_hot' => true, 'youtube' => '', 'days' => 30, 'reply' => "C'est noté ! Je t'envoie un message privé 👌" );
 
 	public static function t( string $n ): string {
 		global $wpdb;
@@ -137,6 +137,13 @@ KEY post (post_id)
 		if ( isset( $d['days'] ) ) {
 			$s['days'] = in_array( (int) $d['days'], array( 1, 7, 30 ), true ) ? (int) $d['days'] : 30;
 		}
+		if ( isset( $d['youtube'] ) ) {
+			$y = trim( (string) $d['youtube'] );
+			if ( '' !== $y && ! preg_match( '~(?:^|/channel/)(UC[\w-]{22})(?:$|[/?#])~', $y, $m ) ) {
+				throw new AV_Error( "Cet identifiant de chaîne n'est pas valable : il commence par UC et compte 24 caractères." );
+			}
+			$s['youtube'] = '' === $y ? '' : $m[1];
+		}
 		if ( isset( $d['reply'] ) ) {
 			$s['reply'] = mb_substr( trim( sanitize_textarea_field( (string) $d['reply'] ) ), 0, 500 );
 		}
@@ -214,18 +221,9 @@ KEY post (post_id)
 
 	private static function video_for( array $p ): int {
 		list( $k, $title ) = self::key( ( $p['title'] ?? '' ) . "\n" . $p['caption'] );
-		$posts = self::t( 'posts' );
-		if ( $k && 0 === strpos( $k, 'm:' ) || 'google' !== $p['net'] && $k ) {
-			$r = self::row( 'SELECT v.id FROM ' . self::t( 'videos' ) . " v JOIN $posts p ON p.video_id=v.id WHERE v.skey=%s AND ABS(DATEDIFF(p.at,%s))<46 AND NOT EXISTS (SELECT 1 FROM $posts q WHERE q.video_id=v.id AND q.net=%s) ORDER BY ABS(TIMESTAMPDIFF(MINUTE,p.at,%s)) LIMIT 1", array( $k, $p['at'], $p['net'], $p['at'] ) );
-			if ( $r ) {
-				return (int) $r['id'];
-			}
-		}
-		if ( 0 !== strpos( $k, 'm:' ) ) { // texte différent (fiche Google) : même heure de publication
-			$r = self::row( "SELECT p.video_id id FROM $posts p WHERE ABS(TIMESTAMPDIFF(MINUTE,p.at,%s))<=30 AND NOT EXISTS (SELECT 1 FROM $posts q WHERE q.video_id=p.video_id AND q.net=%s) ORDER BY ABS(TIMESTAMPDIFF(MINUTE,p.at,%s)) LIMIT 1", array( $p['at'], $p['net'], $p['at'] ) );
-			if ( $r ) {
-				return (int) $r['id'];
-			}
+		$v = AV_Groupe::pour( $p );
+		if ( $v ) {
+			return $v;
 		}
 		self::run( 'INSERT INTO ' . self::t( 'videos' ) . ' (skey,title) VALUES (%s,%s)', array( $k, $title ?: 'Vidéo du ' . get_date_from_gmt( $p['at'], 'd/m/Y' ) ) );
 		global $wpdb;
@@ -252,13 +250,36 @@ KEY post (post_id)
 		return array( (int) $wpdb->insert_id, null );
 	}
 
+	/** Buffer annonce une vidéo YouTube déjà connue par le flux de la chaîne : les deux fiches n'en font plus qu'une. */
+	public static function adopt( string $ext, string $vid ): void {
+		$p = self::t( 'posts' );
+		$d = self::t( 'days' );
+		$a = self::row( "SELECT id,views,likes FROM $p WHERE net='youtube' AND ext=%s", array( 'yt:' . $vid ) );
+		if ( ! $a ) {
+			return;
+		}
+		$b = self::row( "SELECT id FROM $p WHERE net='youtube' AND ext=%s", array( $ext ) );
+		if ( ! $b ) {
+			self::run( "UPDATE $p SET ext=%s WHERE id=%d", array( $ext, $a['id'] ) );
+			return;
+		}
+		self::run( "UPDATE IGNORE $d SET post_id=%d WHERE post_id=%d", array( $b['id'], $a['id'] ) );
+		self::run( "DELETE FROM $d WHERE post_id=%d", array( $a['id'] ) );
+		self::run( "UPDATE $p SET views=GREATEST(views,%d),likes=GREATEST(likes,%d) WHERE id=%d", array( $a['views'], $a['likes'], $b['id'] ) );
+		self::run( "DELETE FROM $p WHERE id=%d", array( $a['id'] ) );
+		self::clean();
+	}
+
 	/** Compteurs d'une publication. Une valeur absente ne remplace jamais une valeur connue. */
 	public static function save_metrics( int $id, array $counts, array $extra ): void {
 		$set = array( 'updated=%s' );
 		$val = array( gmdate( 'Y-m-d H:i:s' ) );
 		foreach ( self::COUNTS as $k ) {
 			if ( isset( $counts[ $k ] ) && is_numeric( $counts[ $k ] ) ) {
-				$set[] = "$k=%d";
+				$set[] = in_array( $k, array( 'views', 'likes' ), true ) ? "$k=IF(net='youtube',GREATEST($k,%d),%d)" : "$k=%d"; // YouTube est lu à deux endroits : le chiffre en retard ne remplace pas l'autre
+				if ( in_array( $k, array( 'views', 'likes' ), true ) ) {
+					$val[] = max( 0, (int) $counts[ $k ] );
+				}
 				$val[] = max( 0, (int) $counts[ $k ] );
 			}
 		}
@@ -353,7 +374,7 @@ KEY post (post_id)
 			$p['fresh'] = $p['updated'] > '2000-01-02';
 			$p['first'] = $first[ $p['id'] ] ?? null;
 			return $p;
-		}, self::rows( 'SELECT id,video_id,net,url,thumb,caption,at,status,error,extra,updated,' . implode( ',', self::COUNTS ) . ' FROM ' . self::t( 'posts' ) . ' ORDER BY at DESC LIMIT 2500' ) );
+		}, self::rows( 'SELECT id,video_id,net,url,thumb,caption,at,status,error,extra,updated,' . implode( ',', self::COUNTS ) . ' FROM ' . self::t( 'posts' ) . " a WHERE NOT (status='error' AND EXISTS (SELECT 1 FROM " . self::t( 'posts' ) . " b WHERE b.video_id=a.video_id AND b.net=a.net AND b.status<>'error')) ORDER BY at DESC LIMIT 2500" ) );
 		$days  = self::rows( 'SELECT d.day, p.net, SUM(d.views) views FROM ' . self::t( 'days' ) . ' d JOIN ' . self::t( 'posts' ) . ' p ON p.id=d.post_id WHERE d.day>=%s GROUP BY d.day,p.net ORDER BY d.day', array( gmdate( 'Y-m-d', time() - 100 * DAY_IN_SECONDS ) ) );
 		return array(
 			'videos'   => array_map( function ( $v ) { return array( 'id' => (int) $v['id'], 'title' => $v['title'], 'hidden' => (bool) (int) $v['hidden'] ); }, self::rows( 'SELECT id,title,hidden FROM ' . self::t( 'videos' ) ) ),

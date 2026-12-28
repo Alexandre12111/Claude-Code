@@ -121,6 +121,10 @@ class AV_Sync {
 			if ( AV_Store::secret( 'buffer' ) ) {
 				self::step( 'buffer', array( __CLASS__, 'buffer' ) );
 			}
+			if ( AV_Store::secret( 'buffer' ) || AV_Store::settings()['youtube'] ) {
+				self::step( 'youtube', array( __CLASS__, 'youtube' ) );
+			}
+			AV_Groupe::ranger();
 			AV_Store::snapshot();
 			self::thumbs();
 			self::$st['last'] = gmdate( 'Y-m-d H:i:s' );
@@ -391,6 +395,7 @@ class AV_Sync {
 			$thumb = (string) ( $p['assets'][0]['thumbnail'] ?? '' );
 			if ( 'youtube' === $net && preg_match( '~(?:shorts/|v=|youtu\.be/)([\w-]{11})~', $u, $m ) ) {
 				$thumb = "https://i.ytimg.com/vi/{$m[1]}/hqdefault.jpg";
+				AV_Store::adopt( $p['id'], $m[1] );
 			}
 			$s  = $st[ $p['status'] ];
 			$id = self::post( array( 'net' => $net, 'ext' => $p['id'], 'url' => $u, 'thumb' => $thumb, 'title' => $p['metadata']['title'] ?? '', 'caption' => (string) $p['text'], 'at' => self::utc( 'published' === $s && $p['sentAt'] ? $p['sentAt'] : $p['dueAt'] ), 'status' => $s, 'error' => $p['error']['message'] ?? '' ), $first );
@@ -411,6 +416,77 @@ class AV_Sync {
 			$n = $e['node'];
 			if ( isset( $map[ $n['serviceType'] ] ) && $n['publishedAt'] ) {
 				self::comment( array( 'net' => $map[ $n['serviceType'] ], 'ext' => $n['id'], 'post' => (string) ( $n['postId'] ?? '' ), 'parent' => (string) $n['parentId'], 'author' => $n['author']['name'] ?: (string) $n['author']['username'], 'body' => explode( "\n\n(Translated by Google)", (string) ( $n['text'] ?? '' ) )[0], 'url' => (string) $n['publicUrl'], 'at' => $n['publishedAt'], 'mine' => (bool) $n['isOwnEngagement'] ), $first );
+			}
+		}
+	}
+
+	// ------------------------------------------------------------ YouTube (flux public officiel de la chaîne)
+
+	/** Chaînes YouTube reliées à Buffer, ou celle indiquée dans les réglages. */
+	private static function channels(): array {
+		$own = AV_Store::settings()['youtube'];
+		if ( $own ) {
+			return array( $own );
+		}
+		$c = get_option( AV_Store::opt( 'chaines' ), array() );
+		if ( ! empty( $c['ids'] ) && $c['at'] > time() - DAY_IN_SECONDS ) {
+			return $c['ids'];
+		}
+		$ids = array();
+		$has = false;
+		foreach ( self::gql( 'query($o:OrganizationId!){channels(input:{organizationId:$o}){id service serviceId externalLink}}', array( 'o' => self::org()['id'] ) )['channels'] ?? array() as $x ) {
+			if ( 'youtube' === ( $x['service'] ?? '' ) ) {
+				$has = true;
+				if ( preg_match( '~(?:^|[/ ])(UC[\w-]{22})(?![\w-])~', ( $x['serviceId'] ?? '' ) . ' ' . ( $x['externalLink'] ?? '' ), $m ) ) {
+					$ids[] = $m[1];
+				}
+			}
+		}
+		if ( $has && ! $ids ) {
+			throw new AV_Error( 'Chaîne YouTube non reconnue : indiquez son identifiant dans les réglages.' );
+		}
+		update_option( AV_Store::opt( 'chaines' ), array( 'ids' => $ids, 'at' => time() ), false );
+		return $ids;
+	}
+
+	/** Buffer ne rafraîchit les vues qu'une fois par jour et ignore ce qui est publié directement sur YouTube : le flux public complète les 15 dernières vidéos. */
+	private static function youtube( bool $first ): void {
+		foreach ( self::channels() as $c ) {
+			$r = wp_remote_get( "https://www.youtube.com/feeds/videos.xml?channel_id=$c", array( 'timeout' => 15, 'redirection' => 2, 'limit_response_size' => 1500000 ) );
+			$x = is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ? '' : wp_remote_retrieve_body( $r );
+			if ( false === strpos( $x, '<feed' ) ) {
+				throw new AV_Error( 'YouTube ne répond pas pour le moment, nouvel essai automatique.' );
+			}
+			preg_match_all( '~<entry>(.*?)</entry>~s', $x, $all );
+			$get = function ( string $e, string $re ) { return preg_match( $re, $e, $m ) ? trim( html_entity_decode( $m[1], ENT_QUOTES | ENT_XML1, 'UTF-8' ) ) : ''; };
+			foreach ( array_reverse( $all[1] ) as $e ) {
+				$vid = $get( $e, '~<yt:videoId>([\w-]{11})</yt:videoId>~' );
+				$at  = strtotime( $get( $e, '~<published>([^<]+)</published>~' ) );
+				if ( ! $vid || ! $at || $at > time() ) {
+					continue;
+				}
+				$p = AV_Store::row( 'SELECT id,net,updated,goal FROM ' . AV_Store::t( 'posts' ) . " WHERE net='youtube' AND (ext=%s OR url LIKE %s) ORDER BY ext=%s LIMIT 1", array( "yt:$vid", '%' . $GLOBALS['wpdb']->esc_like( $vid ) . '%', "yt:$vid" ) );
+				if ( ! $p ) { // connue de Buffer, mais sans son adresse : même heure et même sujet
+					$t = AV_Groupe::trait_de( $get( $e, '~<title>(.*?)</title>~s' ), $get( $e, '~<media:description>(.*?)</media:description>~s' ), self::utc( $at ), 'youtube' );
+					foreach ( AV_Store::rows( 'SELECT id,net,updated,goal,caption,at FROM ' . AV_Store::t( 'posts' ) . " WHERE net='youtube' AND status<>'error' AND ext NOT LIKE 'yt:%%' AND url NOT REGEXP %s AND at BETWEEN %s AND %s ORDER BY ABS(TIMESTAMPDIFF(SECOND,at,%s))", array( '(shorts/|v=|youtu[.]be/)', self::utc( $at - 3 * HOUR_IN_SECONDS ), self::utc( $at + 3 * HOUR_IN_SECONDS ), self::utc( $at ) ) ) as $o ) {
+						if ( AV_Groupe::rang( $t, AV_Groupe::trait_de( '', $o['caption'], $o['at'], 'youtube' ) ) ) {
+							$p = $o;
+							AV_Store::run( 'UPDATE ' . AV_Store::t( 'posts' ) . " SET url=%s,thumb=%s,at=%s WHERE id=%d", array( "https://www.youtube.com/watch?v=$vid", "https://i.ytimg.com/vi/$vid/hqdefault.jpg", self::utc( $at ), $p['id'] ) );
+							break;
+						}
+					}
+				}
+				if ( $p ) { // en ligne sur YouTube, même si Buffer ne l'a pas encore noté
+					AV_Store::run( 'UPDATE ' . AV_Store::t( 'posts' ) . " SET status='published',error='' WHERE id=%d AND status<>'published'", array( $p['id'] ) );
+				} else {
+					$id = self::post( array( 'net' => 'youtube', 'ext' => "yt:$vid", 'url' => "https://www.youtube.com/watch?v=$vid", 'thumb' => "https://i.ytimg.com/vi/$vid/hqdefault.jpg", 'title' => $get( $e, '~<title>(.*?)</title>~s' ), 'caption' => $get( $e, '~<media:description>(.*?)</media:description>~s' ) ?: $get( $e, '~<title>(.*?)</title>~s' ), 'at' => self::utc( $at ), 'status' => 'published' ), $first );
+					$p  = AV_Store::row( 'SELECT id,net,updated,goal FROM ' . AV_Store::t( 'posts' ) . ' WHERE id=%d', array( $id ) );
+				}
+				$v = $get( $e, '~<media:statistics views="(\d+)"~' );
+				$l = $get( $e, '~<media:starRating count="(\d+)"~' );
+				if ( '' !== $v ) {
+					self::metrics( $p, array( 'views' => (int) $v, 'likes' => '' === $l ? null : (int) $l ), array(), $first );
+				}
 			}
 		}
 	}
@@ -508,7 +584,7 @@ class AV_Sync {
 			self::notify( 'n_problem', 'Publication en retard', self::title( (int) $r['id'] ) . ' devait sortir sur ' . self::NOMS[ $r['net'] ] . '.', "#/video?p={$r['id']}", "late{$r['id']}" );
 		}
 		self::hot();
-		foreach ( array( 'instagram', 'facebook', 'buffer' ) as $k ) {
+		foreach ( array( 'instagram', 'facebook', 'buffer', 'youtube' ) as $k ) {
 			if ( 3 === (int) ( self::$st[ $k ]['fail'] ?? 0 ) ) {
 				self::notify( 'n_problem', 'Connexion ' . ( 'buffer' === $k ? 'Buffer' : self::NOMS[ $k ] ) . ' interrompue', self::$st[ $k ]['error'], '#/reglages', "net$k" );
 			}
