@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/episodes/ep04/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { creerGaspard, POSES } from '/mascotte-3d/gaspard3d.js';
+const G = creerGaspard(THREE, { contour: false }), L = (a, b, u) => a + (b - a) * u, sm = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+const mix = (a, b, u) => { if (typeof a === 'number' && typeof b === 'number') return L(a, b, u); if (Array.isArray(a) && Array.isArray(b)) return a.map((x, i) => L(x, b[i], u)); if (a && b && typeof a === 'object' && typeof b === 'object') { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = a[k] === undefined ? b[k] : b[k] === undefined ? a[k] : mix(a[k], b[k], u); return o; } return u < .5 ? a : b; };
+const base = { position: [0, 0, 0], rotationY: 0, etire: 1, penche: 0, pencheAvant: 0, casque: 0, queue: 0, queueLeve: 0, brasG: { main: [-2.05, 1.2, .25], coude: 1 }, brasD: { main: [2.05, 1.2, .25], coude: 1 }, mainG: { forme: 'ouverte' }, mainD: { forme: 'ouverte' }, visage: { bouche: 'sourire', paupieres: .08, sourcils: 0, froncer: 0, regardX: 0, regardY: 0, oeil: 1 } };
+const P = (o) => mix(base, o, 1);
+const haut = { brasG: { main: [-2.25, 4.35, .55], coude: 1 }, brasD: { main: [2.25, 4.35, .55], coude: 1 }, mainG: { forme: 'salut' }, mainD: { forme: 'salut' } };
+const K = [
+  [28.00, P({ ...haut, etire: .96, visage: { regardY: .9, sourcils: .8, bouche: 'sourire' } })],
+  [28.26, P({ ...haut, etire: .87, pencheAvant: .06, brasG: { main: [-2.3, 3.7, .6] }, brasD: { main: [2.3, 3.7, .6] }, visage: { regardY: 1, sourcils: .3, froncer: .5, paupieres: .3, bouche: 'plat' } })],
+  [28.44, P({ ...haut, etire: 1.09, position: [0, .55, 0], visage: { regardY: 1, sourcils: 1.2, bouche: 'ouvert' } })],
+  [28.60, P({ ...haut, etire: 1.05, position: [0, 1.0, 0], casque: -.05, visage: { regardY: .9, sourcils: 1.2, bouche: 'cri', paupieres: .5 } })],
+  [28.72, P({ ...haut, etire: 1.0, position: [0, .75, 0], casque: .22, queueLeve: .4, visage: { bouche: 'rire', sourcils: 1 } })],
+  [28.88, P({ ...haut, etire: .85, casque: .1, brasG: { main: [-2.5, 2.6, .8] }, brasD: { main: [2.5, 2.6, .8] }, queueLeve: -.1, visage: { bouche: 'rire', sourcils: .7, paupieres: .3 } })],
+  [29.06, P({ ...haut, etire: 1.05, casque: .04, visage: { bouche: 'rire', sourcils: 1 } })],
+  [29.24, P({ ...haut, etire: 1.0, visage: { bouche: 'rire', sourcils: 1 } })],
+  [29.50, P({ rotationY: -.12, brasD: { main: [2.0, 4.6, .5] }, mainD: { forme: 'pointe' }, brasG: { main: [-2.3, 2.4, .8] }, visage: { bouche: 'ouvert', sourcils: .8, regardY: .5, regardX: .25 } })],
+  [30.80, P({ rotationY: -.12, penche: .03, brasD: { main: [2.05, 4.6, .55] }, mainD: { forme: 'pointe' }, brasG: { main: [-2.3, 2.3, .85] }, visage: { bouche: 'ouvert', sourcils: .7, regardY: .15 } })],
+  [31.04, P({ rotationY: .1, etire: 1.03, brasD: { main: [2.45, 3.3, .9] }, mainD: { forme: 'pouce' }, brasG: { main: [-2.1, 1.5, .7] }, visage: { bouche: 'rire', sourcils: .9 } })],
+  [31.20, P({ rotationY: .1, brasD: { main: [2.4, 3.15, .9] }, mainD: { forme: 'pouce' }, brasG: { main: [-2.1, 1.45, .7] }, visage: { bouche: 'rire', sourcils: .7 } })],
+];
+function pose(t) {
+  let i = 0; while (i + 2 < K.length && t >= K[i + 1][0]) i++; const [t0, a] = K[i], [t1, b] = K[i + 1]; const q = mix(a, b, sm((t - t0) / (t1 - t0)));
+  const w = 2 * Math.PI * (t - 31.2) / 1.5, v = Math.min(1, Math.max(0, (t - 29.3) / .3));   // respiration : boucle de 1,5 s
+  q.etire += .014 * v * Math.sin(w); q.penche += .02 * v * Math.sin(w); q.queue += .16 * v * Math.sin(w); q.casque += .02 * v * Math.sin(w - .8); q.brasD.main[1] += .10 * v * Math.sin(w * 2); q.visage = { ...q.visage };
+  const cl = [29.9, 31.9, 33.4].map((c) => Math.max(0, 1 - Math.abs(t - c) / .09)); q.visage.cligne = Math.max(...cl); return q;
+}
+const lst = []; G.racine.traverse((o) => { if (o.isMesh && !o.userData.contour && !/contour/i.test(o.name || '')) lst.push(o); });
+const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+window.META = async () => { G.poser(pose(28)); const r = []; for (const o of lst) { const g = o.geometry, m = Array.isArray(o.material) ? o.material[0] : o.material, n = g.attributes.position.count; let tex = null; if (m.map && m.map.image) { const c = document.createElement('canvas'), im = m.map.image; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); tex = c.toDataURL(); } let P = o.parent, chemin = o.name; while (P) { chemin = (P.name || '') + '/' + chemin; P = P.parent; } r.push({ nom: o.name, chemin, n, idx: g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i), col: m.color ? m.color.toArray() : [1, 1, 1], type: m.type, op: m.transparent ? m.opacity : 1, uv: tex && g.attributes.uv ? Array.from(g.attributes.uv.array) : null, tex }); } return r; };
+const TRI = P({ penche: -.04, pencheAvant: .10, rotationY: .22, queueLeve: -.1, brasG: { main: [-2.3, 1.7, 1.1] }, brasD: { main: [2.3, 1.7, 1.1] }, mainG: { forme: 'salut', doigtsVers: [-1, .2, .5], paumeVers: [0, 1, .4] }, mainD: { forme: 'salut', doigtsVers: [1, .2, .5], paumeVers: [0, 1, .4] }, visage: { bouche: 'moue', sourcils: .9, froncer: -1, paupieres: .22, regardX: -.8, regardY: -.5 } });
+window.POS = (t) => { G.poser(t > 900 ? TRI : pose(t)); G.racine.updateMatrixWorld(true); let N = 0; for (const o of lst) N += o.geometry.attributes.position.count; const A = new Float32Array(N * 3); let k = 0; const v = new THREE.Vector3(); for (const o of lst) { const on = vis(o), n = o.geometry.attributes.position.count; if (o.isSkinnedMesh) o.skeleton.update(); for (let i = 0; i < n; i++) { if (on) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); } else v.set(0, 2, 0); A[k++] = v.x; A[k++] = v.y; A[k++] = v.z; } } let s = ''; const u = new Uint8Array(A.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+window.PRET = true;
+</script>

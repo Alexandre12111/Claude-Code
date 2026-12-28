@@ -1,0 +1,1 @@
+T_={"s1":0,"s2":4,"s3":10,"s4":16,"s5":22,"s6":28,"END":34,"google":2.36,"pose":0.42,"racle0":1.15,"racle1":2.45,"c1":5.6,"c2":7.28,"c3":8.24,"photo":11.13,"ouv":12.59,"ville":17.28,"metier":17.64,"ecrits":18.22,"pin":19.26,"bouton":23.14,"coupe":24.16,"sonne":24.87,"commente":28.3,"maquette":28.6,"maquetteF":29.04,"dessine":29.84,"gratuit":30.98}

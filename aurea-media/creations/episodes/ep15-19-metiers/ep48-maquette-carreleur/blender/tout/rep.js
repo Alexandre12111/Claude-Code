@@ -1,0 +1,1 @@
+const fs=require('fs'),E=__dirname + '/../../'; global.window=global; const m={exports:{}}; new Function('module','window','global',fs.readFileSync(E+'timing.js','utf8')+';\n'+fs.readFileSync(E+'temps.js','utf8'))(m,global,global); fs.writeFileSync(__dirname+'/reperes.py','T_='+JSON.stringify(m.exports.T)+'\n'); console.log(JSON.stringify(m.exports.T));

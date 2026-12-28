@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'); const R = require('path').join(__dirname, '../../..');
+(async () => {
+  const srv = http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', (e) => console.error('ERR', e.message)); await p.goto(`http://localhost:${srv.address().port}/ep48-maquette-carreleur/page.html`); await p.evaluate("Promise.all(['800 40px \"Bricolage\"','700 40px \"Bricolage\"'].map(f=>document.fonts.load(f)))");
+  const s = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 960; c.height = 2000; const g = c.getContext('2d'); g.scale(2, 2); g.translate(240, 500); const gr = g.createLinearGradient(0, -480, 0, 480); gr.addColorStop(0, '#1F9A64'); gr.addColorStop(1, '#0B3B29'); g.fillStyle = gr; g.fillRect(-240, -500, 480, 1000);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#D6F7E5'; g.font = `700 42px ${BDK.TITLE}`; g.fillText('Appel entrant', 0, -335); g.fillStyle = '#fff'; g.font = `800 128px ${BDK.TITLE}`; g.fillText('Inès', 0, -230);
+    g.save(); g.scale(1.12, 1.12); g.beginPath(); g.arc(0, 0, 122, 0, 7); g.fillStyle = '#F7B24A'; g.fill(); g.save(); g.clip(); visage(g); g.restore(); g.lineWidth = 10; g.strokeStyle = '#fff'; g.beginPath(); g.arc(0, 0, 122, 0, 7); g.stroke(); g.restore();
+    [[-108, '#E5402F', 2.36], [108, '#2FD07E', 0]].forEach(([x, c2, r]) => { g.save(); g.translate(x, 330); g.beginPath(); g.arc(0, 0, 74, 0, 7); g.fillStyle = c2; g.fill(); g.rotate(r); combine(g, 0.78); g.restore(); }); return c.toDataURL('image/png'); });
+  fs.writeFileSync(__dirname + '/ecran_ines.png', Buffer.from(s.split(',')[1], 'base64')); await b.close(); srv.close(); console.log('ok');
+})();
