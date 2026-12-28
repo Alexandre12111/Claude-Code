@@ -1,6 +1,6 @@
 # Épisode 20 « Si j'étais maçon » : légendes
 
-Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : lundi 28/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12.
+Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : lundi 28/12, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12. Publiée le 28/12 : Instagram https://www.instagram.com/reel/Dhfr68bJIP7/, Facebook https://www.facebook.com/reel/1895243871795139/, YouTube https://www.youtube.com/shorts/PhIB1p252Ys, TikTok https://www.tiktok.com/@aurea.media_paris/video/7724412580684516647, fiche Google.
 
 Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1895243871795139/
 
