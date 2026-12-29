@@ -1,6 +1,6 @@
 # Épisode 48 « Le carreleur que personne ne trouve » : légendes
 
-Statut : storyboard, texte de la voix et légende fournis par Alexandre le 28/12. Vidéo et miniature à valider. Aucune publication programmée. Moteur commun dans `../moteur/`, plan 1 et mains rendus dans Blender (`blender/`).
+Statut : storyboard, texte de la voix et légende fournis par Alexandre le 28/12. Deux versions envoyées pour validation : 1, bande dessinée avec les mains faites dans Blender (`ep48-maquette-carreleur.mp4`) ; 2, tout Blender (`ep48-maquette-carreleur-blender.mp4`, sources dans `blender/tout/`). Même voix, même son, même légende. Aucune publication programmée.
 
 ## Instagram et Facebook (Reels)
 
