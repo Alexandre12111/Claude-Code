@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aurea Prospection
  * Description: Pilotage privé de vos mails de prospection : envois, réponses, rebonds, délivrabilité, relances et rendez-vous. Adresse : /prospection
- * Version: 2.0.0
+ * Version: 2.0.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Aurea Media
@@ -10,7 +10,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'PX_VERSION', '2.0.0' );
+define( 'PX_VERSION', '2.0.1' );
 define( 'PX_DIR', __DIR__ );
 define( 'PX_URL', plugin_dir_url( __FILE__ ) );
 define( 'PX_CAP', 'manage_options' );
