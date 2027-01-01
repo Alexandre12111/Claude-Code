@@ -1,6 +1,6 @@
 # Épisode 24 « Si j'étais coach sportif » : légendes
 
-Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : vendredi 01/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12.
+Statut : texte de la voix validé par Alexandre le 23/12. Vidéo, miniature et légende validées par Alexandre le 23/12. Publication Instagram programmée : vendredi 01/01, 18 h 45. Moteur commun dans `../moteur/`, écrans dans `../sites/`. Textes TikTok, YouTube et fiche Google validés le 25/12. Publiée le 01/01 : Instagram https://www.instagram.com/reel/Dhq3LnZPGEh/ (à 23 h 21), Facebook https://www.facebook.com/reel/1037472782213537/, YouTube non publiée (publication automatique suspendue par Buffer pour la formule gratuite), TikTok https://tiktok.com/@aurea.media_paris/video/7725899115715923239, fiche Google publiée.
 
 Facebook programmé par Meta à 18 h 45 : https://www.facebook.com/reel/1037472782213537/
 

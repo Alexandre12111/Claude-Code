@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""recuperer.py <ep> <sortie.mp4> : retrouve la vidéo d'un épisode chez Buffer (original 1080 x 1920) ou, à défaut, chez Meta (copie 720 x 1280, signalée).
-recuperer.py --fb <ep> : identifiant du Reel Facebook (publié ou programmé) de l'épisode. Lecture seule, aucun jeton affiché."""
+"""recuperer.py <ep> <sortie.mp4> : retrouve la vidéo d'un épisode chez Buffer (original 1080 x 1920) ou, à défaut, la refait (refaire.sh), ou prend la copie de Meta (720 x 1280, signalée).
+recuperer.py --meta <ep> <sortie.mp4> : copie de Meta seulement. recuperer.py --fb <ep> : identifiant du Reel Facebook (publié ou programmé) de l'épisode. Lecture seule, aucun jeton affiché."""
 import json, os, re, subprocess, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); P = '1363990990141611'
 def graph(chemin, jeton=None):
@@ -30,8 +30,11 @@ def charge(url, f):
     return r if len(r) == 2 and float(r[1]) > 20 else None
 if __name__ == '__main__':
     if sys.argv[1] == '--fb': print(facebook(sys.argv[2])[0] or ''); sys.exit()
-    ep, f = sys.argv[1:3]; u = buffer(ep); r = charge(u, f) if u else None
-    if r: print('vidéo retrouvée chez Buffer', *r); sys.exit()
+    meta = sys.argv[1] == '--meta'; ep, f = sys.argv[-2:]
+    if not meta:
+        u = buffer(ep); r = charge(u, f) if u else None
+        if r and r[0].startswith('1080,1920'): print('vidéo retrouvée chez Buffer', *r); sys.exit()
+        if subprocess.run(['bash', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'refaire.sh'), ep, f]).returncode == 0: sys.exit()
     i, T = facebook(ep); u = graph(i + '?fields=source', T).get('source') if i else None; r = charge(u, f) if u else None
     if r: print('vidéo retrouvée chez Meta (qualité réduite)', *r); sys.exit()
     if os.path.exists(f): os.remove(f)

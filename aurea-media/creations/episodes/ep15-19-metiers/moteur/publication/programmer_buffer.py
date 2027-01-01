@@ -28,7 +28,10 @@ assert len(T['tiktok']) <= 2200 and len(T['google']) <= 1500
 deja = gql('query($o:OrganizationId!,$c:[ChannelId!]){posts(input:{organizationId:$o,filter:{channelIds:$c}},first:100){edges{node{id channelId status dueAt}}}}', {'o': ORG, 'c': list(COMPTES.values())})['posts']['edges']
 pris = {n['node']['channelId'] for n in deja if n['node']['dueAt'] and n['node']['dueAt'][:16] == iso[:16]}
 print(ep, iso, 'déjà programmés à cette heure :', [k for k, v in COMPTES.items() if v in pris])
+lim = gql('query($i:DailyPostingLimitsInput!){dailyPostingLimits(input:$i){limit}}', {'i': {'channelIds': [COMPTES['youtube']], 'date': iso}})['dailyPostingLimits']
+if lim and lim[0]['limit'] == 0: pris.add(COMPTES['youtube']); print('youtube : publication automatique suspendue par Buffer (formule gratuite), réseau laissé de côté')
 if essai: sys.exit()
+if not os.path.exists(film): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recuperer.py'), ep, film], check=True)
 vid = envoyer(film) if {COMPTES['tiktok'], COMPTES['youtube']} - pris else None
 META = {'tiktok': {'tiktok': {'isAiGenerated': True, 'isBrandOrganic': True}},
         'youtube': {'youtube': {'title': titre, 'categoryId': '27', 'privacy': 'public', 'madeForKids': False, 'type': 'short'}},
