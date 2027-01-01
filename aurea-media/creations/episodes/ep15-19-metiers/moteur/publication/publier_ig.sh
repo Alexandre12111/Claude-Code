@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage : publier_ig.sh ep15-couvreur [--essai]
 # Publie le conteneur préparé par preparer_ig.sh. Refuse si la légende est déjà en ligne. Un seul envoi.
-S=/tmp/claude-0/-home-user-Claude-Code/22fac0c4-1325-5482-af8b-3f13612737df/scratchpad; ep=$1
+S=${AUREA_TRAVAIL:-$HOME/.aurea-publication}; mkdir -p -m 700 "$S" "$S/prive" "$S/pub15"; ep=$1; D=$(cd "$(dirname "$0")" && pwd)
 IG=17841449676776996; G=https://graph.facebook.com/v21.0; J=$S/prive/jeton-pub; mkdir -p $S/prive
 trap 'rm -f $J' EXIT
 (umask 077; curl -s "$G/1363990990141611?fields=access_token" | python3 -c "import sys,json;sys.stdout.write(json.load(sys.stdin)['access_token'])" > $J)
@@ -9,7 +9,7 @@ derniers(){ curl -s -G $G/$IG/media --data-urlencode "access_token@$J" -d "field
 import sys,json
 d=json.load(sys.stdin)
 if 'data' not in d: print('LECTURE KO',d.get('error',{}).get('message')); sys.exit()
-l=open('$S/pub15/$ep.txt').read().split('\n')[0].strip()
+import re; l=re.search(r'\`\`\`\w*\n(.*?)\n\`\`\`',open('$D/../../$ep/LEGENDES.md').read(),re.S).group(1).split('\n')[0].strip()
 r=[m for m in d['data'] if (m.get('caption') or '').strip().startswith(l)]
 print('DEJA',r[0]['permalink'],r[0]['timestamp']) if r else print('ABSENT')"; }
 A=$(derniers); echo "avant : $A"; [ "$A" = ABSENT ] || exit 1

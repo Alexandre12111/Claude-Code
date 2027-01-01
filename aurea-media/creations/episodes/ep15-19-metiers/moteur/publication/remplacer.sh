@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage : remplacer.sh ep19-menuisier 2026-12-27 -> met en place $S/nouvelles/<ep>.mp4 et remplace la vidéo déjà programmée (Facebook chez Meta, TikTok et YouTube chez Buffer).
 # Instagram prend le fichier en place à 15 h 10 le jour même ; la fiche Google n'a qu'une image, elle ne bouge pas. Seulement après validation d'Alexandre.
-S=/tmp/claude-0/-home-user-Claude-Code/22fac0c4-1325-5482-af8b-3f13612737df/scratchpad; ep=$1; jour=$2; D=$(cd "$(dirname "$0")" && pwd); E=$D/../../$ep; G=https://graph.facebook.com/v21.0; J=$S/prive/jeton.r.$ep; trap 'rm -f $J' EXIT
+S=${AUREA_TRAVAIL:-$HOME/.aurea-publication}; mkdir -p -m 700 "$S" "$S/prive" "$S/pub15"; ep=$1; jour=$2; D=$(cd "$(dirname "$0")" && pwd); E=$D/../../$ep; G=https://graph.facebook.com/v21.0; J=$S/prive/jeton.r.$ep; trap 'rm -f $J' EXIT
 N=$S/nouvelles/$ep.mp4; [ -s "$N" ] || { echo "$ep : pas de nouvelle vidéo"; exit 1; }
 [ $(TZ=Europe/Paris date -d "$jour 18:40" +%s) -gt $(date +%s) ] || { echo "$ep : trop tard"; exit 1; }
 mkdir -p $S/anciennes $S/prive; [ -e $S/anciennes/$ep.mp4 ] || cp $E/$ep.mp4 $S/anciennes/; cp $N $E/$ep.mp4

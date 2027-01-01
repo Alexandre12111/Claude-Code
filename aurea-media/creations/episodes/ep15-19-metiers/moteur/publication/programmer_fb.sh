@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage : programmer_fb.sh ep17-peintre 2026-12-25  -> Reel Facebook programmé par Meta à 18 h 45 (Paris). Refuse les doublons (journal pub15/fb.tsv + liste chez Meta).
-S=/tmp/claude-0/-home-user-Claude-Code/22fac0c4-1325-5482-af8b-3f13612737df/scratchpad; R=/home/user/Claude-Code; ep=$1; jour=$2; P=1363990990141611; G=https://graph.facebook.com/v21.0
+S=${AUREA_TRAVAIL:-$HOME/.aurea-publication}; mkdir -p -m 700 "$S" "$S/prive" "$S/pub15"; R=/home/user/Claude-Code; ep=$1; jour=$2; P=1363990990141611; G=https://graph.facebook.com/v21.0
 E=$R/aurea-media/creations/episodes/ep15-19-metiers/$ep; J=$S/prive/jeton.fb.$ep; mkdir -p $S/prive $S/pub15; touch $S/pub15/fb.tsv
 trap 'rm -f $J' EXIT
 grep -q "^$ep	" $S/pub15/fb.tsv && { echo "$ep DEJA (journal)"; exit; }
