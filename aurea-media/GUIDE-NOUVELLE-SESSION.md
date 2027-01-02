@@ -94,6 +94,7 @@ Les clés sont enregistrées dans l'environnement cloud (injectées par le proxy
 **Buffer (TikTok, YouTube, fiche Google), depuis le 25/12**
 - Offre gratuite : 3 comptes, 10 publications programmées par compte, 1 vidéo YouTube par jour. Clé ajoutée par le proxy pour `api.buffer.com` et `uploads.buffer.com`.
 - `programmer_buffer.py <ep> <date> <image Google>` puis `controler_buffer.py <date>` (dossier `moteur/publication`), image Google par `moteur/image_google.js`. Textes dans `LEGENDES.md`, validés par Alexandre avant toute programmation.
+- YouTube : Buffer a suspendu la publication automatique gratuite le 29/12. Remplacé par l'API de Google au travers de l'extension Aurea Vidéos 1.5.0 (`programmer_youtube.py etat`, puis `<ep> <date>`), dès qu'Alexandre a installé l'extension et relié sa chaîne. Toute évolution de l'extension part de la 1.5.0 (branche `aurea-media`), pas de la 1.4.0.
 - La fiche Google n'accepte pas la vidéo : image, texte et bouton.
 - Alerte mail des commentaires (demande du 25/12) : tâche programmée « Alerte commentaires », 2 passages par jour au maximum, vers 10 h et 20 h (choix d'Alexandre), script `commentaires.py` (Instagram, Facebook, TikTok, YouTube, avis Google). Elle prévient seulement, elle ne répond jamais.
 

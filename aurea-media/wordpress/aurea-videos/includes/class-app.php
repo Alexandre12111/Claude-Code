@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 class AV_App {
 
-	const FILES = array( 'theme.js', 'app.css', 'videos.css', 'ui.js', 'app.js', 'logo-light.png', 'logo-dark.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'badge-96.png' );
+	const FILES = array( 'theme.js', 'app.css', 'videos.css', 'ui.js', 'marche.js', 'analyse.js', 'inspire.js', 'comptes.js', 'app.js', 'logo-light.png', 'logo-dark.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'badge-96.png' );
 	const FONTS = array( 'geist.woff2', 'geist-mono-400.woff2', 'bricolage-grotesque.woff2' );
 
 	public static function init(): void {
@@ -28,6 +28,14 @@ class AV_App {
 		return AV_URL . "assets/$f?v=" . AV_VERSION . '-' . filemtime( AV_DIR . "/assets/$f" );
 	}
 
+	/**
+	 * Retire tout ce qui attend d'être envoyé : une extension de cache (WP Optimize par exemple) ajoute sinon une ligne
+	 * « <!-- page NOT cached --> » après nos données, qui deviennent illisibles pour l'application malgré un code 200.
+	 */
+	public static function raw(): void {
+		while ( ob_get_level() && @ob_end_clean() ); // phpcs:ignore
+	}
+
 	public static function route(): void {
 		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
 		$home = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
@@ -45,6 +53,7 @@ class AV_App {
 			AV_Api::serve( substr( $p, 4 ) );
 		}
 		if ( 0 === strpos( $p, 'cron/' ) ) {
+			self::raw();
 			nocache_headers();
 			if ( ! hash_equals( AV_Api::cron_key(), substr( $p, 5 ) ) ) {
 				status_header( 404 );
@@ -56,7 +65,11 @@ class AV_App {
 			}
 			exit( 'ok' );
 		}
+		if ( 'youtube/retour' === $p ) {
+			AV_Youtube::revenir();
+		}
 		if ( 'manifest.webmanifest' === $p ) {
+			self::raw();
 			$icon = function ( $s, $u = 'any' ) { return array( 'src' => self::u( "icon-$s.png" ), 'sizes' => "{$s}x$s", 'type' => 'image/png', 'purpose' => $u ); };
 			header( 'Content-Type: application/manifest+json' );
 			echo wp_json_encode( array( 'id' => home_url( '/' . AV_SLUG ), 'name' => 'Aurea Vidéos', 'short_name' => 'Vidéos', 'start_url' => home_url( '/' . AV_SLUG . '/' ), 'scope' => home_url( '/' ), 'display' => 'standalone',
@@ -64,6 +77,7 @@ class AV_App {
 			exit;
 		}
 		if ( 'sw.js' === $p ) {
+			self::raw();
 			nocache_headers();
 			header( 'Content-Type: text/javascript; charset=utf-8' );
 			$files = array_merge( array_map( array( __CLASS__, 'u' ), self::FILES ), array_map( function ( $f ) { return AV_URL . "assets/fonts/$f"; }, self::FONTS ), array( home_url( '/' . AV_SLUG . '/' ) ) );
@@ -86,7 +100,7 @@ class AV_App {
 	/** Page fixe, sans aucune donnée : elle peut être gardée dans le téléphone et s'ouvrir sans attendre le site. */
 	private static function page(): void {
 		$u    = function ( $f ) { return esc_url( self::u( $f ) ); };
-		$nav  = array( 'accueil' => array( '#/', 'home', "Vue d'ensemble" ), 'videos' => array( '#/videos', 'film', 'Mes vidéos' ), 'avenir' => array( '#/avenir', 'calendar', 'À venir' ), 'commentaires' => array( '#/commentaires', 'chat', 'Commentaires' ), 'evolution' => array( '#/evolution', 'trend', 'Évolution' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages' ) );
+		$nav  = array( 'accueil' => array( '#/', 'home', "Vue d'ensemble" ), 'videos' => array( '#/videos', 'film', 'Mes vidéos' ), 'avenir' => array( '#/avenir', 'calendar', 'À venir' ), 'commentaires' => array( '#/commentaires', 'chat', 'Commentaires' ), 'evolution' => array( '#/evolution', 'trend', 'Évolution' ), 'marche' => array( '#/marche', 'spark', 'Analyse' ), 'inspiration' => array( '#/inspiration', 'eye', 'Inspiration' ), 'reglages' => array( '#/reglages', 'sliders', 'Réglages' ) );
 		$base = rtrim( home_url( '/' . AV_SLUG . '/' ), '/' );
 		nocache_headers();
 		header( 'X-Frame-Options: DENY' );
@@ -149,6 +163,10 @@ class AV_App {
 <div id="tip" class="tip" hidden></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script src="<?php echo $u( 'ui.js' ); ?>"></script>
+<script src="<?php echo $u( 'marche.js' ); ?>"></script>
+<script src="<?php echo $u( 'analyse.js' ); ?>"></script>
+<script src="<?php echo $u( 'inspire.js' ); ?>"></script>
+<script src="<?php echo $u( 'comptes.js' ); ?>"></script>
 <script src="<?php echo $u( 'app.js' ); ?>"></script>
 </body>
 </html>

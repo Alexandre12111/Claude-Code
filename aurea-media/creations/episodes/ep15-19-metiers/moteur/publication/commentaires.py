@@ -2,7 +2,7 @@
 """Commentaires reçus sur Instagram, Facebook, TikTok, YouTube et avis Google (lecture seule).
 Usage : commentaires.py [heures=26]. Une ligne JSON par commentaire reçu (jamais les nôtres), puis une ligne par réseau : ok ou ERREUR.
 « ref » est unique : elle figure dans chaque mail envoyé et sert à ne jamais prévenir deux fois.
-Instagram et Facebook par Meta, le reste par Buffer (TikTok et YouTube : seulement les vidéos publiées par Buffer). Clés ajoutées par le proxy."""
+Instagram et Facebook par Meta, TikTok et avis Google par Buffer, YouTube par l'extension Aurea Vidéos une fois la chaîne reliée (avant : par Buffer, seulement ses vidéos). Clés ajoutées par le proxy."""
 import sys, json, subprocess, os, tempfile, hashlib
 from datetime import datetime, timezone, timedelta
 H = float(sys.argv[1]) if len(sys.argv) > 1 else 26
@@ -36,6 +36,16 @@ def facebook():
                     if k in vus or (c.get('from') or {}).get('id') == PAGE: continue
                     vus.add(k); sortir('Facebook', k, c['created_time'], (c.get('from') or {}).get('name', 'nom masqué par Facebook'), c.get('message', ''), c.get('permalink_url', ''), (p.get(lib) or '').split('\n')[0])
     finally: os.remove(j)
+YT = False   # vrai dès que la chaîne répond par l'API de Google : Buffer n'est plus lu pour YouTube
+def youtube():
+    global YT
+    base = os.environ.get('AUREA_SITE', 'https://aurea-media.fr') + '/index.php?rest_route=/aurea-videos/v1/youtube'; plus = ['-K', os.environ['AUREA_ESSAI']] if 'AUREA_ESSAI' in os.environ else []
+    if not curl(base, *plus).get('relie'): return ': pas encore relié, lu par Buffer'
+    d = curl(base + '/commentaires', *plus)
+    if 'commentaires' not in d: raise RuntimeError(d.get('message'))
+    YT = True
+    for c in d['commentaires']:
+        if not c['moi']: sortir('YouTube', c['id'], c['at'], c['auteur'], c['texte'], c['url'])
 def buffer():
     q = 'query($i:EngagementInboxByChannelIdsInput!){engagementInboxByChannelIds(first:100,input:$i){edges{node{id serviceType publishedAt isOwnEngagement publicUrl author{username name} ... on Comment{text}}}}}'
     v = {'i': {'organizationId': '6b2e35d27343b90fe35dda88', 'engagementType': 'comment', 'channelIds': ['6b2e363501be4a856cf065a3', '6b2e361401be4a856cf0644e', '6b2e369301be4a856cf069b4']}}
@@ -44,7 +54,7 @@ def buffer():
     noms = {'tiktok': 'TikTok', 'youtube': 'YouTube', 'googlebusiness': 'Avis Google'}
     for e in d['data']['engagementInboxByChannelIds']['edges']:
         n = e['node']
-        if not n['isOwnEngagement'] and n['publishedAt']: sortir(noms.get(n['serviceType'], n['serviceType']), n['id'], n['publishedAt'], n['author']['name'] or n['author']['username'], (n.get('text') or '').split('\n\n(Translated by Google)')[0], n['publicUrl'])
-for nom, f in (('Instagram', instagram), ('Facebook', facebook), ('Buffer (TikTok, YouTube, avis Google)', buffer)):
-    try: f(); print('ÉTAT', nom, ': ok')
+        if not n['isOwnEngagement'] and n['publishedAt'] and not (YT and n['serviceType'] == 'youtube'): sortir(noms.get(n['serviceType'], n['serviceType']), n['id'], n['publishedAt'], n['author']['name'] or n['author']['username'], (n.get('text') or '').split('\n\n(Translated by Google)')[0], n['publicUrl'])
+for nom, f in (('Instagram', instagram), ('Facebook', facebook), ('YouTube', youtube), ('Buffer (TikTok, avis Google)', buffer)):
+    try: print('ÉTAT', nom, f() or ': ok')
     except Exception as e: print('ÉTAT', nom, ': ERREUR', type(e).__name__, str(e)[:200])

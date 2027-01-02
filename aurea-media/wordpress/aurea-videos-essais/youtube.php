@@ -1,0 +1,64 @@
+<?php // php youtube.php <dossier WordPress> <adresse> : connexion, envoi, lecture, commentaires, pannes et droits de la partie YouTube. Aucune donnée réelle.
+list(,$dir,$base)=$argv; define('WP_USE_THEMES',false); $_SERVER['HTTP_HOST']=parse_url($base,PHP_URL_HOST).':'.parse_url($base,PHP_URL_PORT); require "$dir/wp-load.php"; global $wpdb; $t=$wpdb->prefix.'aurea_videos_'; $n=0; $ko=0;
+$ok=function($nom,$v,$vu='') use(&$n,&$ko){ $n++; if(!$v){ $ko++; echo "ÉCHEC : $nom ".(is_string($vu)?$vu:json_encode($vu,JSON_UNESCAPED_UNICODE))."\n"; } };
+$http=function($m,$u,$b=null,$h=[]) use($base){ $c=curl_init($base.$u); curl_setopt_array($c,[CURLOPT_CUSTOMREQUEST=>$m,CURLOPT_RETURNTRANSFER=>1,CURLOPT_HEADER=>1,CURLOPT_TIMEOUT=>40,CURLOPT_HTTPHEADER=>$h]); if($b!==null) curl_setopt($c,CURLOPT_POSTFIELDS,$b); $r=curl_exec($c); $s=curl_getinfo($c,CURLINFO_HEADER_SIZE); return [curl_getinfo($c,CURLINFO_RESPONSE_CODE),substr($r,$s),substr($r,0,$s)]; };
+$maj=function($x){ yt_ecrire($x+yt_lire()); }; $frais=function(){ wp_cache_flush(); };
+// remise à zéro
+@unlink(WP_CONTENT_DIR.'/yt.json'); foreach(['posts','videos','comments','days'] as $x) $wpdb->query("DELETE FROM $t$x"); $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'aurea_videos_k_%' OR option_name LIKE 'aurea_videos_yt%' OR option_name='aurea_videos_state' OR option_name='aurea_videos_lock' OR option_name LIKE '%av_yt%'"); $frais();
+// session de l'application et mots de passe d'application
+$admin=get_user_by('login','admin')->ID; $jet=bin2hex(random_bytes(32)); update_option('aurea_videos_sessions',[hash('sha256',$jet)=>['user'=>$admin,'end'=>time()+9999,'since'=>time(),'seen'=>time(),'name'=>'Essai','how'=>'essai']],false);
+$app=function($r,$d,$x=true) use($http,$jet){ $r=$http('POST',"/stats/api/$r",json_encode($d),array_merge(["Cookie: aurea_videos=$jet",'Content-Type: application/json'],$x?['X-Aurea: 1']:[])); return [$r[0],json_decode($r[1],true)]; };
+$mdp=function($l){ $u=get_user_by('login',$l)->ID; WP_Application_Passwords::delete_all_application_passwords($u); return 'Authorization: Basic '.base64_encode("$l:".WP_Application_Passwords::create_new_application_password($u,['name'=>'essai'])[0]); };
+if(!get_user_by('login','auteur')) wp_create_user('auteur','essai-local','auteur@exemple.test') && get_user_by('login','auteur')->set_role('author'); $ed=$mdp('conv'); $au=$mdp('auteur');
+$api=function($m,$r,$b=null,$h=null,$type='application/json') use($http,$ed){ $r=$http($m,"/index.php?rest_route=/aurea-videos/v1/youtube$r",is_array($b)?json_encode($b):$b,["Content-Type: $type",$h??$ed]); return [$r[0],json_decode($r[1],true)]; };
+
+// connexion
+$ok('sans en-tête X-Aurea',$app('youtube',[],false)[0]===403);
+$r=$http('POST','/stats/api/youtube','{}',['X-Aurea: 1']); $ok('sans session',$r[0]===401,$r[0]);
+$ok('sans clés',$app('youtube',[])[0]===400); $ok('ID client faux',$app('youtube',['id'=>'bonjour','secret'=>'GOCSPX-demonstration-0000'])[0]===400);
+$lien=function($s='GOCSPX-demonstration-0000',$vide=false) use($app,$maj){ $r=$app('youtube',$vide?[]:['id'=>'123-demo.apps.googleusercontent.com','secret'=>$s]); parse_str(parse_url($r[1]['adresse']??'',PHP_URL_QUERY)??'',$q); $maj(['defi'=>$q['code_challenge']??'']); return $q; };
+$q=$lien(); $ok('page de Google',($q['redirect_uri']??'')===$base.'/stats/youtube/retour'&&$q['access_type']==='offline'&&$q['code_challenge_method']==='S256'&&$q['scope']==='https://www.googleapis.com/auth/youtube.force-ssl',$q);
+$ret=fn($p)=>$http('GET','/stats/youtube/retour?'.http_build_query($p)); $res=function() use($http,$jet){ return json_decode($http('GET','/stats/api/data',null,["Cookie: aurea_videos=$jet"])[1],true); };
+$ret(['code'=>'4/code-bon','state'=>'inventé']); $frais(); $ok('état inventé refusé',!AV_Youtube::relie());
+$ret(['error'=>'access_denied','state'=>$q['state']]); $y=$res()['yt']; $ok('accord refusé',!$y['relie']&&str_contains($y['erreur'],'accord')&&$y['cle'],$y);
+$ret(['code'=>'4/code-bon','state'=>$q['state']]); $frais(); $ok('état à usage unique',!AV_Youtube::relie());
+$q=$lien('GOCSPX-mauvais-secret-000'); $ret(['code'=>'4/code-bon','state'=>$q['state']]); $ok('secret faux',str_contains($res()['yt']['erreur'],'refusé par Google'),$res()['yt']);
+$q=$lien(); $maj(['panne'=>'accessNotConfigured']); $ret(['code'=>'4/code-bon','state'=>$q['state']]); $ok('API non activée',str_contains($res()['yt']['erreur'],'YouTube Data API v3')); $maj(['panne'=>'']);
+$q=$lien('',true); $maj(['portee'=>'openid']); $ret(['code'=>'4/code-bon','state'=>$q['state']]); $ok('case décochée',str_contains($res()['yt']['erreur'],'en entier')); $maj(['portee'=>'https://www.googleapis.com/auth/youtube.force-ssl']);
+$q=$lien('',true); $r=$ret(['code'=>'4/code-bon','state'=>$q['state']]); $ok('retour vers les réglages',$r[0]===302&&str_contains($r[2],'/stats/#/reglages?yt=1'),$r[2]); $d=$res(); $ok('relié',$d['yt']['relie']&&$d['yt']['nom']==='Studio Démo'&&!$d['yt']['erreur'],$d['yt']);
+$brut=json_encode($d).$wpdb->get_var("SELECT GROUP_CONCAT(option_value) FROM {$wpdb->options} WHERE option_name LIKE 'aurea_videos_%'"); $ok('aucune clé lisible',!preg_match('/GOCSPX|ya29|1\/\/renouv/',$brut));
+
+// droits
+$ok('visiteur',$api('GET','',null,'X-Rien: 1')[0]===401); $ok('auteur',$api('GET','',null,$au)[0]===401); $ok('mot de passe WordPress ordinaire',$api('GET','',null,'Authorization: Basic '.base64_encode('conv:essai-local'))[0]===401);
+update_option('aurea_videos_lien',['hash'=>hash('sha256','avc_essai'),'vu'=>'','par'=>''],false); $ok('clé du connecteur Inspiration',$api('GET','',null,'x-api-key: avc_essai')[0]===401);
+$r=$api('GET',''); $ok('éditeur',$r[0]===200&&$r[1]['chaine']==='Studio Démo'&&$r[1]['id']==='UCdemonstration000000000A',$r);
+
+// envoi programmé, en morceaux
+$le=gmdate('Y-m-d\TH:i:s\Z',time()+7200); $b=str_repeat('v',262144*2+500); $e=['cle'=>'ep90-fleuriste','titre'=>"Si j'étais fleuriste, je te prendrais tes clients 🌷",'description'=>"Ligne 1\nLigne « 2 » & fin #demo",'tags'=>['fleuriste','site internet'],'publier_le'=>$le,'taille'=>strlen($b),'ia'=>true];
+foreach([['titre'=>''],['titre'=>str_repeat('é',101)],['titre'=>'a <b>'],['description'=>str_repeat('é',2600)],['publier_le'=>'demain'],['publier_le'=>gmdate('Y-m-d\TH:i:s\Z',time()+60)],['publier_le'=>'2027-01-01T10:00:00'],['taille'=>3],['cle'=>'../x']] as $x) $ok('refus '.json_encode($x,256),$api('POST','/envoi',$x+$e)[0]===400);
+$r=$api('POST','/envoi',$e); $ok('envoi ouvert',$r[0]===200&&str_starts_with($r[1]['adresse'],'https://www.googleapis.com/upload/')&&$r[1]['publier_le']===$le,$r);
+$s=yt_lire()['s']['s0']['b']; $ok('contenu transmis',$s['snippet']['title']===$e['titre']&&$s['snippet']['description']===$e['description']&&$s['snippet']['tags']===$e['tags']&&$s['status']===['privacyStatus'=>'private','selfDeclaredMadeForKids'=>false,'containsSyntheticMedia'=>true,'embeddable'=>true,'license'=>'youtube','publishAt'=>$le],$s);
+$mo=fn($de,$l)=>$api('POST',"/morceau&cle=ep90-fleuriste&de=$de",substr($b,$de,$l),null,'application/octet-stream'); $ok('morceau mal taillé',$mo(0,1000)[0]===400); $r=$mo(0,262144); $ok('morceau 1',$r[1]['suite']===262144,$r); $r=$mo(0,262144); $ok('morceau répété',$r[1]['suite']===262144,$r);
+$r=$mo(262144,262144); $r=$mo(524288,500); $ok('envoi fini',$r[0]===200&&$r[1]['visible']==='private'&&$r[1]['publier_le']===$le&&$r[1]['ia']===true,$r); $id=$r[1]['id'];
+$r=$api('POST','/envoi',$e); $ok('double envoi refusé',$r[0]===409&&str_contains($r[1]['message'],$id),$r); $r=$api('POST','/envoi',['cle'=>'autre-nom','titre'=>mb_strtoupper($e['titre'])]+$e); $ok('même titre refusé',$r[0]===409,$r);
+$ok('confirmer un inconnu',$api('POST','/suite',['cle'=>'ep90-fleuriste','id'=>'abcdefghijk'])[0]===404); $r=$api('POST','/suite',['cle'=>'ep90-fleuriste','id'=>$id]); $ok('confirmer',$r[1]['adresse']==="https://www.youtube.com/shorts/$id",$r);
+$g=imagecreatetruecolor(108,192); ob_start(); imagejpeg($g); $j=ob_get_clean(); $ok('miniature',$api('POST',"/miniature&id=$id",$j,null,'image/jpeg')[0]===200&&yt_lire()['mini'][$id]===strlen($j)); $ok('miniature illisible',$api('POST',"/miniature&id=$id",str_repeat('x',500),null,'image/jpeg')[0]===400); $ok('miniature autre vidéo',$api('POST','/miniature&id=abcdefghijk',$j,null,'image/jpeg')[0]===400);
+
+// lecture dans l'application, avec Buffer à côté
+AV_Store::save_secret('buffer','cle-de-demonstration-buffer'); $lis=function() use($frais){ $frais(); (function(){ self::$acces=''; })->bindTo(null,AV_Youtube::class)(); return AV_Sync::run(40); }; $une=fn($v)=>AV_Store::row("SELECT p.*,v.title FROM {$GLOBALS['wpdb']->prefix}aurea_videos_posts p JOIN {$GLOBALS['wpdb']->prefix}aurea_videos_videos v ON v.id=p.video_id WHERE p.ext=%s",["yt:$v"]);
+$st=$lis(); $p=$une($id); $ok('programmée visible',$p&&$p['status']==='scheduled'&&strtotime($p['at'].' UTC')===strtotime($le),[$p,$st]); $lis(); $ok('Buffer ne l\'efface pas',(bool)$une($id)); $ok('Buffer garde les siennes',(int)$wpdb->get_var("SELECT COUNT(*) FROM {$t}posts WHERE net='youtube' AND status='scheduled' AND ext NOT LIKE 'yt:%'")===2);
+@unlink(WP_CONTENT_DIR.'/push.jsonl'); $d=yt_lire(); $d['avance']=7300; $d['v'][0]['retard']=0; $d['v'][0]['statistics']=['viewCount'=>'321','likeCount'=>'12','commentCount'=>'2'];
+$fil=fn($i,$x,$moi=false,$rep=[])=>['snippet'=>['videoId'=>$id,'topLevelComment'=>['id'=>$i,'snippet'=>['authorDisplayName'=>$moi?'@demo':'@lea','textOriginal'=>$x,'publishedAt'=>gmdate('c',time()-500),'authorChannelId'=>['value'=>$moi?'UCdemonstration000000000A':'UCautre']]]],'replies'=>['comments'=>$rep]]; $d['c']=[$fil('Ugx1','FLEURISTE')]; yt_ecrire($d);
+$st=$lis(); $p=$une($id); $ok('mise en ligne',$p['status']==='published'&&(int)$p['views']===321&&(int)$p['likes']===12&&(int)$p['comments']===2,[$p,$st['youtube']]); $c=AV_Store::row("SELECT * FROM {$t}comments WHERE ext='yt:Ugx1'"); $ok('commentaire rangé sous la vidéo',$c&&$c['state']==='todo'&&(int)$c['post_id']===(int)$p['id'],$c);
+$r=$app('comments/reply',['id'=>(int)$c['id'],'text'=>"C'est noté !"]); $ok('réponse',$r[0]===200&&yt_lire()['reponses'][0]===['parentId'=>'Ugx1','textOriginal'=>"C'est noté !"],$r); $ok('commentaire traité',AV_Store::row("SELECT state FROM {$t}comments WHERE ext='yt:Ugx1'")['state']==='done');
+$d=yt_lire(); $d['c'][]=$fil('Ugx2','OPTICIEN'); $d['c'][]=$fil('Ugx3','Merci à tous',true); yt_ecrire($d); $wpdb->query($wpdb->prepare("INSERT INTO {$t}comments (net,ext,author,body,url,at,state) VALUES ('youtube','bufferx','Léa','OPTICIEN','',%s,'done')",gmdate('Y-m-d H:i:s',time()-510))); $lis(); $ok('pas de doublon avec Buffer',!AV_Store::row("SELECT id FROM {$t}comments WHERE ext='yt:Ugx2'")); $ok('mes commentaires ne sont pas à traiter',AV_Store::row("SELECT state FROM {$t}comments WHERE ext='yt:Ugx3'")['state']==='done');
+$r=$api('GET','/commentaires'); $ok('fil par l\'API',count($r[1]['commentaires'])===3,$r); $r=$api('GET','/videos'); $ok('liste par l\'API',$r[1]['videos'][0]['vid']===$id&&!isset($r[1]['videos'][0]['texte']),$r);
+
+// pannes
+$j0=yt_lire()['jeton']; $maj(['jeton'=>$j0+5]); $r=$api('GET',''); $ok('jeton périmé renouvelé',$r[0]===200&&yt_lire()['jeton']===$j0+6,$r);
+$maj(['panne'=>'quotaExceeded']); $st=$lis(); $ok('quota',str_contains($st['youtube']['error'],'Limite du jour'),$st['youtube']); $ok('rien n\'est perdu',(bool)$une($id)); $maj(['panne'=>'']); $st=$lis(); $ok('reprise',$st['youtube']['error']===''&&$st['buffer']['error']==='',$st);
+$d=yt_lire(); $d['v'][]=['id'=>'refusee0001','snippet'=>['title'=>"Si j'étais luthier",'description'=>'','publishedAt'=>gmdate('c'),'channelId'=>'UCdemonstration000000000A'],'status'=>['uploadStatus'=>'rejected','rejectionReason'=>'duplicate','privacyStatus'=>'private']]; $d['v'][]=['id'=>'privee00001','snippet'=>['title'=>'Brouillon','description'=>'','publishedAt'=>gmdate('c'),'channelId'=>'UCdemonstration000000000A'],'status'=>['uploadStatus'=>'processed','privacyStatus'=>'private']]; yt_ecrire($d); $lis(); $ok('vidéo refusée signalée',($une('refusee0001')['status']??'')==='error'); $ok('brouillon privé ignoré',!$une('privee00001'));
+$maj(['coupe'=>1,'jeton'=>99]); $r=$api('GET',''); $ok('accès retiré chez Google',$r[0]===400&&str_contains($r[1]['message'],'reliez'),$r); $maj(['coupe'=>0]);
+$r=$app('youtube/drop',[]); $frais(); $ok('déconnexion',$r[0]===200&&!AV_Youtube::relie()&&!$r[1]['yt']['cle']&&!empty(yt_lire()['coupe']),$r); $r=$api('POST','/envoi',['cle'=>'ep91-test']+$e); $ok('envoi sans connexion',$r[0]===400&&str_contains($r[1]['message'],'pas relié'),$r); $lis(); $ok('la vidéo reste dans l\'application',(bool)$une($id));
+foreach(['posts','videos','comments','days'] as $x) $wpdb->query("DELETE FROM $t$x"); delete_option('aurea_videos_state'); // le site d'essai repart vide pour les autres parcours
+echo $ko?"$ko ÉCHECS sur $n\n":"$n essais réussis\n"; exit($ko?1:0);

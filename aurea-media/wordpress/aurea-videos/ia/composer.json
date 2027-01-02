@@ -1,0 +1,6 @@
+{
+  "name": "aurea-media/aurea-videos-ia",
+  "description": "SDK officiel Anthropic pour l'analyse des vidéos",
+  "require": { "anthropic-ai/sdk": "^1.25", "guzzlehttp/guzzle": "^7.9" },
+  "config": { "preferred-install": "dist", "platform": { "php": "8.1.0" }, "optimize-autoloader": true, "allow-plugins": { "php-http/discovery": false } }
+}
